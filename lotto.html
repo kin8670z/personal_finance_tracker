@@ -450,7 +450,7 @@
       box.innerHTML = `
         <div class="grid grid-cols-3 gap-2">
           ${cell('산 게임', `${games}게임`, `${cost.toLocaleString()}원`)}
-          ${cell('당첨금', prize ? won(prize).replace('만원', '만') : '0원', done.length ? `추첨 끝난 ${done.length}게임` : '아직 추첨 전', prize ? 'text-emerald-600' : '')}
+          ${cell('당첨금', prize >= 1e8 ? bigWon(prize) : `${prize.toLocaleString()}원`, done.length ? `추첨 끝난 ${done.length}게임` : '아직 추첨 전', prize ? 'text-emerald-600' : '')}
           ${cell('수익률', spent ? `${Math.round(prize / spent * 100)}%` : '-', spent ? `${(prize - spent).toLocaleString()}원` : '', prize >= spent && spent ? 'text-emerald-600' : 'text-rose-600')}
         </div>
         ${res.length ? `
