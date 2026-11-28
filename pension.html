@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#f1f5f9">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="든든">
+  <script src="pwa.js" defer></script>
+  <script src="sync.js" defer></script>
+  <title>연금복권 · 든든</title>
+  <script>
+    // 가계부와 같은 다크 모드 설정을 첫 화면부터 적용
+    try { if (localStorage.getItem('argon_dark_mode') === 'true') document.documentElement.classList.add('dark'); } catch (e) {}
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+  <link rel="stylesheet" href="theme.css">
+  <style>
+    html, body { width: 100%; max-width: 100vw; min-height: 100dvh; overflow-x: hidden; font-family: 'Pretendard', sans-serif; background-color: #f1f5f9; -webkit-tap-highlight-color: transparent; }
+    body { padding: max(0.5rem, env(safe-area-inset-top)) max(0.5rem, env(safe-area-inset-right)) max(2rem, env(safe-area-inset-bottom)) max(0.5rem, env(safe-area-inset-left)); }
+    @media (min-width: 768px) { body { padding: 1.25rem 2rem 2rem 2rem; } }
+    .card { background: white; border-radius: 1rem; box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.05), 0 2px 4px -2px rgb(0 0 0 / 0.05); max-width: 100%; overflow: hidden; }
+    input, select, button { font-size: 16px !important; }
+    @media (min-width: 768px) { input, select, button { font-size: 0.875rem !important; } }
+    .num { font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+    /* 한국식 색: 상승 빨강, 하락 파랑 */
+    .up { color: #e11d48; } .down { color: #2563eb; } .flat { color: #64748b; }
+    .pill-up { background: #fff1f2; color: #e11d48; } .pill-down { background: #eff6ff; color: #2563eb; } .pill-flat { background: #f1f5f9; color: #64748b; }
+    .hero-up { background: linear-gradient(135deg, #fff1f2 0%, #ffffff 70%); } .hero-down { background: linear-gradient(135deg, #eff6ff 0%, #ffffff 70%); } .hero-flat { background: #fff; }
+    .dark .hero-up { background: linear-gradient(135deg, #4c0519 0%, #1e293b 70%) !important; } .dark .hero-down { background: linear-gradient(135deg, #172554 0%, #1e293b 70%) !important; }
+    .dark .up { color: #fb7185; } .dark .down { color: #60a5fa; }
+    .dark .pill-up { background: #4c0519; color: #fda4af; } .dark .pill-down { background: #172554; color: #93c5fd; } .dark .pill-flat { background: #334155; color: #cbd5e1; }
+    .tile { transition: transform .12s ease, box-shadow .12s ease; }
+    .tile:active { transform: scale(.98); }
+    .tile.sel { box-shadow: 0 0 0 2px #6366f1 inset; }
+    .row:active { background: #f8fafc; }
+    .dark .row:active { background: #0f172a; }
+    .skel { background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%); background-size: 200% 100%; animation: sk 1.2s infinite; border-radius: .375rem; }
+    .dark .skel { background: linear-gradient(90deg, #334155 25%, #1e293b 50%, #334155 75%); background-size: 200% 100%; }
+    @keyframes sk { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+    .live-dot { width: 7px; height: 7px; border-radius: 9999px; background: #10b981; box-shadow: 0 0 0 0 rgba(16,185,129,.6); animation: pulse 1.8s infinite; }
+    @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(16,185,129,.55); } 70% { box-shadow: 0 0 0 7px rgba(16,185,129,0); } 100% { box-shadow: 0 0 0 0 rgba(16,185,129,0); } }
+    .flash-up { animation: fu 1s ease; } .flash-down { animation: fd 1s ease; }
+    @keyframes fu { 0% { background: rgba(225,29,72,.18); } 100% { background: transparent; } }
+    @keyframes fd { 0% { background: rgba(37,99,235,.18); } 100% { background: transparent; } }
+    .chart-img { display: block; width: 100%; height: auto; background: #fff; border-radius: .5rem; }
+    .dark .chart-img { filter: invert(.88) hue-rotate(180deg); }
+    .chart-fail { font-size: 12px; color: #94a3b8; text-align: center; padding: 2rem .5rem; }
+    .seg button[aria-pressed="true"] { background: #4f46e5; color: white; }
+    .dark body { background-color: #0f172a !important; color: #f1f5f9 !important; }
+    .dark .card { background-color: #1e293b !important; color: #f8fafc !important; border-color: #334155 !important; box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.3) !important; }
+    .dark input, .dark select { background-color: #0f172a !important; color: #f8fafc !important; border-color: #334155 !important; }
+    .dark .bg-white { background-color: #1e293b !important; }
+.dark .bg-indigo-50\/60 { background-color: rgba(49,46,129,.35) !important; } .dark .border-indigo-100, .dark .border-indigo-300 { border-color: #3730a3 !important; } .dark .text-indigo-700 { color: #c7d2fe !important; }
+    .dark .bg-white\/70 { background-color: rgba(51,65,85,.7) !important; color: #e2e8f0 !important; border-color: #475569 !important; }
+    .dark .bg-slate-50 { background-color: #0f172a !important; border-color: #334155 !important; color: #cbd5e1 !important; }
+    .dark .bg-slate-100 { background-color: #334155 !important; color: #cbd5e1 !important; }
+    .dark .text-slate-800, .dark .text-slate-900 { color: #f8fafc !important; }
+    .dark .text-slate-500, .dark .text-slate-600, .dark .text-slate-700 { color: #94a3b8 !important; }
+    .dark .border-slate-200, .dark .border-slate-100 { border-color: #334155 !important; }
+    .dark .divide-slate-100 > * + * { border-color: #334155 !important; }
+    /* 사이드 메뉴 */
+    #sideNav { transform: translateX(-100%); transition: transform .22s ease; }
+    #sideNav.open { transform: translateX(0); }
+    #sideNavBackdrop { opacity: 0; pointer-events: none; transition: opacity .2s ease; }
+    #sideNavBackdrop.open { opacity: 1; pointer-events: auto; }
+    .dark #sideNav { background-color: #1e293b !important; border-color: #334155 !important; }
+    .nav-item.active { background-color: #eef2ff; color: #4338ca; }
+    .dark .nav-item.active { background-color: #312e81; color: #e0e7ff; }
+    .dark .nav-item:not(.active) { color: #cbd5e1; }
+    @media (prefers-reduced-motion: reduce) { #sideNav, #sideNavBackdrop, .tile, .skel, .live-dot, .flash-up, .flash-down { transition: none; animation: none; } }
+      .line-dot { width: .6rem; height: .6rem; border-radius: 9999px; display: inline-block; flex-shrink: 0; }
+    .tick { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="text-slate-800">
+  <!-- 사이드 메뉴 (가계부와 동일) -->
+  <div id="sideNavBackdrop" onclick="closeSideNav()" class="fixed inset-0 bg-slate-900/40 z-40"></div>
+  <nav id="sideNav" aria-label="페이지 이동" class="fixed top-0 left-0 bottom-0 w-64 max-w-[80vw] bg-white border-r border-slate-200 z-50 p-4 flex flex-col gap-1 shadow-xl" style="padding-top: max(1rem, env(safe-area-inset-top));">
+    <div class="flex items-center justify-between mb-3"><p class="text-sm font-extrabold text-slate-900">💛 든든</p><button type="button" onclick="closeSideNav()" class="text-slate-400 text-lg font-bold px-2" aria-label="메뉴 닫기">✕</button></div>
+    <a href="./today.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">☀️ <span>오늘</span></a>
+    <a href="./weather.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🌤️ <span>날씨</span></a>
+    <a href="./diary.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📔 <span>한줄 일기</span></a>
+    <a href="./photoday.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📷 <span>하루 한 장</span></a>
+    <a href="./weekly.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📰 <span>이번 주 나</span></a>
+    <a href="./recap.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🎆 <span>연말 결산</span></a>
+    <a href="./search.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🔎 <span>기록 검색</span></a>
+    <a href="./backup.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">💾 <span>백업·복원</span></a>
+    <a href="./goals.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🎯 <span>목표</span></a>
+    <a href="./mood.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🙂 <span>기분</span></a>
+    <a href="./todo.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">✅ <span>할 일·장보기</span></a>
+    <a href="./worklog.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">💼 <span>업무일지</span></a>
+    <a href="./routine.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🗓️ <span>하루 일과</span></a>
+    <a href="./gift.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🎁 <span>기프티콘</span></a>
+    <a href="./groupbuy.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🛒 <span>공동구매</span></a>
+    <a href="./parcel.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📦 <span>택배</span></a>
+    <a href="./parking.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🅿️ <span>주차 위치</span></a>
+    <a href="./stash.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📦 <span>물건 둔 곳</span></a>
+    <a href="./trash.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🗑️ <span>분리수거</span></a>
+    <a href="./supplies.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🔧 <span>교체 주기</span></a>
+    <a href="./warranty.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📦 <span>보증서</span></a>
+    <a href="./renew.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📅 <span>만료·갱신</span></a>
+    <a href="./car.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🚗 <span>차계부</span></a>
+    <a href="./leave.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🏖️ <span>연차</span></a>
+    <a href="./habits.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">💧 <span>습관 체크</span></a>
+    <a href="./workout.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🏃 <span>운동</span></a>
+    <a href="./timer.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">⏱️ <span>타이머</span></a>
+    <a href="./food.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🍽️ <span>칼로리</span></a>
+    <a href="./sleep.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">😴 <span>수면 기록</span></a>
+    <a href="./health.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🩹 <span>아플 때</span></a>
+    <a href="./medical.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🏥 <span>문 연 병원·약국</span></a>
+    <a href="./" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📒 <span>가계부</span></a>
+    <a href="./tax.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🧾 <span>연말정산</span></a>
+    <a href="./report.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📊 <span>소비 리포트</span></a>
+    <a href="./insight.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🔮 <span>소비 인사이트</span></a>
+    <a href="./ceremony.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">💐 <span>경조사 장부</span></a>
+    <a href="./subs.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🧾 <span>구독</span></a>
+    <a href="./bills.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🏢 <span>관리비</span></a>
+    <a href="./wish.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🎁 <span>위시리스트</span></a>
+    <a href="./stocks.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📈 <span>주식 현황</span></a>
+    <a href="./assets.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">💎 <span>내 자산</span></a>
+    <a href="./lotto.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🍀 <span>로또 번호</span></a>
+    <a href="./pension.html" class="nav-item active flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold">🎫 <span>연금복권</span></a>
+    <a href="./subway.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🚇 <span>지하철</span></a>
+    <a href="./lunch.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🍱 <span>점심 룰렛</span></a>
+    <a href="./recipes.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🍳 <span>레시피</span></a>
+    <a href="./meal.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🍽️ <span>식단표</span></a>
+    <a href="./fridge.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🥛 <span>냉장고 유통기한</span></a>
+    <a href="./places.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🍜 <span>맛집·장소</span></a>
+    <a href="./games.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🎮 <span>게임 출시</span></a>
+    <a href="./mygames.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🕹️ <span>내 게임</span></a>
+    <a href="./jigsaw.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🧩 <span>직소 퍼즐</span></a>
+    <a href="./brain.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🧠 <span>두뇌 게임</span></a>
+    <a href="./tomica.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🚗 <span>토미카</span></a>
+    <a href="./media.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🍿 <span>콘텐츠 기록</span></a>
+    <a href="./tickets.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🎫 <span>공연·전시·팝업</span></a>
+    <a href="./anime.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📺 <span>애니 방영표</span></a>
+    <a href="./dday.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🎄 <span>D-Day</span></a>
+    <a href="./kid.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">👶 <span>성장 기록</span></a>
+    <a href="./fever.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🌡️ <span>체온 기록</span></a>
+    <a href="./sticker.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">⭐ <span>칭찬 스티커</span></a>
+    <a href="./kidsay.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🗣️ <span>아이 어록</span></a>
+    <a href="./kidbooks.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📚 <span>아이 책</span></a>
+    <a href="./firsts.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🌟 <span>아이 처음</span></a>
+    <a href="./voice.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🎙️ <span>목소리 타임캡슐</span></a>
+    <a href="./growth.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📸 <span>성장 사진</span></a>
+    <a href="./santa.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🎅 <span>산타 리스트</span></a>
+    <a href="./allowance.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🐷 <span>용돈 저금통</span></a>
+    <a href="./daycare.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🎒 <span>어린이집</span></a>
+    <a href="./sizes.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📏 <span>아이 사이즈</span></a>
+    <a href="./english.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🗣️ <span>여행 외국어</span></a>
+    <a href="./trip.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🧳 <span>여행·숙소</span></a>
+    <a href="./sky.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🌌 <span>오늘 밤 하늘</span></a>
+    <a href="./visited.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🗺️ <span>가 본 곳</span></a>
+    <a href="./dict.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📖 <span>사전</span></a>
+    <a href="./til.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🧑‍💻 <span>오늘 배운 것</span></a>
+    <a href="./fx.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">💱 <span>환율 계산기</span></a>
+    <div class="mt-auto pt-3 border-t border-slate-100"><button type="button" onclick="toggleDark()" id="darkBtn" class="w-full text-left px-3 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100">🌙 다크 모드</button></div>
+  </nav>
+  <style>
+    .dg { width: 1.9rem; height: 1.9rem; border-radius: 9999px; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; color: #fff; font-size: .95rem; flex-shrink: 0; }
+    .dg.sm { width: 1.45rem; height: 1.45rem; font-size: .75rem; }
+    .dg.miss { opacity: .28; }
+    .jo { display: inline-flex; align-items: center; justify-content: center; height: 1.9rem; padding: 0 .55rem; border-radius: .6rem; font-weight: 800; font-size: .85rem; background: #0f172a; color: #fff; flex-shrink: 0; }
+    .jo.sm { height: 1.45rem; font-size: .7rem; padding: 0 .4rem; }
+    .dark .jo { background: #e2e8f0; color: #0f172a; }
+    .pop { animation: pop .35s ease both; }
+    @keyframes pop { from { transform: scale(.3); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) { .pop { animation: none; } }
+    .skel { border-radius: .75rem; background: rgba(148,163,184,.18); }
+  </style>
+  <div class="w-full max-w-5xl mx-auto space-y-3 md:space-y-4">
+    <header class="card p-4">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <button type="button" onclick="openSideNav()" aria-label="메뉴 열기" class="w-9 h-9 flex items-center justify-center rounded-xl bg-white/70 border border-slate-200 text-slate-700 font-bold shrink-0">☰</button>
+          <div class="min-w-0"><h1 class="text-base sm:text-lg md:text-xl font-extrabold text-slate-900 tracking-tight truncate"><a href="./today.html" title="☀️ 오늘 화면으로" class="hover:opacity-80">🎫 연금복권720+</a></h1><p class="text-[11px] font-bold text-slate-500">매주 목요일 저녁 7시 5분쯤 추첨</p></div>
+        </div>
+        <span id="nextDraw" class="text-[11px] font-bold text-slate-500 text-right shrink-0"></span>
+      </div>
+      <div id="latest" class="mt-3"><div class="skel" style="height:110px"></div></div>
+      <a href="https://www.dhlottery.co.kr/pt720/intro" target="_blank" rel="noopener" class="mt-3 flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-white font-bold" style="background:#0f9d58">
+        <span class="text-sm">🛒 동행복권에서 사러 가기</span><span class="text-[10px] font-bold opacity-90">인터넷 판매 목 17:00까지 ↗</span>
+      </a>
+    </header>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 md:gap-4 items-start">
+      <div class="space-y-3 md:space-y-4">
+        <section class="card p-4">
+          <h2 class="text-sm md:text-base font-extrabold text-slate-900 mb-2">🎲 번호 뽑기</h2>
+          <div class="flex flex-wrap gap-1.5 mb-2" id="modes"></div>
+          <p id="modeDesc" class="text-[11px] text-slate-500 mb-3 min-h-[2rem]"></p>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="drawPick(false)" class="py-2.5 bg-indigo-600 text-white font-bold rounded-xl">1장 뽑기</button>
+            <button type="button" onclick="drawPick(true)" class="py-2.5 bg-white border border-slate-200 text-slate-700 font-bold rounded-xl">세트 (1~5조)</button>
+          </div>
+          <div id="picks" class="mt-3 space-y-2"></div>
+          <details class="mt-3">
+            <summary class="cursor-pointer text-xs font-extrabold text-indigo-600">✍️ 산 번호 직접 넣기</summary>
+            <div class="flex gap-2 mt-2">
+              <select id="inJo" aria-label="조" class="border border-slate-200 rounded-lg px-2 py-1.5 bg-white text-sm font-bold"><option value="1">1조</option><option value="2">2조</option><option value="3">3조</option><option value="4">4조</option><option value="5">5조</option><option value="0">세트(1~5조)</option></select>
+              <input id="inNum" inputmode="numeric" maxlength="6" placeholder="6자리 번호" class="num flex-1 min-w-0 border border-slate-200 rounded-lg px-2.5 py-1.5 bg-white text-base font-extrabold tracking-widest">
+            </div>
+            <div class="flex gap-2 mt-2 items-center"><span class="text-xs font-bold text-slate-500">회차</span><select id="inRound" aria-label="회차" class="flex-1 min-w-0 border border-slate-200 rounded-lg px-2 py-1.5 bg-white text-sm font-bold"></select><button type="button" onclick="addManual()" class="px-4 py-1.5 bg-indigo-600 text-white text-sm font-extrabold rounded-lg">저장</button></div>
+            <p id="inMsg" class="text-[11px] font-bold text-rose-500 mt-1 min-h-[1rem]"></p>
+          </details>
+        </section>
+        <section class="card p-4">
+          <div class="flex justify-between items-center mb-2"><h2 class="text-sm md:text-base font-extrabold text-slate-900">⭐ 내 번호</h2><span id="mineCount" class="text-xs font-bold text-slate-500"></span></div>
+          <div id="mine"></div>
+        </section>
+        <section class="card p-4">
+          <div class="flex justify-between items-center mb-2"><h2 class="text-sm md:text-base font-extrabold text-slate-900">🧾 내 번호 성적표</h2><span class="text-[10px] font-bold text-slate-500">재미로만 🎈</span></div>
+          <div id="myStats"></div>
+        </section>
+      </div>
+
+      <div class="space-y-3 md:space-y-4">
+        <section class="card p-4">
+          <div class="flex justify-between items-center gap-2 mb-3">
+            <h2 class="text-sm md:text-base font-extrabold text-slate-900">📊 1등 번호 통계</h2>
+            <div class="flex bg-slate-100 rounded-xl p-0.5 text-xs font-bold" id="winSeg"></div>
+          </div>
+          <p class="text-xs font-bold text-slate-500 mb-1.5">🏷️ 1등 조</p>
+          <div id="joStat" class="space-y-1"></div>
+          <p class="text-xs font-bold text-slate-500 mt-4 mb-1.5">🔢 자리별로 나온 숫자 <span class="text-[10px] text-slate-500">진할수록 자주</span></p>
+          <div id="heat" class="overflow-x-auto"></div>
+          <div id="facts" class="grid grid-cols-3 gap-2 mt-3"></div>
+        </section>
+        <section class="card p-4">
+          <h2 class="text-sm md:text-base font-extrabold text-slate-900 mb-2">💰 당첨 구조</h2>
+          <div id="table"></div>
+          <p class="text-[10px] text-slate-500 mt-2 leading-relaxed">끝자리부터 연속으로 맞아야 해요 (예: 1등이 123456이면 3등은 <b>?23456</b>). 보너스는 조 상관없이 보너스 번호 6자리가 같을 때. 한 장에 여러 등수가 걸리면 여기선 제일 큰 것 하나만 셌어요. 금액은 세전 · 연금식은 22% (5만원 이하 비과세).</p>
+        </section>
+      </div>
+    </div>
+
+    <p class="text-[11px] text-slate-500 text-center px-3 leading-relaxed">🎈 재미로만 보세요. 매 회 완전히 무작위라 어떤 번호든 1등 확률은 똑같이 <b>500만분의 1</b>이에요.<br>통계는 지난 결과일 뿐 다음 번호를 알려주지 않아요.</p>
+  </div>
+  <script>
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const isDark = () => document.documentElement.classList.contains('dark');
+    const load = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } };
+    const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
+    const pad = n => String(n).padStart(2, '0');
+    const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    const D = s => { const [y, m, d] = String(s).slice(0, 10).split('-').map(Number); return new Date(y, m - 1, d); };
+    const W = '일월화수목금토', md = s => { const d = D(s); return `${String(d.getFullYear()).slice(2)}.${d.getMonth() + 1}.${d.getDate()}(${W[d.getDay()]})`; };
+    const dday = s => Math.round((D(s) - new Date(new Date().toDateString())) / 864e5);
+    const won = n => Math.round(n || 0).toLocaleString('ko-KR') + '원';
+    const num = v => Number(String(v || '').replace(/[^\d.]/g, '')) || 0;
+    const today = () => ymd(new Date());
+    function sure(el, label, fn) { if (el.dataset.sure !== '1') { const o = el.textContent; el.dataset.sure = '1'; el.textContent = label || '삭제?'; el.classList.add('text-rose-500'); setTimeout(() => { if (el.isConnected) { el.dataset.sure = ''; el.textContent = o; el.classList.remove('text-rose-500'); } }, 2500); return; } fn(); }
+    function shrink(file, max = 1200) { return new Promise(res => { const img = new Image(); img.onload = () => { const s = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = img.width * s; c.height = img.height * s; c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(img.src); res(c.toDataURL('image/jpeg', 0.72)); }; img.src = URL.createObjectURL(file); }); }
+    const chip = (on, label, fn) => `<span role="button" tabindex="0" onclick="${fn}" class="cursor-pointer px-2.5 py-1 rounded-full text-xs font-bold ${on ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600'}">${label}</span>`;
+    const kids = () => (load('argon_kid_v1', {}).kids || []);
+    const inp = 'border border-slate-200 rounded-lg px-2.5 py-1.5 bg-white text-sm';
+    const KEY = 'argon_pension_v1', PC = ['#dc2626', '#ea580c', '#b45309', '#15803d', '#2563eb', '#7c3aed'];
+    const PRIZE = { 1: 7e6 * 240, 2: 1e6 * 120, 8: 1e6 * 120, 3: 1e6, 4: 1e5, 5: 5e4, 6: 5000, 7: 1000 };
+    const RN = { 0: '낙첨', 1: '🥇 1등', 2: '🥈 2등', 8: '🎁 보너스', 3: '🥉 3등', 4: '4등', 5: '5등', 6: '6등', 7: '7등' };
+    const TABLE = [[1, '조 + 6자리', '월 700만원 × 20년', '1/500만'], [2, '6자리 (조만 다름)', '월 100만원 × 10년', '1/125만'], [3, '끝 5자리', '100만원', '1/11만'], [4, '끝 4자리', '10만원', '1/1.1만'], [5, '끝 3자리', '5만원', '1/1,111'], [6, '끝 2자리', '5천원', '1/111'], [7, '끝 1자리', '1천원', '1/11'], [8, '보너스 6자리', '월 100만원 × 10년', '1/100만']];
+    const MODES = {
+      random: ['🎲 완전 랜덤', '조 1~5, 숫자 0~9를 아무 조건 없이. 사실 다른 방식과 확률은 똑같아요.'],
+      hot: ['🔥 자주 나온 숫자', '고른 기간 1등 번호에서 자리마다 자주 나온 숫자가 더 잘 뽑혀요.'],
+      cold: ['🧊 안 나온 숫자', '자리마다 덜 나온 숫자가 더 잘 뽑혀요. ("이제 나올 때 됐다" 전략)']
+    };
+    let draws = [], viewNo = null, picks = [], mode = load('pension_mode', 'random'), win = load('pension_win', 50), mine = load(KEY, []), open = new Set();
+    if (!MODES[mode]) mode = 'random';
+    const latest = () => draws[draws.length - 1];
+    const drawOf = no => draws.find(d => d[0] === no);
+    const dg = (c, i, x = '', delay) => `<span class="dg ${x}" style="background:${PC[i]}${delay != null ? `;animation-delay:${delay}ms` : ''}">${c}</span>`;
+    const jo = (g, x = '') => `<span class="jo ${x}">${g ? g + '조' : '각조'}</span>`;
+    const digits = (n, x = '', anim) => [...n].map((c, i) => dg(c, i, x, anim ? i * 70 : null)).join('');
+    const tail = (a, b) => { let k = 0; while (k < 6 && a[5 - k] === b[5 - k]) k++; return k; };
+    function rankOf(t, d) {
+      const k = tail(t.n, d[3]), main = k === 6 ? (t.g === d[2] ? 1 : 2) : k ? 8 - k : 0;
+      const bonus = t.n === d[4] ? 8 : 0;
+      return (PRIZE[bonus] || 0) > (PRIZE[main] || 0) ? bonus : main;
+    }
+    const prizeTxt = n => n >= 1e8 ? `${(n / 1e8).toFixed(1).replace(/\.0$/, '')}억원` : n.toLocaleString() + '원';
+    const KST = () => { const n = new Date(); return new Date(n.getTime() + (n.getTimezoneOffset() + 540) * 6e4); };
+    // 다음 추첨: 목요일 19:05 (한국 시간)
+    function nextDraw() {
+      const k = KST(), t = new Date(k); t.setHours(19, 5, 0, 0); t.setDate(k.getDate() + ((4 - k.getDay() + 7) % 7));
+      if (t <= k) t.setDate(t.getDate() + 7);
+      return { t, k };
+    }
+    const roundOn = d => Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(2020, 4, 7)) / (7 * 864e5)) + 1;   // 1회 2020-05-07(목)
+    const nextRound = () => roundOn(nextDraw().t);
+
+    function renderLatest(anim = true) {
+      const box = document.getElementById('latest'), L = latest();
+      const { t, k } = nextDraw(), h = Math.floor((t - k) / 36e5), dd = Math.floor(h / 24);
+      document.getElementById('nextDraw').innerHTML = `다음 추첨 ${nextRound()}회<br>${dd ? `${dd}일 ${h % 24}시간` : `${h}시간 ${Math.floor((t - k) / 6e4) % 60}분`} 남음`;
+      if (!L) { box.innerHTML = draws.length === 0 && !box.dataset.err ? `<div class="skel" style="height:110px"></div>` : `<p class="text-xs text-slate-500">당첨번호를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.</p>`; return; }
+      const no = viewNo || L[0], d = drawOf(no), first = draws[0][0], isL = no === L[0];
+      const opts = draws.slice().reverse().map(x => `<option value="${x[0]}" ${x[0] === no ? 'selected' : ''}>${x[0]}회 (${x[1].replace(/-/g, '.')})</option>`).join('');
+      const my = mine.filter(m => m.target === no), best = my.length ? my.map(m => rankOf(m, d)).sort((a, b) => (PRIZE[b] || 0) - (PRIZE[a] || 0))[0] : null;
+      box.innerHTML = `<div class="flex items-center gap-1.5">
+          <button type="button" onclick="viewDraw(${no - 1})" ${no <= first ? 'disabled' : ''} aria-label="이전 회차" class="w-8 h-8 rounded-lg bg-slate-100 text-slate-600 font-bold disabled:opacity-30">‹</button>
+          <select id="drawSel" aria-label="회차 고르기" class="flex-1 min-w-0 border border-slate-200 rounded-lg px-2 py-1.5 bg-white font-bold text-slate-700">${opts}</select>
+          <button type="button" onclick="viewDraw(${no + 1})" ${isL ? 'disabled' : ''} aria-label="다음 회차" class="w-8 h-8 rounded-lg bg-slate-100 text-slate-600 font-bold disabled:opacity-30">›</button>
+        </div>
+        <div class="flex items-center justify-between mt-2"><p class="text-xs font-bold text-slate-500">${no}회 · ${d[1].replace(/-/g, '.')}</p>${isL ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-indigo-50 text-indigo-600">최신</span>' : `<button type="button" onclick="viewDraw(${L[0]})" class="text-[11px] font-bold text-indigo-600">최신 회차로 ↻</button>`}</div>
+        <div class="flex items-center gap-1.5 mt-2"><span class="text-[11px] font-extrabold text-amber-600 w-10 shrink-0">1등</span>${jo(d[2])}${digits(d[3], anim ? 'pop' : '', anim)}</div>
+        <div class="flex items-center gap-1.5 mt-1.5"><span class="text-[11px] font-extrabold text-slate-500 w-10 shrink-0">보너스</span>${jo(0)}${digits(d[4], 'sm')}</div>
+        ${my.length ? `<button type="button" onclick="openGroup(${no})" class="mt-2 text-[11px] font-bold px-2 py-1 rounded-full ${best ? 'bg-amber-100 text-amber-700' : 'bg-slate-100 text-slate-500'}">⭐ 내 번호 ${my.length}장 · ${best ? RN[best] : '모두 낙첨'} ›</button>` : ''}`;
+      document.getElementById('drawSel').onchange = e => viewDraw(+e.target.value);
+    }
+    function viewDraw(no) { const L = latest(); if (!L) return; no = Math.max(draws[0][0], Math.min(L[0], no)); viewNo = no === L[0] ? null : no; renderLatest(); }
+    function openGroup(no) { open.add(String(no)); renderMine(); const el = document.querySelector(`[data-group="${no}"]`); if (el) el.scrollIntoView({ block: 'center' }); }
+
+    // ---------- 통계 ----------
+    function stats() {
+      const list = win ? draws.slice(-win) : draws.slice();
+      const joC = [0, 0, 0, 0, 0, 0], pos = Array.from({ length: 6 }, () => Array(10).fill(0));
+      list.forEach(d => { joC[d[2]]++; [...d[3]].forEach((c, i) => pos[i][+c]++); });
+      return { list, joC, pos };
+    }
+    function renderStats() {
+      document.getElementById('winSeg').innerHTML = [[50, '50회'], [100, '100회'], [0, '전체']].map(([v, l]) => `<button type="button" onclick="setWin(${v})" aria-pressed="${v === win}" class="px-2.5 py-1.5 rounded-lg ${v === win ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'}">${l}</button>`).join('');
+      if (!draws.length) return;
+      const { list, joC, pos } = stats(), mx = Math.max(...joC);
+      document.getElementById('joStat').innerHTML = [1, 2, 3, 4, 5].map(g => `<div class="flex items-center gap-2 text-[11px]"><span class="w-8 font-bold text-slate-600 shrink-0">${g}조</span><div class="flex-1 h-3 bg-slate-100 rounded-full overflow-hidden"><div class="h-full rounded-full bg-indigo-400" style="width:${mx ? joC[g] / mx * 100 : 0}%"></div></div><span class="w-16 text-right num font-bold text-slate-700 shrink-0">${joC[g]}번 <span class="text-slate-500">${Math.round(joC[g] / list.length * 100)}%</span></span></div>`).join('');
+      const all = pos.flat(), hi = Math.max(...all), lo = Math.min(...all);
+      document.getElementById('heat').innerHTML = `<table class="w-full text-center text-[10px] num" style="border-collapse:separate;border-spacing:2px"><thead><tr><th class="text-slate-500 font-bold w-10"></th>${[...Array(10).keys()].map(c => `<th class="text-slate-500 font-extrabold">${c}</th>`).join('')}</tr></thead><tbody>${pos.map((r, i) => `<tr><td class="font-extrabold text-left whitespace-nowrap text-slate-600"><span class="inline-block w-2 h-2 rounded-full mr-0.5" style="background:${PC[i]}"></span>${i + 1}번째</td>${r.map(v => { const a = hi > lo ? (v - lo) / (hi - lo) : .5; return `<td class="rounded font-bold" style="background:rgba(99,102,241,${(.08 + a * .72).toFixed(2)});color:${a > .55 ? '#fff' : 'inherit'};padding:3px 0" title="${v}번">${v}</td>`; }).join('')}</tr>`).join('')}</tbody></table>`;
+      const hot = pos.map(r => r.indexOf(Math.max(...r))).join(''), cold = pos.map(r => r.indexOf(Math.min(...r))).join('');
+      const L = latest(), repeat = draws.slice(-win || undefined).filter((d, i, a) => i && d[2] === a[i - 1][2]).length;
+      const cell = (l, v, s) => `<div class="bg-slate-50 rounded-lg px-2 py-2 text-center"><p class="text-[10px] font-bold text-slate-500">${l}</p><p class="text-sm font-extrabold num text-slate-800 tracking-wider">${v}</p>${s ? `<p class="text-[9px] text-slate-500">${s}</p>` : ''}</div>`;
+      document.getElementById('facts').innerHTML = cell('자리별 최다', hot, '제일 많이 나온 숫자') + cell('자리별 최소', cold, '제일 덜 나온 숫자') + cell('같은 조 연속', `${repeat}번`, `${list.length}회 중`);
+    }
+    function setWin(v) { win = v; save('pension_win', v); renderStats(); }
+
+    // ---------- 뽑기 ----------
+    function weighted(i, kind) {
+      const { pos } = stats(), r = pos[i], w = r.map(v => kind === 'hot' ? v + 1 : Math.max(...r) - v + 1), s = w.reduce((a, b) => a + b, 0);
+      let x = Math.random() * s; for (let c = 0; c < 10; c++) { x -= w[c]; if (x < 0) return c; } return 9;
+    }
+    function gen() { const k = draws.length && mode !== 'random' ? mode : 'random'; return Array.from({ length: 6 }, (_, i) => k === 'random' ? Math.floor(Math.random() * 10) : weighted(i, k)).join(''); }
+    function drawPick(set) { picks = [{ g: set ? 0 : 1 + Math.floor(Math.random() * 5), n: gen(), saved: false }].concat(picks.filter(p => !p.saved)).slice(0, 5); renderPicks(true); }
+    function renderModes() {
+      document.getElementById('modes').innerHTML = Object.entries(MODES).map(([k, m]) => `<button type="button" onclick="setMode('${k}')" aria-pressed="${k === mode}" class="text-xs font-bold px-2.5 py-1.5 rounded-full border ${k === mode ? 'bg-indigo-600 border-indigo-600 text-white' : 'border-slate-200 bg-white text-slate-600'}">${m[0]}</button>`).join('');
+      document.getElementById('modeDesc').textContent = MODES[mode][1];
+    }
+    function setMode(k) { mode = k; save('pension_mode', k); renderModes(); }
+    function renderPicks(anim) {
+      const box = document.getElementById('picks');
+      if (!picks.length) { box.innerHTML = `<p class="text-xs text-slate-500 text-center py-2">방식을 고르고 뽑기를 눌러보세요 🍀</p>`; return; }
+      box.innerHTML = picks.map((p, i) => `<div class="bg-slate-50 border border-slate-100 rounded-xl p-2.5 flex items-center gap-1.5">
+          ${jo(p.g, 'sm')}<div class="flex gap-1 flex-1">${digits(p.n, 'sm' + (anim && !i ? ' pop' : ''), anim && !i)}</div>
+          ${p.g === 0 ? '<span class="text-[10px] font-bold text-slate-500 shrink-0">5장</span>' : ''}
+          <button type="button" onclick="savePick(${i})" aria-label="이 번호 저장" class="text-lg px-1 shrink-0 ${p.saved ? 'text-amber-400' : 'text-slate-300 hover:text-amber-400'}">${p.saved ? '★' : '☆'}</button>
+        </div>`).join('') + `<p class="text-[10px] text-slate-500 text-center">☆ 누르면 ${nextRound()}회 내 번호로 저장 · 세트는 1~5조 같은 번호 5장</p>`;
+    }
+    function store(g, n, target) {
+      const gs = g ? [g] : [1, 2, 3, 4, 5], base = Math.max(Date.now(), ...mine.map(m => m.id + 1));
+      gs.forEach((x, i) => mine.push({ id: base + i, g: x, n, target, set: !g || undefined }));
+      open.add(String(target)); save(KEY, mine); renderMine(); renderLatest(false);
+    }
+    function savePick(i) { const p = picks[i]; if (!p || p.saved) return; store(p.g, p.n, nextRound()); p.saved = true; renderPicks(false); }
+    function addManual() {
+      const n = document.getElementById('inNum').value.replace(/\D/g, ''), g = +document.getElementById('inJo').value, t = +document.getElementById('inRound').value, msg = document.getElementById('inMsg');
+      if (n.length !== 6) { msg.textContent = '번호 6자리를 넣어 주세요'; return; }
+      msg.textContent = ''; document.getElementById('inNum').value = ''; store(g, n, t);
+    }
+    function fillRounds() {
+      const nx = nextRound(), sel = document.getElementById('inRound'), cur = sel.value;
+      sel.innerHTML = Array.from({ length: 8 }, (_, i) => nx - i).filter(r => r > 0).map(r => `<option value="${r}">${r}회${r === nx ? ' (이번 주)' : drawOf(r) ? ` (${drawOf(r)[1].slice(5).replace('-', '.')})` : ''}</option>`).join('');
+      if (cur) sel.value = cur;
+    }
+
+    // ---------- 내 번호 ----------
+    function delMine(id) { mine = mine.filter(m => m.id !== id); save(KEY, mine); renderMine(); renderLatest(false); }
+    function toggleGroup(t) { if (open.has(t)) open.delete(t); else open.add(t); renderMine(); }
+    function renderMine() {
+      renderMyStats();
+      const box = document.getElementById('mine');
+      document.getElementById('mineCount').textContent = mine.length ? `${mine.length}장` : '';
+      if (!mine.length) { box.innerHTML = `<p class="text-xs text-slate-500">뽑은 번호에서 ☆를 누르거나, 산 번호를 직접 넣으면 여기 저장돼요. 추첨이 끝나면 자동으로 맞춰봐요.</p>`; return; }
+      const groups = {}; mine.forEach(m => (groups[m.target] = groups[m.target] || []).push(m));
+      box.innerHTML = `<div class="divide-y divide-slate-100">` + Object.keys(groups).sort((a, b) => b - a).map(t => {
+        const d = drawOf(+t), list = groups[t].slice().sort((a, b) => a.n.localeCompare(b.n) || a.g - b.g), op = open.has(t);
+        const ranks = d ? list.map(m => rankOf(m, d)) : [], won = ranks.reduce((s, r) => s + (PRIZE[r] || 0), 0), best = ranks.slice().sort((a, b) => (PRIZE[b] || 0) - (PRIZE[a] || 0))[0];
+        const sub = d ? `${list.length}장 · ${best ? `${RN[best]}${won ? ` · ${prizeTxt(won)}` : ''}` : '모두 낙첨'}` : `${list.length}장 · 추첨 전`;
+        return `<div data-group="${t}">
+          <button type="button" onclick="toggleGroup('${t}')" aria-expanded="${op}" class="w-full flex items-center justify-between gap-2 py-2.5 text-left">
+            <span class="min-w-0"><span class="block text-xs font-extrabold ${d ? 'text-slate-700' : 'text-indigo-600'}">${t}회${d ? ' 결과' : ''} <span class="text-slate-500">${op ? '▴' : '▾'}</span></span><span class="block text-[10px] font-bold ${best ? 'text-amber-600' : 'text-slate-500'}">${sub}</span></span>
+            ${d ? `<span class="flex gap-0.5 items-center shrink-0">${jo(d[2], 'sm')}${digits(d[3], 'sm')}</span>` : `<span class="text-[11px] font-bold text-slate-500 shrink-0">목요일 19:05 추첨</span>`}
+          </button>
+          ${op ? `<div class="pb-2">${list.map((m, i) => { const r = d ? ranks[i] : null, k = d ? tail(m.n, d[3]) : 6; return `<div class="flex items-center gap-1 py-1.5 border-t border-slate-100">
+              ${jo(m.g, 'sm')}<span class="flex gap-0.5 flex-1">${[...m.n].map((c, j) => dg(c, j, 'sm' + (d && j < 6 - k && m.n !== d[4] ? ' miss' : ''))).join('')}</span>
+              ${r != null ? `<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-md shrink-0 ${r ? 'bg-amber-100 text-amber-700' : 'bg-slate-100 text-slate-500'}">${RN[r]}</span>` : ''}
+              <button type="button" onclick="delMine(${m.id})" aria-label="삭제" class="text-slate-300 hover:text-rose-500 font-bold px-1 shrink-0">✕</button></div>`; }).join('')}</div>` : ''}
+        </div>`;
+      }).join('') + `</div>`;
+    }
+    function renderMyStats() {
+      const box = document.getElementById('myStats');
+      if (!mine.length) { box.innerHTML = `<p class="text-xs text-slate-500">⭐ 내 번호를 저장하면 성적표가 생겨요.</p>`; return; }
+      const res = mine.map(m => ({ m, d: drawOf(m.target) })).filter(x => x.d).map(x => ({ ...x, r: rankOf(x.m, x.d), k: tail(x.m.n, x.d[3]) }));
+      const prize = res.reduce((s, x) => s + (PRIZE[x.r] || 0), 0), spent = res.length * 1000;
+      const cnt = {}; res.forEach(x => { if (x.r) cnt[x.r] = (cnt[x.r] || 0) + 1; });
+      const kc = Array(7).fill(0); res.forEach(x => kc[x.k]++);
+      const avg = res.length ? res.reduce((s, x) => s + x.k, 0) / res.length : 0, luck = res.length ? Math.round(avg / (1 / 9) * 100) : null;   // 끝에서 연속 일치 평균 ≈ 0.111
+      const best = res.slice().sort((a, b) => b.k - a.k || b.d[0] - a.d[0])[0];
+      const cell = (l, v, s, c) => `<div class="bg-slate-50 rounded-lg px-2 py-2 text-center"><p class="text-[10px] font-bold text-slate-500">${l}</p><p class="text-sm font-extrabold num ${c || 'text-slate-800'}">${v}</p>${s ? `<p class="text-[9px] text-slate-500 num">${s}</p>` : ''}</div>`;
+      box.innerHTML = `<div class="grid grid-cols-3 gap-2">
+          ${cell('산 장수', `${mine.length}장`, `${(mine.length * 1000).toLocaleString()}원`)}
+          ${cell('당첨금', prizeTxt(prize), res.length ? `추첨 끝난 ${res.length}장` : '아직 추첨 전', prize ? 'text-emerald-600' : '')}
+          ${cell('수익률', spent ? `${Math.round(prize / spent * 100)}%` : '-', spent ? `${(prize - spent).toLocaleString()}원` : '', spent && prize >= spent ? 'text-emerald-600' : 'text-rose-600')}
+        </div>
+        ${res.length ? `<div class="mt-3"><div class="flex justify-between items-end mb-1"><p class="text-xs font-extrabold text-slate-700">🎯 끝자리부터 맞힌 개수</p><p class="text-[10px] font-bold text-slate-500">당첨 ${Object.keys(cnt).length ? Object.entries(cnt).sort((a, b) => (PRIZE[b[0]] || 0) - (PRIZE[a[0]] || 0)).map(([r, c]) => `${RN[r].replace(/^\S+ /, '')} ${c}`).join(' · ') : '아직 없음'}</p></div>
+          <div class="space-y-1">${[0, 1, 2, 3, 4, 5, 6].map(k => { const n = kc[k], pc = n / res.length * 100, exp = (k === 6 ? 1e-6 : 0.9 * Math.pow(0.1, k)) * 100; return k >= 3 && !n ? '' : `<div class="flex items-center gap-2 text-[11px]"><span class="w-8 font-bold text-slate-500 shrink-0">${k}자리</span><div class="flex-1 h-3 bg-slate-100 rounded-full overflow-hidden relative"><div class="h-full rounded-full ${k ? 'bg-amber-400' : 'bg-indigo-400'}" style="width:${Math.max(pc, n ? 2 : 0).toFixed(1)}%"></div><span class="absolute top-0 bottom-0 w-0.5 bg-slate-500/60" style="left:${Math.min(exp, 100).toFixed(1)}%"></span></div><span class="w-14 text-right num font-bold text-slate-700 shrink-0">${n}장 <span class="text-slate-500">${Math.round(pc)}%</span></span></div>`; }).join('')}</div>
+          <p class="text-[9px] text-slate-500 mt-1">세로선 = 아무 번호나 샀을 때 평균 비율 (0자리 90% · 1자리 9%…)</p></div>
+        <div class="mt-3 flex items-center gap-3 bg-indigo-50 rounded-xl px-3 py-2.5"><div class="text-center shrink-0"><p class="text-[10px] font-bold text-indigo-500">운 지수</p><p class="text-2xl font-extrabold num text-indigo-700">${luck}</p></div><p class="text-[11px] text-indigo-700/80 min-w-0">100이 평균. 끝자리부터 맞힌 개수가 평균보다 많을수록 높아요. ${luck >= 130 ? '🍀 운 좋은 편!' : luck >= 80 ? '😐 딱 평균' : '🥲 운이 숨었어요'}</p></div>
+        ${best && best.k ? `<div class="mt-3"><p class="text-xs font-extrabold text-slate-700 mb-1">😭 제일 아까웠던 장 <span class="text-[10px] font-bold text-slate-500">${best.d[0]}회 · 끝 ${best.k}자리 맞음</span></p><div class="flex gap-1 items-center">${jo(best.m.g, 'sm')}${[...best.m.n].map((c, j) => dg(c, j, 'sm' + (j < 6 - best.k ? ' miss' : ''))).join('')}<span class="text-[10px] text-slate-500 ml-1">1등 ${best.d[2]}조 ${best.d[3]}</span></div></div>` : ''}` : `<p class="text-xs text-slate-500 mt-3">추첨이 끝나면 맞힌 자리랑 운 지수가 나와요.</p>`}
+        <p class="text-[9px] text-slate-500 mt-2">⭐로 저장한 번호 기준 · 당첨금 세전 · 연금식(1·2등·보너스)은 받을 총액으로 계산</p>`;
+    }
+    function renderTable() {
+      document.getElementById('table').innerHTML = `<div class="divide-y divide-slate-100">${TABLE.map(([r, c, p, o]) => `<div class="grid grid-cols-[4.5rem_1fr_auto] gap-2 py-1.5 items-center text-xs"><span class="font-extrabold text-slate-800">${RN[r]}</span><span class="text-slate-500 min-w-0">${c}</span><span class="text-right"><b class="block num ${r === 1 ? 'text-amber-600' : 'text-slate-900'}">${p}</b><span class="block text-[10px] text-slate-500 num">${o}</span></span></div>`).join('')}</div>`;
+    }
+    function openSideNav() { document.getElementById('sideNav').classList.add('open'); document.getElementById('sideNavBackdrop').classList.add('open'); }
+    function closeSideNav() { document.getElementById('sideNav').classList.remove('open'); document.getElementById('sideNavBackdrop').classList.remove('open'); }
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSideNav(); });
+    function toggleDark() {
+      const on = !isDark(); document.documentElement.classList.toggle('dark', on);
+      try { localStorage.setItem('argon_dark_mode', String(on)); } catch (e) {}
+      document.getElementById('darkBtn').textContent = on ? '☀️ 라이트 모드' : '🌙 다크 모드';
+    }
+    document.getElementById('darkBtn').textContent = isDark() ? '☀️ 라이트 모드' : '🌙 다크 모드';
+    function renderAll() { renderLatest(); renderStats(); renderModes(); renderPicks(); renderMine(); renderTable(); fillRounds(); }
+    window.addEventListener('storage', e => { if (e.key === KEY) { mine = load(KEY, []); renderMine(); renderLatest(false); } });
+    renderAll();
+    setInterval(() => renderLatest(false), 60000);
+    (async () => {
+      try { const r = await fetch('./api/lotto?svc=720'); if (!r.ok) throw 0; draws = (await r.json()).draws || []; try { localStorage.setItem('pension_cache_v1', JSON.stringify(draws)); } catch (e) {} }
+      catch (e) { draws = load('pension_cache_v1', []); if (!draws.length) document.getElementById('latest').dataset.err = '1'; }
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
