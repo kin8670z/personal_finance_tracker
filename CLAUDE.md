@@ -12,6 +12,7 @@
 
 ## 공통 구조
 - 사이드 메뉴 맨 위 ⭐ 자주 쓰는 것 = 📌 고정(`argon_nav_v1.pins`, 동기화) + 방문 점수(`nav_count_v1`, 기기별·하루 3%씩 줄어듦) 합쳐 6개. 👁 숨긴 메뉴(`argon_nav_v1.hidden`)는 맨 아래 🙈 그룹.
+- 🎟️ 복권 = `lotto.html`(로또) + `pension.html`(연금복권) 두 파일을 위쪽 탭으로 오감. 메뉴엔 lotto.html 하나만 (pwa.js `NAV_ALIAS`로 방문 점수도 합침).
 - 사이드 메뉴 그룹: `pwa.js`의 `NAV_GROUPS` (새 페이지는 여기에 넣지 않으면 "✨ 더보기"로 감). 메뉴 검색용 관련 단어는 `NAV_KW`에 같이 넣기.
 - Tailwind `dark:` 클래스를 쓰는 화면(index·weather)은 CDN 뒤에 `tailwind.config = { darkMode: 'class' }` — 안 하면 폰 설정 따라감.
 - 전체 점검: `/tmp/audit.py` 방식(로컬 Tailwind 빌드 + Playwright로 모든 화면 390px·다크 모드에서 JS 오류·가로 넘침·글자 대비 2.6 미만 찾기) — 큰 작업 뒤에 한 번씩.
