@@ -125,6 +125,7 @@
     <a href="./stocks.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📈 <span>주식 현황</span></a>
     <a href="./assets.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">💎 <span>내 자산</span></a>
     <a href="./lotto.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🍀 <span>로또 번호</span></a>
+    <a href="./pension.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🎫 <span>연금복권</span></a>
     <a href="./subway.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🚇 <span>지하철</span></a>
     <a href="./lunch.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🍱 <span>점심 룰렛</span></a>
     <a href="./recipes.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🍳 <span>레시피</span></a>
@@ -243,6 +244,7 @@
     <section id="mkev" class="hidden card p-4"></section>
     <section id="market" class="card p-4"><div class="skel" style="height:70px"></div></section>
     <section id="lotto" class="hidden card p-4"></section>
+    <section id="pension" class="hidden card p-4"></section>
 
     <details class="card p-4">
       <summary class="cursor-pointer text-xs font-extrabold text-slate-500">⚙️ 이 화면 설정 (아침 알림 · 시작 화면)</summary>
@@ -1084,6 +1086,29 @@
     }
 
 
+    // ---------- 연금복권 ----------
+    // 연금복권: 추첨일(목요일)이고 그 회차 번호를 산 기록이 있을 때만
+    async function loadPension() {
+      const box = document.getElementById('pension'), now = new Date();
+      if (now.getDay() !== 4) { box.classList.add('hidden'); return; }
+      const round = Math.floor((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(2020, 4, 7)) / (7 * 864e5)) + 1;   // 1회 2020-05-07(목)
+      const tickets = load('argon_pension_v1', []).filter(m => m.target === round);
+      if (!tickets.length) { box.classList.add('hidden'); return; }
+      box.classList.remove('hidden');
+      const PC = ['#dc2626', '#ea580c', '#b45309', '#15803d', '#2563eb', '#7c3aed'];
+      const tl = (a, b) => { let k = 0; while (k < 6 && a[5 - k] === b[5 - k]) k++; return k; };
+      const RK = ['', '🥇 1등!', '🥈 2등!', '🥉 3등', '4등', '5등', '6등', '7등'];
+      const row = (m, d) => { const k = d ? tl(m.n, d[3]) : 6, r = !d ? '' : m.n === d[4] && k < 6 ? '🎁 보너스!' : k === 6 ? RK[m.g === d[2] ? 1 : 2] : k ? RK[8 - k] : '';
+        return `<div class="flex items-center gap-1 mt-1.5"><span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-slate-800 text-white">${m.g}조</span>${[...m.n].map((c, j) => `<span class="w-5 h-5 rounded-full inline-flex items-center justify-center text-[10px] font-extrabold text-white ${d && j < 6 - k && m.n !== d[4] ? 'opacity-30' : ''}" style="background:${PC[j]}">${c}</span>`).join('')}${r ? `<span class="text-[11px] font-extrabold ml-1 text-rose-600">${r}</span>` : d ? '<span class="text-[11px] font-bold ml-1 text-slate-400">낙첨</span>' : ''}</div>`; };
+      const list = tickets.slice().sort((a, b) => a.n.localeCompare(b.n) || a.g - b.g).slice(0, 10), more = tickets.length > 10 ? `<p class="text-[10px] text-slate-400 mt-1">외 ${tickets.length - 10}장</p>` : '';
+      box.innerHTML = head(`🎫 연금복권 ${round}회 · 오늘 추첨`, './pension.html', '자세히') + `<p class="text-xs font-bold text-slate-600">내 번호 ${tickets.length}장 · 추첨 저녁 7:05</p>` + list.map(m => row(m)).join('') + more;
+      try {
+        const r = await fetch('./api/lotto?svc=720'); if (!r.ok) throw 0;
+        const d = ((await r.json()).draws || []).find(x => x[0] === round);
+        if (d) box.innerHTML = head(`🎫 연금복권 ${round}회 결과`, './pension.html', '자세히') + `<p class="text-xs font-bold text-slate-600">1등 <b>${d[2]}조 ${d[3]}</b> · 보너스 각조 ${d[4]}</p>` + list.map(m => row(m, d)).join('') + more;
+      } catch (e) {}
+    }
+
     // ---------- 첫 화면 설정 ----------
     const startOn = () => localStorage.getItem('argon_start_today') !== '0';
     function renderStart() { const b = document.getElementById('startBtn'), on = startOn(); b.setAttribute('aria-checked', String(on)); b.style.background = on ? '#4f46e5' : '#cbd5e1'; b.firstElementChild.style.left = on ? '1.5rem' : '.25rem'; }
@@ -1152,7 +1177,7 @@
     async function refreshAll() {
       if (busy) return; busy = true; document.getElementById('refreshBtn').style.opacity = '.5';
       renderHello(); renderDdays(); if (quoteIdx == null) renderQuote(); renderLunch(); renderGifts(); renderTrip(); renderParking(); renderGames(); renderFever(); renderSticker(); renderKidsay(); renderDaycare(); renderGoalsCard(); renderWishCard(); renderFridgeCard(); renderRenewCard(); renderParcelCard(); renderVoiceCard(); renderRecapCard(); renderBackupCard(); renderBillsCard(); renderSantaCard(); renderWorklogCard(); renderOtakuCard(); renderTicketCard(); renderLoanCard(); renderMealCard(); renderPhotodayCard(); renderAllowCard(); renderSkyCard(); renderRoutineCard(); renderWorkoutCard(); renderMkEvents(); renderSubs(); renderSupplies(); renderWarranty(); renderLeave(); renderTrash(); renderWeekly(); renderTimer(); renderHealth(); renderSleep(); renderMood(); renderCeremony(); renderGroupbuy(); renderFood(); renderHabits(); renderTodo(); if (!document.activeElement || document.activeElement.id !== 'diaryText') renderDiary(); renderPhrase(); renderMoney();
-      await Promise.all([loadWeather(), loadSubway(), loadMarket(), loadLotto()]);
+      await Promise.all([loadWeather(), loadSubway(), loadMarket(), loadLotto(), loadPension()]);
       busy = false; document.getElementById('refreshBtn').style.opacity = '';
     }
     setInterval(tick, 1000);
