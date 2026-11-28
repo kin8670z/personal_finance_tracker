@@ -31,7 +31,9 @@ async function official(no) {
   return { prize: div.every(x => x[0] != null) ? { d: div, s: d.wholEpsdSumNtslAmt ?? d.rlvtEpsdSumNtslAmt ?? null, c: null } : null, row: [no, `${ymd.slice(0, 4)}-${ymd.slice(4, 6)}-${ymd.slice(6, 8)}`, ...nums, d.bnsWnNo, d.rnk1WnAmt ?? null, d.rnk1WnNope ?? null], meta: { prize1: d.rnk1WnAmt ?? null, winners1: d.rnk1WnNope ?? null } };
 }
 
+const pension = require('../lib/pension.js');
 module.exports = async (req, res) => {
+  if (String(req.url).includes('svc=720')) return pension(req, res);   // 🎫 연금복권720+ (lib/pension.js)
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
   try {
     const { draws, meta, prizes } = await mirror();
