@@ -250,13 +250,24 @@
     }
     // 예정을 실제로 다녀오면 "냈어요"로
     function done(id) { const i = st.items.find(x => x.id === id); if (!i) return; i.dir = 'give'; if (i.date > ymd(new Date())) i.date = ymd(new Date()); persist(); render(); document.getElementById('fPerson').value = i.person; }
+    function editItem(id) {
+      const i = st.items.find(x => x.id === id); if (!i) return;
+      editSheet({ title: '경조사 고치기', fields: [
+        { k: 'dir', label: '구분', type: 'select', value: i.dir, options: [['give', '💸 냈어요'], ['get', '💰 받았어요'], ['plan', '📅 예정']] },
+        { k: 'kind', label: '종류', type: 'select', value: i.kind, options: KINDS.map(x => [x, x]) },
+        { k: 'person', label: '누구', value: i.person }, { k: 'rel', label: '관계', value: i.rel || '' },
+        { k: 'date', label: '날짜', type: 'date', value: i.date }, { k: 'amount', label: '금액(원)', type: 'number', value: i.amount || '' }, { k: 'gift', label: '선물·메모', value: i.gift || '' }],
+        onDelete: () => { st.items = st.items.filter(x => x.id !== id); persist(); render(); },
+        onSave: v => { if (!v.person) return '누구인지 넣어 주세요'; Object.assign(i, v, { amount: v.amount || 0, date: v.date || i.date }); persist(); render(); } });
+    }
     function row(i) {
       const plan = i.dir === 'plan';
       return `<div class="flex items-center gap-2 py-1.5 border-b border-slate-100"><span class="w-14 shrink-0 text-[11px] font-bold text-slate-500 num">${md(i.date)}</span>
         <span class="flex-1 min-w-0"><span class="block text-sm font-bold text-slate-800 truncate">${esc(i.person)} <span class="text-[11px] text-slate-400">${esc(i.rel || '')}</span></span><span class="block text-[10px] text-slate-500 truncate">${i.kind}${i.gift ? ` · ${esc(i.gift)}` : ''}</span></span>
         <span class="text-sm font-extrabold num shrink-0 ${plan ? 'text-slate-400' : i.dir === 'give' ? 'text-rose-500' : 'text-emerald-600'}">${plan ? '예정' : `${i.dir === 'give' ? '-' : '+'}${won(i.amount)}`}</span>
         ${plan ? `<span role="button" tabindex="0" onclick="done(${i.id})" class="cursor-pointer text-[10px] font-bold text-indigo-600 px-1">다녀옴</span>` : ''}
-        <span role="button" tabindex="0" onclick="sure(this, '삭제?', () => { st.items = st.items.filter(x => x.id !== ${i.id}); persist(); render(); })" class="cursor-pointer text-slate-300 text-xs px-1">✕</span></div>`;
+        <span role="button" tabindex="0" onclick="editItem(${i.id})" class="cursor-pointer text-[11px] font-bold text-indigo-500 px-1">수정</span>
+        <span role="button" tabindex="0" onclick="sure(this, '삭제?', () => { st.items = st.items.filter(x => x.id !== ${i.id}); persist(); render(); })" class="cursor-pointer text-slate-400 text-xs px-1">✕</span></div>`;
     }
     function render() {
       renderForm();

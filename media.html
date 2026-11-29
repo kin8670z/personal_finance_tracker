@@ -225,6 +225,16 @@
       st.items.push({ id: Date.now(), type, title, status, star: status === 'want' ? 0 : star, review: document.getElementById('fReview').value.trim(), date: document.getElementById('fDate').value || ymd(new Date()) });
       document.getElementById('fTitle').value = ''; document.getElementById('fReview').value = ''; persist(); render();
     }
+    function editItem(id) {
+      const i = st.items.find(x => x.id === id); if (!i) return;
+      const types = TYPES.some(t => t[0] === i.type) ? TYPES : [...TYPES, [i.type, i.type]];
+      editSheet({ title: '콘텐츠 기록 고치기', fields: [{ k: 'type', label: '종류', type: 'select', value: i.type, options: types }, { k: 'title', label: '제목', value: i.title },
+        { k: 'status', label: '상태', type: 'select', value: i.status, options: ['done', 'doing', 'want'].map(k => [k, stLabel(i.type, k)]) },
+        { k: 'star', label: '별점 (0~5)', type: 'select', value: String(i.star || 0), options: [0, 1, 2, 3, 4, 5].map(n => [String(n), n ? '★'.repeat(n) : '없음']) },
+        { k: 'review', label: '한 줄 평', type: 'textarea', rows: 2, value: i.review || '' }, { k: 'date', label: '날짜', type: 'date', value: i.date }],
+        onDelete: () => { st.items = st.items.filter(x => x.id !== id); persist(); render(); },
+        onSave: v => { if (!v.title) return '제목을 넣어 주세요'; Object.assign(i, v, { star: v.status === 'want' ? 0 : Number(v.star), date: v.date || i.date }); persist(); render(); } });
+    }
     function finish(id) { const i = st.items.find(x => x.id === id); if (!i) return; i.status = 'done'; i.date = ymd(new Date()); i.star = i.star || 4; persist(); render(); }
     function render() {
       renderForm();
@@ -235,7 +245,7 @@
       const xs = st.items.filter(i => (filt === 'all' || i.status === filt || i.type === filt) && (!q || (i.title + (i.review || '')).includes(q))).sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
       document.getElementById('list').innerHTML = xs.map(i => `<div class="flex items-start gap-2 py-2 border-b border-slate-100"><span class="text-xl">${tLabel(i.type).split(' ')[0]}</span>
         <span class="flex-1 min-w-0"><span class="block text-sm font-extrabold text-slate-900">${esc(i.title)} ${i.star ? `<span class="text-[11px]">${'⭐'.repeat(i.star)}</span>` : ''}</span>${i.review ? `<span class="block text-xs text-slate-600">“${esc(i.review)}”</span>` : ''}<span class="block text-[10px] text-slate-400">${md(i.date)} · ${stLabel(i.type, i.status)}</span></span>
-        ${i.status !== 'done' ? `<span role="button" tabindex="0" onclick="finish(${i.id})" class="cursor-pointer text-[10px] font-bold text-indigo-600 px-1">${stLabel(i.type, 'done')}</span>` : ''}<span role="button" tabindex="0" onclick="sure(this, '삭제?', () => { st.items = st.items.filter(x => x.id !== ${i.id}); persist(); render(); })" class="cursor-pointer text-slate-300 text-xs px-1">✕</span></div>`).join('') || '<p class="text-xs text-slate-400 py-1">아직 기록이 없어요.</p>';
+        ${i.status !== 'done' ? `<span role="button" tabindex="0" onclick="finish(${i.id})" class="cursor-pointer text-[10px] font-bold text-indigo-600 px-1">${stLabel(i.type, 'done')}</span>` : ''}<span role="button" tabindex="0" onclick="editItem(${i.id})" class="cursor-pointer text-indigo-500 text-[11px] font-bold px-1">수정</span><span role="button" tabindex="0" onclick="sure(this, '삭제?', () => { st.items = st.items.filter(x => x.id !== ${i.id}); persist(); render(); })" class="cursor-pointer text-slate-400 text-xs px-1">✕</span></div>`).join('') || '<p class="text-xs text-slate-400 py-1">아직 기록이 없어요.</p>';
     }
     document.getElementById('q').addEventListener('input', render);
     function openSideNav() { document.getElementById('sideNav').classList.add('open'); document.getElementById('sideNavBackdrop').classList.add('open'); }
