@@ -235,6 +235,12 @@
       list.forEach((s, i) => { if (!st.uses.some(u => u.date === s && u.kind === n)) st.uses.push({ id: Date.now() + i, date: s, kind: n, amt: a, memo }); });
       persist(); document.getElementById('fMemo').value = ''; render();
     }
+    function editUse(id) {
+      const u = st.uses.find(x => x.id === id); if (!u) return;
+      editSheet({ title: '휴가 기록 고치기', fields: [{ k: 'kind', label: '종류', type: 'select', value: u.kind, options: KINDS.map(([n, a, e]) => [n, `${e} ${n}${a ? ` (${a}일)` : ''}`]) }, { k: 'date', label: '날짜', type: 'date', value: u.date }, { k: 'memo', label: '메모', value: u.memo || '' }],
+        onDelete: () => { st.uses = st.uses.filter(x => x.id !== id); persist(); render(); },
+        onSave: v => { if (!v.date) return '날짜를 넣어 주세요'; const k = KINDS.find(x => x[0] === v.kind) || KINDS[0]; Object.assign(u, { kind: k[0], amt: k[1], date: v.date, memo: v.memo }); persist(); render(); } });
+    }
     // ---------- 징검다리: k일 연차로 공휴일 낀 연속 휴일 최대 ----------
     function bridges(k) {
       const start = new Date(new Date().toDateString()), end = D(lastHol); end.setDate(end.getDate() + 7);
@@ -289,7 +295,7 @@
       // 기록
       const ls = mine.slice().sort((a, b) => b.date.localeCompare(a.date));
       document.getElementById('list').innerHTML = ls.map(u => { const k = KINDS.find(x => x[0] === u.kind) || KINDS[0], fut = u.date > today();
-        return `<div class="flex items-center gap-2 py-1.5 border-b border-slate-100"><span class="text-lg">${k[2]}</span><span class="w-20 text-sm font-bold num ${fut ? 'text-indigo-600' : 'text-slate-700'}">${md(u.date)}</span><span class="flex-1 min-w-0 text-sm text-slate-700 truncate">${esc(u.kind)}${u.memo ? ` <span class="text-[11px] text-slate-400">${esc(u.memo)}</span>` : ''}</span><span class="text-[11px] font-bold ${fut ? 'text-indigo-500' : 'text-slate-400'}">${fut ? '계획' : ''} ${u.amt ? `-${u.amt}` : ''}</span><span role="button" tabindex="0" onclick="sure(this, '삭제?', () => { st.uses = st.uses.filter(x => x.id !== ${u.id}); persist(); render(); })" class="cursor-pointer text-slate-300 text-xs px-1">✕</span></div>`; }).join('') || `<p class="text-xs text-slate-400 py-1">${year}년 기록이 없어요</p>`;
+        return `<div class="flex items-center gap-2 py-1.5 border-b border-slate-100"><span class="text-lg">${k[2]}</span><span class="w-20 text-sm font-bold num ${fut ? 'text-indigo-600' : 'text-slate-700'}">${md(u.date)}</span><span class="flex-1 min-w-0 text-sm text-slate-700 truncate">${esc(u.kind)}${u.memo ? ` <span class="text-[11px] text-slate-400">${esc(u.memo)}</span>` : ''}</span><span class="text-[11px] font-bold ${fut ? 'text-indigo-500' : 'text-slate-400'}">${fut ? '계획' : ''} ${u.amt ? `-${u.amt}` : ''}</span><span role="button" tabindex="0" onclick="editUse(${u.id})" class="cursor-pointer text-indigo-500 text-[11px] font-bold px-1">수정</span><span role="button" tabindex="0" onclick="sure(this, '삭제?', () => { st.uses = st.uses.filter(x => x.id !== ${u.id}); persist(); render(); })" class="cursor-pointer text-slate-400 text-xs px-1">✕</span></div>`; }).join('') || `<p class="text-xs text-slate-400 py-1">${year}년 기록이 없어요</p>`;
       renderForm(); renderBridges();
     }
     function openSideNav() { document.getElementById('sideNav').classList.add('open'); document.getElementById('sideNavBackdrop').classList.add('open'); }

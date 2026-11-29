@@ -180,8 +180,9 @@
         <div class="flex items-center gap-2 mt-2">
           <span id="emoBtns" class="flex gap-1 flex-1 flex-wrap"></span>
           <input id="sDate" type="date" class="border border-slate-200 rounded-lg px-2 py-1.5 bg-white text-sm">
-          <button class="px-4 py-2 bg-indigo-600 text-white font-extrabold rounded-xl shrink-0">기록</button>
+          <button id="sBtn" class="px-4 py-2 bg-indigo-600 text-white font-extrabold rounded-xl shrink-0">기록</button>
         </div>
+        <p id="editBar" class="hidden mt-2 text-xs font-bold text-indigo-600">✏️ 어록 고치는 중 · <span role="button" tabindex="0" onclick="cancelEdit()" class="cursor-pointer underline text-slate-500">취소</span></p>
       </form>
     </section>
 
@@ -201,7 +202,7 @@
     const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
     const parseD = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
     const EMO = ['😂', '🥰', '😮', '🤔', '🥹'];
-    let st = Object.assign({ items: [] }, load(KEY, {})), kidId = st.kid ?? null, emo = '😂';
+    let st = Object.assign({ items: [] }, load(KEY, {})), kidId = st.kid ?? null, emo = '😂', editId = null;
     const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
     const kids = () => (load(KIDS, {}).kids || []);
     const kid = () => kids().find(k => k.id === kidId);
@@ -223,7 +224,7 @@
       return `<div class="py-2.5 border-b border-slate-100">
         <p class="${big ? 'text-lg' : 'text-base'} font-extrabold text-slate-800 leading-snug">${x.e || '💬'} “${esc(x.text)}”</p>
         <p class="text-[11px] font-bold text-slate-400 mt-1">${x.date.slice(2).replace(/-/g, '.')}${age ? ` · ${age}` : ''}${x.ctx ? ` · ${esc(x.ctx)}` : ''}
-          ${big ? '' : `<span role="button" tabindex="0" onclick="del(${x.id}, this)" class="cursor-pointer ml-1 text-slate-300">✕</span>`}</p></div>`;
+          ${big ? '' : `<span role="button" tabindex="0" onclick="editSay(${x.id})" class="cursor-pointer ml-1 text-indigo-500">수정</span><span role="button" tabindex="0" onclick="del(${x.id}, this)" class="cursor-pointer ml-2 text-slate-400">✕</span>`}</p></div>`;
     }
     function renderMemory() {
       const t = new Date(), md = ymd(t).slice(5), box = document.getElementById('memory');
@@ -247,10 +248,20 @@
     document.getElementById('sayForm').addEventListener('submit', e => {
       e.preventDefault();
       const text = document.getElementById('sText').value.trim().replace(/^["“]|["”]$/g, ''); if (!text) { document.getElementById('sText').focus(); return; }
-      st.items.push({ id: Date.now(), kid: kids().length ? kidId : null, date: document.getElementById('sDate').value || ymd(new Date()), text, ctx: document.getElementById('sCtx').value.trim(), e: emo });
-      document.getElementById('sText').value = ''; document.getElementById('sCtx').value = ''; document.getElementById('sDate').value = ymd(new Date());
-      persist(); render();
+      const v = { date: document.getElementById('sDate').value || ymd(new Date()), text, ctx: document.getElementById('sCtx').value.trim(), e: emo }, it = editId && st.items.find(x => x.id === editId);
+      if (it) Object.assign(it, v); else st.items.push({ id: Date.now(), kid: kids().length ? kidId : null, ...v });
+      persist(); cancelEdit();
     });
+    function editSay(id) {
+      const x = st.items.find(x => x.id === id); if (!x) return; editId = id;
+      document.getElementById('sText').value = x.text; document.getElementById('sCtx').value = x.ctx || ''; document.getElementById('sDate').value = x.date; emo = x.e || '😂'; renderEmo();
+      document.getElementById('sBtn').textContent = '저장'; document.getElementById('editBar').classList.remove('hidden');
+      document.getElementById('sayForm').scrollIntoView({ behavior: 'smooth', block: 'center' }); document.getElementById('sText').focus({ preventScroll: true });
+    }
+    function cancelEdit() {
+      editId = null; document.getElementById('sText').value = ''; document.getElementById('sCtx').value = ''; document.getElementById('sDate').value = ymd(new Date());
+      document.getElementById('sBtn').textContent = '기록'; document.getElementById('editBar').classList.add('hidden'); render();
+    }
     document.getElementById('q').addEventListener('input', renderList);
 
     function render() { renderTabs(); renderMemory(); renderList(); }
