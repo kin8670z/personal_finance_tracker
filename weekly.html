@@ -146,7 +146,7 @@
     <a href="./sticker.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">⭐ <span>칭찬 스티커</span></a>
     <a href="./kidsay.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🗣️ <span>아이 어록</span></a>
     <a href="./kidbooks.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📚 <span>아이 책</span></a>
-    <a href="./firsts.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🌟 <span>아이 처음</span></a>
+    <a href="./firsts.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🌟 <span>우리 아이 순간들</span></a>
     <a href="./voice.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🎙️ <span>목소리 타임캡슐</span></a>
     <a href="./growth.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📸 <span>성장 사진</span></a>
     <a href="./santa.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🎅 <span>산타 리스트</span></a>
@@ -252,7 +252,7 @@
       const cer = ((load('argon_ceremony_v1', {}) || {}).items || []).filter(i => i.dir !== 'plan' && inW(days, i.date)); if (cer.length) ev.push(['💐', `경조사 ${cer.length}건`, cer.map(i => `${i.person} ${String(i.kind).split(' ').pop()} ${i.dir === 'give' ? '냄' : '받음'} ${won(i.amount)}`).join(', ')]);
       const hl2 = ((load('argon_health_v1', {}) || {}).eps || []).filter(e => e.start.slice(0, 10) <= days[6] && (!e.end || e.end.slice(0, 10) >= days[0])); if (hl2.length) ev.push(['🩹', `아팠던 곳 ${hl2.length}`, hl2.map(e => `${String(e.part).replace(/^\S+\s/, '')}${e.end ? (e.end.slice(0, 10) <= days[6] ? ' (나음)' : '') : ' (아직)'}`).join(', ')]);
       const fev = ((load('argon_fever_v1', {}) || {}).logs || []).filter(l => inW(days, ymd(new Date(l.t)))); if (fev.length) ev.push(['🌡️', `아이 체온·해열제 기록 ${fev.length}번`, '']);
-      const fs = ((load('argon_firsts_v1', {}) || {}).items || []).filter(i => inW(days, i.date)); if (fs.length) ev.push(['🌟', `아이 처음 ${fs.length}개`, fs.map(i => i.title).join(', ')]);
+      const fs = ((load('argon_firsts_v1', {}) || {}).items || []).filter(i => inW(days, i.date)); if (fs.length) ev.push(['🌟', `아이 순간 ${fs.length}개`, fs.map(i => `${({ did: '🏆', moment: '💛' })[i.kind] || '🌟'} ${i.title}`).join(', ')]);
       const ks = ((load('argon_kidsay_v1', {}) || {}).items || []).filter(i => inW(days, i.date)); if (ks.length) ev.push(['💬', `아이 어록 ${ks.length}개`, `“${ks.slice(-1)[0].text}”`]);
       const wd = ((load('argon_wish_v1', {}) || {}).items || []).filter(i => i.status === 'drop' && inW(days, i.doneAt)); if (wd.length) ev.push(['🎁', `안 사기로 한 것 ${wd.length}개 · ${won(wd.reduce((a, i) => a + ((i.prices || []).length ? i.prices[i.prices.length - 1].p : i.price || 0), 0))} 아낌`, wd.map(i => i.name).join(', ')]);
       const lv = ((load('argon_leave_v1', {}) || {}).uses || []).filter(u => inW(days, u.date)); if (lv.length) ev.push(['🏖️', `휴가 ${lv.length}일`, lv.map(u => `${label(u.date)} ${u.kind}`).join(', ')]);

@@ -146,7 +146,7 @@
     <a href="./sticker.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">⭐ <span>칭찬 스티커</span></a>
     <a href="./kidsay.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🗣️ <span>아이 어록</span></a>
     <a href="./kidbooks.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📚 <span>아이 책</span></a>
-    <a href="./firsts.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🌟 <span>아이 처음</span></a>
+    <a href="./firsts.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🌟 <span>우리 아이 순간들</span></a>
     <a href="./voice.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🎙️ <span>목소리 타임캡슐</span></a>
     <a href="./growth.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📸 <span>성장 사진</span></a>
     <a href="./santa.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🎅 <span>산타 리스트</span></a>
@@ -209,7 +209,7 @@
     const LAST = 'backup_last_v1';
     const NOSAVE = /^(argon_sync_v1|argon_sync_localbackup|subway_stations_cache|stock_events_v|backup_last_v1|nav_open)/;
     const isMedia = k => /_photo_/.test(k);
-    const NAMES = { argon_tx_v3: '💸 가계부', argon_kid_v1: '👶 아이', argon_media_v1: '🍿 콘텐츠', argon_diary_v1: '📔 일기', argon_mood_v1: '😊 기분', argon_trip_v1: '✈️ 여행', argon_goals_v1: '🎯 목표', argon_workout_v1: '🏃 운동', argon_firsts_v1: '🌟 아이 처음', argon_kidsay_v1: '💬 어록', argon_til_v1: '🧑‍💻 TIL', argon_visited_v1: '🗺️ 가 본 곳' };
+    const NAMES = { argon_tx_v3: '💸 가계부', argon_kid_v1: '👶 아이', argon_media_v1: '🍿 콘텐츠', argon_diary_v1: '📔 일기', argon_mood_v1: '😊 기분', argon_trip_v1: '✈️ 여행', argon_goals_v1: '🎯 목표', argon_workout_v1: '🏃 운동', argon_firsts_v1: '🌟 우리 아이 순간들', argon_kidsay_v1: '💬 어록', argon_til_v1: '🧑‍💻 TIL', argon_visited_v1: '🗺️ 가 본 곳' };
     let pending = null;
     const kb = n => !n ? '0KB' : n > 1048576 ? (n / 1048576).toFixed(1) + 'MB' : Math.max(1, Math.round(n / 1024)) + 'KB';
     const voiceDB = () => new Promise(res => { const r = indexedDB.open('dd_voice', 1); r.onupgradeneeded = () => r.result.createObjectStore('clips', { keyPath: 'id' }); r.onsuccess = () => res(r.result); r.onerror = () => res(null); });
