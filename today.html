@@ -145,7 +145,7 @@
     <a href="./sticker.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">⭐ <span>칭찬 스티커</span></a>
     <a href="./kidsay.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🗣️ <span>아이 어록</span></a>
     <a href="./kidbooks.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📚 <span>아이 책</span></a>
-    <a href="./firsts.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🌟 <span>아이 처음</span></a>
+    <a href="./firsts.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🌟 <span>우리 아이 순간들</span></a>
     <a href="./voice.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🎙️ <span>목소리 타임캡슐</span></a>
     <a href="./growth.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📸 <span>성장 사진</span></a>
     <a href="./santa.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🎅 <span>산타 리스트</span></a>
@@ -577,12 +577,12 @@
         return `<a href="./sticker.html" class="block py-1"><div class="flex justify-between text-xs font-bold"><span class="text-slate-700">${k && !b.title.includes(k.name) ? esc(k.name) + ' · ' : ''}${esc(b.title)}</span><span class="text-slate-500">${n}/${b.goal} · 🎁 ${esc(b.reward || '선물')}</span></div><div class="h-2 rounded-full bg-slate-100 mt-1"><div class="h-full rounded-full ${b.theme === 'santa' ? 'bg-rose-500' : 'bg-indigo-500'}" style="width:${n / b.goal * 100}%"></div></div></a>`; }).join('');
     }
     // ---------- 아이 어록: 몇 년 전 오늘 ----------
-    // ---------- 📅 몇 년 전 오늘: 아이 어록 · 아이 처음 · 책·영화 ----------
+    // ---------- 📅 몇 년 전 오늘: 아이 어록 · 우리 아이 순간들 · 책·영화 ----------
     function renderKidsay() {
       const box = document.getElementById('kidsay'), t = new Date(), mdk = ymd(t).slice(5), y = String(t.getFullYear()), ago = d => `${t.getFullYear() - +d.slice(0, 4)}년 전`;
       const old = x => x.date && x.date.slice(5) === mdk && x.date.slice(0, 4) < y, lines = [];
       (load('argon_kidsay_v1', {}).items || []).filter(old).slice(0, 2).forEach(x => lines.push(`<a href="./kidsay.html" class="block text-sm font-extrabold text-slate-800 py-1">${x.e || '💬'} “${esc(x.text)}” <span class="text-[10px] font-bold text-slate-400">${ago(x.date)}</span></a>`));
-      (load('argon_firsts_v1', {}).items || []).filter(old).slice(0, 2).forEach(x => lines.push(`<a href="./firsts.html" class="block text-sm font-extrabold text-slate-800 py-1">🌟 처음 ${esc(x.title)} <span class="text-[10px] font-bold text-slate-400">${ago(x.date)}</span></a>`));
+      (load('argon_firsts_v1', {}).items || []).filter(old).slice(0, 2).forEach(x => lines.push(`<a href="./firsts.html" class="block text-sm font-extrabold text-slate-800 py-1">${({ did: '🏆', moment: '💛' })[x.kind] || '🌟 처음'} ${esc(x.title)} <span class="text-[10px] font-bold text-slate-400">${ago(x.date)}</span></a>`));
       (load('argon_media_v1', {}).items || []).filter(x => x.status === 'done' && old(x)).slice(0, 2).forEach(x => lines.push(`<a href="./media.html" class="block text-sm font-bold text-slate-700 py-1">📚 ${esc(x.title)} ${x.star ? '⭐'.repeat(x.star) : ''} <span class="text-[10px] font-bold text-slate-400">${ago(x.date)} ${x.type === 'book' ? '읽었어요' : x.type === 'game' ? '했어요' : '봤어요'}</span></a>`));
       if (!lines.length) { box.classList.add('hidden'); return; }
       box.classList.remove('hidden');
