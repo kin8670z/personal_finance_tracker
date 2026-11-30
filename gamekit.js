@@ -8,7 +8,7 @@
     const o = Object.assign({ unit: '점', asc: false, keep: 20, fmt: null, extra: null }, opt);
     let st = {}; try { st = JSON.parse(localStorage.getItem(o.key) || '{}') || {}; } catch (e) {}
     st = Object.assign({ player: '', sound: true, scores: [] }, st);
-    const save = () => { try { localStorage.setItem(o.key, JSON.stringify(st)); } catch (e) {} };
+    const save = () => { try { st.bt = st.scores[0] ? fmt(st.scores[0]) : ''; st.n = (st.n || 0); localStorage.setItem(o.key, JSON.stringify(st)); } catch (e) {} };
     const fmt = r => o.fmt ? o.fmt(r.s, r) : `${Number(r.s).toLocaleString()}${o.unit}`;
     const sort = () => st.scores.sort((a, b) => o.asc ? a.s - b.s : b.s - a.s);
     const kidNames = () => { try { return ((JSON.parse(localStorage.getItem('argon_kid_v1') || '{}') || {}).kids || []).map(k => k.name).filter(Boolean); } catch (e) { return []; } };
@@ -16,7 +16,7 @@
       st, save,
       beep(f, d = .08, type = 'sine', vol = .07) { if (!st.sound) return; try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); const x = ac.createOscillator(), v = ac.createGain(), n = ac.currentTime; x.type = type; x.frequency.value = f; v.gain.setValueAtTime(vol, n); v.gain.exponentialRampToValueAtTime(.001, n + d); x.connect(v).connect(ac.destination); x.start(n); x.stop(n + d + .02); } catch (e) {} },
       tune(notes, gap = .1) { notes.forEach((f, i) => setTimeout(() => K.beep(f, .15, 'triangle'), i * gap * 1000)); },
-      add(s, extra) { const rec = Object.assign({ id: Date.now(), d: today(), s, who: st.player || '' }, extra || {}); st.scores.push(rec); sort(); st.scores = st.scores.slice(0, o.keep); save(); K.renderScores(); return st.scores.findIndex(x => x.id === rec.id) + 1; },
+      add(s, extra) { st.n = (st.n || 0) + 1; st.last = Date.now(); const rec = Object.assign({ id: Date.now(), d: today(), s, who: st.player || '' }, extra || {}); st.scores.push(rec); sort(); st.scores = st.scores.slice(0, o.keep); save(); K.renderScores(); return st.scores.findIndex(x => x.id === rec.id) + 1; },
       best() { return st.scores[0] || null; },
       bestTxt() { const b = K.best(); return b ? `🏆 최고 ${fmt(b)}${b.who ? ` · ${e2(b.who)}` : ''}` : ''; },
       renderPlayers(id = 'gkPlayers') {
@@ -41,6 +41,7 @@
       overlay(html, id = 'gkOv') { const el = document.getElementById(id); if (!el) return; if (html == null) { el.classList.add('hidden'); return; } el.innerHTML = html; el.classList.remove('hidden'); },
       celebrate(e = '🎉') { for (let k = 0; k < 26; k++) { const s = document.createElement('span'); s.textContent = [e, '⭐', '🎊', '✨'][k % 4]; s.style.cssText = `position:fixed;top:-20px;left:${Math.random() * 100}vw;font-size:26px;pointer-events:none;z-index:80;transition:transform ${1.4 + Math.random() * 1.4}s linear,opacity 3s`; document.body.appendChild(s); requestAnimationFrame(() => { s.style.transform = `translateY(110vh) rotate(${Math.random() * 720}deg)`; }); setTimeout(() => s.remove(), 3200); } },
     };
+    st.seen = Date.now(); save();
     return K;
   };
 })();
