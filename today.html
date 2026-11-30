@@ -155,6 +155,7 @@
     <a href="./english.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🗣️ <span>여행 외국어</span></a>
     <a href="./trip.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🧳 <span>여행·숙소</span></a>
     <a href="./sky.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🌌 <span>오늘 밤 하늘</span></a>
+    <a href="./countries.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🌍 <span>오늘의 나라</span></a>
     <a href="./visited.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🗺️ <span>가 본 곳</span></a>
     <a href="./dict.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📖 <span>사전</span></a>
     <a href="./til.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🧑‍💻 <span>오늘 배운 것</span></a>
@@ -239,6 +240,7 @@
     <section id="allowCard" class="hidden card p-4"></section>
     <section id="skyCard" class="hidden card p-4"></section>
     <section id="routineCard" class="hidden card p-4"></section>
+    <section id="countryCard" class="hidden card p-4"></section>
     <section id="workoutCard" class="hidden card p-4"></section>
     <section id="mkev" class="hidden card p-4"></section>
     <section id="market" class="card p-4"><div class="skel" style="height:70px"></div></section>
@@ -265,6 +267,7 @@
 
   <script src="tax-calc.js"></script>
   <script src="market-events.js"></script>
+  <script src="countries-data.js"></script>
   <script src="tt.js"></script>
   <script src="commute.js"></script>
   <script src="english-deck.js"></script>
@@ -810,6 +813,15 @@
       box.innerHTML = head('🌌 오늘 밤 하늘', './sky.html', '밤하늘') + ev.map(x => `<a href="./sky.html" class="block py-0.5 text-sm font-bold text-slate-800">${esc(x)}</a>`).join('');
     }
     // ---------- 🕐 생활계획표: 오늘 요일 계획표가 있고 지금 칸이 채워져 있을 때 (설정으로 끌 수 있음) ----------
+    // 오늘의 나라: 설정 켜짐 + 오늘 나라 도장 아직일 때만
+    function renderCountryCard() {
+      const box = document.getElementById('countryCard'), st = load('argon_countries_v1', {}) || {};
+      if (!window.DDCountries || st.showToday === false) { box.classList.add('hidden'); return; }
+      const x = DDCountries.ofDay();
+      if ((st.stamps || {})[x.c]) { box.classList.add('hidden'); return; }
+      box.classList.remove('hidden');
+      box.innerHTML = `<a href="./countries.html" class="flex items-center gap-3"><span class="text-5xl shrink-0" style="font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif">${DDCountries.flag(x.c)}</span><span class="min-w-0 flex-1"><span class="block text-[11px] font-extrabold text-indigo-600">🌍 오늘의 나라</span><span class="block text-lg font-black text-slate-900">${esc(x.n)} <span class="text-sm font-bold text-slate-500">· ${esc(x.hi)} [${esc(x.hiKo)}]</span></span><span class="block text-xs font-bold text-slate-600 truncate">${esc(x.animal)} · ${esc(x.food)} · 도장 찍으러 가기 ›</span></span></a>`;
+    }
     function renderRoutineCard() {
       const box = document.getElementById('routineCard'), r = load('argon_routine_v1', null), n = new Date(), p = r && r.showToday !== false && (r.plans || []).find(x => (x.days || []).includes(n.getDay()));
       const N = p ? p.slots.length : 288, st = 1440 / N, i = Math.floor((n.getHours() * 60 + n.getMinutes()) / st), a = p ? p.slots[i] : -1;
@@ -1175,7 +1187,7 @@
     let busy = false;
     async function refreshAll() {
       if (busy) return; busy = true; document.getElementById('refreshBtn').style.opacity = '.5';
-      renderHello(); renderDdays(); if (quoteIdx == null) renderQuote(); renderLunch(); renderGifts(); renderTrip(); renderParking(); renderGames(); renderFever(); renderSticker(); renderKidsay(); renderDaycare(); renderGoalsCard(); renderWishCard(); renderFridgeCard(); renderRenewCard(); renderParcelCard(); renderVoiceCard(); renderRecapCard(); renderBackupCard(); renderBillsCard(); renderSantaCard(); renderWorklogCard(); renderOtakuCard(); renderTicketCard(); renderLoanCard(); renderMealCard(); renderPhotodayCard(); renderAllowCard(); renderSkyCard(); renderRoutineCard(); renderWorkoutCard(); renderMkEvents(); renderSubs(); renderSupplies(); renderWarranty(); renderLeave(); renderTrash(); renderWeekly(); renderTimer(); renderHealth(); renderSleep(); renderMood(); renderCeremony(); renderGroupbuy(); renderFood(); renderHabits(); renderTodo(); if (!document.activeElement || document.activeElement.id !== 'diaryText') renderDiary(); renderPhrase(); renderMoney();
+      renderHello(); renderCountryCard(); renderDdays(); if (quoteIdx == null) renderQuote(); renderLunch(); renderGifts(); renderTrip(); renderParking(); renderGames(); renderFever(); renderSticker(); renderKidsay(); renderDaycare(); renderGoalsCard(); renderWishCard(); renderFridgeCard(); renderRenewCard(); renderParcelCard(); renderVoiceCard(); renderRecapCard(); renderBackupCard(); renderBillsCard(); renderSantaCard(); renderWorklogCard(); renderOtakuCard(); renderTicketCard(); renderLoanCard(); renderMealCard(); renderPhotodayCard(); renderAllowCard(); renderSkyCard(); renderRoutineCard(); renderWorkoutCard(); renderMkEvents(); renderSubs(); renderSupplies(); renderWarranty(); renderLeave(); renderTrash(); renderWeekly(); renderTimer(); renderHealth(); renderSleep(); renderMood(); renderCeremony(); renderGroupbuy(); renderFood(); renderHabits(); renderTodo(); if (!document.activeElement || document.activeElement.id !== 'diaryText') renderDiary(); renderPhrase(); renderMoney();
       await Promise.all([loadWeather(), loadSubway(), loadMarket(), loadLotto(), loadPension()]);
       busy = false; document.getElementById('refreshBtn').style.opacity = '';
     }
