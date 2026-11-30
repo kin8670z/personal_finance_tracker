@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#f1f5f9">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="든든">
+  <script src="pwa.js" defer></script>
+  <script src="sync.js" defer></script>
+  <title>외계인 막기 · 든든</title>
+  <script>
+    // 가계부와 같은 다크 모드 설정을 첫 화면부터 적용
+    try { if (localStorage.getItem('argon_dark_mode') === 'true') document.documentElement.classList.add('dark'); } catch (e) {}
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+  <link rel="stylesheet" href="theme.css">
+  <style>
+    html, body { width: 100%; max-width: 100vw; min-height: 100dvh; overflow-x: hidden; font-family: 'Pretendard', sans-serif; background-color: #f1f5f9; -webkit-tap-highlight-color: transparent; }
+    body { padding: max(0.5rem, env(safe-area-inset-top)) max(0.5rem, env(safe-area-inset-right)) max(2rem, env(safe-area-inset-bottom)) max(0.5rem, env(safe-area-inset-left)); }
+    @media (min-width: 768px) { body { padding: 1.25rem 2rem 2rem 2rem; } }
+    .card { background: white; border-radius: 1rem; box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.05), 0 2px 4px -2px rgb(0 0 0 / 0.05); max-width: 100%; overflow: hidden; }
+    input, select, button { font-size: 16px !important; }
+    @media (min-width: 768px) { input, select, button { font-size: 0.875rem !important; } }
+    .num { font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+    /* 한국식 색: 상승 빨강, 하락 파랑 */
+    .up { color: #e11d48; } .down { color: #2563eb; } .flat { color: #64748b; }
+    .pill-up { background: #fff1f2; color: #e11d48; } .pill-down { background: #eff6ff; color: #2563eb; } .pill-flat { background: #f1f5f9; color: #64748b; }
+    .hero-up { background: linear-gradient(135deg, #fff1f2 0%, #ffffff 70%); } .hero-down { background: linear-gradient(135deg, #eff6ff 0%, #ffffff 70%); } .hero-flat { background: #fff; }
+    .dark .hero-up { background: linear-gradient(135deg, #4c0519 0%, #1e293b 70%) !important; } .dark .hero-down { background: linear-gradient(135deg, #172554 0%, #1e293b 70%) !important; }
+    .dark .up { color: #fb7185; } .dark .down { color: #60a5fa; }
+    .dark .pill-up { background: #4c0519; color: #fda4af; } .dark .pill-down { background: #172554; color: #93c5fd; } .dark .pill-flat { background: #334155; color: #cbd5e1; }
+    .tile { transition: transform .12s ease, box-shadow .12s ease; }
+    .tile:active { transform: scale(.98); }
+    .tile.sel { box-shadow: 0 0 0 2px #6366f1 inset; }
+    .row:active { background: #f8fafc; }
+    .dark .row:active { background: #0f172a; }
+    .skel { background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%); background-size: 200% 100%; animation: sk 1.2s infinite; border-radius: .375rem; }
+    .dark .skel { background: linear-gradient(90deg, #334155 25%, #1e293b 50%, #334155 75%); background-size: 200% 100%; }
+    @keyframes sk { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+    .live-dot { width: 7px; height: 7px; border-radius: 9999px; background: #10b981; box-shadow: 0 0 0 0 rgba(16,185,129,.6); animation: pulse 1.8s infinite; }
+    @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(16,185,129,.55); } 70% { box-shadow: 0 0 0 7px rgba(16,185,129,0); } 100% { box-shadow: 0 0 0 0 rgba(16,185,129,0); } }
+    .flash-up { animation: fu 1s ease; } .flash-down { animation: fd 1s ease; }
+    @keyframes fu { 0% { background: rgba(225,29,72,.18); } 100% { background: transparent; } }
+    @keyframes fd { 0% { background: rgba(37,99,235,.18); } 100% { background: transparent; } }
+    .chart-img { display: block; width: 100%; height: auto; background: #fff; border-radius: .5rem; }
+    .dark .chart-img { filter: invert(.88) hue-rotate(180deg); }
+    .chart-fail { font-size: 12px; color: #94a3b8; text-align: center; padding: 2rem .5rem; }
+    .seg button[aria-pressed="true"] { background: #4f46e5; color: white; }
+    .dark body { background-color: #0f172a !important; color: #f1f5f9 !important; }
+    .dark .card { background-color: #1e293b !important; color: #f8fafc !important; border-color: #334155 !important; box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.3) !important; }
+    .dark input, .dark select { background-color: #0f172a !important; color: #f8fafc !important; border-color: #334155 !important; }
+    .dark .bg-white { background-color: #1e293b !important; }
+.dark .bg-indigo-50\/60 { background-color: rgba(49,46,129,.35) !important; } .dark .border-indigo-100, .dark .border-indigo-300 { border-color: #3730a3 !important; } .dark .text-indigo-700 { color: #c7d2fe !important; }
+    .dark .bg-white\/70 { background-color: rgba(51,65,85,.7) !important; color: #e2e8f0 !important; border-color: #475569 !important; }
+    .dark .bg-slate-50 { background-color: #0f172a !important; border-color: #334155 !important; color: #cbd5e1 !important; }
+    .dark .bg-slate-100 { background-color: #334155 !important; color: #cbd5e1 !important; }
+    .dark .text-slate-800, .dark .text-slate-900 { color: #f8fafc !important; }
+    .dark .text-slate-500, .dark .text-slate-600, .dark .text-slate-700 { color: #94a3b8 !important; }
+    .dark .border-slate-200, .dark .border-slate-100 { border-color: #334155 !important; }
+    .dark .divide-slate-100 > * + * { border-color: #334155 !important; }
+    /* 사이드 메뉴 */
+    #sideNav { transform: translateX(-100%); transition: transform .22s ease; }
+    #sideNav.open { transform: translateX(0); }
+    #sideNavBackdrop { opacity: 0; pointer-events: none; transition: opacity .2s ease; }
+    #sideNavBackdrop.open { opacity: 1; pointer-events: auto; }
+    .dark #sideNav { background-color: #1e293b !important; border-color: #334155 !important; }
+    .nav-item.active { background-color: #eef2ff; color: #4338ca; }
+    .dark .nav-item.active { background-color: #312e81; color: #e0e7ff; }
+    .dark .nav-item:not(.active) { color: #cbd5e1; }
+    @media (prefers-reduced-motion: reduce) { #sideNav, #sideNavBackdrop, .tile, .skel, .live-dot, .flash-up, .flash-down { transition: none; animation: none; } }
+      .line-dot { width: .6rem; height: .6rem; border-radius: 9999px; display: inline-block; flex-shrink: 0; }
+    .tick { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="text-slate-800">
+  <!-- 사이드 메뉴 (가계부와 동일) -->
+  <div id="sideNavBackdrop" onclick="closeSideNav()" class="fixed inset-0 bg-slate-900/40 z-40"></div>
+  <nav id="sideNav" aria-label="페이지 이동" class="fixed top-0 left-0 bottom-0 w-64 max-w-[80vw] bg-white border-r border-slate-200 z-50 p-4 flex flex-col gap-1 shadow-xl" style="padding-top: max(1rem, env(safe-area-inset-top));">
+    <div class="flex items-center justify-between mb-3"><p class="text-sm font-extrabold text-slate-900">💛 든든</p><button type="button" onclick="closeSideNav()" class="text-slate-400 text-lg font-bold px-2" aria-label="메뉴 닫기">✕</button></div>
+    <a href="./today.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">☀️ <span>오늘</span></a>
+    <a href="./weather.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🌤️ <span>날씨</span></a>
+    <a href="./diary.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📔 <span>한줄 일기</span></a>
+    <a href="./photoday.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📷 <span>하루 한 장</span></a>
+    <a href="./weekly.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📰 <span>이번 주 나</span></a>
+    <a href="./recap.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🎆 <span>연말 결산</span></a>
+    <a href="./search.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🔎 <span>기록 검색</span></a>
+    <a href="./backup.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">💾 <span>백업·복원</span></a>
+    <a href="./goals.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🎯 <span>목표</span></a>
+    <a href="./mood.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🙂 <span>기분</span></a>
+    <a href="./todo.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">✅ <span>할 일·장보기</span></a>
+    <a href="./worklog.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">💼 <span>업무일지</span></a>
+    <a href="./routine.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🗓️ <span>하루 일과</span></a>
+    <a href="./gift.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🎁 <span>기프티콘</span></a>
+    <a href="./groupbuy.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🛒 <span>공동구매</span></a>
+    <a href="./parcel.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📦 <span>택배</span></a>
+    <a href="./parking.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🅿️ <span>주차 위치</span></a>
+    <a href="./stash.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📦 <span>물건 둔 곳</span></a>
+    <a href="./trash.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🗑️ <span>분리수거</span></a>
+    <a href="./supplies.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🔧 <span>교체 주기</span></a>
+    <a href="./warranty.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📦 <span>보증서</span></a>
+    <a href="./renew.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📅 <span>만료·갱신</span></a>
+    <a href="./car.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🚗 <span>차계부</span></a>
+    <a href="./leave.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🏖️ <span>연차</span></a>
+    <a href="./habits.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">💧 <span>습관 체크</span></a>
+    <a href="./workout.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🏃 <span>운동</span></a>
+    <a href="./timer.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">⏱️ <span>타이머</span></a>
+    <a href="./food.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🍽️ <span>칼로리</span></a>
+    <a href="./sleep.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">😴 <span>수면 기록</span></a>
+    <a href="./health.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🩹 <span>아플 때</span></a>
+    <a href="./medical.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🏥 <span>문 연 병원·약국</span></a>
+    <a href="./" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📒 <span>가계부</span></a>
+    <a href="./tax.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🧾 <span>연말정산</span></a>
+    <a href="./report.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📊 <span>소비 리포트</span></a>
+    <a href="./insight.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🔮 <span>소비 인사이트</span></a>
+    <a href="./ceremony.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">💐 <span>경조사 장부</span></a>
+    <a href="./subs.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🧾 <span>구독</span></a>
+    <a href="./bills.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🏢 <span>관리비</span></a>
+    <a href="./wish.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🎁 <span>위시리스트</span></a>
+    <a href="./stocks.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📈 <span>주식 현황</span></a>
+    <a href="./assets.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">💎 <span>내 자산</span></a>
+    <a href="./lotto.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🎟️ <span>복권</span></a>
+    <a href="./subway.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🚇 <span>지하철</span></a>
+    <a href="./lunch.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🍱 <span>점심 룰렛</span></a>
+    <a href="./recipes.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🍳 <span>레시피</span></a>
+    <a href="./meal.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🍽️ <span>식단표</span></a>
+    <a href="./fridge.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🥛 <span>냉장고 유통기한</span></a>
+    <a href="./places.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🍜 <span>맛집·장소</span></a>
+    <a href="./games.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🎮 <span>게임 출시</span></a>
+    <a href="./mygames.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🕹️ <span>내 게임</span></a>
+    <a href="./arcade.html" class="nav-item active flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold">🎮 <span>게임방</span></a>
+    <a href="./tomica.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🚗 <span>토미카</span></a>
+    <a href="./media.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🍿 <span>콘텐츠 기록</span></a>
+    <a href="./tickets.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🎫 <span>공연·전시·팝업</span></a>
+    <a href="./anime.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📺 <span>애니 방영표</span></a>
+    <a href="./dday.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🎄 <span>D-Day</span></a>
+    <a href="./kid.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">👶 <span>성장 기록</span></a>
+    <a href="./fever.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🌡️ <span>체온 기록</span></a>
+    <a href="./sticker.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">⭐ <span>칭찬 스티커</span></a>
+    <a href="./kidsay.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🗣️ <span>아이 어록</span></a>
+    <a href="./kidbooks.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📚 <span>아이 책</span></a>
+    <a href="./firsts.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🌟 <span>우리 아이 순간들</span></a>
+    <a href="./voice.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🎙️ <span>목소리 타임캡슐</span></a>
+    <a href="./growth.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📸 <span>성장 사진</span></a>
+    <a href="./santa.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🎅 <span>산타 리스트</span></a>
+    <a href="./allowance.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🐷 <span>용돈 저금통</span></a>
+    <a href="./daycare.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🎒 <span>어린이집</span></a>
+    <a href="./sizes.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📏 <span>아이 사이즈</span></a>
+    <a href="./english.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🗣️ <span>여행 외국어</span></a>
+    <a href="./trip.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🧳 <span>여행·숙소</span></a>
+    <a href="./sky.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🌌 <span>오늘 밤 하늘</span></a>
+    <a href="./weekend.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🗺️ <span>주말 뭐하지</span></a>
+    <a href="./mailbox.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">💌 <span>가족 우체통</span></a>
+    <a href="./pet.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🐣 <span>든든이 키우기</span></a>
+    <a href="./news.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📰 <span>우리 집 주간 신문</span></a>
+    <a href="./mirror.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🔍 <span>든든이가 본 나</span></a>
+    <a href="./countries.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🌍 <span>오늘의 나라</span></a>
+    <a href="./drawing.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🖍️ <span>그림 살아 움직이기</span></a>
+    <a href="./piano.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🎹 <span>꼬마 피아노</span></a>
+    <a href="./storybook.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📖 <span>우리 아이 그림책</span></a>
+    <a href="./bingo.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🎯 <span>가족 빙고</span></a>
+    <a href="./visited.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🗺️ <span>가 본 곳</span></a>
+    <a href="./dict.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📖 <span>사전</span></a>
+    <a href="./til.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🧑‍💻 <span>오늘 배운 것</span></a>
+    <a href="./fx.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">💱 <span>환율 계산기</span></a>
+    <div class="mt-auto pt-3 border-t border-slate-100"><button type="button" onclick="toggleDark()" id="darkBtn" class="w-full text-left px-3 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100">🌙 다크 모드</button></div>
+  </nav>
+  <style></style>
+  <div class="w-full max-w-3xl mx-auto space-y-3">
+    <header class="card p-4">
+      <div class="flex items-center gap-2 min-w-0">
+        <button type="button" onclick="openSideNav()" aria-label="메뉴 열기" class="w-9 h-9 flex items-center justify-center rounded-xl bg-white/70 border border-slate-200 text-slate-700 font-bold shrink-0">☰</button>
+        <div class="min-w-0 flex-1"><h1 class="text-base sm:text-lg md:text-xl font-extrabold text-slate-900 tracking-tight truncate"><a href="./arcade.html" title="🎮 게임방으로" class="hover:opacity-80">👾 외계인 막기</a></h1><p id="sub" class="text-[11px] font-bold text-slate-500">내려오는 외계인을 모두 물리쳐요</p></div>
+        <button type="button" id="pauseBtn" onclick="togglePause()" class="shrink-0 w-10 h-10 rounded-xl bg-slate-100 text-lg" aria-label="멈춤">⏸</button>
+      </div>
+    </header>
+    <section class="card p-2"><div class="relative mx-auto" style="width:min(calc(100vw - 32px), 420px)">
+      <canvas id="cv" width="720" height="960" class="w-full rounded-xl block" style="aspect-ratio:3/4;background:#020617;touch-action:none;user-select:none;-webkit-user-select:none"></canvas>
+      <div id="gkOv" class="absolute inset-0 rounded-xl flex flex-col items-center justify-center text-center p-6" style="background:rgba(15,23,42,.8)"></div></div>
+      <div class="grid grid-cols-3 gap-2 mt-2 max-w-sm mx-auto"><button type="button" data-hold="-1" class="py-4 rounded-xl bg-slate-100 text-xl font-black text-slate-700" aria-label="왼쪽">◀</button><p class="text-[10px] text-slate-500 text-center self-center leading-tight">판을 끌어도<br>움직여요 · 자동 발사</p><button type="button" data-hold="1" class="py-4 rounded-xl bg-slate-100 text-xl font-black text-slate-700" aria-label="오른쪽">▶</button></div>
+    </section>
+    <section class="card p-4">
+      <div class="flex flex-wrap items-center gap-1.5"><span class="text-xs font-bold text-slate-500">하는 사람</span><div id="gkPlayers" class="flex flex-wrap gap-1.5"></div></div>
+      
+      <label class="flex items-center gap-2 mt-2 text-xs font-bold text-slate-600"><input id="gkSound" type="checkbox" class="w-4 h-4 accent-indigo-600"> 효과음</label>
+      <p class="text-[11px] text-slate-500 mt-2 leading-relaxed">초록 방패 뒤에 숨을 수 있어요(맞으면 깎여요) · 가끔 지나가는 🛸를 맞히면 보너스 · 외계인이 줄어들수록 빨라져요</p>
+    </section>
+    <section class="card p-4">
+      <div class="flex items-center justify-between"><h2 class="text-sm font-extrabold text-slate-900">🏆 최고 기록</h2><span id="gkCount" class="text-xs font-bold text-slate-500"></span></div>
+      <div id="gkScores" class="mt-2"></div>
+    </section>
+    <p class="text-center pb-2"><a href="./arcade.html" class="text-sm font-extrabold text-indigo-600">🎮 게임방으로 가기</a></p>
+  </div>
+  <script src="./gamekit.js"></script>
+  <script>
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const isDark = () => document.documentElement.classList.contains('dark');
+    const load = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } };
+    const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
+    const pad = n => String(n).padStart(2, '0');
+    const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    const D = s => { const [y, m, d] = String(s).slice(0, 10).split('-').map(Number); return new Date(y, m - 1, d); };
+    const W = '일월화수목금토', md = s => { const d = D(s); return `${String(d.getFullYear()).slice(2)}.${d.getMonth() + 1}.${d.getDate()}(${W[d.getDay()]})`; };
+    const dday = s => Math.round((D(s) - new Date(new Date().toDateString())) / 864e5);
+    const won = n => Math.round(n || 0).toLocaleString('ko-KR') + '원';
+    const num = v => Number(String(v || '').replace(/[^\d.]/g, '')) || 0;
+    const today = () => ymd(new Date());
+    function sure(el, label, fn) { if (el.dataset.sure !== '1') { const o = el.textContent; el.dataset.sure = '1'; el.textContent = label || '삭제?'; el.classList.add('text-rose-500'); setTimeout(() => { if (el.isConnected) { el.dataset.sure = ''; el.textContent = o; el.classList.remove('text-rose-500'); } }, 2500); return; } fn(); }
+    function shrink(file, max = 1200) { return new Promise(res => { const img = new Image(); img.onload = () => { const s = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = img.width * s; c.height = img.height * s; c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(img.src); res(c.toDataURL('image/jpeg', 0.72)); }; img.src = URL.createObjectURL(file); }); }
+    const chip = (on, label, fn) => `<span role="button" tabindex="0" onclick="${fn}" class="cursor-pointer px-2.5 py-1 rounded-full text-xs font-bold ${on ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600'}">${label}</span>`;
+    const kids = () => (load('argon_kid_v1', {}).kids || []);
+    const inp = 'border border-slate-200 rounded-lg px-2.5 py-1.5 bg-white text-sm';
+
+    const K = GK({ key: 'game_invaders_v1' }), cv = document.getElementById('cv'), g = cv.getContext('2d'); g.scale(2, 2);
+
+    let running = false, paused = false, over = false;
+    function startScreen(title, emoji, desc) { K.overlay(`<p class="text-5xl">${emoji}</p><p class="text-2xl font-black text-white mt-2">${title}</p><p class="text-xs font-bold text-slate-300 mt-1">${desc}</p>${K.best() ? `<p class="text-xs font-bold text-amber-300 mt-2">${K.bestTxt()}</p>` : ''}<button type="button" onclick="start()" class="mt-5 px-10 py-3 rounded-xl bg-indigo-500 text-white text-lg font-black">시작!</button>`); }
+    function endScreen(score, line) { running = false; over = true; const rank = K.add(score); K.beep(130, .4, 'sawtooth'); if (rank === 1) K.celebrate('🏆'); K.overlay(`<p class="text-5xl">${rank === 1 ? '🏆' : '🎮'}</p><p class="text-2xl font-black text-white mt-1">${rank === 1 ? '최고 기록!' : '끝!'}</p><p class="text-xl font-extrabold text-amber-300 mt-1 num">${line}</p>${rank ? `<p class="text-xs font-bold text-slate-300">${rank}등</p>` : ''}<button type="button" onclick="start()" class="mt-5 px-8 py-3 rounded-xl bg-indigo-500 text-white font-black">다시 하기</button>`); }
+    function togglePause() { if (!running) return; paused = !paused; const b = document.getElementById('pauseBtn'); if (b) b.textContent = paused ? '▶' : '⏸'; if (paused) K.overlay(`<p class="text-4xl">⏸</p><p class="text-xl font-black text-white mt-1">잠깐 멈춤</p><button type="button" onclick="togglePause()" class="mt-4 px-6 py-3 rounded-xl bg-indigo-500 text-white font-black">계속하기</button>`); else { K.overlay(null); lastT = performance.now(); } }
+    document.addEventListener('visibilitychange', () => { if (document.hidden && running && !paused) togglePause(); });
+    let lastT = 0;
+
+    const mv = { dir: 0, tx: null, keys: {} };
+    const cvX = e => { const r = cv.getBoundingClientRect(); return (e.clientX - r.left) / r.width * 360; };
+    const cvY = e => { const r = cv.getBoundingClientRect(); return (e.clientY - r.top) / r.height * 480; };
+    cv.addEventListener('pointerdown', e => { e.preventDefault(); mv.tx = cvX(e); cv.setPointerCapture?.(e.pointerId); if (typeof onTap === 'function') onTap(e); });
+    cv.addEventListener('pointermove', e => { if (mv.tx !== null) mv.tx = cvX(e); });
+    ['pointerup', 'pointercancel'].forEach(ev => cv.addEventListener(ev, () => mv.tx = null));
+    document.querySelectorAll('[data-hold]').forEach(b => { const d = +b.dataset.hold; b.addEventListener('pointerdown', e => { e.preventDefault(); mv.dir = d; }); ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, () => { if (mv.dir === d) mv.dir = 0; })); });
+    document.addEventListener('keydown', e => { if (['ArrowLeft', 'ArrowRight', 'a', 'd'].includes(e.key)) { e.preventDefault(); mv.keys[e.key] = 1; } if (e.key === 'p' || e.key === 'Escape') togglePause(); });
+    document.addEventListener('keyup', e => { delete mv.keys[e.key]; });
+    function moveX(x, sp, dt, lo, hi) {
+      let d = mv.dir || ((mv.keys.ArrowRight || mv.keys.d ? 1 : 0) - (mv.keys.ArrowLeft || mv.keys.a ? 1 : 0));
+      if (d) x += d * sp * dt; else if (mv.tx !== null) { const dx = mv.tx - x; x += Math.sign(dx) * Math.min(Math.abs(dx), sp * 1.6 * dt); }
+      return Math.max(lo, Math.min(hi, x));
+    }
+    const hit = (a, b) => Math.abs(a.x - b.x) < (a.w + b.w) / 2 && Math.abs(a.y - b.y) < (a.h + b.h) / 2;
+    function emo(t, x, y, s) { g.font = `${s}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, x, y); }
+    let stars = [...Array(50)].map(() => ({ x: Math.random() * 360, y: Math.random() * 480, s: Math.random() * 1.5 + .3 }));
+    function sky(dt, speed = 1) { g.fillStyle = '#020617'; g.fillRect(0, 0, 360, 480); g.fillStyle = '#cbd5e1'; stars.forEach(s => { s.y += s.s * speed * dt; if (s.y > 480) { s.y = 0; s.x = Math.random() * 360; } g.globalAlpha = s.s / 2; g.fillRect(s.x, s.y, s.s, s.s); }); g.globalAlpha = 1; }
+    let parts = [];
+    function boom(x, y, c = '#fbbf24', n = 12) { for (let i = 0; i < n; i++) { const a = Math.random() * 7, v = Math.random() * 3 + 1; parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: 30, c }); } }
+    function drawParts(dt) { parts = parts.filter(p => (p.t -= dt) > 0); parts.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; g.globalAlpha = p.t / 30; g.fillStyle = p.c; g.fillRect(p.x - 1.5, p.y - 1.5, 3, 3); }); g.globalAlpha = 1; }
+
+    const ROWS = [['👾', 30], ['👽', 20], ['🐙', 20], ['🦑', 10], ['🦑', 10]];
+    let pl, al, adir, aStep, aTimer, shots, bombs, shields, ufo, score, lives, wave, cool, inv;
+    function mkWave() {
+      al = []; ROWS.forEach(([e, p], r) => { for (let c = 0; c < 8; c++) al.push({ x: 40 + c * 36, y: 70 + r * 30 + Math.min(wave - 1, 4) * 10, e, p, w: 26, h: 22 }); });
+      adir = 1; aStep = 0; aTimer = 0; bombs = []; shots = [];
+      shields = []; for (let s = 0; s < 4; s++) for (let y = 0; y < 3; y++) for (let x = 0; x < 6; x++) if (!(y === 2 && x > 1 && x < 4)) shields.push({ x: 42 + s * 92 + x * 7, y: 382 + y * 7, w: 7, h: 7, hp: 3 });
+    }
+    function start() { pl = { x: 180, y: 440, w: 30, h: 22 }; score = 0; lives = 3; wave = 1; cool = 0; inv = 0; ufo = null; parts = []; mkWave(); running = true; paused = false; over = false; K.overlay(null); lastT = performance.now(); hud(); }
+    function hud() { document.getElementById('sub').textContent = `${'❤️'.repeat(lives)} · ${wave}판 · ${score.toLocaleString()}점`; }
+    function step(dt) {
+      pl.x = moveX(pl.x, 4, dt, 18, 342); if (inv > 0) inv -= dt;
+      if ((cool -= dt) <= 0 && shots.length < 2) { shots.push({ x: pl.x, y: pl.y - 16, w: 3, h: 10 }); cool = 22; K.beep(880, .02, 'square', .03); }
+      shots.forEach(s => s.y -= 8 * dt); shots = shots.filter(s => s.y > -10);
+      // 외계인 이동: 남은 수가 적을수록 빨라짐
+      const spd = Math.max(4, 40 - (40 - al.length) * .9 - wave * 2);
+      if ((aTimer += dt) >= spd) { aTimer = 0; aStep ^= 1; const edge = al.some(a => (adir > 0 ? a.x > 340 : a.x < 20)); if (edge) { adir *= -1; al.forEach(a => a.y += 12); } else al.forEach(a => a.x += adir * 8); K.beep(aStep ? 110 : 90, .05, 'square', .04); }
+      if (al.length && Math.random() < (.012 + wave * .004) * dt) { const cols = {}; al.forEach(a => { const k = Math.round(a.x); if (!cols[k] || cols[k].y < a.y) cols[k] = a; }); const sh = Object.values(cols), a = sh[Math.floor(Math.random() * sh.length)]; bombs.push({ x: a.x, y: a.y + 12, w: 4, h: 10 }); }
+      bombs.forEach(b => b.y += (2.6 + wave * .2) * dt); bombs = bombs.filter(b => b.y < 490);
+      if (!ufo && Math.random() < .002 * dt) ufo = { x: -20, y: 40, w: 30, h: 18, v: 1.6 }; if (ufo) { ufo.x += ufo.v * dt; if (ufo.x > 390) ufo = null; }
+      for (const s of shots) {
+        for (const a of al) if (hit(s, a)) { s.y = -99; a.dead = 1; score += a.p * wave; boom(a.x, a.y, '#a78bfa'); K.beep(300, .06, 'triangle'); break; }
+        if (ufo && hit(s, ufo)) { s.y = -99; const b = [50, 100, 150, 300][Math.floor(Math.random() * 4)]; score += b; boom(ufo.x, ufo.y, '#f472b6', 20); K.tune([660, 880, 1100]); ufo = null; }
+        for (const k of shields) if (k.hp > 0 && hit(s, k)) { s.y = -99; k.hp--; break; }
+      }
+      for (const b of bombs) { for (const k of shields) if (k.hp > 0 && hit(b, k)) { b.y = 999; k.hp--; break; } if (inv <= 0 && hit(b, pl)) { b.y = 999; die(); } }
+      al = al.filter(a => !a.dead); hud();
+      al.forEach(a => shields.forEach(k => { if (hit(a, k)) k.hp = 0; }));
+      if (al.some(a => a.y > 420)) { lives = 0; return endScreen(score, `${score.toLocaleString()}점 · ${wave}판`); }
+      if (!al.length) { wave++; score += 100; K.tune([523, 659, 784, 1047]); mkWave(); }
+    }
+    function die() { lives--; boom(pl.x, pl.y, '#38bdf8', 24); K.beep(120, .4, 'sawtooth'); if (navigator.vibrate) try { navigator.vibrate(120); } catch (e) {} if (lives <= 0) return endScreen(score, `${score.toLocaleString()}점 · ${wave}판`); inv = 90; bombs = []; hud(); }
+    function draw(dt) {
+      sky(dt, .3);
+      g.fillStyle = '#334155'; g.fillRect(0, 462, 360, 2);
+      if (!al) return;
+      shields.forEach(k => { if (k.hp > 0) { g.fillStyle = ['', '#166534', '#16a34a', '#4ade80'][k.hp]; g.fillRect(k.x - 3.5, k.y - 3.5, 7, 7); } });
+      al.forEach(a => emo(a.e, a.x, a.y + (aStep ? 1 : -1), 22));
+      if (ufo) emo('🛸', ufo.x, ufo.y, 26);
+      g.fillStyle = '#fde047'; shots.forEach(s => g.fillRect(s.x - 1.5, s.y - 5, 3, 10));
+      g.fillStyle = '#f87171'; bombs.forEach(b => { g.beginPath(); g.arc(b.x, b.y, 3, 0, 7); g.fill(); });
+      if (!(inv > 0 && Math.floor(inv / 6) % 2)) emo('🚀', pl.x, pl.y, 26);
+      drawParts(dt);
+    }
+    function loop(now) { const dt = Math.min(3, (now - (lastT || now)) / 16.67) || 1; lastT = now; if (running && !paused) step(dt); draw(running && !paused ? dt : 0); requestAnimationFrame(loop); }
+
+    function openSideNav() { document.getElementById('sideNav').classList.add('open'); document.getElementById('sideNavBackdrop').classList.add('open'); }
+    function closeSideNav() { document.getElementById('sideNav').classList.remove('open'); document.getElementById('sideNavBackdrop').classList.remove('open'); }
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSideNav(); });
+    function toggleDark() {
+      const on = !isDark(); document.documentElement.classList.toggle('dark', on);
+      try { localStorage.setItem('argon_dark_mode', String(on)); } catch (e) {}
+      document.getElementById('darkBtn').textContent = on ? '☀️ 라이트 모드' : '🌙 다크 모드';
+    }
+    document.getElementById('darkBtn').textContent = isDark() ? '☀️ 라이트 모드' : '🌙 다크 모드';
+    K.renderPlayers(); K.renderScores(); startScreen('외계인 막기', '👾', '외계인이 땅에 닿기 전에 다 물리쳐요!'); requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
