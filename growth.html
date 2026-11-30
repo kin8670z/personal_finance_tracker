@@ -222,6 +222,18 @@
       document.getElementById('memo').value = ''; delete urls[old && old.id]; render();
     }
     async function del(id) { try { await tx('readwrite', s => s.delete(id)); } catch (e) {} idx = idx.filter(i => i.id !== id); save(IDX, idx); sel = sel.filter(x => x !== id); render(); }
+    async function editPhoto(id) {
+      const x = idx.find(i => i.id === id); if (!x) return; const cur = await src(id) || '';
+      editSheet({ title: '성장 사진 고치기', fields: [{ k: 'ym', label: '몇 월 사진', type: 'month', value: x.ym }, { k: 'memo', label: '메모', value: x.memo || '' }, { k: 'img', label: '사진', type: 'photo', value: cur, size: 1100, required: true }],
+        onDelete: () => del(id),
+        onSave: v => {
+          if (!/^\d{4}-\d\d$/.test(v.ym)) return '몇 월인지 골라 주세요';
+          if (v.ym !== x.ym && idx.some(i => i !== x && String(i.kid || '') === kid && i.ym === v.ym)) return `${ymTxt(v.ym)}엔 이미 사진이 있어요`;
+          x.ym = v.ym; x.memo = v.memo; save(IDX, idx);
+          if (v.img && v.img !== cur && v.img.startsWith('data:')) tx('readwrite', s => s.put({ id, data: v.img })).then(() => { delete urls[id]; render(); }).catch(() => alert('저장 공간이 부족해요 😢'));
+          render();
+        } });
+    }
     function toggleCmp() { cmpMode = !cmpMode; sel = []; render(); }
     async function tap(id) {
       if (!cmpMode) { const x = idx.find(i => i.id === id); return show(id, x); }
@@ -244,7 +256,7 @@
       if (!document.getElementById('ym').value) document.getElementById('ym').value = m;
       document.getElementById('cmpBtn').className = `cursor-pointer px-2.5 py-1 rounded-full text-xs font-bold ${cmpMode ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600'}`;
       document.getElementById('cmpHint').classList.toggle('hidden', !cmpMode);
-      document.getElementById('grid').innerHTML = xs.map(i => `<div class="relative"><div role="button" tabindex="0" onclick="tap(${i.id})" class="cursor-pointer aspect-square rounded-xl overflow-hidden bg-slate-100 ${sel.includes(i.id) ? 'ring-4 ring-indigo-500' : ''}"><img data-id="${i.id}" alt="" class="w-full h-full object-cover"></div><p class="text-[11px] font-extrabold text-slate-700 mt-1">${ymTxt(i.ym)} <span class="text-slate-400 font-bold">${ageAt(k.birth, i.ym)}</span></p>${i.memo ? `<p class="text-[10px] text-slate-500 truncate">${esc(i.memo)}</p>` : ''}<span role="button" tabindex="0" onclick="sure(this,'삭제?',()=>del(${i.id}))" class="cursor-pointer absolute top-1 right-1 w-6 h-6 rounded-full bg-black/40 text-white text-xs flex items-center justify-center">✕</span></div>`).join('') || '<p class="col-span-3 text-xs text-slate-400 py-3">한 달에 한 장이면 충분해요. 몇 년 뒤에 넘겨 보면 깜짝 놀라요 💛</p>';
+      document.getElementById('grid').innerHTML = xs.map(i => `<div class="relative"><div role="button" tabindex="0" onclick="tap(${i.id})" class="cursor-pointer aspect-square rounded-xl overflow-hidden bg-slate-100 ${sel.includes(i.id) ? 'ring-4 ring-indigo-500' : ''}"><img data-id="${i.id}" alt="" class="w-full h-full object-cover"></div><p class="text-[11px] font-extrabold text-slate-700 mt-1">${ymTxt(i.ym)} <span class="text-slate-400 font-bold">${ageAt(k.birth, i.ym)}</span></p>${i.memo ? `<p class="text-[10px] text-slate-500 truncate">${esc(i.memo)}</p>` : ''}<span role="button" tabindex="0" onclick="editPhoto(${i.id})" aria-label="고치기" class="cursor-pointer absolute top-1 left-1 w-6 h-6 rounded-full bg-black/40 text-white text-xs flex items-center justify-center">✏️</span><span role="button" tabindex="0" onclick="sure(this,'삭제?',()=>del(${i.id}))" class="cursor-pointer absolute top-1 right-1 w-6 h-6 rounded-full bg-black/40 text-white text-xs flex items-center justify-center">✕</span></div>`).join('') || '<p class="col-span-3 text-xs text-slate-400 py-3">한 달에 한 장이면 충분해요. 몇 년 뒤에 넘겨 보면 깜짝 놀라요 💛</p>';
       for (const im of document.querySelectorAll('#grid img[data-id]')) src(Number(im.dataset.id)).then(u => { if (u) im.src = u; });
       const c = document.getElementById('cmp'), pair = sel.map(id => idx.find(i => i.id === id)).filter(Boolean).sort((a, b) => a.ym.localeCompare(b.ym));
       c.classList.toggle('hidden', !(cmpMode && pair.length === 2));

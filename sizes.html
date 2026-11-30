@@ -221,6 +221,12 @@
       st.recs.push({ id: Date.now(), kid, cat: CATS[cat][1], size, brand: document.getElementById('fBrand').value.trim(), date: document.getElementById('fDate').value || today(), note: document.getElementById('fNote').value.trim() });
       ['fSize', 'fBrand', 'fNote'].forEach(id => document.getElementById(id).value = ''); persist(); render();
     }
+    function editRec(id) {
+      const r = st.recs.find(x => x.id === id); if (!r) return;
+      editSheet({ title: '사이즈 고치기', fields: [{ k: 'cat', label: '종류', type: 'select', value: r.cat, options: CATS.map(([e, n]) => [n, `${e} ${n}`]) }, { k: 'size', label: '사이즈', value: r.size }, { k: 'brand', label: '브랜드', value: r.brand || '' }, { k: 'date', label: '잰 날', type: 'date', value: r.date }, { k: 'note', label: '메모', value: r.note || '' }],
+        onDelete: () => { st.recs = st.recs.filter(y => y.id !== id); persist(); render(); },
+        onSave: v => { if (!v.size) return '사이즈를 넣어 주세요'; Object.assign(r, v, { date: v.date || r.date }); persist(); render(); } });
+    }
     const ago = s => { const m = Math.round((Date.now() - D(s)) / 864e5 / 30.4); return m < 1 ? '이번 달' : m < 12 ? `${m}개월 전` : `${Math.floor(m / 12)}년${m % 12 ? ` ${m % 12}개월` : ''} 전`; };
     const latest = () => CATS.map(([e, n]) => [e, n, st.recs.filter(r => mine(r) && r.cat === n).sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id)]).filter(x => x[2].length);
     function render() {
@@ -235,7 +241,7 @@
       document.getElementById('sub').textContent = `${k ? k.name + ' · ' : ''}${L.length ? `${L.length}가지 기록` : '옷·신발·기저귀 사이즈'}`;
       document.getElementById('now').innerHTML = `<h2 class="text-sm md:text-base font-extrabold text-slate-900 mb-2">🧾 지금 사이즈</h2>` + (L.map(([e, n, rs]) => { const r = rs[0], old = (Date.now() - D(r.date)) / 864e5 > 180;
         return `<details class="border-b border-slate-100 py-2"><summary class="cursor-pointer flex items-center gap-2"><span class="text-2xl">${e}</span><span class="w-20 text-sm font-bold text-slate-600">${n}</span><span class="flex-1 text-lg font-extrabold text-slate-900 num">${esc(r.size)}${n === '신발' && /^\d+$/.test(r.size) ? '<span class="text-xs">mm</span>' : ''}</span><span class="text-right"><span class="block text-[11px] font-bold ${old ? 'text-amber-600' : 'text-slate-400'}">${ago(r.date)}${old ? ' · 다시 재 봐요' : ''}</span>${r.brand ? `<span class="block text-[10px] text-slate-400">${esc(r.brand)}</span>` : ''}</span></summary>
-          <div class="pl-9 pt-1">${rs.map(x => `<div class="flex items-center gap-2 py-1 text-xs"><span class="w-24 text-slate-400 num">${md(x.date)}</span><span class="font-extrabold text-slate-700 num">${esc(x.size)}</span><span class="flex-1 text-slate-500 truncate">${esc([x.brand, x.note].filter(Boolean).join(' · '))}</span><span role="button" tabindex="0" onclick="sure(this, '삭제?', () => { st.recs = st.recs.filter(y => y.id !== ${x.id}); persist(); render(); })" class="cursor-pointer text-slate-300 px-1">✕</span></div>`).join('')}</div></details>`; }).join('')
+          <div class="pl-9 pt-1">${rs.map(x => `<div class="flex items-center gap-2 py-1 text-xs"><span class="w-24 text-slate-400 num">${md(x.date)}</span><span class="font-extrabold text-slate-700 num">${esc(x.size)}</span><span class="flex-1 text-slate-500 truncate">${esc([x.brand, x.note].filter(Boolean).join(' · '))}</span><span role="button" tabindex="0" onclick="editRec(${x.id})" class="cursor-pointer text-indigo-500 font-bold px-1">수정</span><span role="button" tabindex="0" onclick="sure(this, '삭제?', () => { st.recs = st.recs.filter(y => y.id !== ${x.id}); persist(); render(); })" class="cursor-pointer text-slate-400 px-1">✕</span></div>`).join('')}</div></details>`; }).join('')
         || '<p class="text-xs text-slate-400 py-1">옷·신발·기저귀 사이즈를 기록해 두면 쇼핑·공구할 때 바로 꺼내 볼 수 있어요</p>');
     }
     async function copyAll(el) { const k = kobj(), t = `${k ? k.name + ' ' : ''}사이즈\n` + latest().map(([e, n, rs]) => `${e} ${n}: ${rs[0].size}${rs[0].brand ? ` (${rs[0].brand})` : ''}`).join('\n'); try { await navigator.clipboard.writeText(t); el.textContent = '복사했어요 ✓'; } catch (e) { el.textContent = '복사 실패'; } setTimeout(() => { el.textContent = '📋 복사'; }, 2000); }

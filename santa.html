@@ -242,7 +242,17 @@
     function back(id) { const i = st.items.find(x => x.id === id); i.status = i.status === 'given' ? 'bought' : 'idea'; persist(); render(); }
     function react(id, r) { const i = st.items.find(x => x.id === id); i.react = i.react === r ? '' : r; persist(); render(); }
     function del(id) { st.items = st.items.filter(x => x.id !== id); persist(); render(); }
-    const x = (id) => `<span role="button" tabindex="0" onclick="sure(this,'삭제?',()=>del(${id}))" class="cursor-pointer text-slate-300 text-xs px-1">✕</span>`;
+    const x = (id) => `<span role="button" tabindex="0" onclick="editGift(${id})" class="cursor-pointer text-indigo-500 text-[11px] font-bold px-1">수정</span><span role="button" tabindex="0" onclick="sure(this,'삭제?',()=>del(${id}))" class="cursor-pointer text-slate-400 text-xs px-1">✕</span>`;
+    function editGift(id) {
+      const i = st.items.find(x => x.id === id); if (!i) return;
+      const f = [{ k: 'name', label: '갖고 싶은 것', value: i.name }, { k: 'ctx', label: '언제·어떻게 말했는지', value: i.ctx || '' }, { k: 'price', label: '가격(원)', type: 'number', value: i.price || '' }, { k: 'for', label: '어떤 날 선물', type: 'select', value: i.for || 'any', options: FOR() }];
+      if (i.status !== 'idea') f.push({ k: 'paid', label: '산 가격(원)', type: 'number', value: i.paid || '' }, { k: 'hide', label: '숨겨 둔 곳', value: i.hide || '' });
+      editSheet({ title: '선물 고치기', fields: f, onDelete: () => del(id), onSave: v => {
+        if (!v.name) return '이름을 넣어 주세요';
+        Object.assign(i, { name: v.name, ctx: v.ctx, price: v.price || 0, for: v.for }); if (i.status !== 'idea') Object.assign(i, { paid: v.paid || 0, hide: v.hide });
+        persist(); render();
+      } });
+    }
     function render() {
       const ks = kids(); if (kid == null || !ks.some(k => String(k.id) === kid)) kid = ks.length ? String(ks[0].id) : '';
       document.getElementById('kidTabs').innerHTML = ks.length > 1 ? ks.map(k => chip(String(k.id) === kid, esc(k.name), `pickKid('${k.id}')`)).join('') : '';

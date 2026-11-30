@@ -59,7 +59,7 @@
     foot.insertBefore(btn, foot.firstChild);
   }
   // 사이드 메뉴 맨 아래: 버전 · 업데이트 노트 (새 버전을 아직 안 봤으면 점 표시)
-  const VERSION = '11.7';
+  const VERSION = '11.8';
   window.ARGON_VERSION = VERSION;
   function addVersion() {
     const nav = document.getElementById('sideNav');
@@ -261,4 +261,47 @@
   function init() { rememberPage(); groupNav(); addButton(); addVersion(); saveBrief(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
   window.installApp = install;
+  // ---------- ✏️ 기록 고치기 공통 창 ----------
+  // editSheet({ title, fields: [{ k, label, type: text|textarea|number|date|datetime|select|photo, value, options: [[값, 글자]], step, min, max, placeholder }], onSave(v) → false면 안 닫음, onDelete? })
+  // photo: value = 지금 사진 주소(미리보기용) → 저장 시 v[k] = 새 dataURL · '' = 뺌 · 안 바꾸면 처음 value 그대로 (required: 빼기 버튼 없음)
+  window.editSheet = function (o) {
+    const e2 = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    document.getElementById('ddEditSheet')?.remove();
+    const wrap = document.createElement('div'); wrap.id = 'ddEditSheet';
+    wrap.className = 'fixed inset-0 z-[90] bg-black/40 flex items-end sm:items-center justify-center p-2';
+    const inp = 'w-full border border-slate-200 rounded-lg px-2.5 py-2 bg-white text-base text-slate-900';
+    const photos = {};
+    const field = (f, i) => {
+      const id = 'ddf' + i, lab = `<span class="block text-[11px] font-extrabold text-slate-500 mb-1">${e2(f.label)}</span>`;
+      if (f.type === 'textarea') return `<label class="block">${lab}<textarea id="${id}" rows="${f.rows || 3}" maxlength="${f.max || 500}" class="${inp} resize-none">${e2(f.value)}</textarea></label>`;
+      if (f.type === 'select') return `<label class="block">${lab}<select id="${id}" class="${inp}">${(f.options || []).map(([v, t]) => `<option value="${e2(v)}" ${String(v) === String(f.value) ? 'selected' : ''}>${e2(t)}</option>`).join('')}</select></label>`;
+      if (f.type === 'photo') { photos[f.k] = f.value || ''; return `<div>${lab}<div class="flex items-center gap-2"><img id="${id}p" alt="" class="${f.value ? '' : 'hidden '}w-20 h-20 object-cover rounded-lg bg-slate-100"><label class="cursor-pointer px-3 py-2 rounded-lg bg-slate-100 text-sm font-bold text-slate-700">📷 ${f.value ? '바꾸기' : '넣기'}<input id="${id}" type="file" accept="image/*" class="hidden"></label><button type="button" id="${id}x" class="${f.value && !f.required ? '' : 'hidden '}px-3 py-2 rounded-lg bg-slate-100 text-sm font-bold text-slate-500">빼기</button></div></div>`; }
+      const ty = f.type === 'datetime' ? 'datetime-local' : f.type || 'text';
+      return `<label class="block">${lab}<input id="${id}" type="${ty}" ${f.type === 'number' ? `inputmode="decimal" step="${f.step || 'any'}"` : ''} ${f.min != null ? `min="${f.min}"` : ''} ${f.max != null && f.type !== 'text' ? `max="${f.max}"` : ''} ${f.type === 'text' || !f.type ? `maxlength="${f.max || 120}"` : ''} placeholder="${e2(f.placeholder || '')}" value="${e2(f.value)}" class="${inp}"></label>`;
+    };
+    wrap.innerHTML = `<div class="card bg-white w-full max-w-md p-4 max-h-[90vh] overflow-y-auto rounded-2xl" role="dialog" aria-modal="true" aria-label="${e2(o.title || '고치기')}">
+      <div class="flex items-center justify-between mb-3"><p class="text-base font-extrabold text-slate-900">✏️ ${e2(o.title || '고치기')}</p><button type="button" data-x class="text-slate-500 text-sm font-bold px-1">닫기</button></div>
+      <div class="space-y-3">${o.fields.map(field).join('')}</div>
+      <p data-err class="hidden text-xs font-bold text-rose-500 mt-2"></p>
+      <div class="flex gap-2 mt-4">${o.onDelete ? '<button type="button" data-del class="px-4 py-2.5 rounded-xl bg-slate-100 text-sm font-bold text-rose-500">삭제</button>' : ''}<button type="button" data-save class="flex-1 py-2.5 rounded-xl bg-indigo-600 text-white font-extrabold">저장</button></div></div>`;
+    document.body.appendChild(wrap);
+    const close = () => { wrap.remove(); document.removeEventListener('keydown', esc); };
+    const esc = ev => { if (ev.key === 'Escape') close(); };
+    document.addEventListener('keydown', esc);
+    wrap.addEventListener('click', ev => { if (ev.target === wrap) close(); });
+    wrap.querySelector('[data-x]').onclick = close;
+    o.fields.forEach((f, i) => {
+      if (f.type !== 'photo') return;
+      const el = document.getElementById('ddf' + i), pv = document.getElementById('ddf' + i + 'p'), x = document.getElementById('ddf' + i + 'x');
+      el.onchange = () => { const file = el.files[0]; if (!file) return; const img = new Image(); img.onload = () => { const m = f.size || 900, s = Math.min(1, m / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s); const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(img.src); photos[f.k] = c.toDataURL('image/jpeg', f.quality || 0.75); pv.src = photos[f.k]; pv.classList.remove('hidden'); if (!f.required) x.classList.remove('hidden'); }; img.src = URL.createObjectURL(file); };
+      x.onclick = () => { photos[f.k] = ''; pv.classList.add('hidden'); x.classList.add('hidden'); };
+      if (f.value) pv.src = f.value;
+    });
+    if (o.onDelete) { const d = wrap.querySelector('[data-del]'); d.onclick = () => { if (d.dataset.sure !== '1') { d.dataset.sure = '1'; d.textContent = '정말 삭제?'; return; } o.onDelete(); close(); }; }
+    wrap.querySelector('[data-save]').onclick = () => {
+      const v = {}; o.fields.forEach((f, i) => { if (f.type === 'photo') { v[f.k] = photos[f.k]; return; } const raw = document.getElementById('ddf' + i).value; v[f.k] = f.type === 'number' ? (raw === '' ? null : Number(raw)) : f.type === 'text' || f.type === 'textarea' || !f.type ? raw.trim() : raw; });
+      const r = o.onSave(v); if (typeof r === 'string') { const er = wrap.querySelector('[data-err]'); er.textContent = r; er.classList.remove('hidden'); return; } if (r !== false) close();
+    };
+    setTimeout(() => { const f = wrap.querySelector('input:not([type=file]), textarea, select'); if (f) f.focus({ preventScroll: true }); }, 50);
+  };
 })();

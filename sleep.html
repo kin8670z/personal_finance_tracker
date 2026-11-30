@@ -240,7 +240,7 @@
     }
     function renderList() {
       const ls = mine().filter(l => l.end).slice(0, 30);
-      document.getElementById('list').innerHTML = ls.map(l => `<div class="flex items-center gap-2 py-1.5 border-b border-slate-100"><span class="text-lg">${l.type === 'nap' ? '💤' : '😴'}</span><span class="flex-1 text-sm font-bold text-slate-700">${md(ymd(new Date(l.start)))} ${hm(l.start)} → ${hm(l.end)}</span><span class="text-sm font-extrabold text-slate-900 num">${dur(l.end - l.start)}</span><span role="button" tabindex="0" onclick="sure(this, '삭제?', () => { st.logs = st.logs.filter(x => x.id !== ${l.id}); persist(); render(); })" class="cursor-pointer text-slate-300 text-xs px-1">✕</span></div>`).join('') || '<p class="text-xs text-slate-400 py-1">기록이 없어요.</p>';
+      document.getElementById('list').innerHTML = ls.map(l => `<div class="flex items-center gap-2 py-1.5 border-b border-slate-100"><span class="text-lg">${l.type === 'nap' ? '💤' : '😴'}</span><span class="flex-1 text-sm font-bold text-slate-700">${md(ymd(new Date(l.start)))} ${hm(l.start)} → ${hm(l.end)}</span><span class="text-sm font-extrabold text-slate-900 num">${dur(l.end - l.start)}</span><span role="button" tabindex="0" onclick="editLog(${l.id})" class="cursor-pointer text-indigo-500 text-[11px] font-bold px-1">수정</span><span role="button" tabindex="0" onclick="sure(this, '삭제?', () => { st.logs = st.logs.filter(x => x.id !== ${l.id}); persist(); render(); })" class="cursor-pointer text-slate-400 text-xs px-1">✕</span></div>`).join('') || '<p class="text-xs text-slate-400 py-1">기록이 없어요.</p>';
     }
     function toggleManual() {
       const m = document.getElementById('manual'); m.classList.toggle('hidden');
@@ -249,6 +249,13 @@
       document.getElementById('mS').value = loc(y); document.getElementById('mE').value = loc(t); renderMType();
     }
     function renderMType() { document.getElementById('mType').innerHTML = [['night', '😴 밤잠'], ['nap', '💤 낮잠']].map(([k, l]) => `<span role="button" tabindex="0" onclick="mType='${k}';renderMType()" class="cursor-pointer px-2.5 py-1 rounded-full text-xs font-extrabold ${mType === k ? 'bg-indigo-600 text-white' : 'bg-white text-slate-600 border border-slate-200'}">${l}</span>`).join(''); }
+    function editLog(id) {
+      const l = st.logs.find(x => x.id === id); if (!l || !l.end) return;
+      const loc = d => `${ymd(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      editSheet({ title: '수면 기록 고치기', fields: [{ k: 'type', label: '종류', type: 'select', value: l.type, options: [['night', '😴 밤잠'], ['nap', '💤 낮잠']] }, { k: 's', label: '잠든 시간', type: 'datetime', value: loc(new Date(l.start)) }, { k: 'e', label: '일어난 시간', type: 'datetime', value: loc(new Date(l.end)) }],
+        onDelete: () => { st.logs = st.logs.filter(x => x.id !== id); persist(); render(); },
+        onSave: v => { const s = new Date(v.s).getTime(), e = new Date(v.e).getTime(); if (!(e > s)) return '일어난 시간이 잠든 시간보다 뒤여야 해요'; if (e - s > 20 * 36e5) return '20시간보다 길 수는 없어요'; Object.assign(l, { type: v.type, start: s, end: e }); persist(); render(); } });
+    }
     function addManual() {
       const s = new Date(document.getElementById('mS').value).getTime(), e = new Date(document.getElementById('mE').value).getTime();
       if (!(e > s) || e - s > 20 * 36e5) { document.getElementById('mE').focus(); return; }
