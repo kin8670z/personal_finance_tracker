@@ -191,11 +191,12 @@
     <header class="card p-4">
       <div class="flex items-center gap-2 min-w-0">
         <button type="button" onclick="openSideNav()" aria-label="메뉴 열기" class="w-9 h-9 flex items-center justify-center rounded-xl bg-white/70 border border-slate-200 text-slate-700 font-bold shrink-0">☰</button>
-        <div class="min-w-0 flex-1"><h1 class="text-base sm:text-lg md:text-xl font-extrabold text-slate-900 tracking-tight truncate"><a href="./today.html" title="☀️ 오늘 화면으로" class="hover:opacity-80">🐣 든든이 키우기</a></h1><p id="sub" class="text-[11px] font-bold text-slate-500"></p></div>
+        <div class="min-w-0 flex-1"><h1 class="text-base sm:text-lg md:text-xl font-extrabold text-slate-900 tracking-tight truncate"><a href="./today.html" title="☀️ 오늘 화면으로" class="hover:opacity-80" id="hTitle">🐣 든든이 키우기</a></h1><p id="sub" class="text-[11px] font-bold text-slate-500"></p></div>
         <button type="button" onclick="editPet()" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-slate-100 text-xs font-bold text-slate-700">✏️ 이름</button>
       </div>
     </header>
 
+    <div class="flex justify-center"><div class="inline-flex p-1 rounded-full bg-white border border-slate-200 shadow-sm" aria-label="모드"><button type="button" id="mPet" onclick="setMode('pet')" class="px-4 py-1.5 rounded-full text-xs font-extrabold">🐣 든든이</button><button type="button" id="mWx" onclick="setMode('wuxia')" class="px-4 py-1.5 rounded-full text-xs font-extrabold">🥋 무공 수련</button></div></div>
     <section class="card p-4 overflow-hidden" id="home" style="background:linear-gradient(180deg,#e0f2fe 0%,#fef9c3 100%)">
       <div class="flex justify-center"><p id="bubble" class="bubble inline-block max-w-[85%] text-center px-4 py-2 rounded-2xl bg-white text-sm font-bold text-slate-800 shadow-sm"></p></div>
       <div id="petBox" class="relative mx-auto mt-2 cursor-pointer select-none" style="width:240px;height:240px" role="button" aria-label="든든이 쓰다듬기"></div>
@@ -208,8 +209,8 @@
     </section>
 
     <section class="card p-4">
-      <h2 class="text-sm font-extrabold text-slate-900">🍽️ 오늘 먹은 것</h2>
-      <p class="text-[11px] text-slate-500 mt-0.5">앱에 기록할 때마다 든든이가 먹어요. 종류마다 하루 8번까지!</p>
+      <h2 id="hMeals" class="text-sm font-extrabold text-slate-900">🍽️ 오늘 먹은 것</h2>
+      <p id="hMealsSub" class="text-[11px] text-slate-500 mt-0.5">앱에 기록할 때마다 든든이가 먹어요. 종류마다 하루 8번까지!</p>
       <div id="meals" class="grid grid-cols-5 gap-1.5 mt-3"></div>
       <p id="mealHint" class="text-xs font-bold text-indigo-600 mt-3"></p>
     </section>
@@ -221,7 +222,7 @@
     </section>
 
     <section class="card p-4">
-      <h2 class="text-sm font-extrabold text-slate-900">🧬 든든이 성장 앨범</h2>
+      <h2 id="hAlbum" class="text-sm font-extrabold text-slate-900">🧬 든든이 성장 앨범</h2>
       <div id="album" class="mt-2 space-y-1.5"></div>
       <p id="persona" class="text-xs font-bold text-slate-600 mt-3"></p>
     </section>
@@ -252,7 +253,9 @@
     const T = ymd(new Date());
     const evs = () => A.events();
     const totalXp = () => A.xp(evs()) + Object.keys(st.snacks || {}).length;
-    const CATK = ['money', 'health', 'kid', 'study', 'snack'], CATL = { money: ['🍚', '밥', '돈 기록'], health: ['⚽', '놀이', '건강·운동'], kid: ['💖', '사랑', '아이 기록'], study: ['📚', '공부', '배움·기록'], snack: ['🍬', '간식', '그 밖의 기록'] };
+    const CATK = ['money', 'health', 'kid', 'study', 'snack'], CATL_PET = { money: ['🍚', '밥', '돈 기록'], health: ['⚽', '놀이', '건강·운동'], kid: ['💖', '사랑', '아이 기록'], study: ['📚', '공부', '배움·기록'], snack: ['🍬', '간식', '그 밖의 기록'] }, CATL_WX = { money: ['🪙', '재물술', '돈 기록'], health: ['🥋', '외공', '건강·운동'], kid: ['🏮', '협의', '아이 기록'], study: ['📜', '내공', '배움·기록'], snack: ['🍵', '잡학', '그 밖의 기록'] };
+    const WX = () => st.mode === 'wuxia', SG = () => WX() ? A.WSTAGES : A.STAGES, NM = () => WX() ? (st.wname || '무명소협') : (st.name || '든든이');
+    let CATL = CATL_PET;
     function dominant(days = 30) { const since = Date.now() - days * 864e5, c = {}; evs().filter(e => e.t >= since).forEach(e => c[e.c] = (c[e.c] || 0) + 1); return CATK.slice(0, 4).sort((a, b) => (c[b] || 0) - (c[a] || 0)).find(k => c[k]) || null; }
     function idleDays() { const xs = evs(); if (!xs.length) return 99; const last = new Date(xs[xs.length - 1].t); return Math.floor((new Date(new Date().toDateString()) - new Date(last.toDateString())) / 864e5); }
     function mood() { const h = new Date().getHours(), idle = idleDays(), pats = st.pats[T] || 0; if (h >= 23 || h < 6) return 'sleep'; if (idle >= 4) return 'sad'; if (idle >= 2) return 'bored'; if (idle === 0 || pats >= 3) return 'happy'; return 'ok'; }
@@ -291,31 +294,82 @@
       sad: ['흥, 삐졌어 😤', '배고파서 힘이 없어… 😢', '나 여기 있어… 기록 하나만 줘'],
       sleep: ['쿨… 쿨… 💤', '(자는 중) 내일 또 놀자…']
     };
+    const LINESW = {
+      happy: ['오늘 수련이 잘 되는구려! 🙏', '기혈이 맑게 도오. 내공이 차오르는군!', '강호의 길은 멀지만 오늘도 한 걸음!', '운기조식 덕분에 몸이 가볍소 ☯️'],
+      ok: ['오늘은 어떤 수련을 하겠소?', '단전이 조금 허하구려…', '무릇 고수는 하루도 쉬지 않는 법!'],
+      bored: ['이틀째 수련을 쉬었구려… 근골이 굳어 가오', '사부님, 저를 잊으신 건 아니지요? 🥺'],
+      sad: ['주화입마 직전이오! 😵‍💫 기록 하나만…', '기혈이 거꾸로 도오… 수련이 필요하오', '내공이 흩어지고 있소… 😢'],
+      sleep: ['(폐관 수련 중) …쿨…', '(좌선하다 잠듦) 내일 다시 수련합시다…']
+    };
     function bubbleText(m) {
       const today = evs().filter(e => e.d === T), got = new Set(today.map(e => e.c)), miss = CATK.slice(0, 4).filter(c => !got.has(c));
-      if (m === 'happy' && miss.length && Math.random() < .5) return `${CATL[miss[0]][0]} ${CATL[miss[0]][1]}도 먹고 싶어! (${CATL[miss[0]][2]})`;
-      const xs = LINES[m]; return xs[Math.floor(Math.random() * xs.length)];
+      if (m === 'happy' && miss.length && Math.random() < .5) return WX() ? `${CATL[miss[0]][0]} ${CATL[miss[0]][1]} 수련이 비었소! (${CATL[miss[0]][2]})` : `${CATL[miss[0]][0]} ${CATL[miss[0]][1]}도 먹고 싶어! (${CATL[miss[0]][2]})`;
+      const xs = (WX() ? LINESW : LINES)[m]; return xs[Math.floor(Math.random() * xs.length)];
     }
     function render(joy) {
-      A.reset(); const xp = totalXp(), s = A.stage(xp), m = mood(), dom = dominant(), [, emo, nm] = A.STAGES[s], next = A.STAGES[s + 1];
-      document.getElementById('petBox').innerHTML = `<div class="${joy ? 'petJoy' : ''} w-full h-full">${petSVG(s, joy ? 'happy' : m, dom)}</div>`;
+      A.reset(); CATL = WX() ? CATL_WX : CATL_PET; modeUI(); const xp = totalXp(), s = A.stage(xp), m = mood(), dom = dominant(), [, emo, nm] = SG()[s], next = SG()[s + 1];
+      document.getElementById('petBox').innerHTML = `<div class="${joy ? 'petJoy' : ''} w-full h-full">${(WX() ? heroSVG : petSVG)(s, joy ? 'happy' : m, dom)}</div>`;
       document.getElementById('bubble').textContent = bubbleText(joy ? 'happy' : m);
-      document.getElementById('petName').textContent = st.name || '든든이';
+      document.getElementById('petName').textContent = NM();
       const born = evs()[0], age = born ? Math.floor((Date.now() - born.t) / 864e5) + 1 : 1;
-      document.getElementById('petStage').textContent = `${emo} ${nm} 단계 · 태어난 지 ${age}일`;
-      document.getElementById('xpTxt').textContent = `경험치 ${xp}`; document.getElementById('nextTxt').textContent = next ? `${next[1]} ${next[2]}까지 ${next[0] - xp}` : '🎉 최고 단계!';
-      document.getElementById('xpBar').style.width = `${next ? Math.min(100, (xp - A.STAGES[s][0]) / (next[0] - A.STAGES[s][0]) * 100) : 100}%`;
+      document.getElementById('petStage').textContent = `${emo} ${nm}${WX() ? ' 고수' : ' 단계'} · ${WX() ? '입문한' : '태어난'} 지 ${age}일`;
+      document.getElementById('xpTxt').textContent = `${WX() ? '내공' : '경험치'} ${xp}`; document.getElementById('nextTxt').textContent = next ? `${next[1]} ${next[2]}까지 ${next[0] - xp}` : (WX() ? '🐉 천하제일!' : '🎉 최고 단계!');
+      document.getElementById('xpBar').style.width = `${next ? Math.min(100, (xp - SG()[s][0]) / (next[0] - SG()[s][0]) * 100) : 100}%`;
       document.getElementById('patN').textContent = `${st.pats[T] || 0}/5`;
-      const sn = document.getElementById('snackBtn'); sn.disabled = !!st.snacks[T]; sn.textContent = st.snacks[T] ? '🍪 오늘 간식 먹었어' : '🍪 간식 주기 (+1)'; sn.classList.toggle('opacity-60', !!st.snacks[T]);
-      document.getElementById('sub').textContent = `${emo} ${st.name || '든든이'} · ${nm} · 경험치 ${xp}`;
+      const sn = document.getElementById('snackBtn'); sn.disabled = !!st.snacks[T]; sn.textContent = WX() ? (st.snacks[T] ? '💊 오늘 영약 복용함' : '💊 영약 먹기 (+1)') : (st.snacks[T] ? '🍪 오늘 간식 먹었어' : '🍪 간식 주기 (+1)'); sn.classList.toggle('opacity-60', !!st.snacks[T]);
+      document.getElementById('sub').textContent = WX() ? `${emo} ${NM()} · ${nm} · 내공 ${xp}${byeolho(s) ? ` · ${byeolho(s)}` : ''}` : `${emo} ${NM()} · ${nm} · 경험치 ${xp}`;
       try { localStorage.setItem('pet_seen_stage', String(s)); } catch (e) {}
       renderMeals(); renderWeek(); renderAlbum(dom);
+    }
+    function setMode(m) { st.mode = m; persist(); render(true); }
+    function modeUI() {
+      const w = WX(), on = 'bg-indigo-600 text-white', off = 'text-slate-600';
+      document.getElementById('mPet').className = `px-4 py-1.5 rounded-full text-xs font-extrabold ${w ? off : on}`; document.getElementById('mWx').className = `px-4 py-1.5 rounded-full text-xs font-extrabold ${w ? on : off}`;
+      document.getElementById('mPet').setAttribute('aria-pressed', !w); document.getElementById('mWx').setAttribute('aria-pressed', w);
+      document.getElementById('hTitle').textContent = w ? '🥋 무공 수련기' : '🐣 든든이 키우기'; document.title = `${w ? '무공 수련기' : '든든이 키우기'} · 든든`;
+      document.getElementById('hMeals').textContent = w ? '📜 오늘의 수련' : '🍽️ 오늘 먹은 것';
+      document.getElementById('hMealsSub').textContent = w ? '앱에 기록할 때마다 내공이 쌓여요. 종류마다 하루 8번까지!' : '앱에 기록할 때마다 든든이가 먹어요. 종류마다 하루 8번까지!';
+      document.getElementById('hAlbum').textContent = w ? '🏯 수련 일지 (경지가 오른 날)' : '🧬 든든이 성장 앨범';
+      document.getElementById('home').style.background = w ? 'linear-gradient(180deg,#fef3c7 0%,#e7e5e4 100%)' : 'linear-gradient(180deg,#e0f2fe 0%,#fef9c3 100%)';
+      document.querySelector('[onclick="pat()"]').firstChild.textContent = w ? '🧘 운기조식 ' : '🤚 쓰다듬기 ';
+      document.getElementById('petBox').setAttribute('aria-label', w ? '운기조식 하기' : '든든이 쓰다듬기');
+    }
+    function byeolho(s) { if (s < 2) return ''; const dom = dominant(); return dom ? { money: '금전신산(金錢神算)', health: '철각비룡(鐵脚飛龍)', kid: '자애검협(慈愛劍俠)', study: '만권서생(萬卷書生)' }[dom] : ''; }
+    // ---------- 무공 수련기: 협객 그리기 ----------
+    function heroSVG(s, m, dom) {
+      const INK = '#3f2d20', SK = '#fde7c8', robe = ['#d6d3d1', '#93c5fd', '#86efac', '#fca5a5', '#1e293b', '#f8fafc'][s], trim = ['#a8a29e', '#2563eb', '#16a34a', '#dc2626', '#facc15', '#facc15'][s];
+      const sc = [.78, .84, .9, .95, 1, 1][s], worry = m === 'sad' || m === 'bored';
+      const eyes = m === 'sleep' ? `<path d="M100 104 q7 6 14 0 M126 104 q7 6 14 0" stroke="${INK}" stroke-width="4" fill="none" stroke-linecap="round"/>`
+        : m === 'happy' ? `<path d="M100 106 q7 -9 14 0 M126 106 q7 -9 14 0" stroke="${INK}" stroke-width="4.5" fill="none" stroke-linecap="round"/>`
+        : m === 'sad' ? `<g stroke="${INK}" stroke-width="3" fill="none"><path d="M100 98 a7 7 0 1 1 7 7 a4 4 0 1 1 -4 -4"/><path d="M126 98 a7 7 0 1 1 7 7 a4 4 0 1 1 -4 -4"/></g>`
+        : `<g class="blink"><circle cx="107" cy="103" r="6" fill="${INK}"/><circle cx="133" cy="103" r="6" fill="${INK}"/><circle cx="109" cy="100.5" r="2" fill="#fff"/><circle cx="135" cy="100.5" r="2" fill="#fff"/></g>`;
+      const brows = s >= 3 || worry ? `<path d="M98 ${worry ? 92 : 90} l14 ${worry ? -3 : 3} M142 ${worry ? 92 : 90} l-14 ${worry ? -3 : 3}" stroke="${INK}" stroke-width="3.5" stroke-linecap="round"/>` : '';
+      const mouth = m === 'happy' ? `<path d="M112 118 q8 9 16 0" fill="#ef4444" stroke="${INK}" stroke-width="2.5"/>` : m === 'sad' ? `<path d="M112 122 q8 -6 16 0" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>` : `<path d="M114 119 h12" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`;
+      const band = (dom === 'health' && s >= 2) || s === 3 ? `<path d="M83 84 Q120 72 157 84" stroke="#ef4444" stroke-width="8" fill="none"/><path d="M155 84 l18 10 M155 84 l14 18" stroke="#ef4444" stroke-width="5" stroke-linecap="round"/>` : '';
+      const sword = s >= 3 ? `<g transform="rotate(-35 120 150)"><rect x="116" y="40" width="8" height="120" rx="2" fill="#cbd5e1" stroke="${INK}" stroke-width="2.5"/><rect x="104" y="150" width="32" height="7" rx="3" fill="${trim}" stroke="${INK}" stroke-width="2.5"/><rect x="116" y="157" width="8" height="22" rx="2" fill="#78350f" stroke="${INK}" stroke-width="2.5"/></g>` : s === 0 ? `<rect x="168" y="120" width="7" height="92" rx="3" fill="#a16207" stroke="${INK}" stroke-width="2.5" transform="rotate(8 170 160)"/>` : '';
+      const acc = s < 3 || !dom ? '' : dom === 'study' ? `<g transform="translate(58 170) rotate(-12)"><rect x="-6" y="-14" width="34" height="26" rx="3" fill="#fef3c7" stroke="${INK}" stroke-width="2.5"/><path d="M0 -6 h22 M0 0 h22 M0 6 h16" stroke="#a16207" stroke-width="2"/></g>`
+        : dom === 'money' ? `<g transform="translate(160 182)"><path d="M-14 -6 q14 -14 28 0 l4 16 q-18 10 -36 0 z" fill="#facc15" stroke="${INK}" stroke-width="2.5"/><text y="12" text-anchor="middle" font-size="12" font-weight="900" fill="${INK}">錢</text></g>`
+        : dom === 'kid' ? `<g transform="translate(58 170)"><path d="M0 -26 v8" stroke="${INK}" stroke-width="2.5"/><ellipse cy="-4" rx="13" ry="16" fill="#f87171" stroke="${INK}" stroke-width="2.5"/><path d="M-9 -4 h18" stroke="#fde68a" stroke-width="2"/></g>` : '';
+      const aura = s >= 4 ? `<circle cx="120" cy="130" r="${s >= 5 ? 112 : 100}" fill="${s >= 5 ? '#facc15' : '#a78bfa'}" opacity="${s >= 5 ? .22 : .15}"/>${s >= 5 ? '<g opacity=".55" font-size="22"><text x="16" y="60">☁️</text><text x="194" y="78">☁️</text><text x="196" y="206">🐉</text></g>' : ''}` : '';
+      const arms = m === 'happy' ? `<path d="M80 152 Q100 166 120 148 Q140 166 160 152" fill="none" stroke="${INK}" stroke-width="26" stroke-linecap="round"/><path d="M80 152 Q100 166 120 148 Q140 166 160 152" fill="none" stroke="${robe}" stroke-width="20" stroke-linecap="round"/><circle cx="120" cy="146" r="11" fill="${SK}" stroke="${INK}" stroke-width="2.5"/><path d="M120 135 v22" stroke="${INK}" stroke-width="2"/>`
+        : `<ellipse cx="78" cy="160" rx="13" ry="26" fill="${robe}" stroke="${INK}" stroke-width="3" transform="rotate(14 78 160)"/><ellipse cx="162" cy="160" rx="13" ry="26" fill="${robe}" stroke="${INK}" stroke-width="3" transform="rotate(-14 162 160)"/><circle cx="72" cy="184" r="8" fill="${SK}" stroke="${INK}" stroke-width="2.5"/><circle cx="168" cy="184" r="8" fill="${SK}" stroke="${INK}" stroke-width="2.5"/>`;
+      const zz = m === 'sleep' ? '<text x="160" y="70" font-size="22" fill="#64748b">z</text><text x="176" y="52" font-size="16" fill="#94a3b8">z</text>' : m === 'sad' ? '<text x="166" y="72" font-size="26">💫</text>' : '';
+      return `<svg viewBox="0 0 240 240" class="w-full h-full">${aura}<ellipse cx="120" cy="218" rx="${56 * sc}" ry="9" fill="#000" opacity=".12"/>
+        <g class="petBob"><g transform="translate(120 140) scale(${sc}) translate(-120 -140)">${sword}
+          <path d="M86 132 L154 132 L170 212 L70 212 Z" fill="${robe}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M120 132 L104 170 M120 132 L136 170" stroke="${trim}" stroke-width="5"/><rect x="80" y="176" width="80" height="10" rx="3" fill="${trim}" stroke="${INK}" stroke-width="2.5"/>
+          <path d="M98 212 v6 h16 v-6 Z M126 212 v6 h16 v-6 Z" fill="${INK}"/>
+          ${arms}
+          <circle cx="120" cy="100" r="38" fill="${SK}" stroke="${INK}" stroke-width="4"/>
+          <path d="M83 96 Q84 60 120 60 Q156 60 157 96 Q146 74 120 76 Q94 74 83 96 Z" fill="#1c1917"/>
+          <ellipse cx="120" cy="56" rx="13" ry="11" fill="#1c1917"/><rect x="108" y="58" width="24" height="5" rx="2" fill="${trim}"/>
+          ${band}${brows}${eyes}${mouth}<ellipse cx="96" cy="114" rx="6" ry="4" fill="#fca5a5" opacity=".6"/><ellipse cx="144" cy="114" rx="6" ry="4" fill="#fca5a5" opacity=".6"/>${acc}</g>${zz}</g></svg>`;
     }
     function renderMeals() {
       const today = evs().filter(e => e.d === T), c = {}; today.forEach(e => c[e.c] = (c[e.c] || 0) + 1);
       document.getElementById('meals').innerHTML = CATK.map(k => { const n = Math.min(8, c[k] || 0); return `<div class="rounded-xl p-2 text-center ${n ? 'bg-amber-50' : 'bg-slate-50'}"><p class="text-2xl ${n ? '' : 'grayscale opacity-40'}">${CATL[k][0]}</p><p class="text-[10px] font-extrabold text-slate-700 mt-0.5">${CATL[k][1]}</p><p class="text-[11px] font-black ${n ? 'text-amber-600' : 'text-slate-500'}">${n ? `×${n}` : '-'}</p></div>`; }).join('');
       const miss = CATK.slice(0, 4).filter(k => !c[k]), links = { money: './index.html', health: './workout.html', kid: './firsts.html', study: './til.html' };
-      document.getElementById('mealHint').innerHTML = miss.length ? `${CATL[miss[0]][0]} ${CATL[miss[0]][1]}${(CATL[miss[0]][1].charCodeAt(CATL[miss[0]][1].length - 1) - 0xAC00) % 28 ? '을' : '를'} 아직 못 먹었어요 → <a href="${links[miss[0]]}" class="underline">${CATL[miss[0]][2]} 하러 가기</a>` : '🎉 오늘 골고루 다 먹었어요!';
+      document.getElementById('mealHint').innerHTML = miss.length ? `${CATL[miss[0]][0]} ${CATL[miss[0]][1]}${(CATL[miss[0]][1].charCodeAt(CATL[miss[0]][1].length - 1) - 0xAC00) % 28 ? '을' : '를'}${WX() ? ' 아직 수련 못 했소' : ' 아직 못 먹었어요'} → <a href="${links[miss[0]]}" class="underline">${CATL[miss[0]][2]} 하러 가기</a>` : (WX() ? '☯️ 오늘 모든 수련을 마쳤소!' : '🎉 오늘 골고루 다 먹었어요!');
     }
     function renderWeek() {
       const days = [...Array(14)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() - 13 + i); return ymd(d); }), xs = evs();
@@ -327,18 +381,19 @@
       // 지나간 기록을 따라가며 단계가 오른 날 찾기
       const xs = evs(), per = {}, ups = []; let n = 0, s = 0;
       for (const e of xs) { const key = e.d + e.c; per[key] = (per[key] || 0) + 1; if (per[key] <= 8) { n++; const ns = A.stage(n); if (ns > s) { s = ns; ups.push([ns, e.d]); } } }
-      document.getElementById('album').innerHTML = (xs.length ? [[0, xs[0].d], ...ups] : [[0, T]]).map(([i, d]) => `<div class="flex items-center gap-2 text-sm"><span class="text-xl">${A.STAGES[i][1]}</span><span class="font-extrabold text-slate-800">${A.STAGES[i][2]}</span><span class="text-xs font-bold text-slate-500">${md(d)}</span></div>`).join('') + (A.STAGES[s + 1] ? `<div class="flex items-center gap-2 text-sm opacity-60"><span class="text-xl">❔</span><span class="font-extrabold text-slate-600">다음 모습은 비밀!</span></div>` : '');
+      document.getElementById('album').innerHTML = (xs.length ? [[0, xs[0].d], ...ups] : [[0, T]]).map(([i, d]) => `<div class="flex items-center gap-2 text-sm"><span class="text-xl">${SG()[i][1]}</span><span class="font-extrabold text-slate-800">${SG()[i][2]}</span><span class="text-xs font-bold text-slate-500">${md(d)}</span></div>`).join('') + (SG()[s + 1] ? `<div class="flex items-center gap-2 text-sm opacity-60"><span class="text-xl">❔</span><span class="font-extrabold text-slate-600">${WX() ? '다음 경지는 비밀이오!' : '다음 모습은 비밀!'}</span></div>` : '');
       const P = { money: '💰 알뜰살뜰형 — 돈 기록을 제일 많이 먹어요', health: '💪 튼튼형 — 운동·건강 기록을 좋아해요', kid: '💖 다정형 — 아이 기록을 먹고 자라요', study: '🎓 똑똑형 — 공부·기록을 즐겨 먹어요' };
+      if (WX()) { const P2 = { money: '🪙 재물술의 달인 — 돈 기록으로 내공을 쌓아요', health: '🥋 외공 고수 — 운동·건강 기록으로 단련해요', kid: '🏮 협의지사 — 아이 기록으로 마음을 닦아요', study: '📜 내가고수 — 공부·기록으로 내공을 쌓아요' }; document.getElementById('persona').innerHTML = dom ? `무공 성향: ${P2[dom]}<br>별호: ${byeolho(A.stage(totalXp())) || '아직 없소 (이류에 오르면 강호가 별호를 지어 준다오)'}` : ''; return; }
       document.getElementById('persona').textContent = dom ? `성격: ${P[dom]}${A.stage(totalXp()) >= 3 ? ' (그래서 생김새도 조금 달라요)' : ''}` : '';
     }
     function pat() {
       st.pats[T] = (st.pats[T] || 0) + 1; Object.keys(st.pats).filter(d => d < ymd(new Date(Date.now() - 30 * 864e5))).forEach(d => delete st.pats[d]); persist();
-      const box = document.getElementById('petBox'); for (let i = 0; i < 3; i++) { const h = document.createElement('span'); h.className = 'heartUp'; h.textContent = st.pats[T] > 5 ? '😆' : '💛'; h.style.left = `${70 + Math.random() * 90}px`; h.style.top = `${60 + Math.random() * 40}px`; h.style.animationDelay = `${i * .12}s`; box.appendChild(h); setTimeout(() => h.remove(), 1500); }
-      render(true); if (st.pats[T] > 5) document.getElementById('bubble').textContent = '간지러워! 히히 😆';
+      const box = document.getElementById('petBox'); for (let i = 0; i < 3; i++) { const h = document.createElement('span'); h.className = 'heartUp'; h.textContent = WX() ? (st.pats[T] > 5 ? '🔥' : ['✨', '☯️', '💨'][i]) : (st.pats[T] > 5 ? '😆' : '💛'); h.style.left = `${70 + Math.random() * 90}px`; h.style.top = `${60 + Math.random() * 40}px`; h.style.animationDelay = `${i * .12}s`; box.appendChild(h); setTimeout(() => h.remove(), 1500); }
+      render(true); if (st.pats[T] > 5) document.getElementById('bubble').textContent = WX() ? '기가 넘쳐흐르오! 🔥 오늘은 이만 쉬시오' : '간지러워! 히히 😆';
     }
-    function snack() { if (st.snacks[T]) return; st.snacks[T] = 1; persist(); render(true); document.getElementById('bubble').textContent = '냠냠! 맛있다 🍪'; }
+    function snack() { if (st.snacks[T]) return; st.snacks[T] = 1; persist(); render(true); document.getElementById('bubble').textContent = WX() ? '영약을 복용했소! 내공 +1 💊' : '냠냠! 맛있다 🍪'; }
     document.getElementById('petBox').addEventListener('click', pat);
-    function editPet() { editSheet({ title: '든든이 이름 바꾸기', fields: [{ k: 'name', label: '이름', value: st.name || '든든이', max: 10 }], onSave: v => { st.name = v.name || '든든이'; persist(); render(); } }); }
+    function editPet() { if (WX()) return editSheet({ title: '협객 이름 바꾸기', fields: [{ k: 'name', label: '이름', value: NM(), max: 10 }], onSave: v => { st.wname = v.name || '무명소협'; persist(); render(); } }); editSheet({ title: '든든이 이름 바꾸기', fields: [{ k: 'name', label: '이름', value: st.name || '든든이', max: 10 }], onSave: v => { st.name = v.name || '든든이'; persist(); render(); } }); }
     function openSideNav() { document.getElementById('sideNav').classList.add('open'); document.getElementById('sideNavBackdrop').classList.add('open'); }
     function closeSideNav() { document.getElementById('sideNav').classList.remove('open'); document.getElementById('sideNavBackdrop').classList.remove('open'); }
     document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSideNav(); });
