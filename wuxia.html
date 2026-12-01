@@ -193,7 +193,7 @@
       <div class="flex flex-wrap items-center gap-1.5"><span class="text-xs font-bold text-slate-500">하는 사람</span><div id="gkPlayers" class="flex flex-wrap gap-1.5"></div></div>
       
       <label class="flex items-center gap-2 mt-2 text-xs font-bold text-slate-600"><input id="gkSound" type="checkbox" class="w-4 h-4 accent-indigo-600"> 효과음</label>
-      <p class="text-[11px] text-slate-500 mt-2 leading-relaxed">출신을 골라 열 개의 역참을 지나요 · 싸움은 초식을 골라 내공(💧)을 써요 — 내공이 모자라면 🧘 운기조식 · 적의 "다음 행동"을 보고 막을지 칠지 정해요 · 🔥 기를 모으면 다음 공격이 세니 막기·경공으로 대비 · 하다 나가도 이어서 할 수 있어요 · 하는 사람 이름이 주인공 이름이 돼요</p>
+      <p class="text-[11px] text-slate-500 mt-2 leading-relaxed">출신을 골라 열 개의 역참을 지나요 · 싸움은 초식을 골라 내공(💧)을 써요 — 내공이 모자라면 🧘 운기조식 · 적의 "다음 행동"을 보고 막을지 칠지 정해요 · 🔥 기를 모으면 다음 공격이 세니 막기·경공으로 대비 · 하다 나가도 이어서 할 수 있어요 · 하는 사람 이름이 주인공 이름이 돼요 · 여정을 마치면 🕊️협/🌑마 명성이 쌓여 다음 여정의 기연이 달라져요 · 📖 강호 도감에 적·비급·별호가 모여요</p>
     </section>
     <section class="card p-4">
       <div class="flex items-center justify-between"><h2 class="text-sm font-extrabold text-slate-900">🏆 최고 기록</h2><span id="gkCount" class="text-xs font-bold text-slate-500"></span></div>
@@ -226,7 +226,10 @@
     const SECTS = {
       sorim: { n: '소림 속가제자', e: '🧘', hp: 64, mp: 10, def: 2, gold: 10, d: '몸이 단단해 막기가 강해요', sk: ['punch', 'guard', 'geumgang'] },
       mudang: { n: '무당 도사', e: '☯️', hp: 50, mp: 16, def: 0, gold: 10, d: '내공이 깊고 운기가 빨라요 (운기조식 +2)', sk: ['punch', 'palm', 'taeguk'] },
-      gaebang: { n: '개방 거지', e: '🥢', hp: 56, mp: 10, def: 0, gold: 45, d: '은자가 많고 몽둥이질이 매서워요', sk: ['punch', 'stick', 'beg'] }
+      gaebang: { n: '개방 거지', e: '🥢', hp: 56, mp: 10, def: 0, gold: 45, d: '은자가 많고 몽둥이질이 매서워요', sk: ['punch', 'stick', 'beg'] },
+      hwasan: { n: '화산 검수', e: '🌸', hp: 50, mp: 12, def: 0, gold: 15, d: '검이 빨라 연속 공격이 강해요 (연타 +1)', sk: ['punch', 'plum', 'light'] },
+      dang: { n: '당문 암기술사', e: '🎯', hp: 46, mp: 12, def: 0, gold: 20, d: '독과 암기로 적을 말려요 (독 +2)', sk: ['punch', 'venom', 'needle'] },
+      magyo: { n: '마교 이탈자', e: '🌑', hp: 60, mp: 12, def: 1, gold: 5, d: '마공으로 버티지만 쫓기는 몸 (추격자가 나와요)', sk: ['punch', 'drain', 'soul'], lock: '마두를 한 번 쓰러뜨리거나 마(魔) 명성 3 이상이면 열려요' }
     };
     const SK = {
       punch: { n: '기본 권법', e: '👊', mp: 0, dmg: 6, d: '피해 6' },
@@ -245,9 +248,12 @@
       drain: { n: '흡기공', e: '🌑', mp: 4, dmg: 9, heal: 9, d: '피해 9 + 체력 9 회복' },
       finger: { n: '일지선', e: '☝️', mp: 2, dmg: 9, pierce: 1, d: '피해 9 (막기 무시)' },
       wind: { n: '선풍각', e: '🌪️', mp: 3, dmg: 4, hits: 4, d: '피해 4 × 4번' },
-      soul: { n: '마령장', e: '👁️', mp: 6, dmg: 14, weak: 2, d: '피해 14 + 적 공격 약화 2턴' }
+      soul: { n: '마령장', e: '👁️', mp: 6, dmg: 14, weak: 2, d: '피해 14 + 적 공격 약화 2턴' },
+      needle: { n: '만천화우', e: '🌧️', mp: 3, dmg: 3, hits: 4, d: '피해 3 × 4번' },
+      flysword: { n: '이기어검', e: '🗡️', mp: 7, dmg: 20, pierce: 1, d: '피해 20 (막기 무시)' },
+      bell: { n: '금종조', e: '🔔', mp: 3, blk: 12, heal: 4, d: '막기 12 + 체력 4' }
     };
-    const LEARN = ['plum', 'light', 'venom', 'roar', 'iron', 'dragon', 'drain', 'finger', 'wind', 'palm', 'guard', 'taeguk', 'stick', 'soul'];
+    const LEARN_X = ['flysword'], LEARN = ['plum', 'light', 'venom', 'roar', 'iron', 'dragon', 'drain', 'finger', 'wind', 'palm', 'guard', 'taeguk', 'stick', 'soul', 'needle', 'bell'];
     const FOES = [
       [{ n: '산적', e: '🗡️', hp: 22, p: [['atk', 5], ['atk', 6], ['blk', 5]] }, { n: '들개 떼', e: '🐺', hp: 18, p: [['multi', 3, 2], ['atk', 4]] }, { n: '낭인 검객', e: '🥷', hp: 26, p: [['atk', 6], ['charge'], ['atk', 13]] }, { n: '흑의 자객', e: '🦹', hp: 18, p: [['atk', 8], ['blk', 4], ['atk', 7]] }],
       [{ n: '녹림 두목', e: '🪓', hp: 44, p: [['atk', 9], ['blk', 8], ['multi', 5, 2]] }, { n: '사파 고수', e: '😈', hp: 38, p: [['atk', 10], ['charge'], ['atk', 18]] }, { n: '독술사', e: '🧪', hp: 34, p: [['psn', 4], ['atk', 7], ['blk', 6]] }, { n: '쌍검 자매', e: '⚔️', hp: 40, p: [['multi', 4, 3], ['blk', 6], ['atk', 9]] }],
@@ -256,9 +262,14 @@
     const ELITE = [{ n: '비무대회 우승자', e: '🏆', hp: 62, p: [['atk', 11], ['blk', 10], ['multi', 6, 2], ['charge'], ['atk', 22]] }, { n: '무림 맹주 호위', e: '🎖️', hp: 70, p: [['atk', 12], ['blk', 12], ['atk', 14]] }];
     const BOSS = { n: '마교 장로', e: '👹', hp: 100, boss: 1, p: [['atk', 12], ['charge'], ['atk', 22], ['drain', 9], ['blk', 12], ['psn', 4], ['multi', 6, 3], ['atk', 10]] };
     const STAGES = 10;
+    const WX = K.st.wx = Object.assign({ fame: { h: 0, m: 0 }, dex: { f: {}, s: {}, t: {} }, cleared: 0, runs: 0 }, K.st.wx || {});
+    const unlocked = k => !SECTS[k].lock || WX.cleared > 0 || WX.fame.m >= 3;
+    const ira = w => { const c = String(w).replace(/\(.*\)/, '').trim(); return jj(c) ? '이라' : '라'; };
+    const ALLFOES = () => [...FOES.flat(), ...ELITE, BOSS, ...EXTRA_FOES];
+    const EXTRA_FOES = [{ n: '현상금 사냥꾼', e: '🎯', hp: 50, p: [['atk', 10], ['blk', 8], ['multi', 5, 2], ['charge'], ['atk', 18]] }, { n: '마교 사자', e: '🦇', hp: 54, p: [['drain', 8], ['atk', 11], ['psn', 4], ['blk', 9]] }, { n: '표국 습격대', e: '🐴', hp: 40, p: [['multi', 4, 3], ['atk', 9], ['blk', 6]] }, { n: '비무대회 결승 상대', e: '🥋', hp: 66, p: [['atk', 12], ['blk', 10], ['charge'], ['atk', 21], ['multi', 6, 2]] }];
     let R = null, F = null, busy = false;
     const rnd = n => Math.floor(Math.random() * n), pick = a => a[rnd(a.length)];
-    const saveRun = () => { try { localStorage.setItem(RUNK, JSON.stringify({ R, F })); } catch (e) {} };
+    const saveRun = () => { try { if (R) { R.sk.forEach(k => WX.dex.s[k] = 1); } localStorage.setItem(RUNK, JSON.stringify({ R, F })); K.save(); } catch (e) {} };
     const clearRun = () => { try { localStorage.removeItem(RUNK); } catch (e) {} };
     const jj = w => (String(w).charCodeAt(String(w).length - 1) - 0xAC00) % 28, ga = w => jj(w) ? '이' : '가', eul = w => jj(w) ? '을' : '를', wa = w => jj(w) ? '과' : '와';
     const $ = id => document.getElementById(id);
@@ -272,15 +283,30 @@
       R = null; F = null; hud();
       view(`<div class="text-center py-3"><p class="text-5xl">🏮</p><p class="text-xl font-black text-slate-900 mt-1">강호 객잔</p><p class="text-xs text-slate-600 mt-1 leading-relaxed">객잔 구석에서 국수를 먹던 당신.<br>마교 장로가 무림을 어지럽힌다는 소문이 들려온다…<br>열 개의 역참을 지나 마두를 쓰러뜨려라!</p></div>
         ${saved && saved.R ? `<button type="button" onclick="resume()" class="w-full py-3 rounded-xl bg-amber-500 text-white font-black mb-2">▶ 이어서 하기 (${SECTS[saved.R.sect].e} ${esc(saved.R.name)} · ${Math.min(saved.R.st, STAGES)}역참)</button>` : ''}
-        <p class="text-xs font-extrabold text-slate-700 mt-2 mb-1.5">출신을 고르시오</p>
-        <div class="space-y-2">${Object.entries(SECTS).map(([k, s]) => `<button type="button" onclick="newRun('${k}')" class="w-full text-left p-3 rounded-xl bg-white border border-slate-200 hover:border-amber-400"><div class="flex items-center gap-2"><span class="text-3xl">${s.e}</span><span class="min-w-0"><span class="block text-sm font-extrabold text-slate-900">${s.n}</span><span class="block text-[11px] text-slate-600">${s.d}</span><span class="block text-[11px] text-slate-500 mt-0.5">❤️ ${s.hp} · 💧 ${s.mp} · 시작 초식: ${s.sk.map(x => SK[x].e + SK[x].n).join(', ')}</span></span></div></button>`).join('')}</div>`);
+        ${fameBox()}
+        ${WX.cleared ? `<div class="flex flex-wrap items-center gap-1.5 mt-3"><span class="text-xs font-extrabold text-slate-700 whitespace-nowrap">난이도</span>${[['', '🙂 일반'], ['hard', '🔥 절정 (적 강함·점수 ×1.5)']].map(([v, l]) => `<span role="button" tabindex="0" onclick="setDiff('${v}')" class="cursor-pointer whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-extrabold ${(K.st.diff || '') === v ? 'bg-rose-600 text-white' : 'bg-slate-100 text-slate-600'}">${l}</span>`).join('')}</div>` : '<p class="text-[11px] text-slate-500 mt-3">🔒 마두를 한 번 쓰러뜨리면 🔥 절정 난이도가 열려요</p>'}
+        <p class="text-xs font-extrabold text-slate-700 mt-3 mb-1.5">출신을 고르시오</p>
+        <div class="space-y-2">${Object.entries(SECTS).map(([k, s]) => unlocked(k) ? `<button type="button" onclick="newRun('${k}')" class="w-full text-left p-3 rounded-xl bg-white border border-slate-200 hover:border-amber-400"><div class="flex items-center gap-2"><span class="text-3xl">${s.e}</span><span class="min-w-0"><span class="block text-sm font-extrabold text-slate-900">${s.n}</span><span class="block text-[11px] text-slate-600">${s.d}</span><span class="block text-[11px] text-slate-500 mt-0.5">❤️ ${s.hp} · 💧 ${s.mp} · 시작 초식: ${s.sk.map(x => SK[x].e + SK[x].n).join(', ')}</span></span></div></button>` : `<div class="w-full p-3 rounded-xl bg-slate-100 text-slate-500 flex items-center gap-2"><span class="text-3xl grayscale opacity-50">${s.e}</span><span><span class="block text-sm font-extrabold">🔒 ${s.n}</span><span class="block text-[11px]">${s.lock}</span></span></div>`).join('')}</div>
+        ${dexBox()}`);
+    }
+    function setDiff(v) { K.st.diff = v; K.save(); title(); }
+    function fameBox() {
+      const h = WX.fame.h, m = WX.fame.m, rank = v => v >= 12 ? '천하에 이름난' : v >= 6 ? '이름난' : v >= 2 ? '조금 알려진' : '이름 없는';
+      return `<div class="grid grid-cols-2 gap-2 mt-3"><div class="p-2.5 rounded-xl bg-sky-50"><p class="text-[11px] font-extrabold text-sky-800">🕊️ 협(俠) 명성 ${h}</p><p class="text-[10px] text-slate-600">${rank(h)} 협객 · 은혜 갚는 사람들이 찾아와요</p></div><div class="p-2.5 rounded-xl bg-rose-50"><p class="text-[11px] font-extrabold text-rose-800">🌑 마(魔) 명성 ${m}</p><p class="text-[10px] text-slate-600">${rank(m)} 마두 · 현상금·마교 사자가 따라붙어요</p></div></div>`;
+    }
+    function dexBox() {
+      const fs = ALLFOES(), fn = fs.filter(f => WX.dex.f[f.n]).length, sk = Object.keys(SK).filter(k => k !== 'punch'), sn = sk.filter(k => WX.dex.s[k]).length, ts = Object.entries(WX.dex.t);
+      return `<details class="mt-4 rounded-xl bg-amber-50 p-3"><summary class="text-xs font-extrabold text-slate-800 cursor-pointer">📖 강호 도감 · 적 ${fn}/${fs.length} · 비급 ${sn}/${sk.length} · 별호 ${ts.length} · ${WX.runs}번 떠남 · 마두 ${WX.cleared}번 처치</summary>
+        <p class="text-[11px] font-extrabold text-slate-700 mt-2">⚔️ 만난 적</p><div class="grid grid-cols-4 gap-1 mt-1">${fs.map(f => { const d = WX.dex.f[f.n]; return `<div class="p-1 rounded-lg ${d ? 'bg-white' : 'bg-amber-100/60'} text-center"><p class="text-xl">${d ? f.e : '❔'}</p><p class="text-[9px] font-bold text-slate-700 leading-tight">${d ? f.n : '???'}</p>${d ? `<p class="text-[9px] text-slate-500">${d.w || 0}승</p>` : ''}</div>`; }).join('')}</div>
+        <p class="text-[11px] font-extrabold text-slate-700 mt-3">📜 익힌 비급</p><div class="flex flex-wrap gap-1 mt-1">${sk.map(k => WX.dex.s[k] ? `<span class="px-2 py-0.5 rounded-full bg-white text-[10px] font-bold text-slate-700">${SK[k].e} ${SK[k].n}</span>` : '<span class="px-2 py-0.5 rounded-full bg-amber-100/60 text-[10px] font-bold text-slate-500">❔ ???</span>').join('')}</div>
+        <p class="text-[11px] font-extrabold text-slate-700 mt-3">🏷️ 얻은 별호</p><div class="mt-1 space-y-0.5">${ts.length ? ts.map(([t, v]) => `<p class="text-[11px] text-slate-700">· <b>${t}</b> <span class="text-slate-500">${v.n}번 · ${v.d}</span></p>`).join('') : '<p class="text-[11px] text-slate-500">아직 없어요. 여정을 끝내면 강호가 별호를 지어 줘요</p>'}</div></details>`;
     }
     function resume() { try { const s = JSON.parse(localStorage.getItem(RUNK)); R = s.R; F = s.F; } catch (e) { return title(); } hud(); F ? drawFight() : (R.node ? nodeView() : mapView()); }
     function newRun(k) {
-      const s = SECTS[k], names = { sorim: ['혜각', '원명', '지공'], mudang: ['청운', '현허', '무진'], gaebang: ['왕개', '취팔', '노삼'] };
+      const s = SECTS[k], names = { sorim: ['혜각', '원명', '지공'], mudang: ['청운', '현허', '무진'], gaebang: ['왕개', '취팔', '노삼'], hwasan: ['매운', '청명', '백천'], dang: ['당소', '당묵', '당화'], magyo: ['흑운', '야천', '무영'] }; if (!unlocked(k)) return;
       if (localStorage.getItem(RUNK) && !confirm('지금 하던 여정은 사라져요. 새로 떠날까요?')) return;
-      R = { sect: k, name: K.st.player && K.st.player !== '나' ? K.st.player : pick(names[k]), hp: s.hp, mhp: s.hp, mp: Math.ceil(s.mp / 2), mmp: s.mp, def: s.def, gold: s.gold, pot: 1, sk: s.sk.slice(), st: 1, kills: 0, karma: 0, choices: null, node: null, log: [] };
-      F = null; K.beep(523, .08, 'triangle'); saveRun(); hud(); story(`${SECTS[k].e} <b>${esc(R.name)}</b>${ga(R.name)} 객잔 문을 나섰다.<br>"마두여, 기다려라!"`, '길을 떠나다 →', 'mapView()');
+      R = { sect: k, name: K.st.player && K.st.player !== '나' ? K.st.player : pick(names[k]), hp: s.hp, mhp: s.hp, mp: Math.ceil(s.mp / 2), mmp: s.mp, def: s.def, gold: s.gold, pot: 1, sk: s.sk.slice(), st: 1, kills: 0, karma: 0, choices: null, node: null, log: [], hard: K.st.diff === 'hard' && WX.cleared > 0 ? 1 : 0, tour: 0 }; WX.runs++;
+      F = null; K.beep(523, .08, 'triangle'); saveRun(); hud(); story(`${SECTS[k].e} <b>${esc(R.name)}</b>${ga(R.name)} 객잔 문을 나섰다.<br>"마두여, 기다려라!"${R.hard ? '<br><br>🔥 <b>절정 난이도</b> — 강호의 고수들이 이를 갈고 있다…' : ''}${k === 'magyo' ? '<br><br>🌑 등 뒤로 마교의 추격자들이 따라붙는다…' : ''}`, '길을 떠나다 →', 'mapView()');
     }
     function story(html, btn, fn) { view(`${statLine()}<div class="mt-3 p-4 rounded-xl bg-amber-50 text-sm text-slate-800 leading-relaxed">${html}</div><button type="button" onclick="${fn}" class="w-full mt-3 py-3 rounded-xl bg-indigo-600 text-white font-black">${btn}</button>`); }
     // ---------- 지도 ----------
@@ -351,15 +377,26 @@
       { t: '💰 낡은 사당에서 먼지 쌓인 상자를 발견했다.', o: [['열어 본다', () => { const r = Math.random(); if (r < .45) { const g = 20 + rnd(20); R.gold += g; story(`은자 ${g}냥이 들어 있다!`, '챙겨서 떠나다 →', 'next()'); } else if (r < .75) { R.pot += 2; story('금창약 두 병이 들어 있다!', '챙겨서 떠나다 →', 'next()'); } else startFight({ n: '상자 속 독충', e: '🦂', hp: 20 + R.st * 2, p: [['psn', 3], ['atk', 5]] }, 'fight'); }], ['그냥 둔다', () => story('찜찜한 건 손대지 않는 게 강호의 지혜.', '떠나다 →', 'next()')]] },
       { t: '🍜 허름한 국숫집. 주인이 숨겨 둔 비법 육수가 있다고 한다.', o: [['한 그릇 먹는다 (🪙 6)', () => { if (R.gold < 6) return story('돈이 모자라 냄새만 맡았다…', '떠나다 →', 'next()'); R.gold -= 6; R.hp = Math.min(R.mhp, R.hp + 18); R.mp = R.mmp; story('기가 막힌 맛! 체력 +18, 내공 가득', '배를 두드리며 떠나다 →', 'next()'); }], ['그냥 지나간다', () => story('배에서 꼬르륵 소리가 났다.', '떠나다 →', 'next()')]] }
     ];
+    EVENTS.push(
+      { t: '🏟️ 성 안 광장에서 비무대회가 열렸다! 세 명을 연달아 꺾으면 우승이다.', o: [['출전한다 (쉬지 않고 3연전)', () => { R.tour = 3; tourNext(); }], ['구경만 한다', () => { R.hp = Math.min(R.mhp, R.hp + 6); story('고수들의 초식을 눈여겨봤다. 깨달음이 있어 체력 +6', '떠나다 →', 'next()'); }]] },
+      { t: '🐎 표국 앞. "녹림 놈들이 길목에 진을 쳤소. 호위해 주면 은자를 두둑이 드리리다!"', o: [['호위를 맡는다', () => { R.quest = 'escort'; startFight(EXTRA_FOES[2], 'fight'); }], ['사양한다', () => story('표국 주인이 아쉬운 얼굴로 고개를 숙였다.', '떠나다 →', 'next()')]] },
+      { t: '🌲 대나무 숲에서 피리 소리가 들린다. 바위 위에 흰 옷의 노인이 앉아 있다. "자네… 뼈대가 범상치 않군."', o: [['절을 올리고 제자가 되길 청한다', () => { if (WX.fame.h >= 4 || R.karma >= 2 || Math.random() < .25) { R.mmp += 2; R.mp = R.mmp; learn('flysword', () => story('🗡️ 노인이 검을 허공에 띄워 보였다. <b>이기어검</b>을 익혔다! 최대 내공 +2<br>"협의를 잊지 말게…"', '큰절을 올리고 떠나다 →', 'next()')); } else story('"아직 마음이 덜 닦였군." 노인은 웃으며 사라졌다. (협 명성이 높으면 다시 만날지도…)', '떠나다 →', 'next()'); }], ['조용히 지나간다', () => story('피리 소리가 멀어진다.', '떠나다 →', 'next()')]] }
+    );
+    const SPECIAL = [
+      { c: () => WX.fame.h >= 5, t: '🙇 낯익은 상인이 달려온다. "협객님! 예전에 도와주신 은혜를 갚으러 왔습니다!"', o: [['고맙게 받는다', () => { R.gold += 30; R.pot++; story('은자 30냥과 금창약을 받았다. 강호에 인심이 남아 있구나.', '떠나다 →', 'next()'); }]] },
+      { c: () => WX.fame.m >= 3 || R.sect === 'magyo', t: '🎯 "현상금이 걸린 놈이 바로 네놈이렷다!" 사냥꾼이 칼을 뽑는다.', o: [['맞서 싸운다', () => { R.quest = 'bounty'; startFight(EXTRA_FOES[0], 'fight'); }], ['은자로 입을 막는다 (🪙 25)', () => { if (R.gold < 25) { R.quest = 'bounty'; return startFight(EXTRA_FOES[0], 'fight'); } R.gold -= 25; story('사냥꾼이 은자를 챙기고 사라졌다.', '떠나다 →', 'next()'); }]] },
+      { c: () => WX.fame.m >= 4, t: '🦇 검은 망토의 마교 사자가 나타났다. "교주께서 너를 원하신다. 신공을 내려 주마."', o: [['마공을 받는다 (마 명성 ↑)', () => { R.karma -= 2; R.gold += 30; learn('soul', () => story('🌑 마령장을 익혔다. 은자 30냥… 마음 한구석이 서늘하다.', '떠나다 →', 'next()')); }], ['거절하고 싸운다', () => { R.karma++; startFight(EXTRA_FOES[1], 'elite'); }]] }
+    ];
+    function tourNext() { const pool = [...FOES[Math.min(2, Math.floor(R.st / 4))]]; startFight(R.tour === 1 ? EXTRA_FOES[3] : pick(pool), 'fight'); }
     function eventView() {
-      if (R.ev == null) R.ev = rnd(EVENTS.length); saveRun(); const E = EVENTS[R.ev];
+      if (R.ev == null) { const sp = SPECIAL.map((e, i) => [e, i]).filter(([e]) => e.c()); R.ev = sp.length && Math.random() < .4 ? 100 + pick(sp)[1] : rnd(EVENTS.length); } saveRun(); const E = R.ev >= 100 ? SPECIAL[R.ev - 100] : EVENTS[R.ev];
       view(`${statLine()}<div class="mt-3 p-4 rounded-xl bg-amber-50 text-sm text-slate-800 leading-relaxed">${E.t}</div><div class="space-y-2 mt-3">${E.o.map((o, i) => `<button type="button" onclick="evPick(${i})" class="w-full text-left p-3 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 text-sm font-bold text-slate-800">▸ ${o[0]}</button>`).join('')}</div>`);
     }
-    function evPick(i) { const E = EVENTS[R.ev]; R.ev = null; R.node = 'done'; saveRun(); E.o[i][1](); hud(); }
+    function evPick(i) { const E = R.ev >= 100 ? SPECIAL[R.ev - 100] : EVENTS[R.ev]; R.ev = null; R.node = 'done'; saveRun(); E.o[i][1](); hud(); }
     // ---------- 싸움 ----------
     function startFight(base, kind) {
-      const sc = kind === 'boss' ? 1 : 1 + (R.st - 1) * .07, hp = Math.round(base.hp * sc);
-      F = { n: base.n, e: base.e, hp, mhp: hp, p: base.p, i: rnd(base.p.length), kind, blk: 0, eb: 0, psn: 0, psnT: 0, stun: 0, weak: 0, dodge: 0, thorn: 0, fdef: 0, charged: 0, atkUp: kind === 'boss' ? 0 : Math.floor((R.st - 1) / 3), log: [`${base.e} ${base.n}${ga(base.n)} 앞을 가로막는다!`], turn: 1 };
+      const sc = (kind === 'boss' ? 1 : 1 + (R.st - 1) * .07) * (R.hard ? 1.3 : 1), hp = Math.round(base.hp * sc); WX.dex.f[base.n] = WX.dex.f[base.n] || { w: 0 };
+      F = { n: base.n, e: base.e, hp, mhp: hp, p: base.p, i: rnd(base.p.length), kind, blk: 0, eb: 0, psn: 0, psnT: 0, stun: 0, weak: 0, dodge: 0, thorn: 0, fdef: 0, charged: 0, atkUp: (kind === 'boss' ? 0 : Math.floor((R.st - 1) / 3)) + (R.hard ? 2 : 0), log: [`${base.e} ${base.n}${ga(base.n)} 앞을 가로막는다!`], turn: 1 };
       R.node = 'fight'; saveRun(); drawFight();
     }
     function intent() { const a = F.p[F.i % F.p.length], u = F.atkUp, w = F.weak > 0 ? .6 : 1, v = x => Math.max(1, Math.round((x + u) * w));
@@ -384,9 +421,9 @@
       F.blk = 0; F.dodge = 0; F.thorn = 0;
       if (k === 'med') { const g = R.sect === 'mudang' ? 7 : 5; R.mp = Math.min(R.mmp, R.mp + g); R.hp = Math.min(R.mhp, R.hp + 3); L(`🧘 운기조식 — 내공 +${g}, 체력 +3`); K.beep(392, .1, 'sine'); }
       else { const s = SK[k]; if (R.mp < s.mp) return; R.mp -= s.mp; let txt = `${s.e} ${s.n}!`;
-        if (s.dmg) { let tot = 0; for (let h = 0; h < (s.hits || 1); h++) tot += hitFoe(s.dmg + (R.sect === 'gaebang' && k === 'stick' ? 1 : 0), s.pierce); txt += ` ${tot} 피해`; }
+        if (s.dmg) { let tot = 0; for (let h = 0; h < (s.hits || 1) + (R.sect === 'hwasan' && s.hits ? 1 : 0); h++) tot += hitFoe(s.dmg + (R.sect === 'gaebang' && k === 'stick' ? 1 : 0), s.pierce); txt += ` ${tot} 피해`; }
         if (s.blk) { F.blk += s.blk + R.def; txt += ` 막기 ${s.blk + R.def}`; } if (s.thorn) F.thorn = s.thorn; if (s.dodge) F.dodge = 1;
-        if (s.psn) { F.psn = s.psn; F.psnT = 3; } if (s.stun) F.stun = 1; if (s.weak) F.weak = s.weak; if (s.def) { F.fdef += s.def; txt += ' 몸이 쇠처럼 단단해졌다'; }
+        if (s.psn) { F.psn = s.psn + (R.sect === 'dang' ? 2 : 0); F.psnT = 3; } if (s.stun) F.stun = 1; if (s.weak) F.weak = s.weak; if (s.def) { F.fdef += s.def; txt += ' 몸이 쇠처럼 단단해졌다'; }
         if (s.heal) { R.hp = Math.min(R.mhp, R.hp + s.heal); txt += ` 체력 +${s.heal}`; } if (s.gold) { const g = 3 + rnd(7); R.gold += g; txt += ` 은자 ${g}냥을 주웠다`; }
         L(txt); K.beep(s.dmg ? 260 + s.dmg * 8 : 520, .07, s.dmg ? 'square' : 'triangle', .05); }
       if (F.hp <= 0) return win();
@@ -417,20 +454,28 @@
       if (R.hp <= 0) return lose();
     }
     function win() {
-      busy = false; const kind = F.kind, n = F.n, e = F.e; R.kills++; R.psn = 0; R.psnT = 0; const g = kind === 'elite' ? 30 + rnd(15) : kind === 'boss' ? 0 : 10 + rnd(10) + R.st;
+      busy = false; const kind = F.kind, n = F.n, e = F.e; R.kills++; WX.dex.f[n] = WX.dex.f[n] || { w: 0 }; WX.dex.f[n].w++; R.psn = 0; R.psnT = 0; const g = kind === 'elite' ? 30 + rnd(15) : kind === 'boss' ? 0 : 10 + rnd(10) + R.st;
       R.gold += g; F = null; R.node = 'done'; K.tune([523, 659, 784]); saveRun();
       if (kind === 'boss') return finish(true);
+      if (R.tour > 0) { R.tour--; if (R.tour > 0) { saveRun(); return story(`🏟️ ${e} ${n}${eul(n)} 꺾고 다음 판으로! (남은 상대 ${R.tour}명)<br>쉴 틈도 없이 다음 상대가 올라온다.`, '⚔️ 다음 상대', 'tourNext()'); }
+        R.gold += 50; R.mhp += 6; R.hp = Math.min(R.mhp, R.hp + 15); R.karma++; R.badge = '비무 우승'; return skillPick(3, `🏆 <b>비무대회 우승!</b> 은자 +${g + 50}냥 · 최대 체력 +6 · 체력 +15<br>우승 상품으로 비급을 고를 수 있다`, 'next'); }
+      if (R.quest === 'escort') { R.quest = null; R.gold += 40; R.karma++; return story(`🐴 습격대를 물리쳤다! 표국 주인이 은자 ${g + 40}냥을 건넨다.<br>"과연 소문대로의 협객이시오!" (협 명성이 오른다)`, '다음 역참으로 →', 'next()'); }
+      if (R.quest === 'bounty') { R.quest = null; R.gold += 25; return story(`🎯 현상금 사냥꾼을 따돌렸다! 품에서 은자 ${g + 25}냥이 나왔다.`, '다음 역참으로 →', 'next()'); }
       if (kind === 'elite') { R.mhp += 5; R.hp = Math.min(R.mhp, R.hp + 5); skillPick(3, `🏆 ${e} ${n}${eul(n)} 꺾었다! 은자 +${g}냥 · 최대 체력 +5<br>패배한 고수가 비급을 내민다`, 'next'); return; }
       if (Math.random() < .35) skillPick(2, `⚔️ ${e} ${n}${eul(n)} 물리쳤다! 은자 +${g}냥<br>품에서 낡은 책이 떨어졌다…`, 'next');
       else story(`⚔️ ${e} ${n}${eul(n)} 물리쳤다! 은자 +${g}냥${Math.random() < .3 ? (R.pot++, '<br>💊 금창약도 하나 챙겼다') : ''}`, '다음 역참으로 →', 'next()');
     }
-    function score(won) { return (Math.min(R.st, STAGES) - 1) * 100 + R.kills * 20 + R.gold + (won ? 1000 + R.hp * 5 : 0) + Math.max(0, R.karma) * 30; }
+    function score(won) { return Math.round(((Math.min(R.st, STAGES) - 1) * 100 + R.kills * 20 + R.gold + (won ? 1000 + R.hp * 5 : 0) + Math.max(0, R.karma) * 30) * (R.hard ? 1.5 : 1)); }
     function lose() { busy = false; const n = F ? F.n : ''; F = null; finish(false, n); }
     function finish(won, by) {
-      const sc = score(won), rank = K.add(sc, { x: SECTS[R.sect].n, x2: won ? '👹 마두 처치' : `${R.st}역참에서 쓰러짐` }); clearRun();
+      const sc = score(won), rank = K.add(sc, { x: SECTS[R.sect].n, x2: `${R.hard ? '🔥절정 ' : ''}${won ? '👹 마두 처치' : `${R.st}역참에서 쓰러짐`}` }); clearRun();
+      const SECT_T = { sorim: '금강나한(金剛羅漢)', mudang: '태극진인(太極眞人)', gaebang: '취권신개(醉拳神丐)', hwasan: '매화검선(梅花劍仙)', dang: '독수나찰(毒手羅刹)', magyo: '회두마존(回頭魔尊)' };
+      const ttl = won ? (R.karma >= 3 ? '협의지사(俠義之士)' : R.karma < 0 ? '혈검마신(血劍魔神)' : R.badge ? '비무제일(比武第一)' : SECT_T[R.sect]) : R.st >= 7 ? '미완의 고수' : '';
+      if (ttl) { const t = WX.dex.t[ttl] || { n: 0 }; t.n++; t.d = `${SECTS[R.sect].e} ${R.name}${R.hard ? ' · 절정' : ''}`; WX.dex.t[ttl] = t; }
+      const fh = Math.max(0, R.karma) + (won ? 2 : 0), fm = Math.max(0, -R.karma) + (R.kills >= 8 ? 1 : 0) + (R.sect === 'magyo' ? 1 : 0); WX.fame.h += fh; WX.fame.m += fm; if (won) WX.cleared++; K.save();
       if (won) { K.tune([523, 659, 784, 1047, 1319]); K.celebrate(rank === 1 ? '🏆' : '🐉'); }
       else K.beep(130, .5, 'sawtooth');
-      const tale = won ? `${SECTS[R.sect].e} <b>${esc(R.name)}</b>${ga(R.name)} 마교 장로를 쓰러뜨렸다!<br>강호에 평화가 찾아오고, 사람들은 그를 <b>${R.karma > 0 ? '협의지사(俠義之士)' : R.kills >= 7 ? '혈검마신(血劍魔神)…?' : '무명대협(無名大俠)'}</b>${ga('협')} 불렀다.` : `${SECTS[R.sect].e} <b>${esc(R.name)}</b>${ga(R.name)} ${R.st}번째 역참에서 ${esc(by || '')}에게 쓰러졌다…<br>"강호는… 넓구나…"`;
+      const tale = won ? `${SECTS[R.sect].e} <b>${esc(R.name)}</b>${ga(R.name)} 마교 장로를 쓰러뜨렸다!<br>강호에 평화가 찾아오고, 사람들은 그를 <b>${ttl}</b>${ira(ttl)} 불렀다.<br><span class="text-xs text-slate-500">🕊️ 협 명성 +${fh} · 🌑 마 명성 +${fm}${WX.cleared === 1 ? ' · 🔥 절정 난이도가 열렸다!' : ''}</span>` : `${SECTS[R.sect].e} <b>${esc(R.name)}</b>${ga(R.name)} ${R.st}번째 역참에서 ${esc(by || '')}에게 쓰러졌다…<br>"강호는… 넓구나…"${fh || fm ? `<br><span class="text-xs text-slate-500">🕊️ 협 명성 +${fh} · 🌑 마 명성 +${fm}</span>` : ''}`;
       R = null; hud();
       view(`<div class="text-center py-4"><p class="text-6xl">${won ? '🐉' : '🪦'}</p><p class="text-xl font-black text-slate-900 mt-2">${won ? '천하제일!' : '여정 끝'}</p><p class="text-sm text-slate-700 mt-2 leading-relaxed">${tale}</p><p class="text-2xl font-black text-amber-600 mt-3">${sc.toLocaleString()}점${rank === 1 ? ' 🏆' : ''}</p></div><button type="button" onclick="title()" class="w-full py-3 rounded-xl bg-indigo-600 text-white font-black">다시 강호로</button>`);
     }
