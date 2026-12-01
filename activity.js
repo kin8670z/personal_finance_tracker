@@ -39,6 +39,7 @@
   // 하루·종류별 최대 8번만 셈 (몰아서 누르기 방지)
   function xp(evs) { const per = {}; let n = 0; for (const e of evs) { const key = e.d + e.c; per[key] = (per[key] || 0) + 1; if (per[key] <= 8) n++; } return n; }
   const STAGES = [[0, '🥚', '알'], [8, '🐣', '아기'], [40, '🐥', '꼬마'], [120, '🐤', '어린이'], [300, '🐔', '어른'], [700, '👑', '전설']];
+  const WSTAGES = [[0, '🌱', '입문'], [8, '🥉', '삼류'], [40, '🥈', '이류'], [120, '🥇', '일류'], [300, '⚔️', '절정'], [700, '🐉', '화경']];
   function stage(n) { let s = 0; STAGES.forEach(([min], i) => { if (n >= min) s = i; }); return s; }
-  window.DDActivity = { CATS, events, xp, STAGES, stage, catOf, reset: () => { cache = null; } };
+  window.DDActivity = { CATS, events, xp, STAGES, WSTAGES, stage, catOf, reset: () => { cache = null; } };
 })();
