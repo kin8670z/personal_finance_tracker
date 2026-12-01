@@ -85,6 +85,7 @@
     <div class="flex items-center justify-between mb-3"><p class="text-sm font-extrabold text-slate-900">💛 든든</p><button type="button" onclick="closeSideNav()" class="text-slate-400 text-lg font-bold px-2" aria-label="메뉴 닫기">✕</button></div>
     <a href="./today.html" class="nav-item active flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold">☀️ <span>오늘</span></a>
     <a href="./weather.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🌤️ <span>날씨</span></a>
+    <a href="./headlines.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📰 <span>오늘의 뉴스</span></a>
     <a href="./diary.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📔 <span>한줄 일기</span></a>
     <a href="./photoday.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📷 <span>하루 한 장</span></a>
     <a href="./weekly.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📰 <span>이번 주 나</span></a>
@@ -224,6 +225,7 @@
     <section id="mood" class="hidden card p-4"></section>
     <section id="ceremony" class="hidden card p-4"></section>
     <section id="apptCard" class="hidden card p-4"></section>
+    <section id="headCard" class="hidden card p-4"></section>
     <section id="groupbuy" class="hidden card p-4"></section>
     <section id="habits" class="card p-4"></section>
     <section id="food" class="hidden card p-4"></section>
@@ -627,6 +629,22 @@
     }
     function saveMood(v) { const st = load('argon_mood_v1', { days: {} }) || { days: {} }; st.days = st.days || {}; st.days[ymd(new Date())] = { s: v, tags: [], note: '', t: Date.now() }; save('argon_mood_v1', st); renderMood(); }
     // ---------- 💐 경조사: 3일 안에 갈 예정 ----------
+    // 📰 오늘의 뉴스 TOP 5 — 한 줄씩 돌아가며 (headlines.html 캐시, 오래되면 조용히 새로)
+    let newsTimer = null, newsIdx = 0;
+    function renderHeadCard() {
+      const box = document.getElementById('headCard'), opt = load('argon_headlines_v1', {}) || {};
+      if (opt.today === false) { box.classList.add('hidden'); return; }
+      const c = load('headlines_cache_v1', null), fresh = c && Date.now() - c.at < 60 * 60e3;
+      if (!fresh && navigator.onLine && !renderHeadCard.busy) { renderHeadCard.busy = 1; fetch('/api/games?svc=news&op=top').then(r => r.ok ? r.json() : null).then(a => { if (!a || !a.top) return; const seen = new Set(), top5 = []; a.top.forEach(i => { const k = i.t.replace(/\s/g, '').slice(0, 16); if (seen.has(k)) return; seen.add(k); top5.push({ ...i, s: i.n * 3 + Math.max(0, 12 - (Date.now() - i.at) / 3600e3), why: i.n > 1 ? `📢 언론 ${i.n}곳` : '' }); }); const prev = c && c.d && c.d.q ? c.d.q : {}; save('headlines_cache_v1', { at: Date.now(), d: { top: a.top, cat: a.cat, q: prev }, top5: top5.sort((x, y) => y.s - x.s).slice(0, 5) }); renderHeadCard(); }).catch(() => {}).finally(() => { renderHeadCard.busy = 0; }); }
+      const xs = c && c.top5 && Date.now() - c.at < 24 * 3600e3 ? c.top5 : [];
+      if (!xs.length) { box.classList.add('hidden'); return; }
+      box.classList.remove('hidden'); newsIdx = newsIdx % xs.length;
+      const show = () => { const i = xs[newsIdx], el = document.getElementById('newsRoll'); if (!el) return; el.style.opacity = 0; el.style.transform = 'translateY(6px)'; setTimeout(() => { el.innerHTML = `<span class="text-rose-600 font-black mr-1">${newsIdx + 1}</span>${esc(i.t)}<span class="block text-[11px] font-bold text-slate-500 mt-0.5">${esc(i.src || '')}${i.why ? ` · ${esc(i.why)}` : ''}</span>`; el.dataset.u = i.url; el.style.opacity = 1; el.style.transform = 'none'; document.getElementById('newsDots').innerHTML = xs.map((_, k) => `<span class="w-1.5 h-1.5 rounded-full ${k === newsIdx ? 'bg-rose-500' : 'bg-slate-300'}"></span>`).join(''); }, 180); };
+      box.innerHTML = head('📰 오늘의 뉴스 TOP 5', './headlines.html', '전체') + `<span role="button" tabindex="0" id="newsRoll" onclick="this.dataset.u && window.open(this.dataset.u, '_blank', 'noopener')" class="cursor-pointer block text-sm font-extrabold text-slate-800 leading-snug min-h-[44px] transition-all duration-200"></span><div class="flex items-center justify-between mt-1"><span id="newsDots" class="flex gap-1"></span><span class="flex gap-1"><span role="button" tabindex="0" onclick="newsStep(-1)" class="cursor-pointer px-2 py-0.5 rounded-lg bg-slate-100 text-slate-600 text-xs font-black" aria-label="이전 뉴스">‹</span><span role="button" tabindex="0" onclick="newsStep(1)" class="cursor-pointer px-2 py-0.5 rounded-lg bg-slate-100 text-slate-600 text-xs font-black" aria-label="다음 뉴스">›</span></span></div>`;
+      newsStep.show = show; newsStep.n = xs.length; show(); clearInterval(newsTimer);
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) newsTimer = setInterval(() => { if (document.hidden) return; newsIdx = (newsIdx + 1) % xs.length; show(); }, 4500);
+    }
+    function newsStep(d) { if (!newsStep.show) return; newsIdx = (newsIdx + d + newsStep.n) % newsStep.n; newsStep.show(); }
     // 📅 일정·예약 + 🏥 진료 예약: 오늘(안 끝난 것)·내일(17시부터, 진료는 항상)
     function renderApptCard() {
       const box = document.getElementById('apptCard'), t0 = new Date(new Date().toDateString()), now = Date.now(), eve = new Date().getHours() >= 17;
@@ -1269,7 +1287,7 @@
     let busy = false;
     async function refreshAll() {
       if (busy) return; busy = true; document.getElementById('refreshBtn').style.opacity = '.5';
-      renderHello(); renderApptCard(); renderPetCard(); renderNewsCard(); renderMailCard(); renderWeekendCard(); renderBingoCard(); renderCountryCard(); renderDdays(); if (quoteIdx == null) renderQuote(); renderLunch(); renderGifts(); renderTrip(); renderParking(); renderGames(); renderFever(); renderSticker(); renderKidsay(); renderDaycare(); renderGoalsCard(); renderWishCard(); renderFridgeCard(); renderRenewCard(); renderParcelCard(); renderVoiceCard(); renderRecapCard(); renderBackupCard(); renderBillsCard(); renderSantaCard(); renderWorklogCard(); renderOtakuCard(); renderTicketCard(); renderLoanCard(); renderMealCard(); renderPhotodayCard(); renderAllowCard(); renderSkyCard(); renderRoutineCard(); renderWorkoutCard(); renderMkEvents(); renderSubs(); renderSupplies(); renderWarranty(); renderLeave(); renderTrash(); renderWeekly(); renderTimer(); renderHealth(); renderSleep(); renderMood(); renderCeremony(); renderGroupbuy(); renderFood(); renderHabits(); renderTodo(); if (!document.activeElement || document.activeElement.id !== 'diaryText') renderDiary(); renderPhrase(); renderMoney();
+      renderHello(); renderHeadCard(); renderApptCard(); renderPetCard(); renderNewsCard(); renderMailCard(); renderWeekendCard(); renderBingoCard(); renderCountryCard(); renderDdays(); if (quoteIdx == null) renderQuote(); renderLunch(); renderGifts(); renderTrip(); renderParking(); renderGames(); renderFever(); renderSticker(); renderKidsay(); renderDaycare(); renderGoalsCard(); renderWishCard(); renderFridgeCard(); renderRenewCard(); renderParcelCard(); renderVoiceCard(); renderRecapCard(); renderBackupCard(); renderBillsCard(); renderSantaCard(); renderWorklogCard(); renderOtakuCard(); renderTicketCard(); renderLoanCard(); renderMealCard(); renderPhotodayCard(); renderAllowCard(); renderSkyCard(); renderRoutineCard(); renderWorkoutCard(); renderMkEvents(); renderSubs(); renderSupplies(); renderWarranty(); renderLeave(); renderTrash(); renderWeekly(); renderTimer(); renderHealth(); renderSleep(); renderMood(); renderCeremony(); renderGroupbuy(); renderFood(); renderHabits(); renderTodo(); if (!document.activeElement || document.activeElement.id !== 'diaryText') renderDiary(); renderPhrase(); renderMoney();
       await Promise.all([loadWeather(), loadSubway(), loadMarket(), loadLotto(), loadPension()]);
       busy = false; document.getElementById('refreshBtn').style.opacity = '';
     }
