@@ -59,7 +59,7 @@
     foot.insertBefore(btn, foot.firstChild);
   }
   // 사이드 메뉴 맨 아래: 버전 · 업데이트 노트 (새 버전을 아직 안 봤으면 점 표시)
-  const VERSION = '12.7';
+  const VERSION = '12.8';
   window.ARGON_VERSION = VERSION;
   function addVersion() {
     const nav = document.getElementById('sideNav');
@@ -93,6 +93,7 @@
         trip: (() => { const tr = L('argon_trip_v1'); return tr ? { trips: (tr.trips || []).map(x => ({ n: x.name, e: x.emoji, s: x.start, en: x.end, id: x.id })), stays: (tr.stays || []).map(x => ({ t: x.trip, n: x.name, in: x.in, inT: x.inT, out: x.out, outT: x.outT })) } : null; })(),
         games: ((L('argon_games_v1') || {}).fav || []).filter(f => f.d).map(f => ({ t: f.t, d: f.d })),
         tomica: Object.keys((L('argon_tomica_v1') || {}).own || {}).length,
+        appt: ((L('argon_med_appt_v1') || {}).items || []).filter(a => !a.done && a.at).map(a => ({ h: a.hosp, at: a.at, w: a.who || '' })).slice(-40),
         ceremony: ((L('argon_ceremony_v1') || {}).items || []).filter(x => x.dir === 'plan').map(x => ({ p: x.person, k: x.kind, d: x.date })),
         health: ((L('argon_health_v1') || {}).eps || []).filter(x => !x.end).map(x => ({ p: String(x.part).replace(/^\S+\s/, ''), s: x.start, w: x.who })),
         trash: ((L('argon_trash_v1') || {}).items || []).map(x => ({ n: String(x.name).replace(/^\S+\s/, ''), e: String(x.name).split(' ')[0], d: x.days || [] })),

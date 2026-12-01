@@ -222,6 +222,7 @@
     <section id="sleep" class="hidden card p-4"></section>
     <section id="mood" class="hidden card p-4"></section>
     <section id="ceremony" class="hidden card p-4"></section>
+    <section id="apptCard" class="hidden card p-4"></section>
     <section id="groupbuy" class="hidden card p-4"></section>
     <section id="habits" class="card p-4"></section>
     <section id="food" class="hidden card p-4"></section>
@@ -625,6 +626,15 @@
     }
     function saveMood(v) { const st = load('argon_mood_v1', { days: {} }) || { days: {} }; st.days = st.days || {}; st.days[ymd(new Date())] = { s: v, tags: [], note: '', t: Date.now() }; save('argon_mood_v1', st); renderMood(); }
     // ---------- 💐 경조사: 3일 안에 갈 예정 ----------
+    // 🏥 진료 예약: 오늘(안 다녀온 것)·내일
+    function renderApptCard() {
+      const box = document.getElementById('apptCard'), t0 = new Date(new Date().toDateString()), now = Date.now();
+      const xs = ((load('argon_med_appt_v1', {}) || {}).items || []).filter(a => !a.done && a.at && new Date(a.at).getTime() > now - 3 * 3600e3).map(a => ({ ...a, k: Math.round((new Date(a.at.slice(0, 10) + 'T00:00') - t0) / 864e5) })).filter(a => a.k === 0 || a.k === 1).sort((a, b) => a.at.localeCompare(b.at));
+      if (!xs.length) { box.classList.add('hidden'); return; }
+      box.classList.remove('hidden');
+      const tm = s => { const d = new Date(s); return `${d.getHours() < 12 ? '오전' : '오후'} ${((d.getHours() + 11) % 12) + 1}:${String(d.getMinutes()).padStart(2, '0')}`; };
+      box.innerHTML = head('🏥 진료 예약', './medical.html', '병원') + xs.map(a => `<a href="./medical.html" class="block py-1"><span class="flex justify-between gap-2"><span class="text-sm font-extrabold text-slate-800 truncate">${esc(a.hosp)}${a.who && a.who !== '나' ? ` · ${esc(a.who)}` : ''}</span><span class="text-sm font-extrabold whitespace-nowrap ${a.k ? 'text-indigo-600' : 'text-amber-600'}">${a.k ? '내일' : '오늘'} ${tm(a.at)}</span></span>${a.dept || a.prep ? `<span class="block text-[11px] font-bold text-slate-500">${a.dept ? esc(a.dept) : ''}${a.dept && a.prep ? ' · ' : ''}${a.prep ? '🎒 ' + esc(a.prep) : ''}</span>` : ''}</a>`).join('');
+    }
     function renderCeremony() {
       const box = document.getElementById('ceremony'), items = (load('argon_ceremony_v1', {}).items || []), t0 = new Date(new Date().toDateString());
       const dd = d => Math.round((new Date(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8)) - t0) / 864e5);
@@ -1253,7 +1263,7 @@
     let busy = false;
     async function refreshAll() {
       if (busy) return; busy = true; document.getElementById('refreshBtn').style.opacity = '.5';
-      renderHello(); renderPetCard(); renderNewsCard(); renderMailCard(); renderWeekendCard(); renderBingoCard(); renderCountryCard(); renderDdays(); if (quoteIdx == null) renderQuote(); renderLunch(); renderGifts(); renderTrip(); renderParking(); renderGames(); renderFever(); renderSticker(); renderKidsay(); renderDaycare(); renderGoalsCard(); renderWishCard(); renderFridgeCard(); renderRenewCard(); renderParcelCard(); renderVoiceCard(); renderRecapCard(); renderBackupCard(); renderBillsCard(); renderSantaCard(); renderWorklogCard(); renderOtakuCard(); renderTicketCard(); renderLoanCard(); renderMealCard(); renderPhotodayCard(); renderAllowCard(); renderSkyCard(); renderRoutineCard(); renderWorkoutCard(); renderMkEvents(); renderSubs(); renderSupplies(); renderWarranty(); renderLeave(); renderTrash(); renderWeekly(); renderTimer(); renderHealth(); renderSleep(); renderMood(); renderCeremony(); renderGroupbuy(); renderFood(); renderHabits(); renderTodo(); if (!document.activeElement || document.activeElement.id !== 'diaryText') renderDiary(); renderPhrase(); renderMoney();
+      renderHello(); renderApptCard(); renderPetCard(); renderNewsCard(); renderMailCard(); renderWeekendCard(); renderBingoCard(); renderCountryCard(); renderDdays(); if (quoteIdx == null) renderQuote(); renderLunch(); renderGifts(); renderTrip(); renderParking(); renderGames(); renderFever(); renderSticker(); renderKidsay(); renderDaycare(); renderGoalsCard(); renderWishCard(); renderFridgeCard(); renderRenewCard(); renderParcelCard(); renderVoiceCard(); renderRecapCard(); renderBackupCard(); renderBillsCard(); renderSantaCard(); renderWorklogCard(); renderOtakuCard(); renderTicketCard(); renderLoanCard(); renderMealCard(); renderPhotodayCard(); renderAllowCard(); renderSkyCard(); renderRoutineCard(); renderWorkoutCard(); renderMkEvents(); renderSubs(); renderSupplies(); renderWarranty(); renderLeave(); renderTrash(); renderWeekly(); renderTimer(); renderHealth(); renderSleep(); renderMood(); renderCeremony(); renderGroupbuy(); renderFood(); renderHabits(); renderTodo(); if (!document.activeElement || document.activeElement.id !== 'diaryText') renderDiary(); renderPhrase(); renderMoney();
       await Promise.all([loadWeather(), loadSubway(), loadMarket(), loadLotto(), loadPension()]);
       busy = false; document.getElementById('refreshBtn').style.opacity = '';
     }

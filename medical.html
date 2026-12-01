@@ -182,6 +182,10 @@
       <div id="area" class="hidden flex gap-2 mt-3"><input id="aSido" maxlength="10" placeholder="경기도" class="w-28 border border-slate-200 rounded-lg px-2.5 py-1.5 bg-white text-sm"><input id="aCity" maxlength="10" placeholder="하남시" class="flex-1 min-w-0 border border-slate-200 rounded-lg px-2.5 py-1.5 bg-white text-sm"><button type="button" onclick="saveArea()" class="px-3 py-1.5 bg-indigo-600 text-white text-sm font-extrabold rounded-lg">바꾸기</button></div>
     </header>
     <section class="card p-4">
+      <div class="flex items-center justify-between gap-2"><h2 class="text-sm font-extrabold text-slate-900">📅 진료 예약</h2><button type="button" onclick="addAppt()" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-extrabold">+ 예약 적기</button></div>
+      <div id="appts" class="mt-2"></div>
+    </section>
+    <section class="card p-4">
       <div id="kinds" class="flex flex-wrap gap-1.5"></div>
       <input id="q" type="search" oninput="render()" placeholder="🔍 이름·동네로 찾기 (예: 미사, 연세, 감일)" class="w-full mt-2 border border-slate-200 rounded-lg px-2.5 py-1.5 bg-white text-sm">
       <div class="flex flex-wrap items-center gap-1.5 mt-2"><span id="openOnly"></span><span id="specOnly"></span><span id="nearBtn"></span><span class="flex-1"></span><span id="when" class="text-[10px] font-bold text-slate-400"></span></div>
@@ -256,6 +260,51 @@
       } catch (e) { data[ck] = { error: '인터넷 연결을 확인해 주세요' }; }
       render();
     }
+    // ---------- 📅 진료 예약 ----------
+    const AKEY = 'argon_med_appt_v1';
+    let ap = Object.assign({ items: [] }, load(AKEY, {}));
+    const apSave = () => { save(AKEY, ap); if (window.ArgonSync && ArgonSync.push) try { ArgonSync.push(); } catch (e) {} };
+    const WHO = () => ['나', ...kids().map(k => k.name).filter(Boolean), '배우자', '부모님', '가족'];
+    const apTime = a => { const d = new Date(a.at); return `${md(a.at.slice(0, 10))} ${d.getHours() < 12 ? '오전' : '오후'} ${((d.getHours() + 11) % 12) + 1}:${pad(d.getMinutes())}`; };
+    function apFields(a = {}, hosp = '') {
+      const def = (() => { const d = new Date(Date.now() + 864e5); d.setHours(10, 0, 0, 0); return `${ymd(d)}T10:00`; })();
+      return [
+        { k: 'hosp', label: '병원', value: a.hosp || hosp, placeholder: '예: 미사 ○○의원', required: true },
+        { k: 'at', label: '날짜·시간', type: 'datetime', value: a.at || def, required: true },
+        { k: 'who', label: '누구 진료', type: 'select', value: a.who || '나', options: WHO().map(w => [w, w]) },
+        { k: 'dept', label: '과목·증상', value: a.dept || '', placeholder: '예: 허리, 예방접종, 정기검진' },
+        { k: 'prep', label: '챙길 것', value: a.prep || '', placeholder: '예: 신분증, 지난 검사지, 공복' },
+        { k: 'memo', label: '메모', type: 'textarea', value: a.memo || '', placeholder: '예약번호, 주차, 물어볼 것…' }];
+    }
+    function addAppt(hosp = '') {
+      editSheet({ title: '📅 진료 예약 적기', fields: apFields({}, hosp), onSave: v => {
+        if (!v.hosp.trim()) return '병원 이름을 적어 주세요'; if (!v.at) return '날짜·시간을 골라 주세요';
+        ap.items.push({ id: 'ap' + Date.now(), createdAt: Date.now(), hosp: v.hosp.trim(), at: v.at, who: v.who, dept: v.dept.trim(), prep: v.prep.trim(), memo: v.memo.trim(), done: false });
+        apSave(); renderAppts(); } });
+    }
+    function editAppt(id) {
+      const a = ap.items.find(x => x.id === id); if (!a) return;
+      editSheet({ title: '✏️ 진료 예약 고치기', fields: [...apFields(a), { k: 'done', label: '다녀왔나요?', type: 'select', value: a.done ? '1' : '', options: [['', '아직'], ['1', '다녀옴']] }], onSave: v => {
+        if (!v.hosp.trim()) return '병원 이름을 적어 주세요'; if (!v.at) return '날짜·시간을 골라 주세요';
+        Object.assign(a, { hosp: v.hosp.trim(), at: v.at, who: v.who, dept: v.dept.trim(), prep: v.prep.trim(), memo: v.memo.trim(), done: v.done === '1' }); apSave(); renderAppts(); },
+        onDelete: () => { ap.items = ap.items.filter(x => x.id !== id); apSave(); renderAppts(); } });
+    }
+    function doneAppt(id) { const a = ap.items.find(x => x.id === id); if (!a) return; a.done = !a.done; apSave(); renderAppts(); }
+    function toggleApPast() { const el = document.getElementById('apPast'); if (el) el.classList.toggle('hidden'); }
+    function renderAppts() {
+      const now = Date.now(), up = ap.items.filter(a => !a.done && new Date(a.at).getTime() > now - 3 * 3600e3).sort((a, b) => a.at.localeCompare(b.at)),
+        past = ap.items.filter(a => !up.includes(a)).sort((a, b) => b.at.localeCompare(a.at));
+      const row = (a, old) => { const k = dday(a.at.slice(0, 10)), tag = k === 0 ? '오늘' : k === 1 ? '내일' : k > 0 ? `D-${k}` : '';
+        return `<div class="flex items-start gap-2 py-2 border-b border-slate-100 last:border-0 ${old ? 'opacity-70' : ''}">
+          <div class="min-w-0 flex-1"><p class="text-sm font-extrabold text-slate-900">${tag ? `<span class="mr-1 px-1.5 py-0.5 rounded-full text-[10px] font-extrabold ${k <= 1 ? 'bg-amber-100 text-amber-800' : 'bg-indigo-50 text-indigo-700'}">${tag}</span>` : ''}${esc(a.hosp)}${a.done ? ' ✅' : ''}</p>
+            <p class="text-[11px] font-bold text-slate-600 mt-0.5">🕐 ${apTime(a)} · 👤 ${esc(a.who || '나')}${a.dept ? ` · ${esc(a.dept)}` : ''}</p>
+            ${a.prep ? `<p class="text-[11px] text-slate-600">🎒 ${esc(a.prep)}</p>` : ''}${a.memo ? `<p class="text-[11px] text-slate-500 whitespace-pre-line">📝 ${esc(a.memo)}</p>` : ''}
+            <a href="https://map.naver.com/p/search/${encodeURIComponent(a.hosp)}" target="_blank" rel="noopener" class="inline-block mt-1 text-[11px] font-extrabold text-indigo-700">🗺️ 길찾기</a></div>
+          <div class="flex flex-col gap-1 shrink-0">${old ? '' : `<button type="button" onclick="doneAppt('${a.id}')" class="px-2 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-[11px] font-extrabold">✅ 다녀옴</button>`}<button type="button" onclick="editAppt('${a.id}')" class="px-2 py-1 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-extrabold">✏️ 수정</button></div></div>`; };
+      document.getElementById('appts').innerHTML = (up.length ? up.map(a => row(a)).join('') : '<p class="text-xs text-slate-500">잡힌 예약이 없어요. 예약하면 적어 두세요 — 전날·당일에 오늘 화면과 아침 알림에 떠요.</p>')
+        + (past.length ? `<button type="button" onclick="toggleApPast()" class="mt-2 text-[11px] font-bold text-slate-500 underline">지난 진료 ${past.length}건 보기</button><div id="apPast" class="hidden mt-1">${past.slice(0, 30).map(a => row(a, true)).join('')}</div>` : '');
+    }
+    window.addEventListener('storage', e => { if (e.key === AKEY) { ap = Object.assign({ items: [] }, load(AKEY, {})); renderAppts(); } });
     function render() {
       document.getElementById('areaBtn').textContent = '📍 ' + st.city;
       document.getElementById('kinds').innerHTML = KINDS.map(([k, l]) => chip(st.kind === k, l, `setKind('${k}')`)).join('');
@@ -280,7 +329,7 @@
         return `<div class="py-2.5 border-b border-slate-100 last:border-0 ${s.open ? '' : 'opacity-60'}">
           <div class="flex items-center gap-1.5"><span role="button" tabindex="0" onclick="toggleFav('${esc(i.id)}')" class="cursor-pointer ${i.fav ? 'text-amber-400' : 'text-slate-300'}">${i.fav ? '★' : '☆'}</span><p role="button" tabindex="0" onclick="more('${esc(i.id)}')" class="cursor-pointer flex-1 min-w-0 truncate text-sm font-extrabold text-slate-800">${esc(i.name)}</p>${SPEC[st.kind] && !isSpec(i) ? '<span class="text-[10px] font-bold text-slate-400">다른 과</span>' : ''}${late(i) ? '<span class="text-[10px] font-extrabold text-violet-600">🌙 야간</span>' : ''}${(i.t[7] || i.t[8]) ? '<span class="text-[10px] font-extrabold text-sky-600">휴일</span>' : ''}${badge}</div>
           <p class="text-[11px] font-bold text-slate-400 truncate ml-5">${i.km != null ? `<b class="text-slate-600">${i.km < 1 ? Math.round(i.km * 1000) + 'm' : i.km.toFixed(1) + 'km'}</b> · ` : ''}${esc(i.addr.replace(/^경기도\s*|^서울특별시\s*/, ''))}</p>
-          <div class="flex gap-1.5 mt-1.5 ml-5">${i.tel ? `<a href="tel:${esc(i.tel)}" class="px-2 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-[11px] font-extrabold">📞 ${esc(i.tel)}</a>` : ''}<a href="https://map.naver.com/p/search/${encodeURIComponent(i.name + ' ' + st.city)}" target="_blank" rel="noopener" class="px-2 py-1 rounded-lg bg-slate-100 text-slate-600 text-[11px] font-extrabold">🗺️ 지도</a><span role="button" tabindex="0" onclick="more('${esc(i.id)}')" class="cursor-pointer px-2 py-1 rounded-lg bg-slate-100 text-slate-600 text-[11px] font-extrabold">🕘 진료시간</span></div>
+          <div class="flex gap-1.5 mt-1.5 ml-5">${i.tel ? `<a href="tel:${esc(i.tel)}" class="px-2 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-[11px] font-extrabold">📞 ${esc(i.tel)}</a>` : ''}<a href="https://map.naver.com/p/search/${encodeURIComponent(i.name + ' ' + st.city)}" target="_blank" rel="noopener" class="px-2 py-1 rounded-lg bg-slate-100 text-slate-600 text-[11px] font-extrabold">🗺️ 지도</a><span role="button" tabindex="0" onclick="more('${esc(i.id)}')" class="cursor-pointer px-2 py-1 rounded-lg bg-slate-100 text-slate-600 text-[11px] font-extrabold">🕘 진료시간</span><span role="button" tabindex="0" data-h="${esc(i.name)}" onclick="addAppt(this.dataset.h)" class="cursor-pointer px-2 py-1 rounded-lg bg-amber-50 text-amber-800 text-[11px] font-extrabold">📅 예약 적기</span></div>
           <p id="wk_${esc(i.id)}" class="hidden ml-5 mt-1.5 text-[10px] font-bold text-slate-500 leading-5">${wk}</p></div>`;
       }).join('') || `<p class="text-sm font-bold text-slate-500 py-2">😢 지금 문 연 곳이 없어요</p><p class="text-xs text-slate-400">'지금 연 곳만'을 끄면 전체를 볼 수 있어요. 급하면 아래 달빛어린이병원·응급실을 찾아보세요.</p>`;
     }
@@ -294,7 +343,7 @@
     }
     document.getElementById('darkBtn').textContent = isDark() ? '☀️ 라이트 모드' : '🌙 다크 모드';
     try { Object.keys(sessionStorage).filter(k => k.startsWith('med_')).forEach(k => { const v = JSON.parse(sessionStorage.getItem(k)); if (Date.now() - v.at < 3 * 3600e3) data[k.slice(4)] = v.j; }); } catch (e) {}
-    render(); fetchKind(); setInterval(render, 60000);
+    renderAppts(); render(); fetchKind(); setInterval(render, 60000);
   </script>
 </body>
 </html>
