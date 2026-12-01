@@ -222,6 +222,7 @@
     <section id="sleep" class="hidden card p-4"></section>
     <section id="mood" class="hidden card p-4"></section>
     <section id="ceremony" class="hidden card p-4"></section>
+    <section id="apptCard" class="hidden card p-4"></section>
     <section id="groupbuy" class="hidden card p-4"></section>
     <section id="habits" class="card p-4"></section>
     <section id="food" class="hidden card p-4"></section>
@@ -625,6 +626,15 @@
     }
     function saveMood(v) { const st = load('argon_mood_v1', { days: {} }) || { days: {} }; st.days = st.days || {}; st.days[ymd(new Date())] = { s: v, tags: [], note: '', t: Date.now() }; save('argon_mood_v1', st); renderMood(); }
     // ---------- 💐 경조사: 3일 안에 갈 예정 ----------
+    // 🏥 진료 예약: 오늘(안 다녀온 것)·내일
+    function renderApptCard() {
+      const box = document.getElementById('apptCard'), t0 = new Date(new Date().toDateString()), now = Date.now();
+      const xs = ((load('argon_med_appt_v1', {}) || {}).items || []).filter(a => !a.done && a.at && new Date(a.at).getTime() > now - 3 * 3600e3).map(a => ({ ...a, k: Math.round((new Date(a.at.slice(0, 10) + 'T00:00') - t0) / 864e5) })).filter(a => a.k === 0 || a.k === 1).sort((a, b) => a.at.localeCompare(b.at));
+      if (!xs.length) { box.classList.add('hidden'); return; }
+      box.classList.remove('hidden');
+      const tm = s => { const d = new Date(s); return `${d.getHours() < 12 ? '오전' : '오후'} ${((d.getHours() + 11) % 12) + 1}:${String(d.getMinutes()).padStart(2, '0')}`; };
+      box.innerHTML = head('🏥 진료 예약', './medical.html', '병원') + xs.map(a => `<a href="./medical.html" class="block py-1"><span class="flex justify-between gap-2"><span class="text-sm font-extrabold text-slate-800 truncate">${esc(a.hosp)}${a.who && a.who !== '나' ? ` · ${esc(a.who)}` : ''}</span><span class="text-sm font-extrabold whitespace-nowrap ${a.k ? 'text-indigo-600' : 'text-amber-600'}">${a.k ? '내일' : '오늘'} ${tm(a.at)}</span></span>${a.dept || a.prep ? `<span class="block text-[11px] font-bold text-slate-500">${a.dept ? esc(a.dept) : ''}${a.dept && a.prep ? ' · ' : ''}${a.prep ? '🎒 ' + esc(a.prep) : ''}</span>` : ''}</a>`).join('');
+    }
     function renderCeremony() {
       const box = document.getElementById('ceremony'), items = (load('argon_ceremony_v1', {}).items || []), t0 = new Date(new Date().toDateString());
       const dd = d => Math.round((new Date(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8)) - t0) / 864e5);
@@ -868,17 +878,17 @@
     // 든든이: 자랐을 때 · 이틀 넘게 기록 없을 때 · 저녁 8시 넘어 오늘 기록 없을 때
     function renderPetCard() {
       const box = document.getElementById('petCard'); if (!window.DDActivity) { box.classList.add('hidden'); return; }
-      const A = DDActivity, ev = A.events(), st = load('argon_pet_v1', {}) || {}, name = st.name || '든든이';
+      const A = DDActivity, ev = A.events(), st = load('argon_pet_v1', {}) || {}, wx = st.mode === 'wuxia', name = wx ? (st.wname || '무명소협') : (st.name || '든든이'), SG = wx ? A.WSTAGES : A.STAGES;
       const xp = A.xp(ev) + Object.keys(st.snacks || {}).length, s = A.stage(xp), seen = Number(localStorage.getItem('pet_seen_stage') ?? -1), t = ymd(new Date());
       const last = ev.length ? ev[ev.length - 1] : null, idle = last ? Math.floor((new Date(new Date().toDateString()) - new Date(new Date(last.t).toDateString())) / 864e5) : 99;
       const jj = w => (String(w).charCodeAt(String(w).length - 1) - 0xAC00) % 28, ga = jj(name) ? '이' : '가', ro = w => [0, 8].includes(jj(w)) ? '로' : '으로';
       let msg = '';
-      if (seen >= 0 && s > seen) msg = `🎉 ${esc(name)}${ga} ${A.STAGES[s][1]} ${A.STAGES[s][2]}${ro(A.STAGES[s][2])} 자랐어요! 보러 가기 →`;
-      else if (ev.length && idle >= 2) msg = `🥺 ${esc(name)}${ga} ${idle}일째 기다리고 있어요… 기록 하나만 남겨 줘요`;
-      else if (ev.length && new Date().getHours() >= 20 && !ev.some(e => e.d === t)) msg = `🍚 ${esc(name)}${ga} 배고파요. 오늘 기록이 아직 없어요`;
+      if (seen >= 0 && s > seen) msg = wx ? `🎉 ${esc(name)}${ga} ${SG[s][1]} ${SG[s][2]} 경지에 올랐소! 보러 가기 →` : `🎉 ${esc(name)}${ga} ${SG[s][1]} ${SG[s][2]}${ro(SG[s][2])} 자랐어요! 보러 가기 →`;
+      else if (ev.length && idle >= 2) msg = wx ? `😵‍💫 ${idle}일째 수련을 쉬었소… 주화입마 직전! 기록 하나만 남겨 주시오` : `🥺 ${esc(name)}${ga} ${idle}일째 기다리고 있어요… 기록 하나만 남겨 줘요`;
+      else if (ev.length && new Date().getHours() >= 20 && !ev.some(e => e.d === t)) msg = wx ? `📜 ${esc(name)}, 오늘 수련 기록이 아직 없소` : `🍚 ${esc(name)}${ga} 배고파요. 오늘 기록이 아직 없어요`;
       if (!msg) { box.classList.add('hidden'); return; }
       box.classList.remove('hidden');
-      box.innerHTML = `<a href="./pet.html" class="flex items-center gap-3"><span class="text-4xl">${A.STAGES[s][1]}</span><span class="text-sm font-bold text-slate-800">${msg}</span></a>`;
+      box.innerHTML = `<a href="./pet.html" class="flex items-center gap-3"><span class="text-4xl">${wx ? '🥋' : SG[s][1]}</span><span class="text-sm font-bold text-slate-800">${msg}</span></a>`;
     }
     // 주간 신문: 일요일 18시~
     function renderNewsCard() {
@@ -1253,7 +1263,7 @@
     let busy = false;
     async function refreshAll() {
       if (busy) return; busy = true; document.getElementById('refreshBtn').style.opacity = '.5';
-      renderHello(); renderPetCard(); renderNewsCard(); renderMailCard(); renderWeekendCard(); renderBingoCard(); renderCountryCard(); renderDdays(); if (quoteIdx == null) renderQuote(); renderLunch(); renderGifts(); renderTrip(); renderParking(); renderGames(); renderFever(); renderSticker(); renderKidsay(); renderDaycare(); renderGoalsCard(); renderWishCard(); renderFridgeCard(); renderRenewCard(); renderParcelCard(); renderVoiceCard(); renderRecapCard(); renderBackupCard(); renderBillsCard(); renderSantaCard(); renderWorklogCard(); renderOtakuCard(); renderTicketCard(); renderLoanCard(); renderMealCard(); renderPhotodayCard(); renderAllowCard(); renderSkyCard(); renderRoutineCard(); renderWorkoutCard(); renderMkEvents(); renderSubs(); renderSupplies(); renderWarranty(); renderLeave(); renderTrash(); renderWeekly(); renderTimer(); renderHealth(); renderSleep(); renderMood(); renderCeremony(); renderGroupbuy(); renderFood(); renderHabits(); renderTodo(); if (!document.activeElement || document.activeElement.id !== 'diaryText') renderDiary(); renderPhrase(); renderMoney();
+      renderHello(); renderApptCard(); renderPetCard(); renderNewsCard(); renderMailCard(); renderWeekendCard(); renderBingoCard(); renderCountryCard(); renderDdays(); if (quoteIdx == null) renderQuote(); renderLunch(); renderGifts(); renderTrip(); renderParking(); renderGames(); renderFever(); renderSticker(); renderKidsay(); renderDaycare(); renderGoalsCard(); renderWishCard(); renderFridgeCard(); renderRenewCard(); renderParcelCard(); renderVoiceCard(); renderRecapCard(); renderBackupCard(); renderBillsCard(); renderSantaCard(); renderWorklogCard(); renderOtakuCard(); renderTicketCard(); renderLoanCard(); renderMealCard(); renderPhotodayCard(); renderAllowCard(); renderSkyCard(); renderRoutineCard(); renderWorkoutCard(); renderMkEvents(); renderSubs(); renderSupplies(); renderWarranty(); renderLeave(); renderTrash(); renderWeekly(); renderTimer(); renderHealth(); renderSleep(); renderMood(); renderCeremony(); renderGroupbuy(); renderFood(); renderHabits(); renderTodo(); if (!document.activeElement || document.activeElement.id !== 'diaryText') renderDiary(); renderPhrase(); renderMoney();
       await Promise.all([loadWeather(), loadSubway(), loadMarket(), loadLotto(), loadPension()]);
       busy = false; document.getElementById('refreshBtn').style.opacity = '';
     }
