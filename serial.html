@@ -195,8 +195,8 @@
       <div class="flex items-center justify-between"><h2 class="text-sm font-extrabold text-slate-900">📚 목차</h2><span id="prog" class="text-[11px] font-bold text-slate-500"></span></div>
       <div id="list" class="mt-2 divide-y divide-slate-100"></div>
     </section>
-    <section id="reader" class="hidden card p-0 overflow-hidden">
-      <div id="rbar" class="sticky top-0 z-10 flex items-center gap-1.5 px-3 py-2 border-b border-black/5" style="backdrop-filter:blur(6px)">
+    <section id="reader" class="hidden card p-0" style="padding-bottom:72px;overflow:visible">
+      <div id="rbar" class="sticky top-0 z-10 flex items-center gap-1.5 px-3 py-2 border-b border-black/5" style="backdrop-filter:blur(6px);border-top-left-radius:inherit;border-top-right-radius:inherit">
         <span role="button" tabindex="0" onclick="closeEp()" class="cursor-pointer px-2 py-1 rounded-lg text-xs font-extrabold opacity-80">← 목차</span>
         <span class="flex-1"></span>
         <span role="button" tabindex="0" onclick="fsz(-1)" class="cursor-pointer w-8 h-8 flex items-center justify-center rounded-lg text-xs font-black opacity-80">가-</span>
@@ -207,8 +207,10 @@
       <article id="page" class="px-5 sm:px-8 pt-6 pb-8"></article>
       <div id="endBox" class="px-5 sm:px-8 pb-6"></div>
     </section>
+    <nav id="readNav" aria-label="화 이동" class="hidden fixed bottom-0 inset-x-0 z-40 px-3 pt-2" style="padding-bottom:max(.6rem,env(safe-area-inset-bottom))"><div id="readNavIn" class="max-w-3xl mx-auto grid grid-cols-3 gap-1.5 rounded-2xl p-1.5 shadow-lg border border-black/10"></div></nav>
     <p class="text-[10px] text-slate-500 text-center px-3">모든 연재는 Claude가 지어낸 창작 이야기예요 · 등장 인물·단체·지명은 모두 가상이에요 · 새 화는 작품마다 정해진 요일 아침에 올라와요</p>
   </div>
+  <style>html, body { overflow-x: clip !important; }</style>
   <script src="serial-data.js"></script>
   <script src="serial-court.js"></script>
   <script src="serial-office.js"></script>
@@ -258,8 +260,8 @@
       document.getElementById('shelf').innerHTML = ORDER.map(id => { const X = ALL[id], r = st.reads[id] || {}, n = X.eps.length, rd = X.eps.filter(e => r[e.n]).length, last = X.eps[n - 1], fresh = last && !r[last.n], c = X.color || ['#334155', '#475569', '#64748b'];
         return `<div role="button" tabindex="0" onclick="openSeries('${id}')" class="cursor-pointer card p-0 overflow-hidden"><div class="flex items-stretch"><div class="w-20 shrink-0 flex items-center justify-center text-4xl" style="background:linear-gradient(160deg,${c.join(',')})">${esc(X.cover || '📖')}</div><div class="min-w-0 flex-1 p-3"><p class="text-[10px] font-black text-slate-500">매주 ${X.day || '?'}요일${X.day === td ? ' · 오늘 연재일' : ''}</p><p class="text-base font-black text-slate-900 truncate">${esc(X.title)}${fresh ? ' <span class="text-[10px] font-black text-rose-500 align-middle">NEW</span>' : ''}</p><p class="text-[11px] text-slate-600 truncate">${esc(X.sub || '')}</p><p class="text-[10px] font-bold text-slate-500 mt-1">${n}화까지 · ${rd}화 읽음${last ? ` · 최신 「${esc(last.t)}」` : ''}</p></div><span class="self-center pr-3 text-slate-400">›</span></div></div>`; }).join('') || '<div class="card p-4 text-xs text-slate-500">아직 연재가 없어요</div>';
     }
-    function showShelf() { ['cover', 'listBox', 'bibleBox', 'reader', 'shelfBtn'].forEach(i => document.getElementById(i).classList.add('hidden')); document.getElementById('shelf').classList.remove('hidden'); history.replaceState(null, '', location.pathname); renderShelf(); scrollTo({ top: 0 }); }
-    function openSeries(id) { if (!ALL[id]) return showShelf(); S = ALL[id]; document.getElementById('shelf').classList.add('hidden'); document.getElementById('shelfBtn').classList.toggle('hidden', ORDER.length < 2); ['bibleBox', 'reader'].forEach(i => document.getElementById(i).classList.add('hidden')); ['cover', 'listBox'].forEach(i => document.getElementById(i).classList.remove('hidden')); history.replaceState(null, '', '#s=' + id); renderCover(); scrollTo({ top: 0 }); }
+    function showShelf() { ['cover', 'listBox', 'bibleBox', 'reader', 'shelfBtn', 'readNav'].forEach(i => document.getElementById(i).classList.add('hidden')); document.getElementById('shelf').classList.remove('hidden'); nav(location.pathname); renderShelf(); scrollTo({ top: 0 }); }
+    function openSeries(id) { if (!ALL[id]) return showShelf(); S = ALL[id]; document.getElementById('shelf').classList.add('hidden'); document.getElementById('shelfBtn').classList.toggle('hidden', ORDER.length < 2); ['bibleBox', 'reader', 'readNav'].forEach(i => document.getElementById(i).classList.add('hidden')); ['cover', 'listBox'].forEach(i => document.getElementById(i).classList.remove('hidden')); nav('#s=' + id); renderCover(); scrollTo({ top: 0 }); }
     function renderCover() {
       const n = S.eps.length, rd = S.eps.filter(e => RD()[e.n]).length, nx = S.eps.find(e => !RD()[e.n]);
       document.getElementById('cover').innerHTML = `<div class="p-5 text-white" style="background:linear-gradient(150deg,${(S.color || ['#3f1d0b', '#7c2d12', '#b45309']).join(',')})"><div class="flex items-start gap-3"><div class="w-16 h-20 shrink-0 rounded-lg flex items-center justify-center text-4xl" style="background:#fef3c7;box-shadow:inset 0 0 0 3px #92400e">${esc(S.cover || '📖')}</div><div class="min-w-0"><p class="text-[10px] font-black tracking-widest text-white/70">연재 중 · ${n}화${S.day ? ` · 매주 ${S.day}요일` : ''}</p><p class="text-2xl font-black leading-tight" style="font-family:${FONTS.serif[1]}">${esc(S.title)}</p><p class="text-[11px] font-bold text-white/80 mt-0.5">${esc(S.sub || '')}</p></div></div><p class="text-[12px] text-white/85 mt-3 leading-relaxed">${esc(S.intro || '')}</p>
@@ -273,7 +275,7 @@
       const pg = document.getElementById('page'); pg.style.fontSize = st.fs + 'px'; pg.style.fontFamily = FONTS[st.font][1]; document.getElementById('fontBtn').textContent = FONTS[st.font][0]; document.getElementById('paperBtn').textContent = PAPERS[st.paper][0]; }
     function fsz(d) { st.fs = Math.min(26, Math.max(14, st.fs + d)); persist(); paint(); }
     function font_() { st.font = st.font === 'serif' ? 'sans' : 'serif'; persist(); paint(); }
-    function paper() { const ks = Object.keys(PAPERS); st.paper = ks[(ks.indexOf(st.paper) + 1) % ks.length]; persist(); paint(); }
+    function paper() { const ks = Object.keys(PAPERS); st.paper = ks[(ks.indexOf(st.paper) + 1) % ks.length]; persist(); paint(); renderNav(); }
     function para(t) { const q = /^["“「『…]/.test(t); t = esc(t); return q ? `<p class="mb-4" style="text-indent:0">${t}</p>` : `<p class="mb-4" style="text-indent:1em">${t}</p>`; }
     const castLines = () => ((S.bible && S.bible.cast) || []).map(c => `- ${c.name} (${c.role}) — 외모: ${c.look} / 성격: ${c.mind} / 말투: ${c.talk}`).join('\n');
     function toonPkg(e, full) {
@@ -336,15 +338,28 @@ ${e.body}
       const src = c => c.blob ? (toonUrls[toonUrls.length] = URL.createObjectURL(c.blob)) : c.url;
       el.innerHTML = `<details class="mb-6 rounded-xl overflow-hidden" style="background:rgba(127,127,127,.12)"><summary class="cursor-pointer px-3 py-2.5 text-sm font-extrabold">🎨 웹툰으로 보기 <span class="text-[11px] font-bold opacity-60">(${cs.length}컷 · ${where})</span></summary>${cs.map((c, i) => `<img src="${esc(src(c))}" alt="${e.n}화 웹툰 컷 ${i + 1}" loading="lazy" class="block w-full h-auto">${c.caption ? `<p class="px-3 py-1 text-[11px] opacity-70">${esc(c.caption)}</p>` : ''}`).join('')}<a href="serial-webtoon.html?s=${encodeURIComponent(S.id)}&ep=${e.n}" class="block px-3 py-2 text-[11px] font-bold opacity-70">✏️ 컷 편집기에서 고치기</a></details>`;
     }
+    // 뒤로 가기(안드로이드 뒤로 버튼 포함) = 화 → 목차 → 서재
+    let ROUTING = true;
+    function nav(u) { if (ROUTING) { history.replaceState(null, '', u); return; } const now = location.hash || location.pathname; if (now !== u && !(u === location.pathname && !location.hash)) history.pushState(null, '', u); }
+    function route() { const h = location.hash, sm = h.match(/s=(\w+)/), em = h.match(/ep=(\d+)/), id = sm ? sm[1] : em ? 'myeon' : null;
+      if (id && ALL[id]) { openSeries(id); if (em) openEp(+em[1]); } else if (ORDER.length === 1) openSeries(ORDER[0]); else showShelf(); }
+    addEventListener('popstate', () => { ROUTING = true; try { route(); } finally { ROUTING = false; } });
+    function renderNav() {
+      const i = S.eps.findIndex(x => x.n === cur), prev = S.eps[i - 1], next = S.eps[i + 1], [, bg, fg] = PAPERS[st.paper] || PAPERS.paper, box = document.getElementById('readNavIn');
+      const b = (on, label, fn) => `<span role="button" tabindex="0" ${on ? `onclick="${fn}"` : 'aria-disabled="true"'} class="${on ? 'cursor-pointer' : 'opacity-35'} text-center py-2.5 rounded-xl text-sm font-extrabold" style="background:rgba(127,127,127,.14)">${label}</span>`;
+      box.innerHTML = b(!!prev, '‹ 이전 화', prev ? `openEp(${prev.n})` : '') + b(true, '☰ 목차', 'closeEp()') + b(!!next, '다음 화 ›', next ? `openEp(${next.n})` : '');
+      box.style.background = bg + 'f2'; box.style.color = fg; box.style.backdropFilter = 'blur(8px)';
+      document.getElementById('readNav').classList.remove('hidden');
+    }
     function openEp(n) {
       const e = S.eps.find(x => x.n === n); if (!e) return; cur = n; st.last[S.id] = n; persist(); try { localStorage.setItem('serial_last_open_v1', JSON.stringify({ s: S.id, ep: n })); } catch (err) {}
       const blocks = e.body.split(/\n\s*\n/).map(b => b.trim()).filter(Boolean);
       document.getElementById('page').innerHTML = `<p class="text-[11px] font-black tracking-widest opacity-60">${esc(S.title)} · 제${e.n}화</p><h2 class="text-2xl font-black mt-1 mb-6 leading-snug">${esc(e.t)}</h2>` + (!e.toon ? '<div id="localToon"></div>' : '') + (e.toon ? `<details class="mb-6 rounded-xl overflow-hidden" style="background:rgba(127,127,127,.12)"><summary class="cursor-pointer px-3 py-2.5 text-sm font-extrabold">🎨 웹툰으로 보기 <span class="text-[11px] font-bold opacity-60">(우리집 팬아트)</span></summary>${[].concat(e.toon).map((u, i) => `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="${e.n}화 웹툰 ${i + 1}" loading="lazy" class="block w-full h-auto"></a>`).join('')}<p class="px-3 py-1.5 text-[10px] opacity-60">그림을 누르면 크게 열려요</p></details>` : '') + ((e.conti && e.conti.length) || (e.keep && e.keep.length) ? contiBox(e) : '') + blocks.map(b => b === '---' ? '<p class="text-center my-6 opacity-50 tracking-[1em]">✦ ✦ ✦</p>' : para(b)).join('') + `<p class="text-center mt-8 text-sm font-bold opacity-60">— 제${e.n}화 끝 —</p>`;
       document.getElementById('page').style.lineHeight = '1.9';
       paint(); renderEnd(); if (!e.toon) showLocalToon(e); document.getElementById('listBox').classList.add('hidden'); document.getElementById('cover').classList.add('hidden'); document.getElementById('bibleBox').classList.add('hidden'); document.getElementById('reader').classList.remove('hidden');
-      history.replaceState(null, '', '#s=' + S.id + '&ep=' + n); scrollTo({ top: 0 }); watchEnd();
+      nav('#s=' + S.id + '&ep=' + n); renderNav(); scrollTo({ top: 0 }); watchEnd();
     }
-    function closeEp() { document.getElementById('reader').classList.add('hidden'); document.getElementById('bibleBox').classList.add('hidden'); document.getElementById('listBox').classList.remove('hidden'); document.getElementById('cover').classList.remove('hidden'); history.replaceState(null, '', '#s=' + S.id); renderCover(); scrollTo({ top: 0 }); }
+    function closeEp() { document.getElementById('reader').classList.add('hidden'); document.getElementById('readNav').classList.add('hidden'); document.getElementById('bibleBox').classList.add('hidden'); document.getElementById('listBox').classList.remove('hidden'); document.getElementById('cover').classList.remove('hidden'); nav('#s=' + S.id); renderCover(); scrollTo({ top: 0 }); }
     let io = null;
     function watchEnd() { if (io) io.disconnect(); if (!('IntersectionObserver' in window)) return markRead(); io = new IntersectionObserver(es => { if (es.some(x => x.isIntersecting)) { markRead(); io.disconnect(); } }); io.observe(document.getElementById('endBox')); }
     function markRead() { if (!RD()[cur]) { RD()[cur] = today(); persist(); } }
@@ -358,8 +373,7 @@ ${e.body}
     function addNote() { editSheet({ title: `💬 ${cur}화 감상`, fields: noteFields(), onSave: v => { if (!v.text) return '한 줄 적어 주세요'; st.notes.push({ id: Date.now(), createdAt: Date.now(), s: S.id, ep: cur, text: v.text, d: v.d || today() }); persist(); renderEnd(); } }); }
     function editNote(id) { const x = st.notes.find(n => n.id === id); if (!x) return; editSheet({ title: '✏️ 감상 고치기', fields: noteFields(x), onSave: v => { if (!v.text) return '한 줄 적어 주세요'; Object.assign(x, { text: v.text, d: v.d || x.d }); persist(); renderEnd(); }, onDelete: () => { st.notes = st.notes.filter(n => n.id !== id); persist(); renderEnd(); } }); }
     persist(); loadToonIdx();
-    (() => { const h = location.hash, sm = h.match(/s=(\w+)/), em = h.match(/ep=(\d+)/), id = sm ? sm[1] : em ? 'myeon' : null;
-      if (id && ALL[id]) { openSeries(id); if (em) openEp(+em[1]); } else if (ORDER.length === 1) openSeries(ORDER[0]); else showShelf(); })();
+    route(); ROUTING = false;
     function openSideNav() { document.getElementById('sideNav').classList.add('open'); document.getElementById('sideNavBackdrop').classList.add('open'); }
     function closeSideNav() { document.getElementById('sideNav').classList.remove('open'); document.getElementById('sideNavBackdrop').classList.remove('open'); }
     document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSideNav(); });
