@@ -315,6 +315,7 @@ ${e.body}
       ${(e.hooks || []).length ? `<p class="font-extrabold mt-2">🪝 다음 화 복선</p><ul class="list-disc pl-6 opacity-90">${e.hooks.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
       ${(e.conti || []).length ? `<p class="font-extrabold mt-2">🎬 콘티</p><ol class="list-decimal pl-7 space-y-1 opacity-90">${e.conti.map(c => `<li>${esc(c)}</li>`).join('')}</ol>` : ''}
       <span role="button" tabindex="0" onclick="copyPrompt(${e.n}, this, 1)" class="cursor-pointer mt-3 block text-center py-2.5 rounded-xl bg-amber-600 text-white text-sm font-black">📋 웹툰 제작 패키지 복사 <span class="text-[11px] font-bold opacity-90">(원문·설정표·복선·콘티 전부)</span></span>
+      <a href="serial-webtoon.html?s=${encodeURIComponent(S.id)}&ep=${e.n}" class="mt-2 block text-center py-3 rounded-xl bg-indigo-600 text-white text-sm font-black">🎨 웹툰 컷 편집기 열기</a>
       ${(e.conti || []).length ? `<span role="button" tabindex="0" onclick="copyPrompt(${e.n}, this, 0)" class="cursor-pointer mt-1.5 block text-center py-2 rounded-xl text-xs font-extrabold" style="background:rgba(127,127,127,.18)">📋 콘티만 짧게 복사</span>` : ''}
       <p class="text-[10px] opacity-60 mt-1.5">ChatGPT 같은 그림 AI에 붙여 넣으면 이 화 웹툰을 컷별로 그려요 · 그린 그림을 Claude에게 보내 주면 이 화에 붙여 줘요</p></div></details>`; }
     async function copyPrompt(n, el, full) {
