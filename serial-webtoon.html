@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#f1f5f9">
+  <title>웹툰 컷 편집 · 든든</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>try { if (localStorage.getItem('argon_dark_mode') === 'true') document.documentElement.classList.add('dark'); } catch (e) {}</script>
+  <script src="serial-data.js"></script>
+  <script src="serial-court.js"></script>
+  <script src="serial-office.js"></script>
+  <script src="serial-sf.js"></script>
+  <script src="serial-school.js"></script>
+  <script src="serial-fantasy.js"></script>
+  <script src="serial-tower.js"></script>
+  <style>
+    body{font-family:Pretendard,-apple-system,BlinkMacSystemFont,sans-serif;background:#f1f5f9}
+    .cut{background:#fff;border:1px solid #e2e8f0;border-radius:1rem;overflow:hidden}
+    .cut.dragging{opacity:.45;border:2px dashed #6366f1}
+    .cut img{display:block;width:100%;height:auto;max-height:520px;object-fit:contain;background:#0f172a}
+    button,input,textarea{font-size:16px}
+    .dark body{background:#0f172a;color:#f1f5f9}
+    .dark .cut,.dark .panel{background:#1e293b;border-color:#334155}
+    .dark textarea,.dark input{background:#0f172a;color:#f8fafc;border-color:#475569}
+  </style>
+</head>
+<body class="text-slate-800">
+  <main class="max-w-3xl mx-auto p-3 sm:p-5 space-y-4">
+    <header class="panel bg-white rounded-2xl p-4 shadow-sm">
+      <a id="backLink" href="serial.html" class="text-sm font-bold text-indigo-600">← 연재소설로 돌아가기</a>
+      <p class="text-xs font-black text-slate-500 mt-4">🎨 WEBTOON STUDIO</p>
+      <h1 id="heading" class="text-2xl font-black mt-1">웹툰 컷 편집</h1>
+      <p id="subheading" class="text-sm text-slate-500 mt-1">이미지를 추가하고 순서와 컷별 설명을 편집하세요.</p>
+    </header>
+
+    <section class="panel bg-white rounded-2xl p-4 shadow-sm space-y-3">
+      <div class="grid grid-cols-2 gap-2">
+        <label class="text-xs font-bold text-slate-600">작품
+          <select id="seriesSelect" class="mt-1 w-full rounded-xl border border-slate-300 p-3 bg-white"></select>
+        </label>
+        <label class="text-xs font-bold text-slate-600">회차
+          <select id="episodeSelect" class="mt-1 w-full rounded-xl border border-slate-300 p-3 bg-white"></select>
+        </label>
+      </div>
+      <label class="block rounded-2xl border-2 border-dashed border-indigo-300 bg-indigo-50 p-5 text-center cursor-pointer">
+        <span class="block text-3xl mb-2">📤</span>
+        <span class="font-black text-indigo-800">이미지 여러 장 추가</span>
+        <span class="block text-xs text-indigo-700 mt-1">PNG · JPG · WEBP / 여러 파일 선택 가능</span>
+        <input id="fileInput" type="file" accept="image/*" multiple class="hidden">
+      </label>
+      <div class="flex flex-wrap gap-2">
+        <button id="saveBtn" class="rounded-xl bg-indigo-600 text-white font-black px-4 py-3">저장</button>
+        <button id="exportBtn" class="rounded-xl bg-slate-100 text-slate-700 font-bold px-4 py-3">목록 백업</button>
+        <label class="rounded-xl bg-slate-100 text-slate-700 font-bold px-4 py-3 cursor-pointer">백업 불러오기<input id="importInput" type="file" accept="application/json" class="hidden"></label>
+      </div>
+      <p id="status" role="status" class="text-xs text-slate-500">이 브라우저에 자동 저장됩니다.</p>
+    </section>
+
+    <section class="space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="font-black text-lg">컷 목록 <span id="count" class="text-sm text-slate-400">0컷</span></h2>
+        <span class="text-xs text-slate-500">드래그하거나 ↑ ↓ 로 순서 변경</span>
+      </div>
+      <div id="empty" class="panel bg-white rounded-2xl p-8 text-center text-sm text-slate-500">아직 등록된 컷이 없어요.<br>위에서 이미지 파일을 추가해 주세요.</div>
+      <div id="cuts" class="space-y-3"></div>
+    </section>
+    <footer class="text-xs text-slate-500 leading-relaxed px-1">
+      컷 이미지와 설명은 이 기기(브라우저)에 저장되고, 연재 화면에서 그 화를 열면 맨 위 '🎨 웹툰으로 보기'에 바로 보여요. 든든 전체 백업에도 포함돼요. 다른 기기와 공유하거나 ChatGPT에서 자동 전송하려면 다음 단계에서 서버 저장소 연결이 필요해요.
+    </footer>
+  </main>
+
+<script>
+(() => {
+  const DB_NAME = 'deundeun_webtoon_db', STORE = 'cuts', $ = id => document.getElementById(id);
+  const params = new URLSearchParams(location.search);
+  const series = window.SERIALS || {}, WK = '월화수목금토일', ORDER = Object.keys(series).sort((a, b) => WK.indexOf(series[a].day) - WK.indexOf(series[b].day));
+  let currentSeries = series[params.get('s')] ? params.get('s') : (ORDER[0] || 'myeon');
+  let currentEp = Number(params.get('ep') || 1);
+  let cuts = [];
+  let db;
+
+  function openDb() {
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = () => req.result.createObjectStore(STORE, { keyPath: 'id' });
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+  function tx(mode='readonly') { return db.transaction(STORE, mode).objectStore(STORE); }
+  function key() { return currentSeries + ':' + currentEp; }
+  function saveAll() {
+    return new Promise((resolve, reject) => {
+      const store = tx('readwrite');
+      const req = store.getAll();
+      req.onsuccess = () => {
+        const old = req.result.filter(x => x.episodeKey === key());
+        old.forEach(x => store.delete(x.id));
+        cuts.forEach((x, i) => store.put({ ...x, episodeKey: key(), order: i }));
+        store.transaction.oncomplete = resolve;
+        store.transaction.onerror = () => reject(store.transaction.error);
+      };
+      req.onerror = () => reject(req.error);
+    });
+  }
+  async function loadCuts() {
+    const all = await new Promise((resolve, reject) => {
+      const r = tx().getAll(); r.onsuccess = () => resolve(r.result); r.onerror = () => reject(r.error);
+    });
+    cuts = all.filter(x => x.episodeKey === key()).sort((a,b) => a.order-b.order);
+    render();
+  }
+  function fillSelectors() {
+    $('seriesSelect').innerHTML = ORDER.map(id => [id, series[id]]).map(([id,x]) => '<option value="'+id+'">'+esc(x.title)+'</option>').join('');
+    $('seriesSelect').value = currentSeries;
+    fillEpisodes();
+  }
+  function fillEpisodes() {
+    const eps = (series[currentSeries]?.eps || []);
+    $('episodeSelect').innerHTML = eps.map(e => '<option value="'+e.n+'">'+e.n+'화 · '+esc(e.t)+'</option>').join('');
+    if (!eps.some(e => e.n === currentEp)) currentEp = eps[0]?.n || 1;
+    $('episodeSelect').value = String(currentEp);
+    const ep = eps.find(e => e.n === currentEp);
+    $('backLink').href = 'serial.html#s=' + encodeURIComponent(currentSeries) + '&ep=' + currentEp; $('backLink').textContent = '← ' + currentEp + '화 연재로 돌아가기';
+    try { history.replaceState(null, '', '?s=' + encodeURIComponent(currentSeries) + '&ep=' + currentEp); } catch (e) {}
+    $('heading').textContent = (series[currentSeries]?.title || '웹툰') + ' · ' + currentEp + '화';
+    $('subheading').textContent = ep ? '「'+ep.t+'」 — 컷 이미지를 추가하고 순서와 설명을 편집하세요.' : '컷 이미지를 추가하고 편집하세요.';
+  }
+  function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  let urls = [];
+  function render() {
+    urls.forEach(u => URL.revokeObjectURL(u)); urls = [];
+    $('count').textContent = cuts.length + '컷';
+    $('empty').classList.toggle('hidden', cuts.length > 0);
+    $('cuts').innerHTML = cuts.map((c,i) => '<article class="cut" draggable="true" data-id="'+esc(c.id)+'">'+
+      '<div class="flex items-center justify-between p-3"><strong class="text-sm">컷 '+(i+1)+'</strong><div class="flex gap-1">'+
+      '<button data-action="up" data-id="'+esc(c.id)+'" class="px-3 py-2 rounded-lg bg-slate-100" aria-label="위로">↑</button>'+
+      '<button data-action="down" data-id="'+esc(c.id)+'" class="px-3 py-2 rounded-lg bg-slate-100" aria-label="아래로">↓</button>'+
+      '<button data-action="delete" data-id="'+esc(c.id)+'" class="px-3 py-2 rounded-lg bg-rose-50 text-rose-700" aria-label="삭제">삭제</button></div></div>'+
+      '<img src="'+(urls[i] = URL.createObjectURL(c.blob))+'" alt="웹툰 컷 '+(i+1)+'">'+
+      '<div class="p-3"><label class="block text-xs font-bold text-slate-500">컷 설명 / 대사 메모<textarea data-caption="'+esc(c.id)+'" rows="2" class="mt-1 w-full rounded-xl border border-slate-300 p-3" placeholder="이 컷의 대사나 연출 메모">'+esc(c.caption || '')+'</textarea></label>'+
+      '<p class="text-[11px] text-slate-400 mt-2">'+esc(c.name)+' · '+Math.round(c.blob.size/1024)+' KB</p></div></article>').join('');
+  }
+  $('fileInput').addEventListener('change', async e => {
+    const files = [...e.target.files].filter(f => f.type.startsWith('image/'));
+    for (const file of files) cuts.push({ id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()+Math.random()), name:file.name, type:file.type, blob:file, caption:'' });
+    await saveAll(); render(); $('status').textContent = files.length+'개 이미지를 저장했어요.'; e.target.value='';
+  });
+  $('cuts').addEventListener('input', e => {
+    const id = e.target.dataset.caption; if (!id) return;
+    const c = cuts.find(x => x.id === id); if (c) { c.caption = e.target.value; saveAll(); }
+  });
+  $('cuts').addEventListener('click', async e => {
+    const b = e.target.closest('button[data-action]'); if (!b) return;
+    const i = cuts.findIndex(x => x.id === b.dataset.id); if (i < 0) return;
+    if (b.dataset.action === 'delete') { if (!confirm('이 컷을 삭제할까요?')) return; cuts.splice(i,1); }
+    if (b.dataset.action === 'up' && i > 0) [cuts[i-1],cuts[i]]=[cuts[i],cuts[i-1]];
+    if (b.dataset.action === 'down' && i < cuts.length-1) [cuts[i+1],cuts[i]]=[cuts[i],cuts[i+1]];
+    await saveAll(); render();
+  });
+  let dragId = null;
+  $('cuts').addEventListener('dragstart', e => { const card=e.target.closest('.cut'); if(card){dragId=card.dataset.id;card.classList.add('dragging');} });
+  $('cuts').addEventListener('dragend', e => { e.target.closest('.cut')?.classList.remove('dragging'); });
+  $('cuts').addEventListener('dragover', e => { e.preventDefault(); });
+  $('cuts').addEventListener('drop', async e => {
+    e.preventDefault(); const card=e.target.closest('.cut'); if(!card||!dragId||card.dataset.id===dragId)return;
+    const from=cuts.findIndex(x=>x.id===dragId), to=cuts.findIndex(x=>x.id===card.dataset.id);
+    const [item]=cuts.splice(from,1); cuts.splice(to,0,item); dragId=null; await saveAll(); render();
+  });
+  $('seriesSelect').addEventListener('change', async e => { currentSeries=e.target.value; currentEp=Number((series[currentSeries]?.eps||[])[0]?.n||1); fillEpisodes(); await loadCuts(); });
+  $('episodeSelect').addEventListener('change', async e => { currentEp=Number(e.target.value); fillEpisodes(); await loadCuts(); });
+  $('saveBtn').addEventListener('click', async () => { await saveAll(); $('status').textContent='저장 완료 · '+cuts.length+'컷'; });
+  $('exportBtn').addEventListener('click', async () => {
+    const data = { version:1, seriesId:currentSeries, episode:currentEp, cuts:await Promise.all(cuts.map(async c=>({name:c.name,type:c.type,caption:c.caption,dataUrl:await blobToDataUrl(c.blob)}))) };
+    const a=document.createElement('a'), url=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'})); a.href=url; a.download='webtoon-'+currentSeries+'-ep'+currentEp+'.json'; a.click(); URL.revokeObjectURL(url);
+  });
+  function blobToDataUrl(blob){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(blob);});}
+  $('importInput').addEventListener('change', async e => {
+    const file=e.target.files[0]; if(!file)return;
+    try { const data=JSON.parse(await file.text()); if(!Array.isArray(data.cuts))throw new Error('형식이 올바르지 않습니다.');
+      cuts=data.cuts.map((c,i)=>({id:String(Date.now()+i+Math.random()),name:c.name||('cut-'+(i+1)),type:c.type||'image/png',caption:c.caption||'',blob:dataUrlToBlob(c.dataUrl)}));
+      await saveAll(); render(); $('status').textContent='백업을 불러왔어요.'; 
+    } catch(err){alert('백업을 읽지 못했어요: '+err.message);} e.target.value='';
+  });
+  function dataUrlToBlob(url){const [meta,b64]=url.split(',');const mime=(meta.match(/data:(.*?);base64/)||[])[1]||'image/png';const bin=atob(b64);const arr=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);return new Blob([arr],{type:mime});}
+  (async()=>{try{db=await openDb();fillSelectors();await loadCuts();}catch(e){$('status').textContent='브라우저 저장소를 열지 못했어요. 일반 브라우저에서 다시 시도해 주세요.';console.error(e);}})();
+})();
+</script>
+</body>
+</html>
