@@ -197,3 +197,5 @@ window.SERIAL = {
     ] }
   ]
 };
+// 서재(여러 연재)에 등록 — window.SERIAL은 예약 작업 검사용으로 그대로 둠
+(window.SERIALS = window.SERIALS || {}).myeon = Object.assign(window.SERIAL, { id: 'myeon', day: '토', color: ['#3f1d0b', '#7c2d12', '#b45309'] });
