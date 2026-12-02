@@ -92,9 +92,10 @@ async function load(year) {
   return games;
 }
 
-const anime = require('../lib/anime.js'), tmdb = require('../lib/tmdb.js'), news = require('../lib/news.js');
+const anime = require('../lib/anime.js'), tmdb = require('../lib/tmdb.js'), news = require('../lib/news.js'), toon = require('../lib/webtoon.js');
 
 module.exports = async (req, res) => {
+  if (String(req.url).includes('svc=toon')) return toon(req, res);   // 🎨 웹툰 컷 서버 저장 (lib/webtoon.js, Vercel Blob + Upstash)
   if (String(req.url).includes('svc=news')) return news(req, res);   // 📰 오늘의 뉴스 (lib/news.js)
   if (String(req.url).includes('svc=anime')) return anime(req, res);
   if (String(req.url).includes('svc=tmdb')) return tmdb(req, res);   // 🇰🇷 한국어 제목·국내 OTT (lib/tmdb.js)   // 📺 애니 방영표 (lib/anime.js)
