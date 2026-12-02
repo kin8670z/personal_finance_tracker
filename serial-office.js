@@ -2,6 +2,7 @@
 (window.SERIALS = window.SERIALS || {}).office = {
   id: 'office',
   title: '이세계 차세대 구축기',
+  genre: ['판타지', '코미디', '직장'],   // 장르 (첫 번째가 대표) — 서재 장르 필터
   sub: '30년 된 레거시를 옮기던 개발자, 300년 된 마법 시스템을 옮기게 되다',
   cover: '🧙',
   color: ['#1e1b4b', '#4338ca', '#7c3aed'],
