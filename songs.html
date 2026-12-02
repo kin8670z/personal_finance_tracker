@@ -203,7 +203,7 @@
           <label class="flex items-center gap-1.5"><input type="checkbox" id="optMel" onchange="opt('mel',this.checked)" class="w-4 h-4"> 🎹 멜로디 소리</label>
           <span role="button" tabindex="0" onclick="reroll()" class="cursor-pointer px-2.5 py-1.5 rounded-lg bg-slate-100 text-[11px] font-extrabold text-slate-700">🎲 멜로디 바꾸기</span><span role="button" tabindex="0" id="regen" onclick="regenLyrics(this)" class="hidden cursor-pointer px-2.5 py-1.5 rounded-lg bg-amber-100 text-[11px] font-extrabold text-amber-800">✨ 가사 다시 만들기</span>
         </div>
-        <p class="text-[10px] text-slate-500 mt-2">멜로디 소리를 끄면 반주만 나와요 · 가사 줄을 누르면 거기서부터 불러요</p>
+        <p class="text-[10px] text-slate-500 mt-2">부르는 동안엔 화면이 꺼지지 않아요 · 멜로디 소리를 끄면 반주만 나와요 · 가사 줄을 누르면 거기서부터 불러요</p>
       </div>
     </section>
     <section class="card p-4" id="narrBox">
@@ -330,6 +330,9 @@
 
     // ---------- 소리 ----------
     let ac = null, master = null, t0 = 0, sc = null, raf = 0, offset = 0, noiseBuf = null;
+    let wake = null; // 부르는 동안 화면 안 꺼지게
+    async function grabWake() { if (!('wakeLock' in navigator) || wake) return; try { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => { wake = null; }); } catch (e) {} }
+    function dropWake() { try { wake && wake.release(); } catch (e) {} wake = null; }
     const mf = m => 440 * Math.pow(2, (m - 69) / 12);
     function env(g, t, a, peak, dcy, end) { g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0008, end); }
     function osc(type, f, t, end, peak, a = .005, filt = 0, dest = master) { const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); env(g, t, a, peak, 0, end); let n = o; if (filt) { const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = filt; o.connect(lp); n = lp; } n.connect(g).connect(dest); o.start(t); o.stop(end + .05); return o; }
@@ -386,10 +389,10 @@
       ac = new (window.AudioContext || window.webkitAudioContext)(); master = ac.createDynamicsCompressor(); const vol = ac.createGain(); vol.gain.value = .8; master.connect(vol).connect(ac.destination);
       noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const dd = noiseBuf.getChannelData(0); for (let i = 0; i < dd.length; i++) dd[i] = Math.random() * 2 - 1;
       offset = fromLine != null ? Math.max(0, (sc.lines[fromLine].bar - 1) * 8 * sc.E) : 0; t0 = ac.currentTime + .15; schedule(offset); narrClips(offset);
-      document.getElementById('goBtn').textContent = '⏸ 잠깐'; tick();
+      document.getElementById('goBtn').textContent = '⏸ 잠깐'; grabWake(); tick();
     }
-    function toggle_() { if (!ac) return play(); if (ac.state === 'running') { ac.suspend(); document.getElementById('goBtn').textContent = '▶ 이어서'; } else { ac.resume(); document.getElementById('goBtn').textContent = '⏸ 잠깐'; } }
-    function stop_() { cancelAnimationFrame(raf); if (ac) { try { ac.close(); } catch (e) {} } ac = null; document.getElementById('goBtn').textContent = '▶ 부르기'; document.getElementById('bar').style.width = '0'; showLine(-1); }
+    function toggle_() { if (!ac) return play(); if (ac.state === 'running') { ac.suspend(); dropWake(); document.getElementById('goBtn').textContent = '▶ 이어서'; } else { ac.resume(); grabWake(); document.getElementById('goBtn').textContent = '⏸ 잠깐'; } }
+    function stop_() { cancelAnimationFrame(raf); dropWake(); if (ac) { try { ac.close(); } catch (e) {} } ac = null; document.getElementById('goBtn').textContent = '▶ 부르기'; document.getElementById('bar').style.width = '0'; showLine(-1); }
     function tick() {
       if (!ac) return; const el = ac.currentTime - t0 + offset, k = el / sc.E; document.getElementById('bar').style.width = Math.min(100, el / sc.total * 100) + '%';
       if (el >= sc.total) { stop_(); document.getElementById('cur').textContent = '👏 짝짝짝! 잘 불렀어요'; return; }

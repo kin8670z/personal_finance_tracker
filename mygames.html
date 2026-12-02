@@ -196,12 +196,13 @@
       <input id="fMemo" maxlength="80" placeholder="한 줄 (예: 2회차는 하드 모드로)" class="w-full mt-2 border border-slate-200 rounded-lg px-2.5 py-1.5 bg-white text-sm">
       <div class="flex gap-2 mt-3"><button type="button" onclick="closeForm()" class="px-4 py-2.5 bg-slate-100 text-slate-600 font-extrabold rounded-xl">취소</button><button type="button" id="delBtn" onclick="sure(this,'삭제?',delGame)" class="hidden px-4 py-2.5 bg-slate-100 text-rose-500 font-extrabold rounded-xl">삭제</button><button type="button" onclick="saveGame()" class="flex-1 py-2.5 bg-indigo-600 text-white font-extrabold rounded-xl">저장</button></div>
     </section>
+    <section id="guide" class="card p-4 hidden"></section>
     <section id="sum" class="card p-4"></section>
     <section class="card p-4">
       <div id="tabs" class="flex flex-wrap gap-1.5 mb-2"></div>
       <div id="list"></div>
     </section>
-    <p class="text-[10px] text-slate-400 text-center">🎮 <a href="./games.html" class="underline">게임 출시 캘린더</a>에서 🛒를 누르면 여기로 들어와요</p>
+    <p class="text-[10px] text-slate-500 text-center">🎮 <a href="./games.html" class="underline">게임 출시 캘린더</a>에서 🛒를 누르면 여기로 들어와요</p>
   </div>
   <script>
     const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -228,6 +229,7 @@
     const persist = () => save(KEY, st);
     const S = k => STAT.find(s => s[0] === k) || STAT[0];
     function openForm(id) {
+      if (typeof closeGuide === 'function') closeGuide();
       const e = id ? st.items.find(x => x.id === id) : null; editId = e ? e.id : null; plat = e ? e.plat : (st.lastPlat || 'PS5'); stat = e ? e.status : 'backlog';
       document.getElementById('fTitle').value = e ? e.title : ''; document.getElementById('fPrice').value = e && e.price ? e.price.toLocaleString() : ''; document.getElementById('fHours').value = e && e.hours ? e.hours : '';
       document.getElementById('fRate').value = String(e ? e.rate || 0 : 0); document.getElementById('fMemo').value = e ? e.memo || '' : '';
@@ -249,7 +251,7 @@
       if (g) Object.assign(g, v); else { g = Object.assign({ id: Date.now(), added: today(), status: 'backlog' }, v); st.items.push(g); }
       stamp(g, stat); st.lastPlat = plat; tab = stat; persist(); closeForm(); render();
     }
-    function delGame() { st.items = st.items.filter(x => x.id !== editId); persist(); closeForm(); render(); }
+    function delGame() { if (gid === editId) closeGuide(); st.items = st.items.filter(x => x.id !== editId); persist(); closeForm(); render(); }
     function move(id, s) { const g = st.items.find(x => x.id === id); if (!g) return; stamp(g, s); persist(); render(); }
     function addHours(id) { const g = st.items.find(x => x.id === id); if (!g) return; g.hours = Math.round(((g.hours || 0) + 1) * 10) / 10; if (g.status === 'backlog') stamp(g, 'playing'); persist(); render(); }
     function setTab(t) { tab = t; render(); }
@@ -263,9 +265,50 @@
       const xs = by(tab).sort((a, b) => (b.finished || b.started || b.added).localeCompare(a.finished || a.started || a.added));
       const nextOf = { backlog: [['playing', '🎮 시작']], playing: [['done', '🏆 엔딩'], ['drop', '💤']], done: [['playing', '🔁 다시']], drop: [['playing', '🎮 다시']] }[tab];
       document.getElementById('list').innerHTML = xs.map(g => `<div class="flex items-center gap-2 py-2 border-b border-slate-100 last:border-0">
-        <div role="button" tabindex="0" onclick="openForm(${g.id})" class="cursor-pointer min-w-0 flex-1"><p class="text-sm font-extrabold text-slate-800 truncate">${esc(g.title)} ${g.rate ? `<span class="text-amber-400 text-xs">${'★'.repeat(g.rate)}</span>` : ''}</p><p class="text-[10px] font-bold text-slate-400 truncate">${esc(g.plat)}${g.hours ? ` · ${g.hours}시간` : ''}${g.started ? ` · ${md(g.started)} 시작` : ` · ${md(g.added)} 들임`}${g.finished ? ` → ${md(g.finished)}` : ''}${g.memo ? ' · ' + esc(g.memo) : ''}</p></div>
+        <div role="button" tabindex="0" onclick="openForm(${g.id})" class="cursor-pointer min-w-0 flex-1"><p class="text-sm font-extrabold text-slate-800 truncate">${esc(g.title)} ${g.rate ? `<span class="text-amber-400 text-xs">${'★'.repeat(g.rate)}</span>` : ''}</p><p class="text-[10px] font-bold text-slate-500 truncate">${esc(g.plat)}${g.hours ? ` · ${g.hours}시간` : ''}${g.started ? ` · ${md(g.started)} 시작` : ` · ${md(g.added)} 들임`}${g.finished ? ` → ${md(g.finished)}` : ''}${g.memo ? ' · ' + esc(g.memo) : ''}</p></div>
+        <span role="button" tabindex="0" onclick="openGuide(${g.id})" class="cursor-pointer shrink-0 px-2 py-1 rounded-lg bg-amber-50 text-amber-800 text-[11px] font-extrabold">📖 공략</span>
         ${tab === 'playing' ? `<span role="button" tabindex="0" onclick="addHours(${g.id})" class="cursor-pointer shrink-0 px-2 py-1 rounded-lg bg-slate-100 text-slate-600 text-[11px] font-extrabold">+1h</span>` : ''}
         ${nextOf.map(([s, l]) => `<span role="button" tabindex="0" onclick="move(${g.id},'${s}')" class="cursor-pointer shrink-0 px-2 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-[11px] font-extrabold">${l}</span>`).join('')}</div>`).join('') || `<p class="text-xs text-slate-400 py-2">${tab === 'playing' ? '지금 하는 게임이 없어요. 📦 쌓아둠에서 하나 골라 볼까요?' : '비어 있어요'}</p>`;
+    }
+    // ---------- 📖 공략 바로 보기 ----------
+    const PRESET = [
+      [/역전\s*재판\s*123|역전재판123/, ['1편 1화', '1편 2화', '1편 3화', '1편 4화', '1편 5화', '2편 1화', '2편 2화', '2편 3화', '2편 4화', '3편 1화', '3편 2화', '3편 3화', '3편 4화', '3편 5화']],
+      [/역전\s*재판\s*3|역재\s*3/, ['제1화', '제2화', '제3화', '제4화', '제5화']],
+      [/역전\s*재판\s*2|역재\s*2/, ['제1화', '제2화', '제3화', '제4화']],
+      [/역전\s*재판(?!\s*[2-9])/, ['제1화', '제2화', '제3화', '제4화', '제5화']]
+    ];
+    let gid = null;
+    const G = () => st.items.find(x => x.id === gid);
+    const gd = g => (g.guide = g.guide || { chs: (PRESET.find(([re]) => re.test(g.title)) || [0, []])[1].slice(), cur: 0, links: [], notes: [] });
+    function openGuide(id) { gid = id; closeForm(); renderGuide(); document.getElementById('guide').classList.remove('hidden'); scrollTo({ top: 0, behavior: 'smooth' }); }
+    function closeGuide() { gid = null; document.getElementById('guide').classList.add('hidden'); }
+    function setCh(i) { const g = G(); gd(g).cur = i; persist(); renderGuide(); }
+    function qTitle(g) { return g.title.replace(/\s*\(.*?\)\s*/g, ' ').trim(); }
+    function searchLinks(g, ch) {
+      const q = encodeURIComponent(`${qTitle(g)} ${ch || ''} 공략`.replace(/\s+/g, ' ').trim()), t = encodeURIComponent(qTitle(g));
+      return [['🔎 네이버', `https://search.naver.com/search.naver?query=${q}`], ['▶️ 유튜브', `https://www.youtube.com/results?search_query=${q}`], ['📚 나무위키', `https://namu.wiki/Search?q=${t}`], ['🌐 구글', `https://www.google.com/search?q=${q}`]];
+    }
+    const safeUrl = u => { u = String(u || '').trim(); if (!u) return ''; if (!/^https?:\/\//i.test(u)) u = 'https://' + u; try { const x = new URL(u); return /^https?:$/.test(x.protocol) ? x.href : ''; } catch (e) { return ''; } };
+    const chOpts = g => [['-1', '🗂️ 모든 챕터']].concat(gd(g).chs.map((c, i) => [String(i), c]));
+    function addLink(pre) { const g = G(), d = gd(g); editSheet({ title: '📌 공략 링크 저장', fields: [{ k: 'u', label: '주소 (블로그·위키·영상 등)', value: pre || '', placeholder: 'https://...' }, { k: 't', label: '이름', value: '', placeholder: '예: 2화 법정 정리 블로그' }, { k: 'ch', label: '어느 챕터?', type: 'select', value: String(d.chs.length ? d.cur : -1), options: chOpts(g) }], onSave: v => { const u = safeUrl(v.u); if (!u) return '주소를 확인해 주세요'; d.links.push({ id: Date.now(), u, t: v.t || new URL(u).hostname, ch: Number(v.ch) }); persist(); renderGuide(); } }); }
+    function editLink(id) { const g = G(), d = gd(g), l = d.links.find(x => x.id === id); if (!l) return; editSheet({ title: '✏️ 링크 고치기', fields: [{ k: 'u', label: '주소', value: l.u }, { k: 't', label: '이름', value: l.t }, { k: 'ch', label: '어느 챕터?', type: 'select', value: String(l.ch), options: chOpts(g) }], onSave: v => { const u = safeUrl(v.u); if (!u) return '주소를 확인해 주세요'; Object.assign(l, { u, t: v.t || new URL(u).hostname, ch: Number(v.ch) }); persist(); renderGuide(); }, onDelete: () => { d.links = d.links.filter(x => x.id !== id); persist(); renderGuide(); } }); }
+    function addNote() { const g = G(), d = gd(g); editSheet({ title: '📝 공략 메모', fields: [{ k: 'text', label: '메모 (막힌 곳·정답·수집품 등)', type: 'textarea', rows: 5, max: 1000, value: '' }, { k: 'ch', label: '어느 챕터?', type: 'select', value: String(d.chs.length ? d.cur : -1), options: chOpts(g) }], onSave: v => { if (!v.text) return '메모를 적어 주세요'; d.notes.unshift({ id: Date.now(), createdAt: Date.now(), d: today(), text: v.text, ch: Number(v.ch) }); persist(); renderGuide(); } }); }
+    function editNote(id) { const g = G(), d = gd(g), n = d.notes.find(x => x.id === id); if (!n) return; editSheet({ title: '✏️ 메모 고치기', fields: [{ k: 'text', label: '메모', type: 'textarea', rows: 5, max: 1000, value: n.text }, { k: 'ch', label: '어느 챕터?', type: 'select', value: String(n.ch), options: chOpts(g) }], onSave: v => { if (!v.text) return '메모를 적어 주세요'; Object.assign(n, { text: v.text, ch: Number(v.ch) }); persist(); renderGuide(); }, onDelete: () => { d.notes = d.notes.filter(x => x.id !== id); persist(); renderGuide(); } }); }
+    function editChs() { const g = G(), d = gd(g); editSheet({ title: '🗂️ 챕터 목록', fields: [{ k: 'chs', label: '한 줄에 하나씩 (예: 1장, 2장 / 제1화 탐정)', type: 'textarea', rows: 8, max: 1500, value: d.chs.join('\n') }], onSave: v => { const old = d.chs[d.cur]; d.chs = v.chs.split('\n').map(s => s.trim()).filter(Boolean).slice(0, 60); const ni = d.chs.indexOf(old); d.cur = ni >= 0 ? ni : 0; [...d.links, ...d.notes].forEach(x => { if (x.ch >= d.chs.length) x.ch = -1; }); persist(); renderGuide(); } }); }
+    function renderGuide() {
+      const g = G(); if (!g) return closeGuide(); const d = gd(g), cur = d.chs[d.cur] || '', here = x => x.ch === -1 || (d.chs.length ? x.ch === d.cur : true);
+      const links = d.links.filter(here), notes = d.notes.filter(here), other = d.notes.length - notes.length + d.links.length - links.length;
+      const lk = (l) => `<div class="flex items-center gap-2"><a href="${esc(l.u)}" target="_blank" rel="noopener noreferrer" class="flex-1 min-w-0 px-3 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-extrabold truncate">📖 ${esc(l.t)}${l.ch === -1 ? ' <span class="text-[10px] opacity-80">(전체)</span>' : ''}</a><span role="button" tabindex="0" onclick="editLink(${l.id})" class="cursor-pointer shrink-0 px-2 py-1 rounded-lg bg-slate-100 text-[11px] font-extrabold text-slate-600">✏️</span></div>`;
+      document.getElementById('guide').innerHTML = `<div class="flex items-center justify-between gap-2"><div class="min-w-0"><p class="text-[10px] font-extrabold text-indigo-700">📖 공략 바로 보기</p><p class="text-base font-black text-slate-900 truncate">${esc(g.title)}</p></div><span role="button" tabindex="0" onclick="closeGuide()" class="cursor-pointer shrink-0 px-2 py-1 text-sm font-bold text-slate-500">닫기</span></div>
+        <div class="flex items-center justify-between mt-3"><p class="text-xs font-extrabold text-slate-700">📍 지금 어디까지?</p><span role="button" tabindex="0" onclick="editChs()" class="cursor-pointer text-[11px] font-extrabold text-indigo-700">🗂️ 챕터 ${d.chs.length ? '고치기' : '만들기'}</span></div>
+        ${d.chs.length ? `<div class="flex gap-1.5 overflow-x-auto pb-1 mt-1.5 -mx-1 px-1">${d.chs.map((c, i) => `<span role="button" tabindex="0" onclick="setCh(${i})" class="cursor-pointer whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-extrabold ${i === d.cur ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600'}">${esc(c)}</span>`).join('')}</div>` : '<p class="text-[11px] text-slate-500 mt-1">챕터를 만들어 두면 그 챕터 공략만 바로 찾아요</p>'}
+        ${links.length ? `<div class="space-y-1.5 mt-3">${links.map(lk).join('')}</div>` : ''}
+        <p class="text-[11px] font-extrabold text-slate-600 mt-3">🔍 ${esc(qTitle(g))}${cur ? ' ' + esc(cur) : ''} 공략 찾기</p>
+        <div class="grid grid-cols-4 gap-1.5 mt-1">${searchLinks(g, cur).map(([l, u]) => `<a href="${u}" target="_blank" rel="noopener noreferrer" class="text-center px-1 py-2 rounded-xl bg-slate-100 text-[11px] font-extrabold text-slate-700">${l}</a>`).join('')}</div>
+        <div class="grid grid-cols-2 gap-2 mt-3"><span role="button" tabindex="0" onclick="addLink()" class="cursor-pointer text-center py-2 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-extrabold">📌 좋은 공략 링크 저장</span><span role="button" tabindex="0" onclick="addNote()" class="cursor-pointer text-center py-2 rounded-xl bg-amber-50 text-amber-800 text-xs font-extrabold">📝 메모 쓰기</span></div>
+        ${notes.length ? `<div class="mt-3 space-y-1.5">${notes.map(n => `<div class="p-2.5 rounded-xl bg-amber-50"><div class="flex items-start gap-2"><p class="flex-1 text-[12px] text-slate-800 whitespace-pre-wrap break-words">${esc(n.text)}</p><span role="button" tabindex="0" onclick="editNote(${n.id})" class="cursor-pointer shrink-0 px-1.5 py-0.5 rounded-lg bg-white text-[11px] font-extrabold text-slate-600">✏️</span></div><p class="text-[10px] text-slate-500 mt-0.5">${md(n.d)}${n.ch === -1 ? ' · 전체' : ''}</p></div>`).join('')}</div>` : ''}
+        ${other ? `<p class="text-[10px] text-slate-500 mt-2">다른 챕터에 링크·메모 ${other}개</p>` : ''}
+        <p class="text-[10px] text-slate-500 mt-3">공략 글은 원래 사이트에서 열려요 · 다른 챕터 내용은 안 보여서 스포일러 걱정 덜어요</p>`;
     }
     function openSideNav() { document.getElementById('sideNav').classList.add('open'); document.getElementById('sideNavBackdrop').classList.add('open'); }
     function closeSideNav() { document.getElementById('sideNav').classList.remove('open'); document.getElementById('sideNavBackdrop').classList.remove('open'); }

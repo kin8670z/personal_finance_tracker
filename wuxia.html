@@ -198,7 +198,7 @@
     <header class="card p-4">
       <div class="flex items-center gap-2 min-w-0">
         <button type="button" onclick="openSideNav()" aria-label="메뉴 열기" class="w-9 h-9 flex items-center justify-center rounded-xl bg-white/70 border border-slate-200 text-slate-700 font-bold shrink-0">☰</button>
-        <div class="min-w-0 flex-1"><h1 class="text-base sm:text-lg md:text-xl font-extrabold text-slate-900 tracking-tight truncate"><a href="./arcade.html" title="🎮 게임방으로" class="hover:opacity-80">🏮 강호 객잔</a></h1><p id="sub" class="text-[11px] font-bold text-slate-500">초식 카드로 싸우는 무협 이야기</p></div>
+        <div class="min-w-0 flex-1"><h1 class="text-base sm:text-lg md:text-xl font-extrabold text-slate-900 tracking-tight truncate"><a href="./arcade.html" title="🎮 게임방으로" class="hover:opacity-80">🏮 강호 객잔</a></h1><p id="sub" class="text-[11px] font-bold text-slate-500">초식 카드로 싸우는 무협 이야기</p></div><span role="button" tabindex="0" onclick="openGuide()" class="cursor-pointer shrink-0 px-2.5 py-1.5 rounded-xl bg-amber-100 text-amber-900 text-xs font-extrabold">📜 비급서</span>
         
       </div>
     </header>
@@ -489,12 +489,69 @@
     function addRelic(r) { if (!R.relics.includes(r)) R.relics.push(r); if (r === 'r_gourd') {} }
     const freeRelic = (rare) => { const c = RPOOL.filter(r => !R.relics.includes(r) && (rare || !RELICS[r].rare)); return c.length ? pick(c) : null; };
     // ---------- 시작 ----------
+    // ---------- 📜 비급서 (공략) — 데이터에서 바로 만들어서 밸런스 바꿔도 맞음 ----------
+    let GT = 'basic';
+    const ACT = (a) => { const [t, v, n] = a; return t === 'atk' ? `⚔️ ${v}${n > 1 ? `×${n}` : ''}` : t === 'drain' ? `🌑 흡성 ${v} (준 만큼 회복)` : t === 'blk' ? `🛡️ 막기 ${v}` : t === 'str' ? `🔺 힘 +${v}` : t === 'ritual' ? `🔺 매 턴 힘 +${v}` : t === 'weak' ? `🔻 약화 ${v}` : t === 'vuln' ? `🔻 취약 ${v}` : t === 'psn' ? `🧪 독 ${v}` : t === 'curse' ? `🌫️ ${CARDS[v].n} ${n || 1}장을 덱에` : t === 'heal' ? `💚 회복 ${v}` : t === 'evade' ? `👻 회피 ${v}번` : t === 'steal' ? `💰 은자 ${v}냥 훔침` : t; };
+    function foeTips(f) {
+      const ms = f.moves, out = [], all = ms.flatMap(m => m.a.map(a => a[0])), big = ms.filter(m => m.a.some(a => a[0] === 'atk')).map(m => [m, m.a.filter(a => a[0] === 'atk').reduce((s, a) => s + a[1] * (a[2] || 1), 0)]).sort((a, b) => b[1] - a[1])[0];
+      if (f.first) out.push(`⏱️ 첫 턴엔 무조건 「${f.first}」 — 미리 대비해요`);
+      ms.filter(m => m.next).forEach(m => { const nx = ms.find(x => x.n === m.next), dmg = nx ? nx.a.filter(a => a[0] === 'atk').reduce((s, a) => s + a[1] * (a[2] || 1), 0) : 0; out.push(`🛡️ 「${m.n}」 다음 턴엔 반드시 「${m.next}」(피해 ${dmg}+힘) — 그 턴은 막기를 몰아 두거나 기절시키세요`); });
+      if (all.includes('ritual')) out.push('⏳ 의식: 턴이 갈수록 계속 세져요 — 오래 끌지 말고 빨리 끝내세요');
+      if (all.includes('evade')) out.push('👻 회피: 공격 한 번을 그냥 피해요 — 싼 공격·여러 번 치는 초식(봉술 연타·만천화우·선풍각)으로 회피부터 벗기세요');
+      if (all.includes('curse')) out.push('🌫️ 덱에 쓸모없는 카드를 넣어요 — 오래 싸울수록 손해, 끝나면 객잔에서 「초식 잊기」로 정리');
+      if (all.includes('drain')) out.push('🌑 흡성: 때린 만큼 회복해요 — 막기로 피해를 줄이면 회복도 줄어요');
+      if (all.includes('steal')) out.push('💰 은자를 훔쳐요 — 빨리 쓰러뜨리면 덜 잃어요');
+      if (all.includes('psn')) out.push('🧪 독은 매 턴 피해 뒤 1씩 줄어요 — 짧게 끝내면 덜 아파요');
+      if (ms.some(m => m.if)) out.push('💚 체력이 줄면 스스로 회복해요 — 한 턴에 몰아쳐서 회복 전에 쓰러뜨리세요');
+      if (f.phase) out.push(`🔥 체력 ${Math.round(f.phase.at * 100)}% 아래로 떨어지면 본모습: 「${f.phase.move.n}」 (${f.phase.move.a.map(ACT).join(', ')}) — 그 직전에 막기·체력을 챙겨 두세요`);
+      if (big && big[1] >= 14 && !ms.some(m => m.next === big[0].n)) out.push(`⚠️ 제일 아픈 수는 「${big[0].n}」(${big[1]}+힘) — 의도에 보이면 막기 우선`);
+      if (all.filter(t => t === 'blk').length >= 2) out.push('🧱 막기를 자주 쌓아요 — 막기 무시(일지선·이기어검)나 취약을 건 뒤 큰 한 방이 좋아요');
+      return out;
+    }
+    function moveRule(m) { const r = []; if (m.w === 0) r.push('특정 때만'); else r.push(m.w >= 3 ? '자주' : m.w === 2 ? '가끔' : '드물게'); if (m.cd) r.push(`쓰고 나면 ${m.cd}턴 쉼`); if (m.max === 1) r.push('연속으론 안 씀'); if (m.if) r.push('체력 낮을 때'); return r.join(' · '); }
+    function foeCard(k, open) {
+      const f = FOE_DB[k], met = WX.dex.f[f.n], tier = f.boss ? '👑 마두' : f.t === 3 ? '🏆 비무 고수' : ['초반', '중반', '후반'][f.t] + ' 적';
+      const body = `<div class="mt-2 space-y-1">${f.moves.map(m => `<div class="flex items-start gap-2 text-[11px]"><b class="shrink-0 w-20 text-slate-800">${m.n}</b><span class="flex-1 text-slate-700">${m.a.map(ACT).join(' · ')}<span class="block text-[10px] text-slate-500">${moveRule(m)}${m.next ? ` → 다음 턴 「${m.next}」` : ''}</span></span></div>`).join('')}</div>
+        <div class="mt-2 p-2 rounded-lg bg-amber-50 space-y-0.5">${foeTips(f).map(t => `<p class="text-[11px] text-slate-700">${t}</p>`).join('') || '<p class="text-[11px] text-slate-700">특별한 수는 없어요 — 의도 보고 칠 때 치고 막을 때 막기</p>'}</div>`;
+      return `<details class="rounded-xl bg-white border border-slate-200 p-2.5" ${open ? 'open' : ''}><summary class="cursor-pointer flex items-center gap-2"><span class="text-2xl">${met ? f.e : '❔'}</span><span class="min-w-0 flex-1"><span class="block text-sm font-extrabold text-slate-900">${met ? f.n : f.n + ' <span class="text-[10px] font-bold text-rose-500">(아직 못 만남 · 스포일러)</span>'}</span><span class="block text-[10px] font-bold text-slate-500">${tier} · ❤️ ${f.hp}${met ? ` · ${met.w || 0}승` : ''}</span></span></summary>${body}</details>`;
+    }
+    const BASIC = [
+      ['💧 내공과 카드', '매 턴 카드 5장을 뽑고 내공 3으로 써요. 다 못 쓴 카드는 버려지고 막기도 턴이 끝나면 사라져요 → 남는 내공 없이 꽉 채워 쓰는 게 기본.'],
+      ['👀 적의 다음 행동', '적 머리 위 의도(⚔️·🛡️·🔺)를 꼭 보세요. ⚔️ 큰 숫자면 막기, 🛡️·🔺(버프)면 그 턴이 때릴 기회!'],
+      ['🔺 힘 / 🔷 민첩', '힘 1 = 공격 한 번당 피해 +1 (여러 번 치는 초식일수록 이득). 민첩 1 = 막기 카드 +1.'],
+      ['🔻 약화 / 취약', '약화 걸린 쪽은 주는 피해 25% 줄고, 취약 걸린 쪽은 받는 피해 50% 늘어요. 큰 한 방 전에 취약 → 그다음 공격!'],
+      ['🧪 독', '턴마다 독 숫자만큼 피해, 그 뒤 1씩 줄어요. 독무·독기 폭발(독 2~3배)과 같이 쓰면 보스도 녹아요.'],
+      ['🗺️ 길 고르기', '역참 10개. 체력 넉넉하면 🏆 비무(심법 보상), 아프면 🏮 객잔(쉬기 or 수련). 5번째·9번째 역참엔 객잔이 꼭 나와요.'],
+      ['📜 덱은 얇게', '초식이 많다고 좋은 게 아니에요. 좋은 카드만 남기고 기본 권법은 객잔 「초식 잊기」로 정리하면 좋은 카드가 더 자주 와요. 보상은 「건너뛰기」도 실력!'],
+      ['🥋 수련 우선순위', '자주 쓰는 핵심 카드(심공·주력 공격)부터 강화. 금강불괴+, 매화검법+(4연타), 이화접목+(내공 0)이 특히 좋아요.'],
+      ['💊 금창약', '내공을 안 써요. 위험한 턴에 아끼지 말고 쓰기 — 들고 죽으면 아무 소용 없어요.']
+    ];
+    const SECT_TIP = { sorim: '단단하게 버티는 출신. 금강불괴로 막으면서 가시로 되돌려주고, 철포삼·금강심법 같은 막기 심공을 모으면 거의 안 죽어요. 공격 카드는 장풍·파산권처럼 한 방 큰 걸로.', mudang: '공수 균형 + 카드 2장 더. 태극권으로 막으면서 치고, 운기조식·경공술로 카드 순환. 이화접목(막기 2배)과 잘 맞아요.', gaebang: '은자가 넉넉 → 객잔에서 좋은 초식·심법을 사는 출신. 봉술 연타처럼 여러 번 치는 카드 + 정신통일(힘)이 좋아요. 구걸은 공짜 카드 뽑기.', hwasan: '여러 번 치는 초식이 한 번 더! 매화검법·만천화우·선풍각·봉술 연타를 모으고 정신통일·혈마공으로 힘을 올리면 폭발해요.', dang: '독 +2. 독수·독무로 독을 쌓고 독기 폭발로 2~3배 — 막기만 잘하면 적이 알아서 쓰러져요. 회피하는 적엔 만천화우.', magyo: '시작부터 힘 +1, 흡기공으로 회복. 대신 마교 추격자가 붙어요. 혈마공(매 턴 힘)은 체력이 깎이니 짧게 끝낼 싸움에만.' };
+    function openGuide(t) {
+      if (t) GT = t; let ov = document.getElementById('wxGuide');
+      if (!ov) { ov = document.createElement('div'); ov.id = 'wxGuide'; ov.className = 'fixed inset-0 z-[80] bg-black/50 flex items-end sm:items-center justify-center p-2'; ov.addEventListener('click', e => { if (e.target === ov) closeGuide(); }); document.body.appendChild(ov); }
+      const TABS = [['basic', '🔰 기초'], ['sect', '🏯 출신'], ['card', '📜 초식'], ['relic', '📿 심법'], ['foe', '⚔️ 적'], ['boss', '👹 마두']];
+      let body = '';
+      if (GT === 'basic') body = BASIC.map(([h, d]) => `<div class="p-2.5 rounded-xl bg-white border border-slate-200"><p class="text-xs font-extrabold text-slate-900">${h}</p><p class="text-[11px] text-slate-700 mt-0.5 leading-relaxed">${d}</p></div>`).join('');
+      if (GT === 'sect') body = Object.entries(SECTS).map(([k, s]) => `<div class="p-2.5 rounded-xl bg-white border border-slate-200"><p class="text-sm font-extrabold text-slate-900">${s.e} ${s.n} <span class="text-[10px] font-bold text-slate-500">❤️ ${s.hp} · 🪙 ${s.gold}</span></p><p class="text-[11px] text-slate-600">${s.d}</p><p class="text-[11px] text-slate-700 mt-1 leading-relaxed">💡 ${SECT_TIP[k]}</p>${s.lock ? `<p class="text-[10px] text-slate-500 mt-0.5">🔒 ${s.lock}</p>` : ''}</div>`).join('');
+      if (GT === 'card') { const R_ = ['시작', '흔함', '귀함', '희귀'], grp = [0, 1, 2, 3, 9]; body = grp.map(r => { const ks = Object.keys(CARDS).filter(k => CARDS[k].r === r); return ks.length ? `<p class="text-[11px] font-black text-slate-700 mt-1">${r === 9 ? '✨ 특별·저주' : R_[r]}</p>` + ks.map(k => { const d = CARDS[k], up = d.u ? desc({ ...d, ...d.u }) : ''; return `<div class="p-2 rounded-xl bg-white border border-slate-200 flex gap-2"><span class="text-2xl">${d.e}</span><span class="min-w-0 flex-1"><span class="block text-xs font-extrabold text-slate-900">${d.n} <span class="text-[10px] font-bold text-slate-500">${TNAME[d.t]} · 💧${d.c >= 0 ? d.c : '-'}${WX.dex.s[k] ? ' · ✅ 익힘' : ''}</span></span><span class="block text-[11px] text-slate-700">${desc(d)}</span>${up && up !== desc(d) ? `<span class="block text-[10px] text-emerald-700 font-bold">강화(+): ${d.u.c === 0 ? '내공 0 · ' : ''}${up}</span>` : ''}</span></div>`; }).join('') : ''; }).join(''); }
+      if (GT === 'relic') body = Object.values(RELICS).map(r => `<div class="p-2 rounded-xl bg-white border border-slate-200 flex gap-2 items-center"><span class="text-2xl">${r.e}</span><span><span class="block text-xs font-extrabold text-slate-900">${r.n}${r.rare ? ' <span class="text-[10px] text-amber-700">귀함</span>' : ''}</span><span class="block text-[11px] text-slate-700">${r.d}</span></span></div>`).join('') + '<p class="text-[10px] text-slate-500 mt-1">심법은 🏆 비무에서 이기거나 객잔 상점에서 사요 · 출신 심법은 처음부터 가지고 시작</p>';
+      if (GT === 'foe') body = [['초반 (1~3역참)', TIER[0]], ['중반', TIER[1]], ['후반', TIER[2]], ['🏆 비무 고수', ELITES], ['그 밖의 상대', Object.keys(FOE_DB).filter(k => !TIER.flat().includes(k) && !ELITES.includes(k) && !FOE_DB[k].boss)]].map(([h, ks]) => ks.length ? `<p class="text-[11px] font-black text-slate-700 mt-1">${h}</p>` + ks.map(k => foeCard(k)).join('') : '').join('');
+      if (GT === 'boss') body = Object.keys(FOE_DB).filter(k => FOE_DB[k].boss).map(k => foeCard(k, true)).join('') + `<div class="p-2.5 rounded-xl bg-rose-50"><p class="text-xs font-extrabold text-rose-900">👹 마두 잡는 순서</p><p class="text-[11px] text-slate-700 mt-0.5 leading-relaxed">① 첫 턴 「마교의 위엄」으로 저주가 들어와요 — 덱이 얇을수록 덜 아파요.<br>② 「천마 운기」(막기)가 보이면 다음 턴 「천마멸세」 대폭발 — 그 턴엔 막기를 30 넘게 쌓거나 사자후로 기절!<br>③ 체력 절반 아래로 떨어뜨리는 순간 본모습(힘 +3, 매 턴 힘 증가, 회복) — 그 뒤론 길게 끌수록 불리하니, 절반 직전에 체력·막기·금창약을 챙기고 단숨에 몰아치세요.<br>④ 독 덱이면 혈마진(취약) 때 막기를 넉넉히.</p></div>`;
+      ov.innerHTML = `<div class="card bg-slate-50 w-full max-w-lg rounded-2xl p-3 max-h-[88vh] flex flex-col" role="dialog" aria-modal="true" aria-label="비급서"><div class="flex items-center justify-between"><p class="text-base font-black text-slate-900">📜 강호 비급서</p><span role="button" tabindex="0" onclick="closeGuide()" class="cursor-pointer px-2 py-1 text-sm font-bold text-slate-500">닫기</span></div>
+        <div class="flex gap-1 overflow-x-auto pb-1 mt-1">${TABS.map(([k, l]) => `<span role="button" tabindex="0" onclick="openGuide('${k}')" class="cursor-pointer whitespace-nowrap px-2.5 py-1.5 rounded-full text-[11px] font-extrabold ${GT === k ? 'bg-amber-600 text-white' : 'bg-white text-slate-600 border border-slate-200'}">${l}</span>`).join('')}</div>
+        <div id="wxGuideBody" class="overflow-y-auto mt-2 space-y-1.5 pr-0.5">${body}</div></div>`;
+      document.getElementById('wxGuideBody').scrollTop = 0;
+    }
+    function closeGuide() { document.getElementById('wxGuide')?.remove(); }
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeGuide(); });
     function goTitle() {
       let saved = null; try { saved = JSON.parse(localStorage.getItem(RUNK) || 'null'); } catch (e) {}
       if (saved && saved.R && !saved.R.deck) { clearRun(); saved = null; }
       R = null; F = null; hud();
       view(`<div class="text-center py-3"><p class="text-5xl">🏮</p><p class="text-xl font-black text-slate-900 mt-1">강호 객잔</p><p class="text-xs text-slate-600 mt-1 leading-relaxed">객잔 구석에서 국수를 먹던 당신.<br>마교 장로가 무림을 어지럽힌다는 소문이 들려온다…<br>초식을 모아 열 개의 역참을 지나 마두를 쓰러뜨려라!</p></div>
         ${saved && saved.R ? `<span role="button" tabindex="0" onclick="resume()" class="cursor-pointer block text-center w-full py-3 rounded-xl bg-amber-500 text-white font-black mb-2">▶ 이어서 하기 (${SECTS[saved.R.sect].e} ${esc(saved.R.name)} · ${Math.min(saved.R.st, STAGES)}역참)</span>` : ''}
+        <span role="button" tabindex="0" onclick="openGuide('basic')" class="cursor-pointer block text-center w-full py-2.5 rounded-xl bg-amber-100 text-amber-900 text-sm font-extrabold mb-2">📜 비급서 — 처음이면 기초부터 · 적 공략 · 마두 잡는 법</span>
         ${fameBox()}
         ${WX.cleared ? `<div class="flex flex-wrap items-center gap-1.5 mt-3"><span class="text-xs font-extrabold text-slate-700 whitespace-nowrap">난이도</span>${[['', '🙂 일반'], ['hard', '🔥 절정 (적 강함·점수 ×1.5)']].map(([v, l]) => `<span role="button" tabindex="0" onclick="setDiff('${v}')" class="cursor-pointer whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-extrabold ${(K.st.diff || '') === v ? 'bg-rose-600 text-white' : 'bg-slate-100 text-slate-600'}">${l}</span>`).join('')}</div>` : '<p class="text-[11px] text-slate-500 mt-3">🔒 마두를 한 번 쓰러뜨리면 🔥 절정 난이도가 열려요</p>'}
         <p class="text-xs font-extrabold text-slate-700 mt-3 mb-1.5">출신을 고르시오</p>
