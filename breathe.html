@@ -194,7 +194,7 @@
         <div id="orb" class="rounded-full flex items-center justify-center" style="width:42%;height:42%;background:radial-gradient(circle at 35% 30%,#e0f2fe,#38bdf8 60%,#0284c7);box-shadow:0 0 40px #7dd3fc;transform:scale(1)"></div>
         <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none"><p id="phase" class="text-lg font-black text-white drop-shadow">준비</p><p id="count" class="text-3xl font-black text-white drop-shadow"></p></div>
       </div>
-      <p id="left" class="text-center text-xs font-bold text-slate-500 h-4"></p>
+      <p id="left" class="text-center text-xs font-bold text-slate-500 h-4"></p><p class="text-center text-[10px] text-slate-500 mt-0.5">숨 고르는 동안엔 화면이 꺼지지 않아요</p>
       <div class="grid grid-cols-2 gap-2 mt-3"><span role="button" tabindex="0" id="goBtn" onclick="toggle_()" class="cursor-pointer text-center py-3 rounded-xl bg-sky-600 text-white font-black">▶ 시작</span><span role="button" tabindex="0" onclick="stop_(false)" class="cursor-pointer text-center py-3 rounded-xl bg-slate-100 text-slate-700 font-extrabold">■ 그만</span></div>
       <div class="flex flex-wrap gap-3 mt-3 text-xs font-bold text-slate-700"><label class="flex items-center gap-1.5"><input type="checkbox" id="optSound" onchange="opt('sound',this.checked)" class="w-4 h-4"> 🔔 바뀔 때 소리</label><label class="flex items-center gap-1.5"><input type="checkbox" id="optVib" onchange="opt('vib',this.checked)" class="w-4 h-4"> 📳 진동</label></div>
     </section>
@@ -233,8 +233,11 @@
     function setPat(k) { if (run) return; st.pat = k; persist(); render(); }
     function setMin(m) { if (run) return; st.min = m; persist(); render(); }
     let ac; function tone(f) { if (!st.sound) return; try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); const o = ac.createOscillator(), g = ac.createGain(), n = ac.currentTime; o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0, n); g.gain.linearRampToValueAtTime(.05, n + .08); g.gain.exponentialRampToValueAtTime(.001, n + .9); o.connect(g).connect(ac.destination); o.start(n); o.stop(n + 1); } catch (e) {} }
+    let wake = null; // 숨 고르는 동안 화면 안 꺼지게
+    async function grabWake() { if (!('wakeLock' in navigator) || wake) return; try { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => { wake = null; }); } catch (e) {} }
+    function dropWake() { try { wake && wake.release(); } catch (e) {} wake = null; }
     const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    function toggle_() { if (run && !run.paused) { run.paused = true; clearTimeout(run.t); document.getElementById('goBtn').textContent = '▶ 이어서'; return; } if (run && run.paused) { run.paused = false; document.getElementById('goBtn').textContent = '⏸ 잠깐'; return step(); } start(); }
+    function toggle_() { if (run && !run.paused) { run.paused = true; clearTimeout(run.t); dropWake(); document.getElementById('goBtn').textContent = '▶ 이어서'; return; } if (run && run.paused) { run.paused = false; grabWake(); document.getElementById('goBtn').textContent = '⏸ 잠깐'; return step(); } grabWake(); start(); }
     function start() { const p = PATS[st.pat][2]; run = { total: st.min * 60, el: 0, ph: -1, sec: 0, paused: false, t: 0, cyc: p.reduce((a, b) => a + b, 0) }; document.getElementById('goBtn').textContent = '⏸ 잠깐'; nextPhase(); }
     function nextPhase() { const p = PATS[st.pat][2]; do { run.ph = (run.ph + 1) % 4; } while (!p[run.ph]); run.sec = p[run.ph]; const orb = document.getElementById('orb');
       orb.style.transition = RM ? 'none' : `transform ${p[run.ph]}s ${run.ph === 0 || run.ph === 2 ? 'ease-in-out' : 'linear'}`; if (run.ph === 0) orb.style.transform = 'scale(2.1)'; if (run.ph === 2) orb.style.transform = 'scale(1)';
@@ -242,7 +245,7 @@
     function step() { if (!run || run.paused) return; document.getElementById('count').textContent = run.sec; const l = run.total - run.el; document.getElementById('left').textContent = `남은 시간 ${Math.floor(l / 60)}:${pad(l % 60)}`; document.getElementById('ring').style.strokeDashoffset = 295.3 * (1 - run.el / run.total);
       run.t = setTimeout(() => { run.el++; run.sec--; if (run.el >= run.total && (run.ph === 2 || run.ph === 3 || run.el >= run.total + 8)) return stop_(true); if (run.sec <= 0) nextPhase(); else step(); }, 1000); }
     function stop_(done) {
-      if (!run) return; clearTimeout(run.t); const secs = run.el; run = null; const orb = document.getElementById('orb'); orb.style.transition = 'transform 1s'; orb.style.transform = 'scale(1)';
+      if (!run) return; clearTimeout(run.t); dropWake(); const secs = run.el; run = null; const orb = document.getElementById('orb'); orb.style.transition = 'transform 1s'; orb.style.transform = 'scale(1)';
       document.getElementById('phase').textContent = done ? '잘했어요 🌿' : '준비'; document.getElementById('count').textContent = ''; document.getElementById('left').textContent = ''; document.getElementById('goBtn').textContent = '▶ 시작'; document.getElementById('ring').style.strokeDashoffset = done ? 0 : 295.3;
       if (secs >= 30) { st.logs.unshift({ id: 'b' + Date.now(), createdAt: Date.now(), d: today(), t: new Date().toTimeString().slice(0, 5), sec: secs, pat: st.pat }); st.logs = st.logs.slice(0, 500); persist(); if (done) tone(523); }
       render();
