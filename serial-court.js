@@ -2,6 +2,7 @@
 (window.SERIALS = window.SERIALS || {}).court = {
   id: 'court',
   title: '등대 아래 법정',
+  genre: ['추리', '법정'],   // 장르 (첫 번째가 대표) — 서재 장르 필터
   sub: '바닷가 작은 지원의 1년 차 국선 변호사, 한 사건씩 진실을 건져 올리다',
   cover: '⚖️',
   color: ['#0c1e33', '#164e63', '#0e7490'],

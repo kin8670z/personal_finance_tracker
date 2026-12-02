@@ -2,6 +2,7 @@
 (window.SERIALS = window.SERIALS || {}).tower = {
   id: 'tower',
   title: '백 층 탑의 짐꾼',
+  genre: ['판타지', '탑등반'],   // 장르 (첫 번째가 대표) — 서재 장르 필터
   sub: '싸우지 못하는 대신 모든 층의 함정을 외운 짐꾼, 처음으로 자기 발로 오르다',
   cover: '🗼',
   color: ['#0f172a', '#334155', '#0d9488'],

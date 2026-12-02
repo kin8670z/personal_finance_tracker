@@ -2,6 +2,7 @@
 (window.SERIALS = window.SERIALS || {}).fantasy = {
   id: 'fantasy',
   title: '잿빛 변경의 기사',
+  genre: ['판타지', '중세'],   // 장르 (첫 번째가 대표) — 서재 장르 필터
   sub: '검 대신 지도를 든 몰락 귀족의 막내, 땅이 잿빛으로 변하는 북쪽 끝으로',
   cover: '🗡️',
   color: ['#1c1917', '#44403c', '#a16207'],

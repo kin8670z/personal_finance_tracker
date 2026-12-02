@@ -2,6 +2,7 @@
 (window.SERIALS = window.SERIALS || {}).school = {
   id: 'school',
   title: '방과 후 분실물부',
+  genre: ['학원', '미스터리'],   // 장르 (첫 번째가 대표) — 서재 장르 필터
   sub: '주인 없는 물건 하나에 사연 하나, 셋뿐인 동아리의 방과 후',
   cover: '🏫',
   color: ['#7c2d12', '#be123c', '#f59e0b'],
