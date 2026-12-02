@@ -6,7 +6,14 @@
   <meta name="theme-color" content="#f1f5f9">
   <title>웹툰 컷 편집 · 든든</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>try { if (localStorage.getItem('argon_dark_mode') === 'true') document.documentElement.classList.add('dark'); } catch (e) {}</script>
   <script src="serial-data.js"></script>
+  <script src="serial-court.js"></script>
+  <script src="serial-office.js"></script>
+  <script src="serial-sf.js"></script>
+  <script src="serial-school.js"></script>
+  <script src="serial-fantasy.js"></script>
+  <script src="serial-tower.js"></script>
   <style>
     body{font-family:Pretendard,-apple-system,BlinkMacSystemFont,sans-serif;background:#f1f5f9}
     .cut{background:#fff;border:1px solid #e2e8f0;border-radius:1rem;overflow:hidden}
@@ -21,7 +28,7 @@
 <body class="text-slate-800">
   <main class="max-w-3xl mx-auto p-3 sm:p-5 space-y-4">
     <header class="panel bg-white rounded-2xl p-4 shadow-sm">
-      <a href="serial.html" class="text-sm font-bold text-indigo-600">← 연재소설로 돌아가기</a>
+      <a id="backLink" href="serial.html" class="text-sm font-bold text-indigo-600">← 연재소설로 돌아가기</a>
       <p class="text-xs font-black text-slate-500 mt-4">🎨 WEBTOON STUDIO</p>
       <h1 id="heading" class="text-2xl font-black mt-1">웹툰 컷 편집</h1>
       <p id="subheading" class="text-sm text-slate-500 mt-1">이미지를 추가하고 순서와 컷별 설명을 편집하세요.</p>
@@ -59,7 +66,7 @@
       <div id="cuts" class="space-y-3"></div>
     </section>
     <footer class="text-xs text-slate-500 leading-relaxed px-1">
-      현재 1차 편집기는 이미지와 설명을 사용 중인 브라우저의 IndexedDB에 저장합니다. 다른 기기와 공유하거나 ChatGPT에서 자동 전송하려면 다음 단계에서 서버 저장소 연결이 필요합니다.
+      컷 이미지와 설명은 이 기기(브라우저)에 저장되고, 연재 화면에서 그 화를 열면 맨 위 '🎨 웹툰으로 보기'에 바로 보여요. 든든 전체 백업에도 포함돼요. 다른 기기와 공유하거나 ChatGPT에서 자동 전송하려면 다음 단계에서 서버 저장소 연결이 필요해요.
     </footer>
   </main>
 
@@ -67,8 +74,8 @@
 (() => {
   const DB_NAME = 'deundeun_webtoon_db', STORE = 'cuts', $ = id => document.getElementById(id);
   const params = new URLSearchParams(location.search);
-  const series = window.SERIALS || {};
-  let currentSeries = params.get('s') || Object.keys(series)[0] || 'myeon';
+  const series = window.SERIALS || {}, WK = '월화수목금토일', ORDER = Object.keys(series).sort((a, b) => WK.indexOf(series[a].day) - WK.indexOf(series[b].day));
+  let currentSeries = series[params.get('s')] ? params.get('s') : (ORDER[0] || 'myeon');
   let currentEp = Number(params.get('ep') || 1);
   let cuts = [];
   let db;
@@ -105,7 +112,7 @@
     render();
   }
   function fillSelectors() {
-    $('seriesSelect').innerHTML = Object.entries(series).map(([id,x]) => '<option value="'+id+'">'+esc(x.title)+'</option>').join('');
+    $('seriesSelect').innerHTML = ORDER.map(id => [id, series[id]]).map(([id,x]) => '<option value="'+id+'">'+esc(x.title)+'</option>').join('');
     $('seriesSelect').value = currentSeries;
     fillEpisodes();
   }
@@ -115,11 +122,15 @@
     if (!eps.some(e => e.n === currentEp)) currentEp = eps[0]?.n || 1;
     $('episodeSelect').value = String(currentEp);
     const ep = eps.find(e => e.n === currentEp);
+    $('backLink').href = 'serial.html#s=' + encodeURIComponent(currentSeries) + '&ep=' + currentEp; $('backLink').textContent = '← ' + currentEp + '화 연재로 돌아가기';
+    try { history.replaceState(null, '', '?s=' + encodeURIComponent(currentSeries) + '&ep=' + currentEp); } catch (e) {}
     $('heading').textContent = (series[currentSeries]?.title || '웹툰') + ' · ' + currentEp + '화';
     $('subheading').textContent = ep ? '「'+ep.t+'」 — 컷 이미지를 추가하고 순서와 설명을 편집하세요.' : '컷 이미지를 추가하고 편집하세요.';
   }
   function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  let urls = [];
   function render() {
+    urls.forEach(u => URL.revokeObjectURL(u)); urls = [];
     $('count').textContent = cuts.length + '컷';
     $('empty').classList.toggle('hidden', cuts.length > 0);
     $('cuts').innerHTML = cuts.map((c,i) => '<article class="cut" draggable="true" data-id="'+esc(c.id)+'">'+
@@ -127,7 +138,7 @@
       '<button data-action="up" data-id="'+esc(c.id)+'" class="px-3 py-2 rounded-lg bg-slate-100" aria-label="위로">↑</button>'+
       '<button data-action="down" data-id="'+esc(c.id)+'" class="px-3 py-2 rounded-lg bg-slate-100" aria-label="아래로">↓</button>'+
       '<button data-action="delete" data-id="'+esc(c.id)+'" class="px-3 py-2 rounded-lg bg-rose-50 text-rose-700" aria-label="삭제">삭제</button></div></div>'+
-      '<img src="'+URL.createObjectURL(c.blob)+'" alt="웹툰 컷 '+(i+1)+'">'+
+      '<img src="'+(urls[i] = URL.createObjectURL(c.blob))+'" alt="웹툰 컷 '+(i+1)+'">'+
       '<div class="p-3"><label class="block text-xs font-bold text-slate-500">컷 설명 / 대사 메모<textarea data-caption="'+esc(c.id)+'" rows="2" class="mt-1 w-full rounded-xl border border-slate-300 p-3" placeholder="이 컷의 대사나 연출 메모">'+esc(c.caption || '')+'</textarea></label>'+
       '<p class="text-[11px] text-slate-400 mt-2">'+esc(c.name)+' · '+Math.round(c.blob.size/1024)+' KB</p></div></article>').join('');
   }
