@@ -89,7 +89,7 @@
     <a href="./closet.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">👔 <span>내 옷장</span></a>
     <a href="./headlines.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📰 <span>오늘의 뉴스</span></a>
     <a href="./tarot.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🔮 <span>오늘의 타로</span></a>
-    <a href="./serial.html" class="nav-item active flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold">📖 <span>무협 연재</span></a>
+    <a href="./serial.html" class="nav-item active flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold">📖 <span>연재 소설</span></a>
     <a href="./diary.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📔 <span>한줄 일기</span></a>
     <a href="./photoday.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📷 <span>하루 한 장</span></a>
     <a href="./weekly.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📰 <span>이번 주 나</span></a>
@@ -184,9 +184,10 @@
     <header class="card p-4">
       <div class="flex items-center gap-2 min-w-0">
         <button type="button" onclick="openSideNav()" aria-label="메뉴 열기" class="w-9 h-9 flex items-center justify-center rounded-xl bg-white/70 border border-slate-200 text-slate-700 font-bold shrink-0">☰</button>
-        <div class="min-w-0 flex-1"><h1 class="text-base sm:text-lg md:text-xl font-extrabold text-slate-900 tracking-tight truncate"><a href="./today.html" title="☀️ 오늘 화면으로" class="hover:opacity-80">📖 무협 연재</a></h1><p id="sub" class="text-[11px] font-bold text-slate-500">Claude가 한 화씩 쓰는 무협 소설</p></div>
+        <div class="min-w-0 flex-1"><h1 class="text-base sm:text-lg md:text-xl font-extrabold text-slate-900 tracking-tight truncate"><a href="./today.html" title="☀️ 오늘 화면으로" class="hover:opacity-80">📖 연재 소설</a></h1><p id="sub" class="text-[11px] font-bold text-slate-500">Claude가 한 화씩 쓰는 소설 서재</p></div>
       </div>
     </header>
+    <section id="shelf" class="hidden space-y-3"></section>
     <section id="cover" class="card p-0 overflow-hidden"></section>
     <section id="bibleBox" class="hidden card p-4"></section>
     <section id="listBox" class="card p-4">
@@ -205,9 +206,15 @@
       <article id="page" class="px-5 sm:px-8 pt-6 pb-8"></article>
       <div id="endBox" class="px-5 sm:px-8 pb-6"></div>
     </section>
-    <p class="text-[10px] text-slate-500 text-center px-3">「면객」은 Claude가 지어낸 창작 이야기예요 · 등장 인물·문파는 모두 가상이에요 · 다음 화가 궁금하면 Claude에게 "다음 화 써줘"</p>
+    <p class="text-[10px] text-slate-500 text-center px-3">모든 연재는 Claude가 지어낸 창작 이야기예요 · 등장 인물·단체·지명은 모두 가상이에요 · 새 화는 작품마다 정해진 요일 아침에 올라와요</p>
   </div>
   <script src="serial-data.js"></script>
+  <script src="serial-court.js"></script>
+  <script src="serial-office.js"></script>
+  <script src="serial-sf.js"></script>
+  <script src="serial-school.js"></script>
+  <script src="serial-fantasy.js"></script>
+  <script src="serial-tower.js"></script>
   <script>
     const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const isDark = () => document.documentElement.classList.contains('dark');
@@ -226,8 +233,11 @@
     const chip = (on, label, fn) => `<span role="button" tabindex="0" onclick="${fn}" class="cursor-pointer px-2.5 py-1 rounded-full text-xs font-bold ${on ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600'}">${label}</span>`;
     const kids = () => (load('argon_kid_v1', {}).kids || []);
     const inp = 'border border-slate-200 rounded-lg px-2.5 py-1.5 bg-white text-sm';
-    const KEY = 'argon_serial_v1', S = window.SERIAL || { eps: [] };
-    let st = Object.assign({ read: {}, notes: [], last: 0, fs: 18, font: 'serif', paper: 'paper' }, load(KEY, {})), cur = 0;
+    const KEY = 'argon_serial_v1', ALL = window.SERIALS || {}, WK = '월화수목금토일', ORDER = Object.keys(ALL).sort((a, b) => WK.indexOf(ALL[a].day) - WK.indexOf(ALL[b].day));
+    let S = ALL[ORDER[0]] || { id: 'none', eps: [] };
+    let st = Object.assign({ reads: {}, notes: [], last: {}, fs: 18, font: 'serif', paper: 'paper' }, load(KEY, {})), cur = 0;
+    if (st.read) { st.reads.myeon = Object.assign(st.reads.myeon || {}, st.read); delete st.read; } if (typeof st.last !== 'object' || !st.last) st.last = st.last ? { myeon: st.last } : {}; st.notes.forEach(n => { if (!n.s) n.s = 'myeon'; });
+    const RD = (id = S.id) => (st.reads[id] = st.reads[id] || {});
     const persist = () => save(KEY, st);
     const PAPERS = { paper: ['📜 종이', '#f8f1e3', '#3b2f22'], white: ['⬜ 하양', '#ffffff', '#1e293b'], night: ['🌙 밤', '#1c1b22', '#d9d3c7'] };
     const FONTS = { serif: ['명조', "'Nanum Myeongjo','Noto Serif KR','AppleMyungjo','Batang',serif"], sans: ['고딕', "inherit"] };
@@ -235,20 +245,28 @@
       const h = t => `<p class="text-xs font-black text-amber-800 mt-4 mb-1.5">${t}</p>`;
       el.innerHTML = `<div class="flex items-center justify-between"><h2 class="text-sm font-extrabold text-slate-900">📚 「${esc(S.title)}」 설정집</h2><span role="button" tabindex="0" onclick="toggleBible()" class="cursor-pointer text-xs font-bold text-slate-500">닫기</span></div>`
         + h('👤 등장인물') + (B.cast || []).map(c => `<div class="p-2.5 rounded-xl bg-amber-50 mb-1.5"><p class="text-sm font-extrabold text-slate-900">${esc(c.name)} <span class="text-[10px] font-bold text-slate-500">${esc(c.role)}</span></p><p class="text-[11px] text-slate-700 mt-0.5">👀 ${esc(c.look)}</p><p class="text-[11px] text-slate-700">💭 ${esc(c.mind)}</p><p class="text-[11px] text-slate-700">💬 ${esc(c.talk)}</p></div>`).join('')
-        + h('🍜 무공') + (B.arts || []).map(([k, v]) => `<p class="text-[12px] text-slate-700 mb-1"><b class="text-slate-900">${esc(k)}</b> — ${esc(v)}</p>`).join('')
+        + h('⚡ 능력·기술') + (B.arts || []).map(([k, v]) => `<p class="text-[12px] text-slate-700 mb-1"><b class="text-slate-900">${esc(k)}</b> — ${esc(v)}</p>`).join('')
         + h('🗺️ 세계관') + (B.world || []).map(x => `<p class="text-[12px] text-slate-700 mb-1">· ${esc(x)}</p>`).join('')
         + h('📌 고정 사실') + (B.fixed || []).map(x => `<p class="text-[12px] text-slate-700 mb-1">· ${esc(x)}</p>`).join('')
         + h('🪝 복선') + (B.threads || []).map(x => `<p class="text-[12px] mb-1 ${x.open ? 'text-slate-700' : 'text-slate-400 line-through'}">${x.open ? '❓' : '✅'} ${esc(x.t)} <span class="text-[10px] text-slate-500">${x.from}화~${x.close ? ' → ' + x.close + '화에서 풀림' : ''}</span></p>`).join('')
         + h('🎨 웹툰 제작 기준') + (S.toonStd || []).map(([k, v]) => `<p class="text-[12px] text-slate-700 mb-1"><b class="text-slate-900">${esc(k)}</b> ${esc(v)}</p>`).join('');
       el.classList.remove('hidden'); el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    function renderShelf() {
+      document.getElementById('sub').textContent = `${ORDER.length}개 작품 연재 중`;
+      const W = '일월화수목금토', td = W[new Date().getDay()];
+      document.getElementById('shelf').innerHTML = ORDER.map(id => { const X = ALL[id], r = st.reads[id] || {}, n = X.eps.length, rd = X.eps.filter(e => r[e.n]).length, last = X.eps[n - 1], fresh = last && !r[last.n], c = X.color || ['#334155', '#475569', '#64748b'];
+        return `<div role="button" tabindex="0" onclick="openSeries('${id}')" class="cursor-pointer card p-0 overflow-hidden"><div class="flex items-stretch"><div class="w-20 shrink-0 flex items-center justify-center text-4xl" style="background:linear-gradient(160deg,${c.join(',')})">${esc(X.cover || '📖')}</div><div class="min-w-0 flex-1 p-3"><p class="text-[10px] font-black text-slate-500">매주 ${X.day || '?'}요일${X.day === td ? ' · 오늘 연재일' : ''}</p><p class="text-base font-black text-slate-900 truncate">${esc(X.title)}${fresh ? ' <span class="text-[10px] font-black text-rose-500 align-middle">NEW</span>' : ''}</p><p class="text-[11px] text-slate-600 truncate">${esc(X.sub || '')}</p><p class="text-[10px] font-bold text-slate-500 mt-1">${n}화까지 · ${rd}화 읽음${last ? ` · 최신 「${esc(last.t)}」` : ''}</p></div><span class="self-center pr-3 text-slate-400">›</span></div></div>`; }).join('') || '<div class="card p-4 text-xs text-slate-500">아직 연재가 없어요</div>';
+    }
+    function showShelf() { ['cover', 'listBox', 'bibleBox', 'reader'].forEach(i => document.getElementById(i).classList.add('hidden')); document.getElementById('shelf').classList.remove('hidden'); history.replaceState(null, '', location.pathname); renderShelf(); scrollTo({ top: 0 }); }
+    function openSeries(id) { if (!ALL[id]) return showShelf(); S = ALL[id]; document.getElementById('shelf').classList.add('hidden'); ['bibleBox', 'reader'].forEach(i => document.getElementById(i).classList.add('hidden')); ['cover', 'listBox'].forEach(i => document.getElementById(i).classList.remove('hidden')); history.replaceState(null, '', '#s=' + id); renderCover(); scrollTo({ top: 0 }); }
     function renderCover() {
-      const n = S.eps.length, rd = S.eps.filter(e => st.read[e.n]).length, nx = S.eps.find(e => !st.read[e.n]);
-      document.getElementById('cover').innerHTML = `<div class="p-5 text-white" style="background:linear-gradient(150deg,#3f1d0b,#7c2d12 50%,#b45309)"><div class="flex items-start gap-3"><div class="w-16 h-20 shrink-0 rounded-lg flex items-center justify-center text-4xl" style="background:#fef3c7;box-shadow:inset 0 0 0 3px #92400e">${esc(S.cover || '📖')}</div><div class="min-w-0"><p class="text-[10px] font-black tracking-widest text-amber-200">연재 중 · ${n}화</p><p class="text-2xl font-black leading-tight" style="font-family:${FONTS.serif[1]}">${esc(S.title)}</p><p class="text-[11px] font-bold text-amber-100 mt-0.5">${esc(S.sub || '')}</p></div></div><p class="text-[12px] text-amber-50/90 mt-3 leading-relaxed">${esc(S.intro || '')}</p>
-        <span role="button" tabindex="0" onclick="toggleBible()" class="cursor-pointer mt-3 inline-block px-3 py-1.5 rounded-lg bg-white/15 text-[11px] font-extrabold text-white">📚 설정집 · 인물·무공·복선</span><span role="button" tabindex="0" onclick="openEp(${nx ? nx.n : (st.last || 1)})" class="cursor-pointer mt-4 block text-center py-3 rounded-xl bg-amber-400 text-amber-950 font-black">${rd === 0 ? '▶ 1화부터 읽기' : nx ? `▶ ${nx.n}화 이어 읽기` : '📖 다 읽었어요 — 다시 보기'}</span></div>`;
+      const n = S.eps.length, rd = S.eps.filter(e => RD()[e.n]).length, nx = S.eps.find(e => !RD()[e.n]);
+      document.getElementById('cover').innerHTML = `<div class="p-5 text-white" style="background:linear-gradient(150deg,${(S.color || ['#3f1d0b', '#7c2d12', '#b45309']).join(',')})"><div class="flex items-start gap-3"><div class="w-16 h-20 shrink-0 rounded-lg flex items-center justify-center text-4xl" style="background:#fef3c7;box-shadow:inset 0 0 0 3px #92400e">${esc(S.cover || '📖')}</div><div class="min-w-0"><p class="text-[10px] font-black tracking-widest text-white/70">연재 중 · ${n}화${S.day ? ` · 매주 ${S.day}요일` : ''}</p><p class="text-2xl font-black leading-tight" style="font-family:${FONTS.serif[1]}">${esc(S.title)}</p><p class="text-[11px] font-bold text-white/80 mt-0.5">${esc(S.sub || '')}</p></div></div><p class="text-[12px] text-white/85 mt-3 leading-relaxed">${esc(S.intro || '')}</p>
+        <span role="button" tabindex="0" onclick="showShelf()" class="cursor-pointer mt-3 mr-1 inline-block px-3 py-1.5 rounded-lg bg-white/15 text-[11px] font-extrabold text-white">← 서재</span><span role="button" tabindex="0" onclick="toggleBible()" class="cursor-pointer mt-3 inline-block px-3 py-1.5 rounded-lg bg-white/15 text-[11px] font-extrabold text-white">📚 설정집 · 인물·세계관·복선</span><span role="button" tabindex="0" onclick="openEp(${nx ? nx.n : (st.last[S.id] || 1)})" class="cursor-pointer mt-4 block text-center py-3 rounded-xl bg-amber-400 text-amber-950 font-black">${rd === 0 ? '▶ 1화부터 읽기' : nx ? `▶ ${nx.n}화 이어 읽기` : '📖 다 읽었어요 — 다시 보기'}</span></div>`;
       document.getElementById('prog').textContent = `${rd}/${n}화 읽음`;
       document.getElementById('sub').textContent = nx ? `${S.title} · ${rd}/${n}화 읽음` : `${S.title} · 최신 화까지 다 읽음`;
       const newest = S.eps[S.eps.length - 1];
-      document.getElementById('list').innerHTML = S.eps.slice().reverse().map(e => { const nc = st.notes.filter(x => x.ep === e.n).length; return `<div role="button" tabindex="0" onclick="openEp(${e.n})" class="cursor-pointer flex items-center gap-2 py-2.5"><span class="w-9 shrink-0 text-center text-xs font-black ${st.read[e.n] ? 'text-slate-400' : 'text-amber-700'}">${e.n}화</span><span class="min-w-0 flex-1"><span class="block text-sm font-extrabold ${st.read[e.n] ? 'text-slate-500' : 'text-slate-900'} truncate">${esc(e.t)}${e === newest && !st.read[e.n] ? ' <span class="text-[10px] font-black text-rose-500">NEW</span>' : ''}</span><span class="block text-[10px] font-bold text-slate-500">${md(e.d)} 올림${e.toon ? ' · 🎨 웹툰' : e.conti ? ' · 🖌️ 콘티' : ''}${nc ? ` · 💬 ${nc}` : ''}</span></span><span class="text-xs">${st.read[e.n] ? '✅' : '›'}</span></div>`; }).join('') || '<p class="text-xs text-slate-500 py-2">아직 올라온 화가 없어요</p>';
+      document.getElementById('list').innerHTML = S.eps.slice().reverse().map(e => { const nc = st.notes.filter(x => x.ep === e.n && x.s === S.id).length; return `<div role="button" tabindex="0" onclick="openEp(${e.n})" class="cursor-pointer flex items-center gap-2 py-2.5"><span class="w-9 shrink-0 text-center text-xs font-black ${RD()[e.n] ? 'text-slate-400' : 'text-amber-700'}">${e.n}화</span><span class="min-w-0 flex-1"><span class="block text-sm font-extrabold ${RD()[e.n] ? 'text-slate-500' : 'text-slate-900'} truncate">${esc(e.t)}${e === newest && !RD()[e.n] ? ' <span class="text-[10px] font-black text-rose-500">NEW</span>' : ''}</span><span class="block text-[10px] font-bold text-slate-500">${md(e.d)} 올림${e.toon ? ' · 🎨 웹툰' : e.conti ? ' · 🖌️ 콘티' : ''}${nc ? ` · 💬 ${nc}` : ''}</span></span><span class="text-xs">${RD()[e.n] ? '✅' : '›'}</span></div>`; }).join('') || '<p class="text-xs text-slate-500 py-2">아직 올라온 화가 없어요</p>';
     }
     function paint() { const [, bg, fg] = PAPERS[st.paper] || PAPERS.paper, r = document.getElementById('reader'); r.style.background = bg; r.style.color = fg; const bar = document.getElementById('rbar'); bar.style.background = bg + 'e6'; bar.style.color = fg;
       const pg = document.getElementById('page'); pg.style.fontSize = st.fs + 'px'; pg.style.fontFamily = FONTS[st.font][1]; document.getElementById('fontBtn').textContent = FONTS[st.font][0]; document.getElementById('paperBtn').textContent = PAPERS[st.paper][0]; }
@@ -305,28 +323,29 @@ ${e.body}
       const o = el.textContent; el.textContent = ok ? '✅ 복사했어요 — 그림 AI에 붙여 넣기' : '복사가 안 돼요 — 길게 눌러 선택해 주세요'; setTimeout(() => { if (el.isConnected) el.textContent = o; }, 2500);
     }
     function openEp(n) {
-      const e = S.eps.find(x => x.n === n); if (!e) return; cur = n; st.last = n; persist();
+      const e = S.eps.find(x => x.n === n); if (!e) return; cur = n; st.last[S.id] = n; persist();
       const blocks = e.body.split(/\n\s*\n/).map(b => b.trim()).filter(Boolean);
       document.getElementById('page').innerHTML = `<p class="text-[11px] font-black tracking-widest opacity-60">${esc(S.title)} · 제${e.n}화</p><h2 class="text-2xl font-black mt-1 mb-6 leading-snug">${esc(e.t)}</h2>` + (e.toon ? `<details class="mb-6 rounded-xl overflow-hidden" style="background:rgba(127,127,127,.12)"><summary class="cursor-pointer px-3 py-2.5 text-sm font-extrabold">🎨 웹툰으로 보기 <span class="text-[11px] font-bold opacity-60">(우리집 팬아트)</span></summary>${[].concat(e.toon).map((u, i) => `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="${e.n}화 웹툰 ${i + 1}" loading="lazy" class="block w-full h-auto"></a>`).join('')}<p class="px-3 py-1.5 text-[10px] opacity-60">그림을 누르면 크게 열려요</p></details>` : '') + ((e.conti && e.conti.length) || (e.keep && e.keep.length) ? contiBox(e) : '') + blocks.map(b => b === '---' ? '<p class="text-center my-6 opacity-50 tracking-[1em]">✦ ✦ ✦</p>' : para(b)).join('') + `<p class="text-center mt-8 text-sm font-bold opacity-60">— 제${e.n}화 끝 —</p>`;
       document.getElementById('page').style.lineHeight = '1.9';
       paint(); renderEnd(); document.getElementById('listBox').classList.add('hidden'); document.getElementById('cover').classList.add('hidden'); document.getElementById('bibleBox').classList.add('hidden'); document.getElementById('reader').classList.remove('hidden');
-      history.replaceState(null, '', '#ep=' + n); scrollTo({ top: 0 }); watchEnd();
+      history.replaceState(null, '', '#s=' + S.id + '&ep=' + n); scrollTo({ top: 0 }); watchEnd();
     }
-    function closeEp() { document.getElementById('reader').classList.add('hidden'); document.getElementById('bibleBox').classList.add('hidden'); document.getElementById('listBox').classList.remove('hidden'); document.getElementById('cover').classList.remove('hidden'); history.replaceState(null, '', location.pathname); renderCover(); scrollTo({ top: 0 }); }
+    function closeEp() { document.getElementById('reader').classList.add('hidden'); document.getElementById('bibleBox').classList.add('hidden'); document.getElementById('listBox').classList.remove('hidden'); document.getElementById('cover').classList.remove('hidden'); history.replaceState(null, '', '#s=' + S.id); renderCover(); scrollTo({ top: 0 }); }
     let io = null;
     function watchEnd() { if (io) io.disconnect(); if (!('IntersectionObserver' in window)) return markRead(); io = new IntersectionObserver(es => { if (es.some(x => x.isIntersecting)) { markRead(); io.disconnect(); } }); io.observe(document.getElementById('endBox')); }
-    function markRead() { if (!st.read[cur]) { st.read[cur] = today(); persist(); } }
+    function markRead() { if (!RD()[cur]) { RD()[cur] = today(); persist(); } }
     function renderEnd() {
-      const i = S.eps.findIndex(x => x.n === cur), prev = S.eps[i - 1], next = S.eps[i + 1], ns = st.notes.filter(x => x.ep === cur);
+      const i = S.eps.findIndex(x => x.n === cur), prev = S.eps[i - 1], next = S.eps[i + 1], ns = st.notes.filter(x => x.ep === cur && x.s === S.id);
       document.getElementById('endBox').innerHTML = `<div class="grid grid-cols-2 gap-2">${prev ? `<span role="button" tabindex="0" onclick="openEp(${prev.n})" class="cursor-pointer text-center py-3 rounded-xl text-sm font-extrabold" style="background:rgba(127,127,127,.15)">← ${prev.n}화</span>` : '<span></span>'}${next ? `<span role="button" tabindex="0" onclick="openEp(${next.n})" class="cursor-pointer text-center py-3 rounded-xl bg-amber-600 text-white text-sm font-black">${next.n}화 →</span>` : '<span class="text-center py-3 rounded-xl text-xs font-bold opacity-70" style="background:rgba(127,127,127,.12)">다음 화 준비 중… ✍️</span>'}</div>
         <div class="mt-5 flex items-center justify-between"><p class="text-sm font-extrabold">💬 감상 한 줄</p><span role="button" tabindex="0" onclick="addNote()" class="cursor-pointer px-2.5 py-1 rounded-lg text-[11px] font-extrabold" style="background:rgba(127,127,127,.15)">+ 남기기</span></div>
         <div class="mt-2 space-y-1.5">${ns.map(x => `<div class="flex items-start gap-2 p-2.5 rounded-xl" style="background:rgba(127,127,127,.1)"><p class="flex-1 text-[13px] whitespace-pre-wrap break-words">${esc(x.text)}<span class="block text-[10px] opacity-60 mt-0.5">${md(x.d)}</span></p><span role="button" tabindex="0" onclick="editNote(${x.id})" class="cursor-pointer shrink-0 px-1.5 py-0.5 rounded-lg text-[11px] font-extrabold opacity-80">✏️</span></div>`).join('') || '<p class="text-[11px] opacity-60">이번 화 어땠어요? 다음 화에 바라는 것도 적어 두면 Claude에게 보여 줄 때 좋아요</p>'}</div>`;
     }
     const noteFields = (x = {}) => [{ k: 'text', label: '감상·바라는 전개', type: 'textarea', rows: 4, max: 500, value: x.text || '' }, { k: 'd', label: '날짜', type: 'date', value: x.d || today() }];
-    function addNote() { editSheet({ title: `💬 ${cur}화 감상`, fields: noteFields(), onSave: v => { if (!v.text) return '한 줄 적어 주세요'; st.notes.push({ id: Date.now(), createdAt: Date.now(), ep: cur, text: v.text, d: v.d || today() }); persist(); renderEnd(); } }); }
+    function addNote() { editSheet({ title: `💬 ${cur}화 감상`, fields: noteFields(), onSave: v => { if (!v.text) return '한 줄 적어 주세요'; st.notes.push({ id: Date.now(), createdAt: Date.now(), s: S.id, ep: cur, text: v.text, d: v.d || today() }); persist(); renderEnd(); } }); }
     function editNote(id) { const x = st.notes.find(n => n.id === id); if (!x) return; editSheet({ title: '✏️ 감상 고치기', fields: noteFields(x), onSave: v => { if (!v.text) return '한 줄 적어 주세요'; Object.assign(x, { text: v.text, d: v.d || x.d }); persist(); renderEnd(); }, onDelete: () => { st.notes = st.notes.filter(n => n.id !== id); persist(); renderEnd(); } }); }
-    renderCover();
-    const m = location.hash.match(/ep=(\d+)/); if (m) openEp(+m[1]);
+    persist();
+    (() => { const h = location.hash, sm = h.match(/s=(\w+)/), em = h.match(/ep=(\d+)/), id = sm ? sm[1] : em ? 'myeon' : null;
+      if (id && ALL[id]) { openSeries(id); if (em) openEp(+em[1]); } else if (ORDER.length === 1) openSeries(ORDER[0]); else showShelf(); })();
     function openSideNav() { document.getElementById('sideNav').classList.add('open'); document.getElementById('sideNavBackdrop').classList.add('open'); }
     function closeSideNav() { document.getElementById('sideNav').classList.remove('open'); document.getElementById('sideNavBackdrop').classList.remove('open'); }
     document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSideNav(); });

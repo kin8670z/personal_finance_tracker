@@ -88,7 +88,7 @@
     <a href="./closet.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">👔 <span>내 옷장</span></a>
     <a href="./headlines.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📰 <span>오늘의 뉴스</span></a>
     <a href="./tarot.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🔮 <span>오늘의 타로</span></a>
-    <a href="./serial.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📖 <span>무협 연재</span></a>
+    <a href="./serial.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📖 <span>연재 소설</span></a>
     <a href="./diary.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📔 <span>한줄 일기</span></a>
     <a href="./photoday.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📷 <span>하루 한 장</span></a>
     <a href="./weekly.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📰 <span>이번 주 나</span></a>
@@ -675,14 +675,16 @@
       box.innerHTML = head('📦 숙성 끝 — 이제 정해 볼까요?', './ripen.html', '숙성 상자') + xs.slice(0, 3).map(a => `<a href="./ripen.html" class="block py-1 text-sm font-extrabold text-slate-800 truncate">⏳ ${esc(a.text)}<span class="text-[11px] font-bold text-slate-500"> · ${Math.round((Date.now() - a.createdAt) / 864e5)}일 묵힘</span></a>`).join('');
     }
     // 🔮 오늘의 타로: 아직 안 뽑았으면 뽑기 버튼, 뽑았으면 그 카드 한 줄 (설정에서 끔)
-    // 📖 무협 연재: 최근 3일 안에 올라온 새 화를 아직 안 읽었을 때
+    // 📖 연재 소설: 최근 3일 안에 올라온 새 화를 아직 안 읽었을 때 (작품 파일 목록 = SERIAL_FILES, serial.html과 같게)
+    const SERIAL_FILES = ['./serial-data.js', './serial-court.js', './serial-office.js', './serial-sf.js', './serial-school.js', './serial-fantasy.js', './serial-tower.js'];
     function renderSerialCard() {
       const el = document.getElementById('serialCard'); if (!el) return;
-      if (!window.SERIAL) { if (!window.__serialLoading) { window.__serialLoading = 1; const sc = document.createElement('script'); sc.src = './serial-data.js'; sc.onload = renderSerialCard; document.head.appendChild(sc); } return el.classList.add('hidden'); }
-      const S = window.SERIAL, rd = (load('argon_serial_v1', {}) || {}).read || {}, fresh = S.eps.filter(e => !rd[e.n] && (Date.now() - new Date(e.d + 'T00:00')) / 864e5 <= 3);
+      if (!window.__serialLoaded) { if (!window.__serialLoading) { window.__serialLoading = 1; let left = SERIAL_FILES.length; SERIAL_FILES.forEach(f => { const sc = document.createElement('script'); sc.src = f; sc.onload = sc.onerror = () => { if (--left === 0) { window.__serialLoaded = 1; renderSerialCard(); } }; document.head.appendChild(sc); }); } return el.classList.add('hidden'); }
+      const ALL = window.SERIALS || {}, st = load('argon_serial_v1', {}) || {}, reads = st.reads || { myeon: st.read || {} };
+      const fresh = []; Object.values(ALL).forEach(S => { const r = reads[S.id] || {}; S.eps.forEach(e => { if (!r[e.n] && (Date.now() - new Date(e.d + 'T00:00')) / 864e5 <= 3) fresh.push([S, e]); }); });
       if (!fresh.length) return el.classList.add('hidden');
-      const e = fresh[0], more = fresh.length - 1;
-      el.innerHTML = `<a href="./serial.html#ep=${e.n}" class="flex items-center gap-3"><span class="text-3xl">${S.cover || '📖'}</span><span class="min-w-0 flex-1"><span class="block text-[11px] font-black text-amber-700">📖 무협 연재 새 화${more ? ` +${more}` : ''}</span><span class="block text-sm font-extrabold text-slate-900 truncate">「${esc(S.title)}」 ${e.n}화 · ${esc(e.t)}</span></span><span class="text-xs font-extrabold text-amber-700 shrink-0">읽기 →</span></a>`;
+      fresh.sort((a, b) => b[1].d.localeCompare(a[1].d)); const [S, e] = fresh[0], more = fresh.length - 1;
+      el.innerHTML = `<a href="./serial.html#s=${S.id}&ep=${e.n}" class="flex items-center gap-3"><span class="text-3xl">${S.cover || '📖'}</span><span class="min-w-0 flex-1"><span class="block text-[11px] font-black text-amber-700">📖 연재 소설 새 화${more ? ` +${more}` : ''}</span><span class="block text-sm font-extrabold text-slate-900 truncate">「${esc(S.title)}」 ${e.n}화 · ${esc(e.t)}</span></span><span class="text-xs font-extrabold text-amber-700 shrink-0">읽기 →</span></a>`;
       el.classList.remove('hidden');
     }
     function renderTarotCard() {
