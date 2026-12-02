@@ -2,7 +2,7 @@ try { importScripts('./market-events.js'); } catch (e) {}
 // 든든 서비스 워커: 홈 화면 앱 설치 + 오프라인일 때 마지막 화면 보여주기
 // 항상 네트워크를 먼저 쓰고(최신 버전 유지), 안 될 때만 저장해 둔 화면을 꺼낸다.
 // 시세 API(/api/)와 외부 사이트 요청은 건드리지 않는다.
-const CACHE = 'argon-shell-v165';
+const CACHE = 'argon-shell-v166';
 const CDN = ['cdn.tailwindcss.com', 'cdn.jsdelivr.net'];
 const SHELL = ['./', './index.html', './stocks.html', './assets.html', './lotto.html', './subway.html', './today.html', './serial.html', './serial-webtoon.html', './serial-data.js', './serial-court.js', './serial-office.js', './serial-sf.js', './serial-school.js', './serial-fantasy.js', './serial-tower.js', './songs.html', './capsule.html', './breathe.html', './ripen.html', './tarot.html', './ripen.html', './breathe.html', './capsule.html', './closet.html', './headlines.html', './tarot.html', './schedule.html', './arcade.html', './wuxia.html', './dressup.html', './closet.html', './headlines.html', './janggi.html', './chess.html', './spider.html', './freecell.html', './connect4.html', './othello.html', './pong.html', './flappy.html', './crossy.html', './maze.html', './shooter.html', './invaders.html', './baseball.html', './hanoi.html', './slide.html', './mines.html', './gomoku.html', './runner.html', './snake.html', './breakout.html', './pinball.html', './solitaire.html', './blocks.html', './mirror.html', './news.html', './pet.html', './activity.js', './gamekit.js', './mailbox.html', './weekend.html', './bingo.html', './storybook.html', './piano.html', './drawing.html', './countries.html', './countries-data.js', './pension.html', './insight.html', './routine.html', './sky.html', './allowance.html', './brain.html', './photoday.html', './meal.html', './kidbooks.html', './tickets.html', './jigsaw.html', './anime.html', './worklog.html', './santa.html', './bills.html', './growth.html', './search.html', './backup.html', './recap.html', './mygames.html', './visited.html', './til.html', './voice.html', './medical.html', './parcel.html', './renew.html', './fridge.html', './goals.html', './workout.html', './wish.html', './recipes.html', './market-events.js', './sizes.html', './daycare.html', './subs.html', './warranty.html', './supplies.html', './weekly.html', './leave.html', './trash.html', './timer.html', './health.html', './weather.html', './groupbuy.html', './firsts.html', './media.html', './places.html', './stash.html', './ceremony.html', './mood.html', './sleep.html', './tomica.html', './food.html', './games.html', './trip.html', './dict.html', './report.html', './car.html', './parking.html', './kidsay.html', './sticker.html', './fever.html', './kid.html', './fx.html', './habits.html', './habits-core.js', './food-db.js', './gift.html', './todo.html', './diary.html', './lunch.html', './dday.html', './english.html', './english-deck.js', './japanese.html', './japanese-deck.js', './lang-study.js', './quotes.js', './tax.html', './tax-calc.js', './tt.js', './theme.css', './commute.js', './pwa.js', './sync.js', './manifest.json', './icons/icon-192.png'];
 
@@ -14,6 +14,18 @@ self.addEventListener('activate', e => {
 });
 self.addEventListener('fetch', e => {
   const req = e.request, url = new URL(req.url);
+  // 📥 안드로이드 '공유 → 든든'으로 받은 그림 → dd_share_inbox에 넣고 웹툰 컷 편집기로 (manifest share_target)
+  if (req.method === 'POST' && url.origin === location.origin && url.pathname.endsWith('/serial-webtoon.html') && url.searchParams.get('share') === '1') {
+    e.respondWith((async () => {
+      try {
+        const fd = await req.formData(), files = fd.getAll('images').filter(f => f && f.size);
+        const d = await new Promise((res, rej) => { const r = indexedDB.open('dd_share_inbox', 1); r.onupgradeneeded = () => r.result.createObjectStore('files', { keyPath: 'id' }); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+        await new Promise(res => { const t = d.transaction('files', 'readwrite'), st = t.objectStore('files'); files.forEach((f, i) => st.put({ id: Date.now() + '-' + i, name: f.name || ('shared-' + i + '.png'), type: f.type, blob: f, at: Date.now() })); t.oncomplete = res; t.onerror = res; });
+      } catch (err) {}
+      return Response.redirect('./serial-webtoon.html?shared=1', 303);
+    })());
+    return;
+  }
   if (req.method !== 'GET') return;
   // 화면 스타일·차트 라이브러리(CDN)는 저장본을 먼저 쓰고 뒤에서 갱신 → 오프라인에서도 모양 유지
   if (CDN.includes(url.hostname)) {
