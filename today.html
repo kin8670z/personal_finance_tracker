@@ -676,7 +676,7 @@
     }
     // 🔮 오늘의 타로: 아직 안 뽑았으면 뽑기 버튼, 뽑았으면 그 카드 한 줄 (설정에서 끔)
     // 📖 연재 소설: 최근 3일 안에 올라온 새 화를 아직 안 읽었을 때 (작품 파일 목록 = SERIAL_FILES, serial.html과 같게)
-    const SERIAL_FILES = ['./serial-data.js', './serial-court.js', './serial-office.js', './serial-sf.js', './serial-school.js', './serial-fantasy.js', './serial-tower.js'];
+    const SERIAL_FILES = ['./serial-data.js', './serial-court.js', './serial-office.js', './serial-sf.js', './serial-school.js', './serial-fantasy.js', './serial-tower.js', './serial-pingpong.js'];
     function renderSerialCard() {
       const el = document.getElementById('serialCard'); if (!el) return;
       if (!window.__serialLoaded) { if (!window.__serialLoading) { window.__serialLoading = 1; let left = SERIAL_FILES.length; SERIAL_FILES.forEach(f => { const sc = document.createElement('script'); sc.src = f; sc.onload = sc.onerror = () => { if (--left === 0) { window.__serialLoaded = 1; renderSerialCard(); } }; document.head.appendChild(sc); }); } return el.classList.add('hidden'); }
