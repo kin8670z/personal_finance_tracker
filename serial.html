@@ -188,6 +188,7 @@
       </div>
     </header>
     <section id="cover" class="card p-0 overflow-hidden"></section>
+    <section id="bibleBox" class="hidden card p-4"></section>
     <section id="listBox" class="card p-4">
       <div class="flex items-center justify-between"><h2 class="text-sm font-extrabold text-slate-900">📚 목차</h2><span id="prog" class="text-[11px] font-bold text-slate-500"></span></div>
       <div id="list" class="mt-2 divide-y divide-slate-100"></div>
@@ -230,10 +231,20 @@
     const persist = () => save(KEY, st);
     const PAPERS = { paper: ['📜 종이', '#f8f1e3', '#3b2f22'], white: ['⬜ 하양', '#ffffff', '#1e293b'], night: ['🌙 밤', '#1c1b22', '#d9d3c7'] };
     const FONTS = { serif: ['명조', "'Nanum Myeongjo','Noto Serif KR','AppleMyungjo','Batang',serif"], sans: ['고딕', "inherit"] };
+    function toggleBible() { const el = document.getElementById('bibleBox'); if (!el.classList.contains('hidden')) return el.classList.add('hidden'); const B = S.bible || {};
+      const h = t => `<p class="text-xs font-black text-amber-800 mt-4 mb-1.5">${t}</p>`;
+      el.innerHTML = `<div class="flex items-center justify-between"><h2 class="text-sm font-extrabold text-slate-900">📚 「${esc(S.title)}」 설정집</h2><span role="button" tabindex="0" onclick="toggleBible()" class="cursor-pointer text-xs font-bold text-slate-500">닫기</span></div>`
+        + h('👤 등장인물') + (B.cast || []).map(c => `<div class="p-2.5 rounded-xl bg-amber-50 mb-1.5"><p class="text-sm font-extrabold text-slate-900">${esc(c.name)} <span class="text-[10px] font-bold text-slate-500">${esc(c.role)}</span></p><p class="text-[11px] text-slate-700 mt-0.5">👀 ${esc(c.look)}</p><p class="text-[11px] text-slate-700">💭 ${esc(c.mind)}</p><p class="text-[11px] text-slate-700">💬 ${esc(c.talk)}</p></div>`).join('')
+        + h('🍜 무공') + (B.arts || []).map(([k, v]) => `<p class="text-[12px] text-slate-700 mb-1"><b class="text-slate-900">${esc(k)}</b> — ${esc(v)}</p>`).join('')
+        + h('🗺️ 세계관') + (B.world || []).map(x => `<p class="text-[12px] text-slate-700 mb-1">· ${esc(x)}</p>`).join('')
+        + h('📌 고정 사실') + (B.fixed || []).map(x => `<p class="text-[12px] text-slate-700 mb-1">· ${esc(x)}</p>`).join('')
+        + h('🪝 복선') + (B.threads || []).map(x => `<p class="text-[12px] mb-1 ${x.open ? 'text-slate-700' : 'text-slate-400 line-through'}">${x.open ? '❓' : '✅'} ${esc(x.t)} <span class="text-[10px] text-slate-500">${x.from}화~${x.close ? ' → ' + x.close + '화에서 풀림' : ''}</span></p>`).join('')
+        + h('🎨 웹툰 제작 기준') + (S.toonStd || []).map(([k, v]) => `<p class="text-[12px] text-slate-700 mb-1"><b class="text-slate-900">${esc(k)}</b> ${esc(v)}</p>`).join('');
+      el.classList.remove('hidden'); el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
     function renderCover() {
       const n = S.eps.length, rd = S.eps.filter(e => st.read[e.n]).length, nx = S.eps.find(e => !st.read[e.n]);
       document.getElementById('cover').innerHTML = `<div class="p-5 text-white" style="background:linear-gradient(150deg,#3f1d0b,#7c2d12 50%,#b45309)"><div class="flex items-start gap-3"><div class="w-16 h-20 shrink-0 rounded-lg flex items-center justify-center text-4xl" style="background:#fef3c7;box-shadow:inset 0 0 0 3px #92400e">${esc(S.cover || '📖')}</div><div class="min-w-0"><p class="text-[10px] font-black tracking-widest text-amber-200">연재 중 · ${n}화</p><p class="text-2xl font-black leading-tight" style="font-family:${FONTS.serif[1]}">${esc(S.title)}</p><p class="text-[11px] font-bold text-amber-100 mt-0.5">${esc(S.sub || '')}</p></div></div><p class="text-[12px] text-amber-50/90 mt-3 leading-relaxed">${esc(S.intro || '')}</p>
-        <span role="button" tabindex="0" onclick="openEp(${nx ? nx.n : (st.last || 1)})" class="cursor-pointer mt-4 block text-center py-3 rounded-xl bg-amber-400 text-amber-950 font-black">${rd === 0 ? '▶ 1화부터 읽기' : nx ? `▶ ${nx.n}화 이어 읽기` : '📖 다 읽었어요 — 다시 보기'}</span></div>`;
+        <span role="button" tabindex="0" onclick="toggleBible()" class="cursor-pointer mt-3 inline-block px-3 py-1.5 rounded-lg bg-white/15 text-[11px] font-extrabold text-white">📚 설정집 · 인물·무공·복선</span><span role="button" tabindex="0" onclick="openEp(${nx ? nx.n : (st.last || 1)})" class="cursor-pointer mt-4 block text-center py-3 rounded-xl bg-amber-400 text-amber-950 font-black">${rd === 0 ? '▶ 1화부터 읽기' : nx ? `▶ ${nx.n}화 이어 읽기` : '📖 다 읽었어요 — 다시 보기'}</span></div>`;
       document.getElementById('prog').textContent = `${rd}/${n}화 읽음`;
       document.getElementById('sub').textContent = nx ? `${S.title} · ${rd}/${n}화 읽음` : `${S.title} · 최신 화까지 다 읽음`;
       const newest = S.eps[S.eps.length - 1];
@@ -245,41 +256,63 @@
     function font_() { st.font = st.font === 'serif' ? 'sans' : 'serif'; persist(); paint(); }
     function paper() { const ks = Object.keys(PAPERS); st.paper = ks[(ks.indexOf(st.paper) + 1) % ks.length]; persist(); paint(); }
     function para(t) { const q = /^["“「『…]/.test(t); t = esc(t); return q ? `<p class="mb-4" style="text-indent:0">${t}</p>` : `<p class="mb-4" style="text-indent:1em">${t}</p>`; }
-    function toonPrompt(e) {
-      return `「${S.title}」 제${e.n}화 「${e.t}」 편을 한 장짜리 세로 웹툰 페이지로 그려 줘.
+    const castLines = () => ((S.bible && S.bible.cast) || []).map(c => `- ${c.name} (${c.role}) — 외모: ${c.look} / 성격: ${c.mind} / 말투: ${c.talk}`).join('\n');
+    function toonPkg(e, full) {
+      const B = S.bible || {}, std = (S.toonStd || []).map(([k, v]) => `- ${k}: ${v}`).join('\n');
+      const conti = (e.conti || []).map((c, i) => `${i + 1}. ${c}`).join('\n');
+      if (!full) return `「${S.title}」 제${e.n}화 「${e.t}」 웹툰 — 아래 컷을 순서대로 한 장씩 개별 이미지로 그려 줘.\n\n[웹툰 제작 기준]\n${std}\n\n[등장인물 외모 — 매 컷 같은 모습]\n${(B.cast || []).map(c => `- ${c.name}: ${c.look}`).join('\n')}\n\n[컷 구성]\n${conti}\n\n[주의]\n- 말풍선·내레이션·효과음 글자는 위 한국어 그대로\n- 컷 번호·대괄호 표시는 그림에 넣지 말 것\n- 잔인한 장면 없이`;
+      return `# 「${S.title}」 제${e.n}화 「${e.t}」 웹툰 제작 패키지
 
-[그림체]
-${S.toonStyle || ''}
+## 1. 웹툰 제작 기준 (고정)
+${std}
 
-[등장인물 — 매 화 같은 모습 유지]
-${(S.toonCast || []).map(c => '- ' + c).join('\n')}
+## 2. 등장인물 설정표
+${castLines()}
 
-[컷 구성 — 위에서 아래, 왼쪽 단 → 오른쪽 단 순서]
-${e.conti.map((c, i) => `${i + 1}. ${c}`).join('\n')}
+## 3. 무공·세계관 설정
+${(B.world || []).map(x => '- ' + x).join('\n')}
+${(B.arts || []).map(([k, v]) => `- ${k}: ${v}`).join('\n')}
 
-[주의]
-- 말풍선·내레이션·효과음 글자는 위에 적힌 한국어 그대로, 맞춤법 틀리지 않게
-- 컷 번호나 대괄호 표시는 그림에 넣지 말 것
-- 잔인한 장면 없이, 액션은 역동적으로`;
+## 4. 시리즈 고정 사실
+${(B.fixed || []).map(x => '- ' + x).join('\n')}
+
+## 5. 이번 화에서 반드시 유지할 대사·사건
+${(e.keep || []).map(x => '- ' + x).join('\n') || '- (원문 참고)'}
+
+## 6. 다음 화로 이어지는 복선 (그림에 살짝 드러내 주세요)
+${(e.hooks || []).map(x => '- ' + x).join('\n') || '- (없음)'}
+
+## 7. 컷 구성 (장면 구분 포함)
+${conti || '- (원문을 보고 14~16컷으로 나눠 주세요)'}
+
+## 8. 소설 원문
+${e.body}
+
+## 요청
+위 기준으로 컷 1부터 순서대로 한 장씩 개별 이미지로 그려 줘. 말풍선·내레이션·효과음은 한국어 그대로, 컷 번호·대괄호 표시는 그림에 넣지 말고, 잔인한 장면 없이.`;
     }
-    function contiBox(e) { return `<details class="mb-6 rounded-xl overflow-hidden" style="background:rgba(127,127,127,.12)"><summary class="cursor-pointer px-3 py-2.5 text-sm font-extrabold">🎨 웹툰 콘티 · 프롬프트 <span class="text-[11px] font-bold opacity-60">(${e.conti.length}컷)</span></summary>
-      <div class="px-3 pb-3"><ol class="list-decimal pl-7 space-y-1 text-[12px] leading-relaxed" style="font-family:inherit">${e.conti.map(c => `<li>${esc(c)}</li>`).join('')}</ol>
-      <span role="button" tabindex="0" onclick="copyPrompt(${e.n}, this)" class="cursor-pointer mt-3 block text-center py-2.5 rounded-xl bg-amber-600 text-white text-sm font-black">📋 그림 AI용 프롬프트 복사</span>
-      <p class="text-[10px] opacity-60 mt-1.5 leading-relaxed">ChatGPT 같은 그림 AI에 그대로 붙여 넣으면 이 화 웹툰이 나와요 · 그린 그림을 Claude에게 보내 주면 이 화에 붙여 줘요</p></div></details>`; }
-    async function copyPrompt(n, el) {
-      const e = S.eps.find(x => x.n === n); if (!e) return; const txt = toonPrompt(e); let ok = false;
+    function contiBox(e) { return `<details class="mb-6 rounded-xl overflow-hidden" style="background:rgba(127,127,127,.12)"><summary class="cursor-pointer px-3 py-2.5 text-sm font-extrabold">🖌️ 웹툰 제작 패키지 <span class="text-[11px] font-bold opacity-60">(${(e.conti || []).length ? e.conti.length + '컷 콘티' : '원문·설정'})</span></summary>
+      <div class="px-3 pb-3 text-[12px] leading-relaxed" style="font-family:inherit">
+      ${(e.keep || []).length ? `<p class="font-extrabold mt-1">📌 꼭 지킬 대사·사건</p><ul class="list-disc pl-6 opacity-90">${e.keep.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+      ${(e.hooks || []).length ? `<p class="font-extrabold mt-2">🪝 다음 화 복선</p><ul class="list-disc pl-6 opacity-90">${e.hooks.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+      ${(e.conti || []).length ? `<p class="font-extrabold mt-2">🎬 콘티</p><ol class="list-decimal pl-7 space-y-1 opacity-90">${e.conti.map(c => `<li>${esc(c)}</li>`).join('')}</ol>` : ''}
+      <span role="button" tabindex="0" onclick="copyPrompt(${e.n}, this, 1)" class="cursor-pointer mt-3 block text-center py-2.5 rounded-xl bg-amber-600 text-white text-sm font-black">📋 웹툰 제작 패키지 복사 <span class="text-[11px] font-bold opacity-90">(원문·설정표·복선·콘티 전부)</span></span>
+      ${(e.conti || []).length ? `<span role="button" tabindex="0" onclick="copyPrompt(${e.n}, this, 0)" class="cursor-pointer mt-1.5 block text-center py-2 rounded-xl text-xs font-extrabold" style="background:rgba(127,127,127,.18)">📋 콘티만 짧게 복사</span>` : ''}
+      <p class="text-[10px] opacity-60 mt-1.5">ChatGPT 같은 그림 AI에 붙여 넣으면 이 화 웹툰을 컷별로 그려요 · 그린 그림을 Claude에게 보내 주면 이 화에 붙여 줘요</p></div></details>`; }
+    async function copyPrompt(n, el, full) {
+      const e = S.eps.find(x => x.n === n); if (!e) return; const txt = toonPkg(e, !!full); let ok = false;
       try { await navigator.clipboard.writeText(txt); ok = true; } catch (err) { const t = document.createElement('textarea'); t.value = txt; t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t); t.select(); try { ok = document.execCommand('copy'); } catch (e2) {} t.remove(); }
       const o = el.textContent; el.textContent = ok ? '✅ 복사했어요 — 그림 AI에 붙여 넣기' : '복사가 안 돼요 — 길게 눌러 선택해 주세요'; setTimeout(() => { if (el.isConnected) el.textContent = o; }, 2500);
     }
     function openEp(n) {
       const e = S.eps.find(x => x.n === n); if (!e) return; cur = n; st.last = n; persist();
       const blocks = e.body.split(/\n\s*\n/).map(b => b.trim()).filter(Boolean);
-      document.getElementById('page').innerHTML = `<p class="text-[11px] font-black tracking-widest opacity-60">${esc(S.title)} · 제${e.n}화</p><h2 class="text-2xl font-black mt-1 mb-6 leading-snug">${esc(e.t)}</h2>` + (e.toon ? `<details class="mb-6 rounded-xl overflow-hidden" style="background:rgba(127,127,127,.12)"><summary class="cursor-pointer px-3 py-2.5 text-sm font-extrabold">🎨 웹툰으로 보기 <span class="text-[11px] font-bold opacity-60">(우리집 팬아트)</span></summary><a href="${esc(e.toon)}" target="_blank" rel="noopener"><img src="${esc(e.toon)}" alt="${e.n}화 웹툰" loading="lazy" class="block w-full h-auto"></a><p class="px-3 py-1.5 text-[10px] opacity-60">그림을 누르면 크게 열려요</p></details>` : '') + (e.conti && e.conti.length ? contiBox(e) : '') + blocks.map(b => b === '---' ? '<p class="text-center my-6 opacity-50 tracking-[1em]">✦ ✦ ✦</p>' : para(b)).join('') + `<p class="text-center mt-8 text-sm font-bold opacity-60">— 제${e.n}화 끝 —</p>`;
+      document.getElementById('page').innerHTML = `<p class="text-[11px] font-black tracking-widest opacity-60">${esc(S.title)} · 제${e.n}화</p><h2 class="text-2xl font-black mt-1 mb-6 leading-snug">${esc(e.t)}</h2>` + (e.toon ? `<details class="mb-6 rounded-xl overflow-hidden" style="background:rgba(127,127,127,.12)"><summary class="cursor-pointer px-3 py-2.5 text-sm font-extrabold">🎨 웹툰으로 보기 <span class="text-[11px] font-bold opacity-60">(우리집 팬아트)</span></summary>${[].concat(e.toon).map((u, i) => `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="${e.n}화 웹툰 ${i + 1}" loading="lazy" class="block w-full h-auto"></a>`).join('')}<p class="px-3 py-1.5 text-[10px] opacity-60">그림을 누르면 크게 열려요</p></details>` : '') + ((e.conti && e.conti.length) || (e.keep && e.keep.length) ? contiBox(e) : '') + blocks.map(b => b === '---' ? '<p class="text-center my-6 opacity-50 tracking-[1em]">✦ ✦ ✦</p>' : para(b)).join('') + `<p class="text-center mt-8 text-sm font-bold opacity-60">— 제${e.n}화 끝 —</p>`;
       document.getElementById('page').style.lineHeight = '1.9';
-      paint(); renderEnd(); document.getElementById('listBox').classList.add('hidden'); document.getElementById('cover').classList.add('hidden'); document.getElementById('reader').classList.remove('hidden');
+      paint(); renderEnd(); document.getElementById('listBox').classList.add('hidden'); document.getElementById('cover').classList.add('hidden'); document.getElementById('bibleBox').classList.add('hidden'); document.getElementById('reader').classList.remove('hidden');
       history.replaceState(null, '', '#ep=' + n); scrollTo({ top: 0 }); watchEnd();
     }
-    function closeEp() { document.getElementById('reader').classList.add('hidden'); document.getElementById('listBox').classList.remove('hidden'); document.getElementById('cover').classList.remove('hidden'); history.replaceState(null, '', location.pathname); renderCover(); scrollTo({ top: 0 }); }
+    function closeEp() { document.getElementById('reader').classList.add('hidden'); document.getElementById('bibleBox').classList.add('hidden'); document.getElementById('listBox').classList.remove('hidden'); document.getElementById('cover').classList.remove('hidden'); history.replaceState(null, '', location.pathname); renderCover(); scrollTo({ top: 0 }); }
     let io = null;
     function watchEnd() { if (io) io.disconnect(); if (!('IntersectionObserver' in window)) return markRead(); io = new IntersectionObserver(es => { if (es.some(x => x.isIntersecting)) { markRead(); io.disconnect(); } }); io.observe(document.getElementById('endBox')); }
     function markRead() { if (!st.read[cur]) { st.read[cur] = today(); persist(); } }
