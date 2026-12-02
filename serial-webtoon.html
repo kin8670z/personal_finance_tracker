@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#f1f5f9">
   <title>웹툰 컷 편집 · 든든</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="theme.css">
   <script>try { if (localStorage.getItem('argon_dark_mode') === 'true') document.documentElement.classList.add('dark'); } catch (e) {}</script>
   <script src="serial-data.js"></script>
   <script src="serial-court.js"></script>
@@ -22,7 +23,12 @@
     button,input,textarea{font-size:16px}
     .dark body{background:#0f172a;color:#f1f5f9}
     .dark .cut,.dark .panel{background:#1e293b;border-color:#334155}
-    .dark textarea,.dark input{background:#0f172a;color:#f8fafc;border-color:#475569}
+    .dark textarea,.dark input,.dark select{background:#0f172a;color:#f8fafc;border-color:#475569}
+    .dark .cut button.bg-slate-100,.dark button.bg-slate-100,.dark label.bg-slate-100{background:#334155;color:#f1f5f9}
+    .dark .cut button.bg-rose-50{background:#4c0519;color:#fecdd3}
+    .dark label.bg-indigo-50{background:#1e1b4b;border-color:#4f46e5}
+    .dark .text-indigo-800,.dark .text-indigo-700{color:#c7d2fe}
+    .dark .text-slate-500,.dark .text-slate-600,.dark .text-slate-400{color:#94a3b8}
   </style>
 </head>
 <body class="text-slate-800">
@@ -135,8 +141,8 @@
     $('empty').classList.toggle('hidden', cuts.length > 0);
     $('cuts').innerHTML = cuts.map((c,i) => '<article class="cut" draggable="true" data-id="'+esc(c.id)+'">'+
       '<div class="flex items-center justify-between p-3"><strong class="text-sm">컷 '+(i+1)+'</strong><div class="flex gap-1">'+
-      '<button data-action="up" data-id="'+esc(c.id)+'" class="px-3 py-2 rounded-lg bg-slate-100" aria-label="위로">↑</button>'+
-      '<button data-action="down" data-id="'+esc(c.id)+'" class="px-3 py-2 rounded-lg bg-slate-100" aria-label="아래로">↓</button>'+
+      '<button data-action="up" data-id="'+esc(c.id)+'" class="px-3 py-2 rounded-lg bg-slate-100 text-slate-700 font-black" aria-label="위로">↑</button>'+
+      '<button data-action="down" data-id="'+esc(c.id)+'" class="px-3 py-2 rounded-lg bg-slate-100 text-slate-700 font-black" aria-label="아래로">↓</button>'+
       '<button data-action="delete" data-id="'+esc(c.id)+'" class="px-3 py-2 rounded-lg bg-rose-50 text-rose-700" aria-label="삭제">삭제</button></div></div>'+
       '<img src="'+(urls[i] = URL.createObjectURL(c.blob))+'" alt="웹툰 컷 '+(i+1)+'">'+
       '<div class="p-3"><label class="block text-xs font-bold text-slate-500">컷 설명 / 대사 메모<textarea data-caption="'+esc(c.id)+'" rows="2" class="mt-1 w-full rounded-xl border border-slate-300 p-3" placeholder="이 컷의 대사나 연출 메모">'+esc(c.caption || '')+'</textarea></label>'+
