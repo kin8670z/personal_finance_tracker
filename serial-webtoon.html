@@ -15,6 +15,7 @@
   <script src="serial-school.js"></script>
   <script src="serial-fantasy.js"></script>
   <script src="serial-tower.js"></script>
+  <script src="serial-pingpong.js"></script>
   <style>
     body{font-family:Pretendard,-apple-system,BlinkMacSystemFont,sans-serif;background:#f1f5f9}
     .cut{background:#fff;border:1px solid #e2e8f0;border-radius:1rem;overflow:hidden}
@@ -34,7 +35,7 @@
 <body class="text-slate-800">
   <main class="max-w-3xl mx-auto p-3 sm:p-5 space-y-4">
     <header class="panel bg-white rounded-2xl p-4 shadow-sm">
-      <a id="backLink" href="serial.html" class="text-sm font-bold text-indigo-600">← 연재소설로 돌아가기</a>
+      <a id="backLink" href="serial.html" class="text-sm font-bold text-indigo-600">← 돌아가기</a>
       <p class="text-xs font-black text-slate-500 mt-4">🎨 WEBTOON STUDIO</p>
       <h1 id="heading" class="text-2xl font-black mt-1">웹툰 컷 편집</h1>
       <p id="subheading" class="text-sm text-slate-500 mt-1">이미지를 추가하고 순서와 컷별 설명을 편집하세요.</p>
@@ -146,7 +147,7 @@
     if (!eps.some(e => e.n === currentEp)) currentEp = eps[eps.length - 1]?.n || 1;
     $('episodeSelect').value = String(currentEp);
     const ep = eps.find(e => e.n === currentEp);
-    $('backLink').href = 'serial.html#s=' + encodeURIComponent(currentSeries) + '&ep=' + currentEp; $('backLink').textContent = '← ' + currentEp + '화 연재로 돌아가기';
+    $('backLink').href = 'serial.html#s=' + encodeURIComponent(currentSeries);   // 바로 열었을 때(이전 화면 없을 때)는 작품 화면으로
     try { history.replaceState(null, '', '?s=' + encodeURIComponent(currentSeries) + '&ep=' + currentEp); } catch (e) {}
     $('heading').textContent = (series[currentSeries]?.title || '웹툰') + ' · ' + currentEp + '화';
     $('subheading').textContent = ep ? '「'+ep.t+'」 — 컷 이미지를 추가하고 순서와 설명을 편집하세요.' : '컷 이미지를 추가하고 편집하세요.';
@@ -309,6 +310,8 @@
     } catch(err){alert('백업을 읽지 못했어요: '+err.message);} e.target.value='';
   });
   function dataUrlToBlob(url){const [meta,b64]=url.split(',');const mime=(meta.match(/data:(.*?);base64/)||[])[1]||'image/png';const bin=atob(b64);const arr=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);return new Blob([arr],{type:mime});}
+  // ← 돌아가기 = 이 편집기를 연 이전 화면으로 (연재 앱 안에서 왔으면 history.back, 아니면 작품 화면 링크)
+  $('backLink').addEventListener('click', e => { try { if (document.referrer && new URL(document.referrer).origin === location.origin && history.length > 1) { e.preventDefault(); history.back(); } } catch (err) {} });
   (async()=>{try{db=await openDb();fillSelectors();await loadCuts();await showInbox();}catch(e){$('status').textContent='브라우저 저장소를 열지 못했어요. 일반 브라우저에서 다시 시도해 주세요.';console.error(e);}})();
 })();
 </script>
