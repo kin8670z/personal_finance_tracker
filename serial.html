@@ -211,6 +211,10 @@
   <script src="serial-data.js"></script>
   <script src="serial-court.js"></script>
   <script src="serial-office.js"></script>
+  <script src="serial-sf.js"></script>
+  <script src="serial-school.js"></script>
+  <script src="serial-fantasy.js"></script>
+  <script src="serial-tower.js"></script>
   <script>
     const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const isDark = () => document.documentElement.classList.contains('dark');
@@ -229,7 +233,7 @@
     const chip = (on, label, fn) => `<span role="button" tabindex="0" onclick="${fn}" class="cursor-pointer px-2.5 py-1 rounded-full text-xs font-bold ${on ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600'}">${label}</span>`;
     const kids = () => (load('argon_kid_v1', {}).kids || []);
     const inp = 'border border-slate-200 rounded-lg px-2.5 py-1.5 bg-white text-sm';
-    const KEY = 'argon_serial_v1', ALL = window.SERIALS || {}, ORDER = ['myeon', 'court', 'office'].filter(k => ALL[k]).concat(Object.keys(ALL).filter(k => !['myeon', 'court', 'office'].includes(k)));
+    const KEY = 'argon_serial_v1', ALL = window.SERIALS || {}, WK = '월화수목금토일', ORDER = Object.keys(ALL).sort((a, b) => WK.indexOf(ALL[a].day) - WK.indexOf(ALL[b].day));
     let S = ALL[ORDER[0]] || { id: 'none', eps: [] };
     let st = Object.assign({ reads: {}, notes: [], last: {}, fs: 18, font: 'serif', paper: 'paper' }, load(KEY, {})), cur = 0;
     if (st.read) { st.reads.myeon = Object.assign(st.reads.myeon || {}, st.read); delete st.read; } if (typeof st.last !== 'object' || !st.last) st.last = st.last ? { myeon: st.last } : {}; st.notes.forEach(n => { if (!n.s) n.s = 'myeon'; });
