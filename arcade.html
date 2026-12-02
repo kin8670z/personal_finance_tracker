@@ -86,6 +86,7 @@
     <div class="flex items-center justify-between mb-3"><p class="text-sm font-extrabold text-slate-900">💛 든든</p><button type="button" onclick="closeSideNav()" class="text-slate-400 text-lg font-bold px-2" aria-label="메뉴 닫기">✕</button></div>
     <a href="./today.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">☀️ <span>오늘</span></a>
     <a href="./weather.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🌤️ <span>날씨</span></a>
+    <a href="./closet.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">👔 <span>내 옷장</span></a>
     <a href="./headlines.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📰 <span>오늘의 뉴스</span></a>
     <a href="./diary.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📔 <span>한줄 일기</span></a>
     <a href="./photoday.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📷 <span>하루 한 장</span></a>
@@ -231,8 +232,9 @@
         ['hanoi.html', '🗼', '하노이 탑', '원판 옮기기', gk('game_hanoi_v1')],
         ['baseball.html', '⚾', '숫자 야구', '숨은 숫자 맞히기', gk('game_baseball_v1')],
         ['jigsaw.html', '🧩', '직소 퍼즐', '우리 사진으로 퍼즐', () => { const s = R('argon_jigsaw_v1'); return s && s.done ? { bt: `${s.done}판 완성` } : null; }]]],
-      ['🏮 이야기 게임', [
-        ['wuxia.html', '🏮', '강호 객잔', '무협 RPG · 마두를 쓰러뜨려라', gk('game_wuxia_v1')]]],
+      ['🏮 이야기·꾸미기', [
+        ['wuxia.html', '🏮', '강호 객잔', '무협 덱빌딩 RPG', gk('game_wuxia_v1')],
+        ['dressup.html', '👗', '옷입히기 놀이', '머리·옷·모자로 꾸미기', () => { const g = R('dressup_gallery_v1') || []; return g.length ? { bt: `사진첩 ${g.length}장`, seen: (R('game_dressup_v1') || {}).seen } : (R('game_dressup_v1') ? { seen: R('game_dressup_v1').seen } : null); }]]],
       ['♟️ 머리 맞대는 게임', [
         ['gomoku.html', '⚫', '오목', '다섯 개 한 줄', gk('game_gomoku_v1')],
         ['othello.html', '⚪', '오셀로', '끼우면 뒤집혀요', gk('game_othello_v1')],
