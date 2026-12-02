@@ -112,3 +112,4 @@ html.dark [class*='bg-'][class*='-500'].text-white, html.dark [class*='bg-'][cla
 html.dark .hover\:bg-slate-100:hover, html.dark .hover\:bg-slate-50:hover, html.dark .hover\:bg-indigo-50:hover { background-color: rgba(148, 163, 184, .16) !important; }
 html.dark .nav-item:not(.active):hover, html.dark .nav-item:not(.active):focus-visible { background-color: rgba(148, 163, 184, .16) !important; color: #f1f5f9 !important; }
 html.dark .nav-item:not(.active):active { background-color: rgba(148, 163, 184, .24) !important; }
+html.dark .text-fuchsia-600, html.dark .text-fuchsia-700, html.dark .text-fuchsia-800 { color: #f0abfc !important; }
