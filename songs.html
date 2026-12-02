@@ -184,7 +184,7 @@
       <div class="flex items-center gap-2 min-w-0">
         <button type="button" onclick="openSideNav()" aria-label="메뉴 열기" class="w-9 h-9 flex items-center justify-center rounded-xl bg-white/70 border border-slate-200 text-slate-700 font-bold shrink-0">☰</button>
         <div class="min-w-0 flex-1"><h1 class="text-base sm:text-lg md:text-xl font-extrabold text-slate-900 tracking-tight truncate"><a href="./today.html" title="☀️ 오늘 화면으로" class="hover:opacity-80">🎤 우리집 노래방</a></h1><p class="text-[11px] font-bold text-slate-500">우리가 만든 노래를 반주에 맞춰 불러요</p></div>
-        <span role="button" tabindex="0" onclick="addSong()" class="cursor-pointer shrink-0 px-3 py-2 rounded-xl bg-fuchsia-600 text-white text-xs font-extrabold">+ 새 노래</span>
+        <span role="button" tabindex="0" onclick="genSong()" class="cursor-pointer shrink-0 px-3 py-2 rounded-xl bg-amber-400 text-slate-900 text-xs font-extrabold">✨ 가사 만들기</span><span role="button" tabindex="0" onclick="addSong()" class="cursor-pointer shrink-0 px-3 py-2 rounded-xl bg-fuchsia-600 text-white text-xs font-extrabold">+ 직접</span>
       </div>
     </header>
     <div id="list" class="flex gap-1.5 overflow-x-auto pb-1 -mx-1 px-1"></div>
@@ -201,7 +201,7 @@
         <div class="flex flex-wrap items-center gap-2 mt-3 text-xs font-bold text-slate-700">
           <span class="flex items-center gap-1">빠르기 <span role="button" tabindex="0" onclick="tempo(-8)" class="cursor-pointer w-7 h-7 flex items-center justify-center rounded-lg bg-slate-100 font-black">−</span><b id="bpm" class="w-9 text-center"></b><span role="button" tabindex="0" onclick="tempo(8)" class="cursor-pointer w-7 h-7 flex items-center justify-center rounded-lg bg-slate-100 font-black">+</span></span>
           <label class="flex items-center gap-1.5"><input type="checkbox" id="optMel" onchange="opt('mel',this.checked)" class="w-4 h-4"> 🎹 멜로디 소리</label>
-          <span role="button" tabindex="0" onclick="reroll()" class="cursor-pointer px-2.5 py-1.5 rounded-lg bg-slate-100 text-[11px] font-extrabold text-slate-700">🎲 멜로디 바꾸기</span>
+          <span role="button" tabindex="0" onclick="reroll()" class="cursor-pointer px-2.5 py-1.5 rounded-lg bg-slate-100 text-[11px] font-extrabold text-slate-700">🎲 멜로디 바꾸기</span><span role="button" tabindex="0" id="regen" onclick="regenLyrics(this)" class="hidden cursor-pointer px-2.5 py-1.5 rounded-lg bg-amber-100 text-[11px] font-extrabold text-amber-800">✨ 가사 다시 만들기</span>
         </div>
         <p class="text-[10px] text-slate-500 mt-2">멜로디 소리를 끄면 반주만 나와요 · 가사 줄을 누르면 거기서부터 불러요</p>
       </div>
@@ -425,6 +425,69 @@
       document.getElementById('narr').innerHTML = rows.join('');
     }
 
+    // ---------- ✨ 가사 자동 만들기 (기기에서, 주제별 문장 모음) ----------
+    const T_ = (no, echo, sound, yesHook, excuses, instead, happy, narr) => ({ no, echo, sound, yesHook, excuses, instead, happy, narr });
+    const TOPICS = {
+      nap: ['😴 낮잠', T_('낮잠 안 잘게여', '안 잘게여', '쿨쿨', '쿨쿨 낮잠 시간', ['이불 덮고 누웠지만요', '눈이 말똥말똥하거든요', '양을 백 마리나 셌는데', '하나도 안 졸리거든요', '창밖에 새가 노래해요', '{N는} 쌩쌩하거든요'], ['블록 쌓고 그림 그리고', '킥보드 타고 씽씽씽!', '책 읽고 춤도 출래요', '숨바꼭질 한 번만 더!'], ['베개 콕 이불 폭', '꿈나라로 출발해요', '쿨쿨 한숨 자고 나면', '힘이 번쩍 생겨요'], ['그리고 그날 저녁 여섯 시,', '그는 소파에서 조용히 잠들었다고 한다.'])],
+      teeth: ['🪥 양치', T_('양치 안 할게여', '안 할게여', '치카치카', '치카치카 양치 시간', ['사탕 맛이 아직 남았는데', '치약이 너무 맵거든요', '이가 하나도 안 아파요', '칫솔이 숨어 버렸어요', '{N는} 바쁘거든요'], ['거울 보고 메롱 하고', '욕실에서 도망갈래요', '물만 한 모금 마실래요', '이빨 요정 기다릴래요'], ['위아래로 치카치카', '앞니 어금니 구석구석', '거품이 뽀글뽀글', '이가 반짝반짝 빛나요'], ['오 분 뒤, 그는 결국 칫솔을 들었다.', '세균들은 짐을 싸서 떠났다고 한다.'])],
+      bath: ['🛁 목욕', T_('목욕 안 할게여', '안 할게여', '첨벙', '첨벙첨벙 목욕 시간', ['물이 조금 뜨겁거든요', '머리 감기 싫거든요', '눈에 거품 들어가요', '어제도 씻었거든요', '{N는} 깨끗하거든요'], ['오리랑 놀기만 할래요', '물장구만 칠 거예요', '거품 수염 만들래요', '수건 망토 두를래요'], ['보글보글 거품 목욕', '오리 인형 둥둥둥', '머리 감고 쓱쓱싹싹', '뽀송뽀송 냄새 좋아'], ['그리고 한 시간 뒤,', '그는 욕조에서 안 나오겠다고 했다고 한다.'])],
+      food: ['🥕 편식', T_('당근 안 먹을게여', '안 먹을게여', '냠냠', '냠냠 맛있는 밥 시간', ['당근이 나를 쳐다봐요', '초록색은 무섭거든요', '배가 벌써 불렀거든요', '숟가락이 무겁거든요', '{N는} 김만 좋거든요'], ['김 하나만 먹을래요', '과자 먹고 싶거든요', '밥알로 그림 그릴래요', '냠냠 소리만 낼래요'], ['한 숟갈 냠냠 두 숟갈 냠냠', '골고루 먹으면 쑥쑥', '당근 먹고 토끼처럼', '깡충깡충 키가 커요'], ['그러나 다음 날,', '그는 토끼 흉내를 내며 당근을 먹었다고 한다.'])],
+      tidy: ['🧸 정리', T_('정리 안 할게여', '안 할게여', '반짝', '반짝반짝 정리 시간', ['블록 성이 아직 안 끝났어요', '인형들이 자고 있거든요', '이따 다시 놀 거거든요', '팔이 너무 아프거든요', '{N는} 바쁘거든요'], ['장난감 산을 만들래요', '기차 한 바퀴 더 돌래요', '로봇이랑 회의할래요', '엄마 몰래 숨길래요'], ['장난감아 집에 가자', '블록은 블록 상자에', '인형은 침대 위에', '방이 반짝 깨끗해요'], ['그날 밤, 아빠는', '블록을 밟고 조용히 울었다고 한다.'])],
+      school: ['🎒 어린이집', T_('어린이집 안 갈게여', '안 갈게여', '안녕', '안녕 안녕 친구들', ['이불 속이 따뜻하거든요', '양말이 짝짝이거든요', '오늘은 월요일이거든요', '신발이 안 신어져요', '{N는} 졸리거든요'], ['집에서 엄마랑 놀래요', '소파로 출근할래요', '강아지랑 있을래요', '만화 한 편만 볼래요'], ['선생님 안녕하세요', '친구들아 반가워', '노래하고 춤추고', '오늘도 신나는 하루'], ['그리고 오후 네 시,', '그는 집에 안 가겠다고 했다고 한다.'])],
+      night: ['🌙 밤잠', T_('밤에 안 잘게여', '안 잘게여', '쿨쿨', '반짝반짝 별님 안녕', ['별님이 아직 안 잤어요', '물 한 잔만 더 마실래요', '쉬하고 다시 올게요', '이야기 하나만 더요', '{N는} 하나도 안 졸려요'], ['베개 싸움 할 거예요', '이불 텐트 만들래요', '손전등 놀이 할래요', '달님이랑 놀 거예요'], ['별님 달님 안녕', '포근포근 이불 속', '엄마 아빠 사랑해요', '좋은 꿈 꿀 거예요'], ['그리고 정확히 삼 분 뒤,', '그는 코를 골기 시작했다고 한다.'])],
+      clothes: ['👕 옷 입기', T_('옷 안 입을게여', '안 입을게여', '쏙', '쏙쏙 옷 입기', ['이 옷은 간지럽거든요', '단추가 너무 많아요', '오늘은 망토 날이거든요', '양말이 미끄럽거든요', '{N는} 내복이 좋거든요'], ['내복 입고 나갈래요', '망토 하나면 충분해요', '장화 신고 갈 거예요', '거꾸로 입어 볼래요'], ['팔 하나 쏙 팔 둘 쏙', '바지 입고 영차영차', '단추 똑똑 잠그고', '멋쟁이 출발'], ['결국 그날,', '그는 바지를 모자처럼 쓰고 나갔다고 한다.'])],
+      rain: ['☔ 비 오는 날', T_('우산 안 쓸게여', '안 쓸게여', '톡톡', '톡톡톡 비가 와요', ['비 맞으면 시원하거든요', '우산이 너무 무겁거든요', '개구리도 안 쓰거든요', '하늘이 나를 불러요', '{N는} 비가 좋거든요'], ['웅덩이에 점프할래요', '장화 신고 첨벙첨벙', '달팽이 찾으러 갈래요', '빗소리랑 노래할래요'], ['톡톡톡 빗방울', '노란 우산 빙글빙글', '첨벙첨벙 웅덩이', '무지개야 나와라'], ['그리고 집에 왔을 때,', '그의 장화 속엔 작은 연못이 있었다고 한다.'])],
+      park: ['🛝 놀이터', T_('집에 안 갈게여', '안 갈게여', '슝', '슝슝 놀이터 가자', ['미끄럼틀 한 번만 더요', '그네가 나를 기다려요', '해가 아직 안 졌거든요', '친구가 방금 왔거든요', '{N는} 아직 쌩쌩해요'], ['모래성 하나 더 쌓을래요', '시소 타고 쿵덕쿵덕', '정글짐 꼭대기 갈래요', '숨바꼭질 할 거예요'], ['미끄럼틀 슝', '그네 타고 높이 높이', '모래놀이 조물조물', '놀이터는 최고야'], ['결국 그날,', '미끄럼틀을 열 번 더 탄 건 아빠였다고 한다.'])],
+    };
+    const STYLES = { declare: ['😤 선언송 (~할게여!)', 'rock'], cute: ['🧸 신나는 동요', 'cute'], calm: ['🌙 자장가', 'calm'] };
+    const bat = w => { const c = String(w).trim().slice(-1).charCodeAt(0); if (c >= 0xAC00 && c <= 0xD7A3) return (c - 0xAC00) % 28 !== 0; return /[0-9LMNlmn]$/.test(String(w)); };
+    const JO = { 는: ['은', '는'], 가: ['이', '가'], 랑: ['이랑', '랑'], 를: ['을', '를'], 야: ['아', '야'] };
+    const jo = (w, j) => w + JO[j][bat(w) ? 0 : 1];
+    const njo = (n, j, isName) => isName && j !== '야' && bat(n) ? n + '이' + JO[j][1] : jo(n, j); // 지윤 → 지윤이는
+    function customTopic(X) { return T_(`오늘은 ${jo(X, '랑')} 놀게여`, '놀게여', '랄라', `랄라 ${X} 노래`, ['다른 건 재미없거든요', '하루 종일 생각나요', '꿈에서도 만났거든요', `${jo(X, '가')} 제일 좋거든요`, '{N는} 진심이거든요'], [`${X} 그림 그릴래요`, `${X} 흉내 낼래요`, `${X} 노래 부를래요`, '손뼉 치고 춤출래요'], [`${X} ${X} 좋아요`, `${jo(X, '랑')} 같이 놀아요`, '신나게 신나게', `${jo(X, '가')} 최고야`], ['그날 밤,', `그는 꿈에서도 ${jo(X, '를')} 외쳤다고 한다.`]); }
+    function makeLyrics(g) {
+      const r = rng(hash('ly' + g.seed + g.topic + g.custom + g.style)), shuf = a => a.map(x => [r(), x]).sort((p, q) => p[0] - q[0]).map(x => x[1]);
+      const t = g.topic === 'custom' ? customTopic(g.custom || '공룡') : TOPICS[g.topic][1], nm = g.name || '';
+      const N = nm || (g.style === 'declare' ? '나' : '우리 아기'), fill = l => l.replace(/\{N(는|가|랑|를|야)\}/g, (_, j) => njo(N, j, !!nm)).replace(/\{N\}/g, N);
+      const L = [];
+      if (g.style === 'declare') {
+        const ex = shuf(t.excuses), ins = shuf(t.instead);
+        const ch = ['[후렴]', `${t.no} (${t.echo}!)`, '오늘은 놀 거예여 (놀 거예여!)', ins[0], ins[1]];
+        L.push('[1절]', ex[0], ex[1], ex[2], ex[3], '', ...ch, '', '[2절]', ex[4] || ins[2], ins[2] === (ex[4] || ins[2]) ? ins[3] : ins[2], '엄마 아빠 뭐라 해도', `${njo(N, '는', !!nm)} 진심이거든요`, '', ...ch);
+        if (g.narr) L.push('', '[내레이션]', ...t.narr);
+        L.push('', '[엔딩]', `내일도 ${t.no}`, `${t.sound} ${t.sound} ${t.sound}`);
+      } else if (g.style === 'cute') {
+        const hp = t.happy, fl = shuf(['하나 둘 셋 넷', '손뼉을 짝짝짝', '엄마도 아빠도', '같이 해 볼까요', `우리 ${N} 최고`, '신나게 노래해요']);
+        const ch = ['[후렴]', `${t.yesHook} (${t.sound}!)`, `${t.yesHook} (${t.sound}!)`, `${njo(N, '랑', !!nm)} 같이 해요`, '랄랄라 랄랄라'];
+        L.push('[1절]', ...hp, '', ...ch, '', '[2절]', fl[0], fl[1], ...shuf(hp).slice(0, 2), '', ...ch);
+        if (g.narr) L.push('', '[내레이션]', `오늘도 ${njo(N, '는', !!nm)} 아주 잘했다고 한다.`);
+        L.push('', '[엔딩]', `${t.sound} ${t.sound} 끝!`);
+      } else {
+        const lu = shuf(['달님이 지켜 줄게', '별님도 노래해요', '바람도 쉿 조용히', '꿈나라로 가자']), hp = shuf(t.happy);
+        const ch = ['[후렴]', '자장자장 잘 자라', `우리 ${nm ? jo(nm, '야') : '아기'} 잘 자라`];
+        L.push('[1절]', lu[0], lu[1], hp[0], hp[1], '', ...ch, '', '[2절]', lu[2], lu[3], '엄마 아빠 곁에서', '포근하게 잘 자라', '', ...ch);
+        if (g.narr) L.push('', '[내레이션]', '오늘 하루도 정말 고마웠어.');
+        L.push('', '[엔딩]', '쌔근쌔근 쿨쿨');
+      }
+      return L.map(fill).join('\n');
+    }
+    const genTitle = g => g.style === 'calm' ? `${g.name ? g.name + '의 ' : ''}자장가` : g.topic === 'custom' ? (g.style === 'declare' ? `${jo(g.custom || '공룡', '랑')} 놀게여` : `${g.custom || '공룡'} 노래`) : g.style === 'declare' ? TOPICS[g.topic][1].no : TOPICS[g.topic][1].yesHook;
+    function genSong() {
+      stop_(); const ks = kids().map(k => k.name).filter(Boolean);
+      editSheet({ title: '✨ 가사 자동으로 만들기', fields: [
+        { k: 'topic', label: '주제', type: 'select', value: 'nap', options: Object.entries(TOPICS).map(([k, v]) => [k, v[0]]).concat([['custom', '✍️ 직접 (아래 칸에 적기)']]) },
+        { k: 'custom', label: '직접 주제 (예: 공룡, 포크레인, 고양이)', value: '', placeholder: '공룡' },
+        { k: 'style', label: '스타일', type: 'select', value: 'declare', options: Object.entries(STYLES).map(([k, v]) => [k, v[0]]) },
+        { k: 'name', label: '노래에 넣을 이름', type: 'select', value: ks[0] || '', options: ks.map(n => [n, n]).concat([['', '넣지 않기']]) },
+        { k: 'narr', label: '내레이션 (아빠·엄마가 읽는 대사)', type: 'select', value: '1', options: [['1', '넣기'], ['', '빼기']] }],
+        onSave: v => { if (v.custom) v.topic = 'custom'; if (v.topic === 'custom' && !v.custom) return '직접 주제를 적어 주세요';
+          const g = { topic: v.topic, custom: v.custom.slice(0, 12), style: v.style, name: v.name, narr: !!v.narr, seed: Math.floor(Math.random() * 1e6) }, ly = makeLyrics(g);
+          const s = { id: 's' + Date.now(), createdAt: Date.now(), title: genTitle(g), lyrics: ly, mood: STYLES[g.style][1], bpm: MOODS[STYLES[g.style][1]][1], key: 0, seed: Math.floor(Math.random() * 1000), gen: Object.assign(g, { out: ly }) };
+          st.songs.push(s); st.cur = s.id; persist(); render(); document.getElementById('player').scrollIntoView({ behavior: 'smooth' }); } });
+    }
+    function regenLyrics(el) { const s = song(); if (!s || !s.gen) return; if (s.lyrics !== s.gen.out && el.dataset.sure !== '1') { el.dataset.sure = '1'; el.textContent = '정말? 고친 가사가 바뀌어요'; return; }
+      stop_(); s.gen.seed++; s.lyrics = s.gen.out = makeLyrics(s.gen); persist(); render(); }
+
     // ---------- 노래 추가·수정 ----------
     const fields = (s = {}) => [{ k: 'title', label: '제목', value: s.title || '', placeholder: '예: 양치 안 할게여' }, { k: 'lyrics', label: '가사 — [1절] [후렴] [내레이션] [엔딩] · (괄호)는 다 같이 외치기', type: 'textarea', rows: 12, max: 3000, value: s.lyrics || '[1절]\n\n\n[후렴]\n' }, { k: 'mood', label: '분위기', type: 'select', value: s.mood || 'cute', options: Object.entries(MOODS).map(([k, v]) => [k, v[0]]) }, { k: 'bpm', label: '빠르기 (BPM, 비우면 분위기 기본값)', type: 'number', value: s.bpm || '', min: 50, max: 200 }, { k: 'key', label: '조 (높낮이)', type: 'select', value: String(s.key ?? 0), options: KEYS }];
     function addSong() { stop_(); editSheet({ title: '🎤 새 노래 만들기', fields: fields(), onSave: v => { if (!v.title) return '제목을 적어 주세요'; if (!v.lyrics.replace(/\[.*?\]/g, '').trim()) return '가사를 적어 주세요'; const s = { id: 's' + Date.now(), createdAt: Date.now(), title: v.title, lyrics: v.lyrics, mood: v.mood, bpm: v.bpm ? Math.min(200, Math.max(50, v.bpm)) : MOODS[v.mood][1], key: Number(v.key), seed: Math.floor(Math.random() * 1000) }; st.songs.push(s); st.cur = s.id; persist(); render(); } }); }
@@ -434,12 +497,12 @@
     function reroll() { const s = song(); if (!s) return; s.seed = (s.seed || 0) + 1; persist(); const was = !!ac; stop_(); render(); if (was) play(); }
     function render() {
       const s = song();
-      document.getElementById('list').innerHTML = st.songs.map(x => `<span role="button" tabindex="0" onclick="pick('${x.id}')" class="cursor-pointer whitespace-nowrap px-3 py-2 rounded-xl text-xs font-extrabold ${s && x.id === s.id ? 'bg-fuchsia-600 text-white' : 'bg-white text-slate-700 border border-slate-200'}">${MOODS[x.mood]?.[0].split(' ')[0] || '🎵'} ${esc(x.title)}</span>`).join('') || '<p class="text-xs text-slate-500 px-1">노래가 없어요 — + 새 노래로 만들어 보세요</p>';
+      document.getElementById('list').innerHTML = st.songs.map(x => `<span role="button" tabindex="0" onclick="pick('${x.id}')" class="cursor-pointer whitespace-nowrap px-3 py-2 rounded-xl text-xs font-extrabold ${s && x.id === s.id ? 'bg-fuchsia-600 text-white' : 'bg-white text-slate-700 border border-slate-200'}">${MOODS[x.mood]?.[0].split(' ')[0] || '🎵'} ${esc(x.title)}</span>`).join('') || '<p class="text-xs text-slate-500 px-1">노래가 없어요 — ✨ 가사 만들기나 + 직접으로 만들어 보세요</p>';
       document.getElementById('player').classList.toggle('hidden', !s);
       if (!s) { document.getElementById('narrBox').classList.add('hidden'); document.getElementById('lyr').innerHTML = ''; return; }
       const c = compile(s), sec = Math.round(c.total);
       document.getElementById('pTitle').textContent = s.title; document.getElementById('pMeta').textContent = `${MOODS[s.mood][0]} · ${KEYS.find(k => +k[0] === +s.key)?.[1].split(' ')[0] || 'C'} · ${Math.floor(sec / 60)}분 ${pad(sec % 60)}초`;
-      document.getElementById('bpm').textContent = s.bpm || MOODS[s.mood][1]; document.getElementById('optMel').checked = !!st.mel;
+      const rg = document.getElementById('regen'); rg.classList.toggle('hidden', !s.gen); rg.dataset.sure = ''; rg.textContent = '✨ 가사 다시 만들기'; document.getElementById('bpm').textContent = s.bpm || MOODS[s.mood][1]; document.getElementById('optMel').checked = !!st.mel;
       let lastLab = null; document.getElementById('lyr').innerHTML = c.lines.map((l, i) => { const h = l.label !== lastLab ? `<p class="text-[10px] font-black text-fuchsia-700 mt-3 mb-0.5">${esc(l.label || '노래')}</p>` : ''; lastLab = l.label; return h + `<p data-ln="${i}" role="button" tabindex="0" onclick="play(${i})" class="cursor-pointer px-2 py-1 rounded-lg text-sm ${l.sec === 'narr' ? 'italic text-slate-500' : 'font-bold text-slate-800'} hover:bg-slate-50 break-keep">${esc(l.text)}</p>`; }).join('');
       showLine(-1); renderNarr();
     }
