@@ -2,6 +2,7 @@
 (window.SERIALS = window.SERIALS || {}).sf = {
   id: 'sf',
   title: '은하 식당 오르트호',
+  genre: ['SF', '요리'],   // 장르 (첫 번째가 대표) — 서재 장르 필터
   sub: '고물 화물선 겸 식당의 요리사, 행성마다 그 행성 손님의 입맛을 찾아서',
   cover: '🚀',
   color: ['#0b1026', '#1e3a8a', '#ea580c'],
