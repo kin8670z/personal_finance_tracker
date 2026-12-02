@@ -85,6 +85,7 @@
     <div class="flex items-center justify-between mb-3"><p class="text-sm font-extrabold text-slate-900">💛 든든</p><button type="button" onclick="closeSideNav()" class="text-slate-400 text-lg font-bold px-2" aria-label="메뉴 닫기">✕</button></div>
     <a href="./today.html" class="nav-item active flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold">☀️ <span>오늘</span></a>
     <a href="./weather.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🌤️ <span>날씨</span></a>
+    <a href="./closet.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">👔 <span>내 옷장</span></a>
     <a href="./headlines.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📰 <span>오늘의 뉴스</span></a>
     <a href="./diary.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📔 <span>한줄 일기</span></a>
     <a href="./photoday.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📷 <span>하루 한 장</span></a>
@@ -227,6 +228,7 @@
     <section id="mood" class="hidden card p-4"></section>
     <section id="ceremony" class="hidden card p-4"></section>
     <section id="apptCard" class="hidden card p-4"></section>
+    <section id="closetCard" class="hidden card p-4"></section>
     <section id="groupbuy" class="hidden card p-4"></section>
     <section id="habits" class="card p-4"></section>
     <section id="food" class="hidden card p-4"></section>
@@ -326,6 +328,7 @@
           fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?${q}&current=pm10,pm2_5`).then(r => r.ok ? r.json() : null).catch(() => null)
         ]);
         const c = w.current, [ic, desc] = WMO(c.weather_code), hi = Math.round(w.daily.temperature_2m_max[0]), lo = Math.round(w.daily.temperature_2m_min[0]), rain = w.daily.precipitation_probability_max[0];
+        try { save('wx_today_v1', { d: today(), place: p.name, feel: Math.round(c.apparent_temperature), hi, lo }); renderClosetCard(); } catch (e) {}
         const pm10 = a && a.current ? Math.round(a.current.pm10) : null, pm25 = a && a.current ? Math.round(a.current.pm2_5) : null;
         const g10 = pmGrade(pm10, false), g25 = pmGrade(pm25, true);
         // 지금부터 12시간
@@ -646,6 +649,16 @@
       if (!matchMedia('(prefers-reduced-motion: reduce)').matches) newsTimer = setInterval(() => { if (document.hidden) return; newsIdx = (newsIdx + 1) % xs.length; show(); }, 4500);
     }
     function newsStep(d) { if (!newsStep.show) return; newsIdx = (newsIdx + d + newsStep.n) % newsStep.n; newsStep.show(); }
+    // 👔 오늘 코디 추천: 아침(6~11시)·저장한 코디가 있고 오늘 날씨를 알 때
+    function renderClosetCard() {
+      const box = document.getElementById('closetCard'), h = new Date().getHours(), c = load('argon_closet_v1', {}) || {}, wx = load('wx_today_v1', null);
+      if (h < 6 || h >= 11 || !(c.outfits || []).length || !wx || wx.d !== today()) { box.classList.add('hidden'); return; }
+      const B = [[28, '🔥 한여름'], [23, '☀️ 여름'], [17, '🌤️ 봄·가을'], [10, '🍂 쌀쌀'], [5, '🧣 추움'], [-99, '🥶 한겨울']], b = B.find(x => wx.feel >= x[0])[1];
+      const xs = c.outfits.filter(o => o.band === b).sort((x, y) => ((x.worn || []).at(-1) || '').localeCompare((y.worn || []).at(-1) || ''));
+      if ((c.outfits || []).some(o => (o.worn || []).includes(today()))) { box.classList.add('hidden'); return; }
+      box.classList.remove('hidden');
+      box.innerHTML = head('👔 오늘 뭐 입지?', './closet.html', '옷장') + `<p class="text-xs font-bold text-slate-600">체감 ${wx.feel}° (${wx.lo}°~${wx.hi}°) · ${b}</p>` + (xs.length ? `<div class="flex flex-wrap gap-1.5 mt-1.5">${xs.slice(0, 3).map(o => `<a href="./closet.html" class="px-2.5 py-1.5 rounded-xl bg-indigo-50 text-xs font-extrabold text-indigo-800">💾 ${esc(o.name)}</a>`).join('')}</div>` : `<p class="text-xs text-slate-500 mt-1">이 날씨에 맞는 코디가 아직 없어요 — 옷장에서 입혀 보고 저장해 봐요</p>`);
+    }
     // 📅 일정·예약 + 🏥 진료 예약: 오늘(안 끝난 것)·내일(17시부터, 진료는 항상)
     function renderApptCard() {
       const box = document.getElementById('apptCard'), t0 = new Date(new Date().toDateString()), now = Date.now(), eve = new Date().getHours() >= 17;
@@ -1288,7 +1301,7 @@
     let busy = false;
     async function refreshAll() {
       if (busy) return; busy = true; document.getElementById('refreshBtn').style.opacity = '.5';
-      renderHello(); renderHeadCard(); renderApptCard(); renderPetCard(); renderNewsCard(); renderMailCard(); renderWeekendCard(); renderBingoCard(); renderCountryCard(); renderDdays(); if (quoteIdx == null) renderQuote(); renderLunch(); renderGifts(); renderTrip(); renderParking(); renderGames(); renderFever(); renderSticker(); renderKidsay(); renderDaycare(); renderGoalsCard(); renderWishCard(); renderFridgeCard(); renderRenewCard(); renderParcelCard(); renderVoiceCard(); renderRecapCard(); renderBackupCard(); renderBillsCard(); renderSantaCard(); renderWorklogCard(); renderOtakuCard(); renderTicketCard(); renderLoanCard(); renderMealCard(); renderPhotodayCard(); renderAllowCard(); renderSkyCard(); renderRoutineCard(); renderWorkoutCard(); renderMkEvents(); renderSubs(); renderSupplies(); renderWarranty(); renderLeave(); renderTrash(); renderWeekly(); renderTimer(); renderHealth(); renderSleep(); renderMood(); renderCeremony(); renderGroupbuy(); renderFood(); renderHabits(); renderTodo(); if (!document.activeElement || document.activeElement.id !== 'diaryText') renderDiary(); renderPhrase(); renderMoney();
+      renderHello(); renderHeadCard(); renderApptCard(); renderClosetCard(); renderPetCard(); renderNewsCard(); renderMailCard(); renderWeekendCard(); renderBingoCard(); renderCountryCard(); renderDdays(); if (quoteIdx == null) renderQuote(); renderLunch(); renderGifts(); renderTrip(); renderParking(); renderGames(); renderFever(); renderSticker(); renderKidsay(); renderDaycare(); renderGoalsCard(); renderWishCard(); renderFridgeCard(); renderRenewCard(); renderParcelCard(); renderVoiceCard(); renderRecapCard(); renderBackupCard(); renderBillsCard(); renderSantaCard(); renderWorklogCard(); renderOtakuCard(); renderTicketCard(); renderLoanCard(); renderMealCard(); renderPhotodayCard(); renderAllowCard(); renderSkyCard(); renderRoutineCard(); renderWorkoutCard(); renderMkEvents(); renderSubs(); renderSupplies(); renderWarranty(); renderLeave(); renderTrash(); renderWeekly(); renderTimer(); renderHealth(); renderSleep(); renderMood(); renderCeremony(); renderGroupbuy(); renderFood(); renderHabits(); renderTodo(); if (!document.activeElement || document.activeElement.id !== 'diaryText') renderDiary(); renderPhrase(); renderMoney();
       await Promise.all([loadWeather(), loadSubway(), loadMarket(), loadLotto(), loadPension()]);
       busy = false; document.getElementById('refreshBtn').style.opacity = '';
     }
