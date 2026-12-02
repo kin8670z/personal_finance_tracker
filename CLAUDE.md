@@ -20,7 +20,7 @@
 - ⏸️ 멈춤 묶음(타로 '매달린 사람'에서 나옴): ⏳ 숙성 상자 `ripen.html`(`argon_ripen_v1`: items — 고민을 3/7/14/30일 넣어 두고 끝나면 한다/안 한다/상관없어짐/일주일 더, thoughts — 🙃 관점 바꾸기 카드 `QS` 36개 질문 답, `#reframe`로 바로 감, 타로 화면에서 링크) · 💌 타임캡슐 편지 `capsule.html`(`argon_capsule_v1.letters`, 사진은 IndexedDB `dd_capsule`, 열 날 전엔 못 열고 '몰래 고치기'만, 아이 8·20살 생일 프리셋) · 🌬️ 숨 고르기 `breathe.html`(`argon_breathe_v1`, 박스·편안·4-7-8·리셋, 30초 넘으면 기록, 도는 동안 Wake Lock으로 화면 안 꺼짐).
 - 🎤 우리집 노래방 = `songs.html` (`argon_songs_v1.songs`: title·lyrics·mood rock|cute|calm·bpm·key·seed). 가사 → `compile()`이 한 글자=한 음으로 멜로디 자동 작곡(seed로 고정, 🎲로 바꿈, 같은 줄은 같은 멜로디), 반주는 WebAudio로 기기에서 합성(`schedule`), [후렴]/[내레이션]/[엔딩] 구간·(괄호)=외침. 부르는 동안 Wake Lock으로 화면 안 꺼짐. 내레이션 녹음은 IndexedDB `dd_songs`(id=노래id|줄해시). 기본 곡 '낮잠 안 잘게여'(직접 지은 가사 — 남의 노래 가사 넣지 않기). ✨ 가사 자동 만들기 `makeLyrics(gen)` — 서버·AI 없이 주제 `TOPICS`(문장 모음)·직접 주제 `customTopic`·스타일 `STYLES`(선언송/동요/자장가)·아이 이름(`njo` 지윤→지윤이는) 조합, `song.gen`(seed·out) 있으면 '가사 다시 만들기'.
 - today.html의 날짜 함수: `ymd(d)`·`today()`(= 오늘 YYYY-MM-DD). 다른 화면 head의 `today`와 같은 뜻 — 새 오늘 카드에서 써도 됨.
-- 📖 무협 연재 = `serial.html` + 글은 `serial-data.js`(`window.SERIAL.eps`: n·t·d(올린 날)·body — 빈 줄=문단, `---`=장면 전환). 사용자가 "다음 화 써줘" 하면 eps 끝에 새 화 추가(지난 줄거리·인물 이어서, Claude 창작 — 실존 작품 인물·초식 이름 빌리지 않기). 읽음·감상(추가·수정·삭제)·글자 크기·명조/고딕·종이/하양/밤은 `argon_serial_v1`. 「면객」 설정: 소운(17, 객잔 국수쟁이), 진 노인(천면문 생존자), 천면문=국수 동작 무공(반죽=장법·면 뽑기=검법·칼국수 썰기=도법·육수=내공), 비급=《가전 면보》, 적=마교 장로·흑의 사내들.
+- 📖 무협 연재 = `serial.html` + 글은 `serial-data.js`(`window.SERIAL.eps`: n·t·d(올린 날)·body — 빈 줄=문단, `---`=장면 전환). 사용자가 "다음 화 써줘" 하면 eps 끝에 새 화 추가(지난 줄거리·인물 이어서, Claude 창작 — 실존 작품 인물·초식 이름 빌리지 않기). 읽음·감상(추가·수정·삭제)·글자 크기·명조/고딕·종이/하양/밤은 `argon_serial_v1`. 「면객」 설정: 소운(17, 객잔 국수쟁이), 진 노인(천면문 생존자), 천면문=국수 동작 무공(반죽=장법·면 뽑기=검법·칼국수 썰기=도법·육수=내공), 비급=《가전 면보》, 적=마교 장로·흑의 사내들. 외모(사용자 웹툰 기준): 소운=상투 튼 갈색 곱슬머리·남색 옷에 앞치마, 진 노인=긴 백발·흰 수염·밀짚 삿갓·낡은 회색 옷·이쑤시개, 흑의 사내들=검은 옷·상투. 사용자가 웹툰 그림을 주면 `serial/epN.webp`(webp q80)로 넣고 그 화에 `toon` 필드.
 - 🕹️ 내 게임(mygames.html) 📖 공략 바로 보기: 게임마다 `g.guide`(chs 챕터·cur 지금 위치·links 저장한 공략 링크·notes 메모, 챕터별/전체) — 지금 챕터 검색(네이버·유튜브·나무위키·구글) 바로가기, 역전재판 시리즈는 챕터 자동(`PRESET`). 공략 글을 가져와 보여주지 않고 링크로만 (저작권).
 - 📰 오늘의 뉴스 = `headlines.html` + `lib/news.js`(구글 뉴스 RSS, `api/games.js?svc=news&op=top|q`). TOP 5 = 여러 언론이 다룬 수(n)·최신성 + 내 관심 키워드(`argon_headlines_v1.kw`, 주식 관심 종목 자동) 최대 2개. 제목·언론사·링크만 보여주고 출처 문구 필수. 주간 신문(news.html)과 별개.
 - 🎟️ 복권 = `lotto.html`(로또) + `pension.html`(연금복권) 두 파일을 위쪽 탭으로 오감. 메뉴엔 lotto.html 하나만 (pwa.js `NAV_ALIAS`로 방문 점수도 합침).
@@ -42,6 +42,7 @@
 ## 🚀 배포 흐름 (사용자 요청: 머지까지만 하고 배포는 물어보기)
 - 작업 브랜치 `claude/*` → PR → **`dev`에 머지** (vercel.json `git.deploymentEnabled`로 `dev`·`claude/*`는 자동 배포 안 됨).
 - 배포는 사용자가 OK 했을 때만 `dev` → `main` PR(merge commit)로 한 번에. `main` 머지 = 운영 배포 1회.
+- **예외 — 무협 연재 자동 배포** (사용자 요청 2026-12-02): 예약 작업(매주 토 07:43 KST)이 「면객」 새 화를 쓸 때는 `serial-data.js`(+ CLAUDE.md 연재 설정 줄)만 바꾸고, `origin/main`에서 딴 `claude/serial-ep*` 브랜치 → **main으로 바로** PR·머지(물어보지 않음) → dev에 main을 합쳐 둔다. dev→main 머지는 절대 하지 않음(쌓여 있는 다른 기능이 같이 나가므로). 다른 파일을 바꿔야 하면 머지하지 말고 멈춤.
 - 미리보기가 꼭 필요하면(예: api/ 새 엔드포인트 확인) 배포 1회가 드니 먼저 물어보기.
 - 새 작업 브랜치는 항상 최신 `dev`에서 따기.
 
