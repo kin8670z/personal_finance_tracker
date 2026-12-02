@@ -87,6 +87,7 @@
     <a href="./weather.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🌤️ <span>날씨</span></a>
     <a href="./closet.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">👔 <span>내 옷장</span></a>
     <a href="./headlines.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📰 <span>오늘의 뉴스</span></a>
+    <a href="./tarot.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🔮 <span>오늘의 타로</span></a>
     <a href="./diary.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📔 <span>한줄 일기</span></a>
     <a href="./photoday.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📷 <span>하루 한 장</span></a>
     <a href="./weekly.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📰 <span>이번 주 나</span></a>
@@ -257,6 +258,7 @@
     <section id="routineCard" class="hidden card p-4"></section>
     <section id="countryCard" class="hidden card p-4"></section>
     <section id="mailCard" class="hidden card p-4"></section>
+    <section id="tarotCard" class="hidden card p-4"></section>
     <section id="petCard" class="hidden card p-4"></section>
     <section id="newsCard" class="hidden card p-4"></section>
     <section id="weekendCard" class="hidden card p-4"></section>
@@ -303,6 +305,7 @@
     const won = n => Math.round(n || 0).toLocaleString('ko-KR') + '원';
     const pad = n => String(n).padStart(2, '0');
     const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    const today = () => ymd(new Date());
     const head = (title, link, linkText) => `<div class="flex items-center justify-between gap-2 mb-2"><h2 class="text-sm md:text-base font-extrabold text-slate-900">${title}</h2>${link ? `<a href="${link}" class="text-[11px] font-bold text-indigo-600 shrink-0">${linkText || '자세히'} →</a>` : ''}</div>`;
     const PLACE_KEY = 'argon_today_place_v1';
     const HOME = { name: '하남시', lat: 37.5393, lng: 127.2149 };
@@ -649,6 +652,17 @@
       if (!matchMedia('(prefers-reduced-motion: reduce)').matches) newsTimer = setInterval(() => { if (document.hidden) return; newsIdx = (newsIdx + 1) % xs.length; show(); }, 4500);
     }
     function newsStep(d) { if (!newsStep.show) return; newsIdx = (newsIdx + d + newsStep.n) % newsStep.n; newsStep.show(); }
+    // 🔮 오늘의 타로: 아직 안 뽑았으면 뽑기 버튼, 뽑았으면 그 카드 한 줄 (설정에서 끔)
+    function renderTarotCard() {
+      const box = document.getElementById('tarotCard'), t = load('argon_tarot_v1', {}) || {};
+      if (t.today === false) { box.classList.add('hidden'); return; }
+      const e = (t.journal || []).find(j => j.mode === 'daily' && j.d === today());
+      box.classList.remove('hidden');
+      if (!e) { box.innerHTML = `<a href="./tarot.html?daily=1" class="flex items-center gap-3"><span class="text-3xl">🔮</span><span class="min-w-0 flex-1"><span class="block text-sm font-extrabold text-slate-900">오늘의 타로 카드</span><span class="block text-[11px] font-bold text-slate-500">하루 한 장, 오늘의 키워드를 뽑아 봐요</span></span><span class="text-xs font-extrabold text-violet-700">뽑기 →</span></a>`; return; }
+      const c = e.cards[0], MAJ = ['바보', '마법사', '여사제', '여황제', '황제', '교황', '연인', '전차', '힘', '은둔자', '운명의 수레바퀴', '정의', '매달린 사람', '죽음', '절제', '악마', '탑', '별', '달', '태양', '심판', '세계'], SU = { w: '완드', c: '컵', s: '소드', p: '펜타클' }, RK = ['에이스', '2', '3', '4', '5', '6', '7', '8', '9', '10', '시종', '기사', '여왕', '왕'];
+      const name = c.id[0] === 'M' ? MAJ[+c.id.slice(1)] : `${SU[c.id[0]]} ${RK[+c.id.slice(1)]}`;
+      box.innerHTML = `<a href="./tarot.html" class="flex items-center gap-3"><span class="text-3xl">🔮</span><span class="min-w-0 flex-1"><span class="block text-[11px] font-bold text-violet-700">오늘의 카드</span><span class="block text-sm font-extrabold text-slate-900">${name}${c.rev ? ' (역방향)' : ''}</span>${e.note ? `<span class="block text-[11px] text-slate-500 truncate">📝 ${esc(e.note)}</span>` : ''}</span><span class="text-xs font-extrabold text-violet-700">해석 →</span></a>`;
+    }
     // 👔 오늘 코디 추천: 아침(6~11시)·저장한 코디가 있고 오늘 날씨를 알 때
     function renderClosetCard() {
       const box = document.getElementById('closetCard'), h = new Date().getHours(), c = load('argon_closet_v1', {}) || {}, wx = load('wx_today_v1', null);
@@ -1301,7 +1315,7 @@
     let busy = false;
     async function refreshAll() {
       if (busy) return; busy = true; document.getElementById('refreshBtn').style.opacity = '.5';
-      renderHello(); renderHeadCard(); renderApptCard(); renderClosetCard(); renderPetCard(); renderNewsCard(); renderMailCard(); renderWeekendCard(); renderBingoCard(); renderCountryCard(); renderDdays(); if (quoteIdx == null) renderQuote(); renderLunch(); renderGifts(); renderTrip(); renderParking(); renderGames(); renderFever(); renderSticker(); renderKidsay(); renderDaycare(); renderGoalsCard(); renderWishCard(); renderFridgeCard(); renderRenewCard(); renderParcelCard(); renderVoiceCard(); renderRecapCard(); renderBackupCard(); renderBillsCard(); renderSantaCard(); renderWorklogCard(); renderOtakuCard(); renderTicketCard(); renderLoanCard(); renderMealCard(); renderPhotodayCard(); renderAllowCard(); renderSkyCard(); renderRoutineCard(); renderWorkoutCard(); renderMkEvents(); renderSubs(); renderSupplies(); renderWarranty(); renderLeave(); renderTrash(); renderWeekly(); renderTimer(); renderHealth(); renderSleep(); renderMood(); renderCeremony(); renderGroupbuy(); renderFood(); renderHabits(); renderTodo(); if (!document.activeElement || document.activeElement.id !== 'diaryText') renderDiary(); renderPhrase(); renderMoney();
+      renderHello(); renderHeadCard(); renderApptCard(); renderClosetCard(); renderTarotCard(); renderPetCard(); renderNewsCard(); renderMailCard(); renderWeekendCard(); renderBingoCard(); renderCountryCard(); renderDdays(); if (quoteIdx == null) renderQuote(); renderLunch(); renderGifts(); renderTrip(); renderParking(); renderGames(); renderFever(); renderSticker(); renderKidsay(); renderDaycare(); renderGoalsCard(); renderWishCard(); renderFridgeCard(); renderRenewCard(); renderParcelCard(); renderVoiceCard(); renderRecapCard(); renderBackupCard(); renderBillsCard(); renderSantaCard(); renderWorklogCard(); renderOtakuCard(); renderTicketCard(); renderLoanCard(); renderMealCard(); renderPhotodayCard(); renderAllowCard(); renderSkyCard(); renderRoutineCard(); renderWorkoutCard(); renderMkEvents(); renderSubs(); renderSupplies(); renderWarranty(); renderLeave(); renderTrash(); renderWeekly(); renderTimer(); renderHealth(); renderSleep(); renderMood(); renderCeremony(); renderGroupbuy(); renderFood(); renderHabits(); renderTodo(); if (!document.activeElement || document.activeElement.id !== 'diaryText') renderDiary(); renderPhrase(); renderMoney();
       await Promise.all([loadWeather(), loadSubway(), loadMarket(), loadLotto(), loadPension()]);
       busy = false; document.getElementById('refreshBtn').style.opacity = '';
     }
