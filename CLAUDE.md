@@ -42,6 +42,7 @@
 ## 🚀 배포 흐름 (사용자 요청: 머지까지만 하고 배포는 물어보기)
 - 작업 브랜치 `claude/*` → PR → **`dev`에 머지** (vercel.json `git.deploymentEnabled`로 `dev`·`claude/*`는 자동 배포 안 됨).
 - 배포는 사용자가 OK 했을 때만 `dev` → `main` PR(merge commit)로 한 번에. `main` 머지 = 운영 배포 1회.
+- **예외 — 무협 연재 자동 배포** (사용자 요청 2026-12-02): 예약 작업(매주 토 07:43 KST)이 「면객」 새 화를 쓸 때는 `serial-data.js`(+ CLAUDE.md 연재 설정 줄)만 바꾸고, `origin/main`에서 딴 `claude/serial-ep*` 브랜치 → **main으로 바로** PR·머지(물어보지 않음) → dev에 main을 합쳐 둔다. dev→main 머지는 절대 하지 않음(쌓여 있는 다른 기능이 같이 나가므로). 다른 파일을 바꿔야 하면 머지하지 말고 멈춤.
 - 미리보기가 꼭 필요하면(예: api/ 새 엔드포인트 확인) 배포 1회가 드니 먼저 물어보기.
 - 새 작업 브랜치는 항상 최신 `dev`에서 따기.
 
