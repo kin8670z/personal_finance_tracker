@@ -74,7 +74,7 @@
     foot.insertBefore(btn, foot.firstChild);
   }
   // 사이드 메뉴 맨 아래: 버전 · 업데이트 노트 (새 버전을 아직 안 봤으면 점 표시)
-  const VERSION = '14.34';
+  const VERSION = '14.35';
   window.ARGON_VERSION = VERSION;
   function addVersion() {
     const nav = document.getElementById('sideNav');
@@ -238,7 +238,7 @@
     const nav = document.getElementById('sideNav');
     if (!nav || nav.dataset.grouped) return; nav.dataset.grouped = '1';
     const css = document.createElement('style');
-    css.textContent = '.dark .nav-group{color:#e2e8f0}.dark .nav-group:hover{background:#334155}.dark #sideNav .border-slate-100{border-color:#334155}'
+    css.textContent = '.dark .nav-fav{background:rgba(120,90,20,.18)!important;border-color:rgba(251,191,36,.25)!important}.dark .nav-group{color:#e2e8f0}.dark .nav-group:hover{background:#334155}.dark #sideNav .border-slate-100{border-color:#334155}'
       + '.nav-ed{display:none}#sideNav.nav-editing .nav-ed{display:inline-flex}#sideNav.nav-editing a.nav-item{padding-right:.25rem}.nav-ed span{width:1.75rem;height:1.75rem;align-items:center;justify-content:center;display:inline-flex;border-radius:.5rem;font-size:.8rem}.nav-ed .off{opacity:.25;filter:grayscale(1)}';
     document.head.appendChild(css);
     const file = a => (a.getAttribute('href') || '').replace(/^\.\//, '').replace(/[?#].*$/, '');
@@ -301,7 +301,10 @@
       fh.querySelector('[data-edit]').addEventListener('click', () => { editing = !editing; build(); });
       wrap.appendChild(fh);
       if (editing) { const tip = document.createElement('p'); tip.className = 'px-3 pb-1 text-[11px] font-bold text-indigo-600'; tip.textContent = '📌 누르면 위에 고정, 👁 누르면 숨겨요 (메뉴 검색으론 계속 찾아져요)'; wrap.appendChild(tip); }
-      if (fav.length && !editing) fav.forEach(a => { const cl = a.cloneNode(true); cl.querySelector('.nav-ed')?.remove(); cl.classList.remove('py-2.5'); cl.classList.add('py-2'); if (ns.pins.includes(key(a))) cl.insertAdjacentHTML('beforeend', '<span class="ml-auto text-[10px] opacity-50">📌</span>'); wrap.appendChild(cl); });
+      if (fav.length && !editing) { const fb = document.createElement('div'); fb.className = 'nav-fav flex flex-col gap-0.5 rounded-2xl p-1 bg-amber-50 border border-amber-100';
+        fav.forEach(a => { const cl = a.cloneNode(true); cl.querySelector('.nav-ed')?.remove(); cl.classList.remove('py-2.5'); cl.classList.add('py-2'); if (ns.pins.includes(key(a))) cl.insertAdjacentHTML('beforeend', '<span class="ml-auto text-[10px] opacity-50">📌</span>'); fb.appendChild(cl); });
+        wrap.appendChild(fb); }
+      if (!editing) { const sep = document.createElement('div'); sep.className = 'flex items-center gap-2 px-3 pt-3 pb-0.5'; sep.innerHTML = '<span class="text-[11px] font-extrabold text-slate-400">📂 전체 메뉴</span><span class="flex-1 border-t border-slate-200"></span>'; wrap.appendChild(sep); }
       base.forEach(([[id, emoji, name], ls]) => { const v = ls.filter(a => !hid.has(key(a))); if (v.length) mkGroup(id, emoji, name, v); });
       const hl = links.filter(a => hid.has(key(a)));
       if (hl.length) mkGroup('hidden', '🙈', '숨긴 메뉴', hl);
