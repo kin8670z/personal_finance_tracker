@@ -3,7 +3,7 @@
 (function () {
   const CATS = {
     money: ['🍚', '밥', '돈 기록', ['argon_tx_v3', 'argon_fixed_expenses_v3', 'argon_bills_v1', 'argon_networth_v1', 'argon_accounts_v1', 'argon_subs_v1', 'argon_wish_v1', 'argon_gift_v1', 'argon_groupbuy_v1', 'argon_card_perf_v1', 'argon_tax_v1', 'argon_lotto_v1', 'argon_pension_v1', 'argon_ceremony_v1', 'argon_savings_v1', 'argon_points_v1', 'argon_prices_v1', 'argon_benefits_v1', 'argon_whatif_v1', 'argon_outgrow_v1']],
-    health: ['⚽', '놀이', '건강·운동', ['argon_workout_v1', 'argon_breathe_v1', 'argon_health_v1', 'argon_sleep_v1', 'argon_habits_v1', 'argon_mood_v1', 'argon_medical_v1', 'argon_med_appt_v1', 'argon_food_v1', 'argon_lunch_v1', 'argon_meal_v1']],
+    health: ['⚽', '놀이', '건강·운동', ['argon_workout_v1', 'argon_mind_v1', 'argon_breathe_v1', 'argon_health_v1', 'argon_sleep_v1', 'argon_habits_v1', 'argon_mood_v1', 'argon_medical_v1', 'argon_med_appt_v1', 'argon_food_v1', 'argon_lunch_v1', 'argon_meal_v1']],
     kid: ['💖', '사랑', '아이 기록', ['argon_firsts_v1', 'argon_words_v1', 'argon_capsule_v1', 'argon_songs_v1', 'argon_kidsay_v1', 'argon_fever_v1', 'argon_daycare_v1', 'argon_santa_v1', 'argon_allowance_v1', 'argon_kidbooks_v1', 'argon_sizes_v1', 'argon_bingo_v1', 'argon_countries_v1', 'argon_tomica_v1', 'argon_kid_v1', 'growth_index_v1', 'voice_index_v1', 'drawing_index_v1', 'storybook_v1', 'piano_v1', 'argon_treasure_v1', 'argon_quiz_v1', 'argon_mystery_v1']],
     study: ['📚', '공부', '배움·기록', ['argon_english_v1', 'argon_ripen_v1', 'argon_serial_v1', 'argon_japanese_v1', 'argon_til_v1', 'argon_dict_v1', 'argon_media_v1', 'argon_worklog_v1', 'argon_diary_v1', 'argon_otaku_v1', 'argon_mygames_v1', 'argon_brain_v1', 'argon_jigsaw_v1', 'argon_devquiz_v1', 'argon_wrapup_v1']],
   };
