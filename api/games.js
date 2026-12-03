@@ -93,8 +93,10 @@ async function load(year) {
 }
 
 const anime = require('../lib/anime.js'), tmdb = require('../lib/tmdb.js'), news = require('../lib/news.js'), toon = require('../lib/webtoon.js');
+const poll = require('../lib/poll.js');
 
 module.exports = async (req, res) => {
+  if (String(req.url).includes('svc=poll')) return poll(req, res);   // 🗳️ 연재 다음 화 투표 (lib/poll.js, Upstash)
   if (String(req.url).includes('svc=toon')) return toon(req, res);   // 🎨 웹툰 컷 서버 저장 (lib/webtoon.js, Vercel Blob + Upstash)
   if (String(req.url).includes('svc=news')) return news(req, res);   // 📰 오늘의 뉴스 (lib/news.js)
   if (String(req.url).includes('svc=anime')) return anime(req, res);

@@ -169,6 +169,7 @@
     <a href="./weekend.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🧺 <span>주말 뭐하지</span></a>
     <a href="./mailbox.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📮 <span>가족 우체통</span></a>
     <a href="./pet.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🐣 <span>든든이 키우기</span></a>
+    <a href="./badges.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🏆 <span>업적</span></a>
     <a href="./news.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🗞️ <span>주간 신문</span></a>
     <a href="./mirror.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🔍 <span>든든이가 본 나</span></a>
     <a href="./countries.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🌍 <span>오늘의 나라</span></a>
@@ -176,6 +177,7 @@
     <a href="./piano.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🎹 <span>꼬마 피아노</span></a>
     <a href="./storybook.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📘 <span>우리 아이 그림책</span></a>
     <a href="./bingo.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🎲 <span>가족 빙고</span></a>
+    <a href="./treasure.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🗝️ <span>집안 보물찾기</span></a>
     <a href="./visited.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🗺️ <span>가 본 곳</span></a>
     <a href="./dict.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📕 <span>사전</span></a>
     <a href="./til.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🧑‍💻 <span>오늘 배운 것</span></a>
@@ -187,10 +189,12 @@
       <div class="flex items-center gap-2 min-w-0">
         <button type="button" onclick="openSideNav()" aria-label="메뉴 열기" class="w-9 h-9 flex items-center justify-center rounded-xl bg-white/70 border border-slate-200 text-slate-700 font-bold shrink-0">☰</button>
         <div class="min-w-0 flex-1"><h1 class="text-base sm:text-lg md:text-xl font-extrabold text-slate-900 tracking-tight truncate"><a href="./today.html" title="☀️ 오늘 화면으로" class="hover:opacity-80">📖 연재 소설</a></h1><p id="sub" class="text-[11px] font-bold text-slate-500">Claude가 한 화씩 쓰는 소설 서재</p></div>
+        <span role="button" tabindex="0" id="statBtn" onclick="showStats()" class="cursor-pointer shrink-0 px-3 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-extrabold">📊 기록</span>
         <span role="button" tabindex="0" id="shelfBtn" onclick="showShelf()" class="hidden cursor-pointer shrink-0 px-3 py-2 rounded-xl bg-amber-100 text-amber-900 text-xs font-extrabold">📚 서재</span>
       </div>
     </header>
     <section id="shelf" class="hidden space-y-3"></section>
+    <section id="statsBox" class="hidden space-y-3"></section>
     <section id="cover" class="card p-0 overflow-hidden"></section>
     <section id="bibleBox" class="hidden card p-4"></section>
     <section id="listBox" class="card p-4">
@@ -202,10 +206,27 @@
       <div id="rbar" class="sticky top-0 z-10 flex items-center gap-1.5 px-3 py-2 border-b border-black/5" style="backdrop-filter:blur(6px);border-top-left-radius:inherit;border-top-right-radius:inherit">
         <span role="button" tabindex="0" onclick="closeEp()" class="cursor-pointer px-2 py-1 rounded-lg text-xs font-extrabold opacity-80">← 목차</span>
         <span class="flex-1"></span>
+        <span role="button" tabindex="0" onclick="ttsToggleBar()" id="ttsBtn" title="소리로 듣기" class="cursor-pointer px-2 h-8 flex items-center rounded-lg text-xs font-extrabold opacity-90">🎧 듣기</span>
         <span role="button" tabindex="0" onclick="fsz(-1)" class="cursor-pointer w-8 h-8 flex items-center justify-center rounded-lg text-xs font-black opacity-80">가-</span>
         <span role="button" tabindex="0" onclick="fsz(1)" class="cursor-pointer w-8 h-8 flex items-center justify-center rounded-lg text-base font-black opacity-80">가+</span>
         <span role="button" tabindex="0" onclick="font_()" id="fontBtn" class="cursor-pointer px-2 h-8 flex items-center rounded-lg text-xs font-extrabold opacity-80"></span>
         <span role="button" tabindex="0" onclick="paper()" id="paperBtn" class="cursor-pointer px-2 h-8 flex items-center rounded-lg text-xs font-extrabold opacity-80"></span>
+      </div>
+      <div id="ttsBar" class="hidden sticky z-10 px-3 py-2 border-b border-black/5" style="top:48px;backdrop-filter:blur(6px)">
+        <div class="flex items-center gap-1.5">
+          <span role="button" tabindex="0" onclick="ttsSkip(-1)" aria-label="앞 문단" class="cursor-pointer w-9 h-9 flex items-center justify-center rounded-full text-base" style="background:rgba(127,127,127,.15)">⏮</span>
+          <span role="button" tabindex="0" onclick="ttsPlayPause()" id="ttsPlay" aria-label="재생" class="cursor-pointer w-11 h-11 flex items-center justify-center rounded-full bg-amber-600 text-white text-lg font-black">▶</span>
+          <span role="button" tabindex="0" onclick="ttsSkip(1)" aria-label="다음 문단" class="cursor-pointer w-9 h-9 flex items-center justify-center rounded-full text-base" style="background:rgba(127,127,127,.15)">⏭</span>
+          <div class="min-w-0 flex-1 px-1"><p id="ttsNow" class="text-xs font-extrabold truncate">눌러서 듣기 시작</p><div class="mt-1 h-1 rounded-full overflow-hidden" style="background:rgba(127,127,127,.2)"><div id="ttsProg" class="h-full bg-amber-600" style="width:0"></div></div></div>
+          <span role="button" tabindex="0" onclick="ttsToggleBar()" aria-label="듣기 닫기" class="cursor-pointer w-8 h-8 flex items-center justify-center rounded-lg text-sm opacity-70">✕</span>
+        </div>
+        <div class="mt-2 grid grid-cols-3 gap-1.5 text-[11px] font-bold">
+          <label class="flex items-center gap-1">⏩<select id="ttsRate" onchange="ttsSet('rate',+this.value)" class="min-w-0 flex-1 rounded-lg px-1 py-1 bg-transparent border border-black/10"><option value="0.8">0.8배</option><option value="0.9">0.9배</option><option value="1">1배</option><option value="1.1">1.1배</option><option value="1.25">1.25배</option><option value="1.5">1.5배</option></select></label>
+          <label class="flex items-center gap-1">🌙<select id="ttsSleep" onchange="ttsSetSleep(+this.value)" class="min-w-0 flex-1 rounded-lg px-1 py-1 bg-transparent border border-black/10"><option value="0">끄기 없음</option><option value="15">15분 뒤</option><option value="30">30분 뒤</option><option value="60">1시간 뒤</option><option value="-1">이번 화 끝</option></select></label>
+          <label class="flex items-center gap-1"><input type="checkbox" id="ttsAuto" onchange="ttsSet('auto',this.checked)"> 다음 화 이어서</label>
+        </div>
+        <label id="ttsVoiceRow" class="hidden mt-1.5 flex items-center gap-1 text-[11px] font-bold">🗣️<select id="ttsVoice" onchange="ttsSet('voice',this.value)" class="min-w-0 flex-1 rounded-lg px-1 py-1 bg-transparent border border-black/10"></select></label>
+        <p class="mt-1 text-[10px] opacity-60">문단을 누르면 거기서부터 읽어요 · 대사는 살짝 높은 목소리로 · 화면이 꺼지면 멈출 수 있어서 듣는 동안 화면을 켜 둬요</p>
       </div>
       <article id="page" class="px-5 sm:px-8 pt-6 pb-8"></article>
       <div id="endBox" class="px-5 sm:px-8 pb-6"></div>
@@ -279,8 +300,8 @@
     function seriesTab(k) { st.seriesTab = k; persist(); renderCover(); }
     function shelfGenre(g) { const a = st.shelfGenre || []; st.shelfGenre = g == null ? [] : a.includes(g) ? a.filter(x => x !== g) : [...a, g]; persist(); renderShelf(); }
     function shelfTab(d) { st.shelfTab = d; persist(); renderShelf(); }
-    function showShelf() { ['cover', 'listBox', 'bibleBox', 'reader', 'shelfBtn', 'readNav'].forEach(i => document.getElementById(i).classList.add('hidden')); document.getElementById('shelf').classList.remove('hidden'); nav(location.pathname); renderShelf(); scrollTo({ top: 0 }); }
-    function openSeries(id) { if (!ALL[id]) return showShelf(); S = ALL[id]; document.getElementById('shelf').classList.add('hidden'); document.getElementById('shelfBtn').classList.toggle('hidden', ORDER.length < 2); ['bibleBox', 'reader', 'readNav'].forEach(i => document.getElementById(i).classList.add('hidden')); ['cover', 'listBox'].forEach(i => document.getElementById(i).classList.remove('hidden')); nav('#s=' + id); renderCover(); scrollTo({ top: 0 }); }
+    function showShelf() { ['cover', 'listBox', 'bibleBox', 'reader', 'shelfBtn', 'readNav', 'statsBox'].forEach(i => document.getElementById(i).classList.add('hidden')); document.getElementById('shelf').classList.remove('hidden'); nav(location.pathname); renderShelf(); scrollTo({ top: 0 }); }
+    function openSeries(id) { if (!ALL[id]) return showShelf(); S = ALL[id]; document.getElementById('shelf').classList.add('hidden'); document.getElementById('statsBox').classList.add('hidden'); document.getElementById('shelfBtn').classList.toggle('hidden', ORDER.length < 2); ['bibleBox', 'reader', 'readNav'].forEach(i => document.getElementById(i).classList.add('hidden')); ['cover', 'listBox'].forEach(i => document.getElementById(i).classList.remove('hidden')); nav('#s=' + id); renderCover(); scrollTo({ top: 0 }); }
     function renderCover() {
       const n = S.eps.length, rd = S.eps.filter(e => RD()[e.n]).length, nx = S.eps.find(e => !RD()[e.n]);
       document.getElementById('cover').innerHTML = `<div class="p-5 text-white" style="background:linear-gradient(150deg,${(S.color || ['#3f1d0b', '#7c2d12', '#b45309']).join(',')})"><div class="flex items-start gap-3"><div class="w-16 h-20 shrink-0 rounded-lg flex items-center justify-center text-4xl" style="background:#fef3c7;box-shadow:inset 0 0 0 3px #92400e">${esc(S.cover || '📖')}</div><div class="min-w-0"><p class="text-[10px] font-black tracking-widest text-white/70">연재 중 · ${n}화${S.day ? ` · 매주 ${S.day}요일` : ''}</p><p class="text-2xl font-black leading-tight" style="font-family:${FONTS.serif[1]}">${esc(S.title)}</p><p class="text-[11px] font-bold text-white/80 mt-0.5">${esc(S.sub || '')}</p></div></div><p class="text-[12px] text-white/85 mt-3 leading-relaxed">${esc(S.intro || '')}</p>
@@ -364,7 +385,7 @@ ${e.body}
     // 뒤로 가기(안드로이드 뒤로 버튼 포함) = 화 → 목차 → 서재
     let ROUTING = true;
     function nav(u) { if (ROUTING) { history.replaceState(null, '', u); return; } const now = location.hash || location.pathname; if (now !== u && !(u === location.pathname && !location.hash)) history.pushState(null, '', u); }
-    function route() { const h = location.hash, sm = h.match(/s=(\w+)/), em = h.match(/ep=(\d+)/), id = sm ? sm[1] : em ? 'myeon' : null;
+    function route() { if (location.hash === '#stats') return showStats(); const h = location.hash, sm = h.match(/s=(\w+)/), em = h.match(/ep=(\d+)/), id = sm ? sm[1] : em ? 'myeon' : null;
       if (id && ALL[id]) { openSeries(id); if (em) openEp(+em[1]); } else if (ORDER.length === 1) openSeries(ORDER[0]); else showShelf(); }
     addEventListener('popstate', () => { ROUTING = true; try { route(); } finally { ROUTING = false; } });
     function renderNav() {
@@ -375,26 +396,144 @@ ${e.body}
       document.getElementById('readNav').classList.remove('hidden');
     }
     function openEp(n) {
-      const e = S.eps.find(x => x.n === n); if (!e) return; cur = n; st.last[S.id] = n; persist(); try { localStorage.setItem('serial_last_open_v1', JSON.stringify({ s: S.id, ep: n })); } catch (err) {}
+      const e = S.eps.find(x => x.n === n); if (!e) return; if (!T.chain) ttsStop(); else T.chain = false; cur = n; st.last[S.id] = n; persist(); try { localStorage.setItem('serial_last_open_v1', JSON.stringify({ s: S.id, ep: n })); } catch (err) {}
       const blocks = e.body.split(/\n\s*\n/).map(b => b.trim()).filter(Boolean);
-      document.getElementById('page').innerHTML = `<p class="text-[11px] font-black tracking-widest opacity-60">${esc(S.title)} · 제${e.n}화</p><h2 class="text-2xl font-black mt-1 mb-6 leading-snug">${esc(e.t)}</h2>` + (!e.toon ? '<div id="localToon"></div>' : '') + (e.toon ? `<details class="mb-6 rounded-xl overflow-hidden" style="background:rgba(127,127,127,.12)"><summary class="cursor-pointer px-3 py-2.5 text-sm font-extrabold">🎨 웹툰으로 보기 <span class="text-[11px] font-bold opacity-60">(우리집 팬아트)</span></summary>${[].concat(e.toon).map((u, i) => `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="${e.n}화 웹툰 ${i + 1}" loading="lazy" class="block w-full h-auto"></a>`).join('')}<p class="px-3 py-1.5 text-[10px] opacity-60">그림을 누르면 크게 열려요</p></details>` : '') + blocks.map(b => b === '---' ? '<p class="text-center my-6 opacity-50 tracking-[1em]">✦ ✦ ✦</p>' : para(b)).join('') + `<p class="text-center mt-8 text-sm font-bold opacity-60">— 제${e.n}화 끝 —</p>`;
+      document.getElementById('page').innerHTML = `<p class="text-[11px] font-black tracking-widest opacity-60">${esc(S.title)} · 제${e.n}화</p><h2 class="text-2xl font-black mt-1 mb-6 leading-snug">${esc(e.t)}</h2>` + (!e.toon ? '<div id="localToon"></div>' : '') + (e.toon ? `<details class="mb-6 rounded-xl overflow-hidden" style="background:rgba(127,127,127,.12)"><summary class="cursor-pointer px-3 py-2.5 text-sm font-extrabold">🎨 웹툰으로 보기 <span class="text-[11px] font-bold opacity-60">(우리집 팬아트)</span></summary>${[].concat(e.toon).map((u, i) => `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="${e.n}화 웹툰 ${i + 1}" loading="lazy" class="block w-full h-auto"></a>`).join('')}<p class="px-3 py-1.5 text-[10px] opacity-60">그림을 누르면 크게 열려요</p></details>` : '') + blocks.map((b, i) => b === '---' ? `<p data-tts="${i}" data-brk="1" class="text-center my-6 opacity-50 tracking-[1em]">✦ ✦ ✦</p>` : `<div data-tts="${i}" class="rounded-lg transition-colors" style="margin:0 -6px;padding:0 6px">${para(b)}</div>`).join('') + `<p class="text-center mt-8 text-sm font-bold opacity-60">— 제${e.n}화 끝 —</p>`;
       document.getElementById('page').style.lineHeight = '1.9';
       paint(); renderEnd(); if (!e.toon) showLocalToon(e); document.getElementById('listBox').classList.add('hidden'); document.getElementById('cover').classList.add('hidden'); document.getElementById('bibleBox').classList.add('hidden'); document.getElementById('reader').classList.remove('hidden');
       nav('#s=' + S.id + '&ep=' + n); renderNav(); scrollTo({ top: 0 }); watchEnd();
     }
-    function closeEp() { document.getElementById('reader').classList.add('hidden'); document.getElementById('readNav').classList.add('hidden'); document.getElementById('bibleBox').classList.add('hidden'); document.getElementById('listBox').classList.remove('hidden'); document.getElementById('cover').classList.remove('hidden'); nav('#s=' + S.id); renderCover(); scrollTo({ top: 0 }); }
+    function closeEp() { ttsStop(); document.getElementById('reader').classList.add('hidden'); document.getElementById('readNav').classList.add('hidden'); document.getElementById('bibleBox').classList.add('hidden'); document.getElementById('listBox').classList.remove('hidden'); document.getElementById('cover').classList.remove('hidden'); nav('#s=' + S.id); renderCover(); scrollTo({ top: 0 }); }
     let io = null;
     function watchEnd() { if (io) io.disconnect(); if (!('IntersectionObserver' in window)) return markRead(); io = new IntersectionObserver(es => { if (es.some(x => x.isIntersecting)) { markRead(); io.disconnect(); } }); io.observe(document.getElementById('endBox')); }
     function markRead() { if (!RD()[cur]) { RD()[cur] = today(); persist(); } }
     function renderEnd() {
       const i = S.eps.findIndex(x => x.n === cur), prev = S.eps[i - 1], next = S.eps[i + 1], ns = st.notes.filter(x => x.ep === cur && x.s === S.id);
+      setTimeout(renderPoll, 0);
       document.getElementById('endBox').innerHTML = `<div class="grid grid-cols-2 gap-2">${prev ? `<span role="button" tabindex="0" onclick="openEp(${prev.n})" class="cursor-pointer text-center py-3 rounded-xl text-sm font-extrabold" style="background:rgba(127,127,127,.15)">← ${prev.n}화</span>` : '<span></span>'}${next ? `<span role="button" tabindex="0" onclick="openEp(${next.n})" class="cursor-pointer text-center py-3 rounded-xl bg-amber-600 text-white text-sm font-black">${next.n}화 →</span>` : '<span class="text-center py-3 rounded-xl text-xs font-bold opacity-70" style="background:rgba(127,127,127,.12)">다음 화 준비 중… ✍️</span>'}</div>
+        <div id="pollBox"></div>
         <div class="mt-5 flex items-center justify-between"><p class="text-sm font-extrabold">💬 감상 한 줄</p><span role="button" tabindex="0" onclick="addNote()" class="cursor-pointer px-2.5 py-1 rounded-lg text-[11px] font-extrabold" style="background:rgba(127,127,127,.15)">+ 남기기</span></div>
         <div class="mt-2 space-y-1.5">${ns.map(x => `<div class="flex items-start gap-2 p-2.5 rounded-xl" style="background:rgba(127,127,127,.1)"><p class="flex-1 text-[13px] whitespace-pre-wrap break-words">${esc(x.text)}<span class="block text-[10px] opacity-60 mt-0.5">${md(x.d)}</span></p><span role="button" tabindex="0" onclick="editNote(${x.id})" class="cursor-pointer shrink-0 px-1.5 py-0.5 rounded-lg text-[11px] font-extrabold opacity-80">✏️</span></div>`).join('') || '<p class="text-[11px] opacity-60">이번 화 어땠어요? 다음 화에 바라는 것도 적어 두면 Claude에게 보여 줄 때 좋아요</p>'}</div>`;
     }
     const noteFields = (x = {}) => [{ k: 'text', label: '감상·바라는 전개', type: 'textarea', rows: 4, max: 500, value: x.text || '' }, { k: 'd', label: '날짜', type: 'date', value: x.d || today() }];
     function addNote() { editSheet({ title: `💬 ${cur}화 감상`, fields: noteFields(), onSave: v => { if (!v.text) return '한 줄 적어 주세요'; st.notes.push({ id: Date.now(), createdAt: Date.now(), s: S.id, ep: cur, text: v.text, d: v.d || today() }); persist(); renderEnd(); } }); }
     function editNote(id) { const x = st.notes.find(n => n.id === id); if (!x) return; editSheet({ title: '✏️ 감상 고치기', fields: noteFields(x), onSave: v => { if (!v.text) return '한 줄 적어 주세요'; Object.assign(x, { text: v.text, d: v.d || x.d }); persist(); renderEnd(); }, onDelete: () => { st.notes = st.notes.filter(n => n.id !== id); persist(); renderEnd(); } }); }
+
+
+
+    // ---------- 📚 독서 기록장: 읽은 화·연속으로 읽은 날·작품별 진도·⭐ 별점(st.stars)·감상 모음 ----------
+    function showStats() {
+      ['cover', 'listBox', 'bibleBox', 'reader', 'readNav', 'shelf'].forEach(i => document.getElementById(i).classList.add('hidden'));
+      document.getElementById('shelfBtn').classList.remove('hidden'); document.getElementById('statsBox').classList.remove('hidden'); nav('#stats'); renderStats(); scrollTo({ top: 0 });
+    }
+    function rate(id, n) { st.stars = st.stars || {}; if (st.stars[id] === n) delete st.stars[id]; else st.stars[id] = n; persist(); renderStats(); }
+    function goEp(id, n) { openSeries(id); if (n) openEp(n); }
+    function renderStats() {
+      const reads = st.reads || {}, all = [];
+      Object.entries(reads).forEach(([id, r]) => Object.entries(r || {}).forEach(([n, d]) => all.push({ id, n: +n, d: String(d).slice(0, 10) })));
+      const days = new Set(all.map(x => x.d)), m = today().slice(0, 7), y = today().slice(0, 4);
+      let streak = 0; { const d = new Date(); if (!days.has(today())) d.setDate(d.getDate() - 1); const f = x => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; while (days.has(f(d))) { streak++; d.setDate(d.getDate() - 1); } }
+      const last30 = [...Array(28)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() - 27 + i); const k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; return [k, all.filter(x => x.d === k).length]; });
+      const per = ORDER.map(id => { const X = ALL[id], r = reads[id] || {}, rd = X.eps.filter(e => r[e.n]).length, nx = X.eps.find(e => !r[e.n]); return { id, X, rd, tot: X.eps.length, nx }; }).sort((a, b) => b.rd - a.rd || (st.stars?.[b.id] || 0) - (st.stars?.[a.id] || 0));
+      const fav = per.filter(p => p.rd).slice(0, 1)[0], notes = (st.notes || []).slice().sort((a, b) => (b.d || '').localeCompare(a.d || '') || b.id - a.id).slice(0, 20);
+      const box = (h, inner) => `<div class="card p-4">${h ? `<h2 class="text-sm md:text-base font-extrabold text-slate-900 mb-2">${h}</h2>` : ''}${inner}</div>`;
+      const stat = (n, l, c = 'text-slate-900') => `<div><p class="text-xl font-extrabold ${c}">${n}</p><p class="text-[10px] font-bold text-slate-500">${l}</p></div>`;
+      document.getElementById('statsBox').innerHTML =
+        box('', `<p class="text-[11px] font-black text-slate-500">📚 ${y}년의 독자</p><div class="grid grid-cols-4 gap-2 text-center mt-2">${stat(all.length, '읽은 화')}${stat(all.filter(x => x.d.startsWith(m)).length, '이번 달')}${stat(streak + '일', '연속으로 읽음', 'text-amber-700')}${stat(Object.keys(st.votes || {}).length, '투표')}</div>
+          <div class="mt-3 grid gap-[3px]" style="grid-template-columns:repeat(14,1fr)">${last30.map(([k, c]) => `<div title="${k} ${c}화" class="aspect-square rounded-sm" style="background:${c ? `rgba(217,119,6,${Math.min(1, .3 + c * .25)})` : 'rgba(148,163,184,.2)'}"></div>`).join('')}</div>
+          <p class="text-[10px] font-bold text-slate-500 mt-1">최근 4주 · 진할수록 많이 읽은 날${fav ? ` · 제일 많이 읽은 작품 ${fav.X.cover} ${esc(fav.X.title)}` : ''}</p>`)
+        + box('📖 작품별 진도·별점', per.map(p => { const sr = (st.stars || {})[p.id] || 0, pc = p.tot ? Math.round(p.rd / p.tot * 100) : 0;
+          return `<div class="py-2 border-b border-slate-100 last:border-0"><div class="flex items-center gap-2"><span class="text-xl shrink-0">${p.X.cover}</span><span role="button" tabindex="0" onclick="goEp('${p.id}')" class="cursor-pointer min-w-0 flex-1"><span class="block text-sm font-bold text-slate-800 truncate">${esc(p.X.title)} <span class="text-[10px] text-slate-500">${p.X.day}요일</span></span><span class="block h-1.5 mt-1 rounded-full bg-slate-100 overflow-hidden"><span class="block h-full rounded-full bg-amber-500" style="width:${pc}%"></span></span></span><span class="shrink-0 text-xs font-extrabold text-slate-600 w-12 text-right">${p.rd}/${p.tot}</span></div>
+            <div class="flex items-center justify-between mt-1 pl-8"><span class="flex">${[1, 2, 3, 4, 5].map(n => `<span role="button" tabindex="0" aria-label="별 ${n}개" onclick="rate('${p.id}',${n})" class="cursor-pointer text-base px-0.5 ${n <= sr ? '' : 'grayscale opacity-30'}">⭐</span>`).join('')}</span>${p.nx ? `<span role="button" tabindex="0" onclick="goEp('${p.id}',${p.nx.n})" class="cursor-pointer px-2 py-0.5 rounded-lg bg-amber-100 text-amber-800 text-[11px] font-extrabold">${p.rd ? '이어 읽기' : '1화부터'} · ${p.nx.n}화 ›</span>` : '<span class="text-[11px] font-bold text-emerald-600">✓ 다 읽음</span>'}</div></div>`; }).join(''))
+        + box(`💬 감상 모음 <span class="text-[11px] text-slate-500">${(st.notes || []).length}개</span>`, notes.map(x => { const X = ALL[x.s || 'myeon']; return `<div role="button" tabindex="0" onclick="goEp('${x.s || 'myeon'}',${x.ep})" class="cursor-pointer py-2 border-b border-slate-100 last:border-0"><p class="text-[11px] font-bold text-slate-500">${X ? X.cover + ' ' + esc(X.title) : ''} ${x.ep}화 · ${md(x.d)}</p><p class="text-sm text-slate-800 whitespace-pre-wrap break-words">${esc(x.text)}</p></div>`; }).join('') || '<p class="text-xs text-slate-500">각 화 끝 \'💬 감상 한 줄\'에 남긴 글이 여기 모여요 (고치기·지우기는 그 화에서)</p>');
+    }
+    // ---------- 🗳️ 다음 화 투표: 화마다 poll {q, opts} → 서버(api/games?svc=poll)에 한 기기 한 표 → 다음 화 예약 작업이 결과를 읽고 반영 ----------
+    const voterId = () => { let v = localStorage.getItem('serial_voter_v1'); if (!v) { v = Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, '0')).join(''); localStorage.setItem('serial_voter_v1', v); } return v; };
+    const pollUrl = './api/games?svc=poll';
+    async function renderPoll(res) {
+      const box = document.getElementById('pollBox'), e = S.eps.find(x => x.n === cur); if (!box || !e) return;
+      if (!e.poll || !(e.poll.opts || []).length) { box.innerHTML = ''; return; }
+      const k = S.id + ':' + e.n, mine = (st.votes = st.votes || {})[k], i = S.eps.findIndex(x => x.n === cur), closed = !!S.eps[i + 1], s0 = S.id, n0 = e.n;
+      if (!res) { try { res = await (await fetch(`${pollUrl}&op=get&s=${s0}&ep=${n0}`)).json(); } catch (err) { res = null; } if (S.id !== s0 || cur !== n0) return; }
+      const cs = (res && res.counts) || [], tot = (res && res.total) || 0, top = Math.max(0, ...cs);
+      box.innerHTML = `<div class="mt-5 p-3 rounded-2xl" style="background:rgba(217,119,6,.1);border:1px solid rgba(217,119,6,.3)">
+        <p class="text-[11px] font-black opacity-70">🗳️ ${closed ? '지난 투표 결과' : '다음 화 투표 — 고른 쪽으로 이야기가 이어져요'}</p>
+        <p class="text-sm font-extrabold mt-1">${esc(e.poll.q)}</p>
+        <div class="mt-2 space-y-1.5">${e.poll.opts.map((o, j) => { const c = cs[j] || 0, pct = tot ? Math.round(c / tot * 100) : 0, me = mine === j, win = closed && tot && c === top;
+          return `<span role="button" tabindex="0" ${closed ? 'aria-disabled="true"' : `onclick="vote(${j})"`} class="${closed ? '' : 'cursor-pointer'} relative block overflow-hidden rounded-xl px-3 py-2.5 text-sm font-bold" style="background:rgba(127,127,127,.12);${me ? 'outline:2px solid rgb(217,119,6)' : ''}"><span class="absolute inset-y-0 left-0" style="width:${mine != null || closed ? pct : 0}%;background:rgba(217,119,6,.22)"></span><span class="relative flex justify-between gap-2"><span>${me ? '✔ ' : ''}${win ? '🏆 ' : ''}${esc(o)}</span>${mine != null || closed ? `<span class="shrink-0 opacity-70">${pct}%</span>` : ''}</span></span>`; }).join('')}</div>
+        <p class="text-[10px] opacity-60 mt-1.5">${closed ? `${tot}표 · 이 결과로 ${S.eps[i + 1].n}화가 쓰였어요` : res ? `${tot}표 · 다음 화가 올라오는 날 아침에 마감 · 다시 누르면 바꿀 수 있어요` : '지금은 투표함에 연결이 안 돼요'}</p></div>`;
+    }
+    async function vote(j) {
+      const e = S.eps.find(x => x.n === cur), k = S.id + ':' + e.n; (st.votes = st.votes || {})[k] = j; persist();
+      let res = null; try { const r = await fetch(pollUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ s: S.id, ep: e.n, i: j, v: voterId() }) }); res = await r.json(); if (!r.ok) throw 0; } catch (err) { res = null; }
+      renderPoll(res || undefined);
+    }
+    // ---------- 🎧 듣기 모드: 폰에 있는 음성 엔진(speechSynthesis)으로 문단씩 읽기 ----------
+    const TTSK = 'serial_tts_v1', synth = window.speechSynthesis;
+    let tts = Object.assign({ rate: 1, voice: '', auto: true }, load(TTSK, {})), T = { on: false, i: 0, tok: 0, chain: false, sleepAt: 0, sleepEp: false, wake: null };
+    const ttsSave = () => save(TTSK, tts);
+    const ttsEls = () => [...document.querySelectorAll('#page [data-tts]')];
+    function ttsVoices() { return synth ? synth.getVoices().filter(v => /^ko/i.test(v.lang)) : []; }
+    function ttsFillVoices() {
+      const vs = ttsVoices(), sel = document.getElementById('ttsVoice'); document.getElementById('ttsVoiceRow').classList.toggle('hidden', vs.length < 2);
+      sel.innerHTML = '<option value="">기본 목소리</option>' + vs.map(v => `<option value="${esc(v.name)}" ${v.name === tts.voice ? 'selected' : ''}>${esc(v.name.replace(/^(Google|Microsoft|Samsung)\s*/i, ''))}</option>`).join('');
+    }
+    if (synth) synth.onvoiceschanged = ttsFillVoices;
+    function ttsToggleBar() {
+      const bar = document.getElementById('ttsBar'), show = bar.classList.contains('hidden');
+      if (!synth) { alert('이 브라우저는 소리로 읽기를 지원하지 않아요'); return; }
+      bar.classList.toggle('hidden', !show); if (!show) { ttsStop(); return; }
+      document.getElementById('ttsRate').value = String(tts.rate); document.getElementById('ttsAuto').checked = !!tts.auto; document.getElementById('ttsSleep').value = '0'; ttsFillVoices();
+      const [, bg] = PAPERS[st.paper] || PAPERS.paper; bar.style.background = bg + 'ee';
+      const els = ttsEls(), y = window.innerHeight * .25; T.i = Math.max(0, els.findIndex(el => el.getBoundingClientRect().bottom > y)); ttsPaint();
+    }
+    function ttsSet(k, v) { tts[k] = v; ttsSave(); if (T.on && (k === 'rate' || k === 'voice')) ttsSpeak(T.i); }
+    function ttsSetSleep(m) { T.sleepEp = m === -1; T.sleepAt = m > 0 ? Date.now() + m * 60000 : 0; }
+    // 대사("…")와 서술을 나눠서 대사는 살짝 높게, 긴 문장은 잘라서(안드로이드에서 긴 문장이 끊기는 것 방지)
+    function ttsSegs(text) {
+      const out = [], parts = text.replace(/\s+/g, ' ').split(/("[^"]+"|“[^”]+”)/);
+      parts.forEach(pt => { const q = /^["“]/.test(pt), t = pt.replace(/["“”]/g, '').trim(); if (!t) return;
+        (t.match(/[^.!?…。]+[.!?…。]*\s*/g) || [t]).reduce((acc, x) => { const last = acc[acc.length - 1]; if (last && (last + x).length < 160) acc[acc.length - 1] = last + x; else acc.push(x); return acc; }, []).forEach(x => x.trim() && out.push({ t: x.trim(), q })); });
+      return out;
+    }
+    function ttsUtter(text, q, onend) {
+      const u = new SpeechSynthesisUtterance(text); u.lang = 'ko-KR'; u.rate = tts.rate; u.pitch = q ? 1.18 : 0.96;
+      const v = ttsVoices().find(x => x.name === tts.voice); if (v) u.voice = v;
+      if (onend) { u.onend = onend; u.onerror = e => { if (e.error !== 'interrupted' && e.error !== 'canceled') onend(); }; }
+      synth.speak(u);
+    }
+    function ttsPaint() {
+      const els = ttsEls(); els.forEach((el, k) => el.style.background = T.on && k === T.i ? 'rgba(217,119,6,.18)' : '');
+      document.getElementById('ttsPlay').textContent = T.on ? '⏸' : '▶';
+      document.getElementById('ttsNow').textContent = `${S.title} ${cur}화 · ${Math.min(T.i + 1, els.length)}/${els.length} 문단${T.sleepAt ? ` · 🌙 ${Math.max(0, Math.ceil((T.sleepAt - Date.now()) / 60000))}분` : T.sleepEp ? ' · 🌙 이번 화 끝' : ''}`;
+      document.getElementById('ttsProg').style.width = (els.length ? (T.i / els.length) * 100 : 0) + '%';
+    }
+    function ttsSpeak(i) {
+      const els = ttsEls(), tok = ++T.tok; synth.cancel(); T.i = i;
+      if (T.sleepAt && Date.now() > T.sleepAt) { T.sleepAt = 0; document.getElementById('ttsSleep').value = '0'; return ttsStop(); }
+      if (i >= els.length) return ttsEndEp(tok);
+      const el = els[i]; ttsPaint(); el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      const next = () => { if (tok === T.tok && T.on) ttsSpeak(i + 1); };
+      if (el.dataset.brk) { setTimeout(next, 900); return; }
+      const segs = ttsSegs(el.textContent); if (!segs.length) return next();
+      segs.forEach((g, k) => ttsUtter(g.t, g.q, k === segs.length - 1 ? next : null));
+    }
+    function ttsEndEp(tok) {
+      markRead(); const k = S.eps.findIndex(x => x.n === cur), nx = S.eps[k + 1];
+      if (tts.auto && nx && !T.sleepEp) { ttsUtter(`${cur}화 끝. 이어서 ${nx.n}화, ${nx.t}.`, false, () => { if (tok !== T.tok || !T.on) return; T.chain = true; openEp(nx.n); setTimeout(() => { document.getElementById('ttsBar').classList.remove('hidden'); ttsSpeak(0); }, 300); }); return; }
+      ttsUtter(nx ? `${cur}화 끝.` : `${cur}화 끝. 다음 화는 준비 중이에요.`, false, null); T.sleepEp = false; ttsStop(true);
+    }
+    async function ttsPlayPause() {
+      if (!synth) return; if (T.on) return ttsStop();
+      T.on = true; try { T.wake = await navigator.wakeLock?.request('screen'); } catch (e) {}
+      if (T.i === 0) { const tok = ++T.tok; synth.cancel(); ttsPaint(); ttsUtter(`${S.title}. ${cur}화, ${(S.eps.find(x => x.n === cur) || {}).t || ''}.`, false, () => { if (tok === T.tok && T.on) ttsSpeak(0); }); }
+      else ttsSpeak(T.i);
+    }
+    function ttsSkip(d) { const n = ttsEls().length; T.i = Math.max(0, Math.min(n - 1, T.i + d)); if (T.on) ttsSpeak(T.i); else ttsPaint(); }
+    function ttsStop(keepEnd) { T.tok++; T.on = false; if (synth && !keepEnd) synth.cancel(); try { T.wake && T.wake.release(); } catch (e) {} T.wake = null; if (document.getElementById('ttsPlay')) ttsPaint(); }
+    document.getElementById('page').addEventListener('click', ev => { const el = ev.target.closest('[data-tts]'); if (!el || document.getElementById('ttsBar').classList.contains('hidden') || ev.target.closest('a,summary,img')) return; T.i = ttsEls().indexOf(el); if (T.on) ttsSpeak(T.i); else ttsPaint(); });
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && T.on && T.wake === null) navigator.wakeLock?.request('screen').then(w => T.wake = w).catch(() => {}); });
+    setInterval(() => { if (T.on && (T.sleepAt || T.sleepEp)) ttsPaint(); }, 30000);
     persist(); loadToonIdx();
     route(); ROUTING = false;
     function openSideNav() { document.getElementById('sideNav').classList.add('open'); document.getElementById('sideNavBackdrop').classList.add('open'); }
