@@ -74,7 +74,7 @@
     foot.insertBefore(btn, foot.firstChild);
   }
   // 사이드 메뉴 맨 아래: 버전 · 업데이트 노트 (새 버전을 아직 안 봤으면 점 표시)
-  const VERSION = '14.33';
+  const VERSION = '14.34';
   window.ARGON_VERSION = VERSION;
   function addVersion() {
     const nav = document.getElementById('sideNav');
@@ -147,13 +147,38 @@
   window.saveBrief = saveBrief;
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveBrief(); });
   // 사이드 메뉴를 카테고리로 묶기 (오늘은 맨 위 그대로, 나머지는 접었다 펴는 그룹)
+  // 🧺 메뉴 묶음 (사용자 요청 2026-12-04 '메뉴 다이어트'): 묶음은 메뉴에 한 줄, 들어가면 위쪽 탭 줄로 서로 오감 (화면·기록은 그대로)
+  const HUBS = [
+    ['day', '📔', '하루 기록', ['diary.html', 'mood.html', 'photoday.html', 'wrapup.html']],
+    ['plan', '✅', '할 일·일정', ['todo.html', 'schedule.html', 'week.html', 'dday.html']],
+    ['habit', '⏰', '하루 습관', ['routine.html', 'habits.html', 'timer.html']],
+    ['mind', '🌿', '마음 돌봄', ['mind.html', 'ripen.html', 'breathe.html']],
+    ['health', '💪', '건강', ['health.html', 'medical.html', 'sleep.html', 'workout.html', 'food.html']],
+    ['kidrec', '👶', '아이 기록', ['kid.html', 'firsts.html', 'kidsay.html', 'words.html', 'voice.html', 'growth.html', 'timeline.html', 'capsule.html']],
+    ['kidcare', '🩺', '아이 돌봄', ['daycare.html', 'fever.html', 'sizes.html', 'outgrow.html', 'kidbooks.html', 'allowance.html', 'sticker.html', 'santa.html']],
+    ['kidplay', '🧸', '아이 놀이', ['kidmode.html', 'piano.html', 'storybook.html', 'drawing.html', 'songs.html', 'countries.html', 'bingo.html', 'treasure.html', 'mystery.html']],
+    ['ledger', '📒', '가계부', ['index.html', 'receipt.html', 'report.html']],
+    ['out', '🧾', '나가는 돈', ['subs.html', 'bills.html', 'ceremony.html', 'tax.html']],
+    ['save', '🏦', '모으는 돈', ['assets.html', 'stocks.html', 'savings.html', 'points.html', 'benefits.html', 'whatif.html']],
+    ['buy', '🛒', '살 것', ['prices.html', 'wish.html', 'groupbuy.html', 'lotto.html']],
+    ['commute', '🚇', '출퇴근', ['subway.html', 'conquer.html', 'leave.html', 'worklog.html']],
+    ['food', '🍚', '먹거리', ['lunch.html', 'recipes.html', 'meal.html', 'fridge.html']],
+    ['house', '📦', '집안 관리', ['parcel.html', 'gift.html', 'warranty.html', 'renew.html', 'supplies.html', 'trash.html', 'stash.html', 'parking.html', 'car.html']],
+    ['home', '🏠', '우리 집', ['layout.html', 'closet.html', 'mailbox.html']],
+    ['news', '📰', '뉴스', ['headlines.html', 'news.html', 'sky.html']],
+    ['dd', '🐣', '든든이', ['pet.html', 'badges.html', 'mirror.html', 'awards.html', 'quiz.html']],
+    ['hobby', '🎮', '취미', ['arcade.html', 'mygames.html', 'games.html', 'anime.html', 'tomica.html', 'media.html', 'tickets.html']],
+    ['trip', '✈️', '여행·나들이', ['trip.html', 'weekend.html', 'places.html', 'visited.html', 'fx.html']],
+    ['study', '📚', '공부', ['english.html', 'devquiz.html', 'dict.html', 'til.html']]
+  ];
+  const HUB_OF = {}; HUBS.forEach(h => h[3].forEach(f => { HUB_OF[f] = h[0]; }));
   const NAV_GROUPS = [
-    ['rec', '📝', '기록', ['search.html', 'recap.html', 'awards.html', 'goals.html', 'diary.html', 'wrapup.html', 'photoday.html', 'mood.html', 'todo.html', 'week.html', 'schedule.html', 'mind.html', 'ripen.html', 'breathe.html', 'worklog.html', 'routine.html', 'habits.html', 'workout.html', 'food.html', 'timer.html', 'sleep.html', 'health.html', 'medical.html', 'dday.html', 'backup.html']],
-    ['kid', '👶', '아이', ['kid.html', 'kidmode.html', 'words.html', 'timeline.html', 'outgrow.html', 'capsule.html', 'songs.html', 'countries.html', 'drawing.html', 'piano.html', 'storybook.html', 'bingo.html', 'treasure.html', 'mystery.html', 'fever.html', 'sticker.html', 'kidsay.html', 'kidbooks.html', 'firsts.html', 'voice.html', 'growth.html', 'santa.html', 'allowance.html', 'daycare.html', 'sizes.html']],
-    ['money', '💰', '자산관리', ['', 'index.html', 'receipt.html', 'report.html', 'ceremony.html', 'subs.html', 'bills.html', 'savings.html', 'whatif.html', 'points.html', 'prices.html', 'benefits.html', 'wish.html', 'stocks.html', 'assets.html', 'tax.html', 'lotto.html']],
-    ['life', '🚇', '생활', ['weather.html', 'layout.html', 'headlines.html', 'closet.html', 'weekend.html', 'mailbox.html', 'pet.html', 'badges.html', 'quiz.html', 'news.html', 'mirror.html', 'sky.html', 'subway.html', 'conquer.html', 'lunch.html', 'recipes.html', 'meal.html', 'fridge.html', 'places.html', 'gift.html', 'groupbuy.html', 'parcel.html', 'parking.html', 'stash.html', 'trash.html', 'supplies.html', 'warranty.html', 'renew.html', 'car.html', 'leave.html']],
-    ['hobby', '🎮', '취미', ['arcade.html', 'tarot.html', 'serial.html', 'games.html', 'mygames.html', 'anime.html', 'tomica.html', 'media.html', 'tickets.html']],
-    ['trip', '✈️', '여행·공부', ['trip.html', 'visited.html', 'fx.html', 'english.html', 'devquiz.html', 'dict.html', 'til.html']]
+    ['daily', '☀️', '매일', ['hub:day', 'hub:plan', 'hub:habit', 'hub:mind', 'hub:health', 'goals.html', 'recap.html', 'search.html', 'backup.html']],
+    ['kid', '👶', '아이', ['hub:kidrec', 'hub:kidcare', 'hub:kidplay']],
+    ['money', '💰', '돈', ['hub:ledger', 'hub:out', 'hub:save', 'hub:buy']],
+    ['life', '🏠', '생활', ['weather.html', 'hub:commute', 'hub:food', 'hub:house', 'hub:home', 'hub:news']],
+    ['fun', '🎮', '취미·재미', ['serial.html', 'tarot.html', 'hub:hobby', 'hub:dd']],
+    ['trip', '✈️', '여행·공부', ['hub:trip', 'hub:study']]
   ];
   // 메뉴 검색용 다른 이름들 (메뉴 이름에 없는 말로 찾을 때)
   const NAV_KW = {
@@ -175,7 +200,7 @@
     const box = document.createElement('div'); box.className = 'mb-1';
     box.innerHTML = '<div class="relative"><input id="navQ" type="search" autocomplete="off" placeholder="🔍 메뉴 찾기 (예: 넷플릭스, ㄱㄷ)" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-bold text-slate-800 placeholder:text-slate-400 placeholder:font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-300"></div><div id="navRes" class="hidden flex flex-col gap-0.5 mt-1"></div>';
     const q = box.querySelector('#navQ'), res = box.querySelector('#navRes');
-    const items = links.map(a => { const f = file(a), label = [...a.childNodes].filter(n => !(n.classList && n.classList.contains('nav-ed'))).map(n => n.textContent).join('').replace(/\s+/g, ' ').trim(); return { a, f, label, name: norm(label.replace(/^\S+\s/, '')), kw: norm(NAV_KW[f] || ''), kws: (NAV_KW[f] || '').split(' ').map(norm), g: groupOf(a) }; });
+    const items = links.map(a => { const f = a.dataset.hub ? 'hub:' + a.dataset.hub : (file(a) || 'index.html'), label = [...a.childNodes].filter(n => !(n.classList && n.classList.contains('nav-ed'))).map(n => n.textContent).join('').replace(/\s+/g, ' ').trim(); return { a, f, label, name: norm(label.replace(/^\S+\s/, '')), kw: norm(NAV_KW[f] || ''), kws: (NAV_KW[f] || '').split(' ').map(norm), g: groupOf(a) }; });
     let recent = []; try { recent = JSON.parse(localStorage.getItem('nav_recent') || '[]'); } catch (e) {}
     const tdy = links.find(a => file(a) === 'today.html'), show = on => { wrap.classList.toggle('hidden', !on); if (tdy) tdy.classList.toggle('hidden', !on); };
     const row = (it, i) => `<a href="${it.a.getAttribute('href')}" class="nav-item flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-bold ${i === 0 ? 'bg-indigo-50 text-indigo-700' : 'text-slate-700 hover:bg-slate-100'}">${it.a.innerHTML}<span class="ml-auto text-[10px] font-bold text-slate-400">${it.g}</span></a>`;
@@ -207,7 +232,7 @@
   const navCount = () => { try { return JSON.parse(localStorage.getItem(NAVC) || '{}'); } catch (e) { return {}; } };
   const navScore = c => c ? c.n * Math.pow(0.97, (Date.now() - c.t) / 864e5) : 0;
   const NAV_ALIAS = { 'pension.html': 'lotto.html', 'weekly.html': 'news.html', 'insight.html': 'report.html', 'blocks.html': 'arcade.html', 'breakout.html': 'arcade.html', 'snake.html': 'arcade.html', 'runner.html': 'arcade.html', 'flappy.html': 'arcade.html', 'crossy.html': 'arcade.html', 'maze.html': 'arcade.html', 'invaders.html': 'arcade.html', 'shooter.html': 'arcade.html', 'pong.html': 'arcade.html', 'pinball.html': 'arcade.html', 'brain.html': 'arcade.html', 'mines.html': 'arcade.html', 'slide.html': 'arcade.html', 'hanoi.html': 'arcade.html', 'baseball.html': 'arcade.html', 'jigsaw.html': 'arcade.html', 'gomoku.html': 'arcade.html', 'othello.html': 'arcade.html', 'connect4.html': 'arcade.html', 'chess.html': 'arcade.html', 'janggi.html': 'arcade.html', 'wuxia.html': 'arcade.html', 'dressup.html': 'arcade.html', 'solitaire.html': 'arcade.html', 'freecell.html': 'arcade.html', 'spider.html': 'arcade.html' };   // 탭으로 묶인 화면은 메뉴 하나로 셈
-  function rememberPage() { try { let f = location.pathname.split('/').pop() || ''; f = NAV_ALIAS[f] || f; if (f === 'today.html') return; let r = JSON.parse(localStorage.getItem('nav_recent') || '[]'); r = [f, ...r.filter(x => x !== f)].slice(0, 8); localStorage.setItem('nav_recent', JSON.stringify(r));
+  function rememberPage() { try { let f = location.pathname.split('/').pop() || ''; f = NAV_ALIAS[f] || f || 'index.html'; if (f === 'today.html') return; const hb = HUB_OF[f]; if (hb) { try { const L = JSON.parse(localStorage.getItem('hub_last_v1') || '{}'); L[hb] = f; localStorage.setItem('hub_last_v1', JSON.stringify(L)); } catch (e) {} f = 'hub:' + hb; } let r = JSON.parse(localStorage.getItem('nav_recent') || '[]'); r = [f, ...r.filter(x => x !== f)].slice(0, 8); localStorage.setItem('nav_recent', JSON.stringify(r));
     const c = navCount(), k = f || 'index.html', o = c[k]; c[k] = { n: navScore(o) + 1, t: Date.now() }; localStorage.setItem(NAVC, JSON.stringify(c)); } catch (e) {} }
   function groupNav() {
     const nav = document.getElementById('sideNav');
@@ -217,14 +242,24 @@
       + '.nav-ed{display:none}#sideNav.nav-editing .nav-ed{display:inline-flex}#sideNav.nav-editing a.nav-item{padding-right:.25rem}.nav-ed span{width:1.75rem;height:1.75rem;align-items:center;justify-content:center;display:inline-flex;border-radius:.5rem;font-size:.8rem}.nav-ed .off{opacity:.25;filter:grayscale(1)}';
     document.head.appendChild(css);
     const file = a => (a.getAttribute('href') || '').replace(/^\.\//, '').replace(/[?#].*$/, '');
-    const key = a => file(a) || 'index.html';
-    const links = [...nav.querySelectorAll(':scope > a.nav-item')];
+    const key = a => a.dataset.hub ? 'hub:' + a.dataset.hub : (file(a) || 'index.html');
+    const members = [...nav.querySelectorAll(':scope > a.nav-item')];
+    const fk = a => a.dataset.hub ? 'hub:' + a.dataset.hub : (file(a) || 'index.html');
+    // 묶음 줄 만들기: 묶인 화면은 메뉴에서 빼고(검색엔 남김) 묶음 한 줄을 넣음
+    const hubLinks = HUBS.map(([id, emo, name, fs]) => { const ms = fs.map(f => members.find(a => fk(a) === f)).filter(Boolean); if (!ms.length) return null;
+      const a = document.createElement('a'); a.dataset.hub = id; a.href = './' + (fs[0] === 'index.html' ? '' : fs[0]); const act = ms.some(m => m.classList.contains('active'));
+      a.className = 'nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold ' + (act ? 'active' : 'text-slate-700 hover:bg-slate-100'); if (act) { const m = ms.find(m => m.classList.contains('active')); a.style.cssText = m.style.cssText; a.className = m.className.replace(/\bpy-2\b/, 'py-2.5'); }
+      a.innerHTML = `${emo} <span>${name}</span><span class="ml-1 text-[10px] font-bold text-slate-400">${ms.length}</span>`; nav.insertBefore(a, ms[0]); return a; }).filter(Boolean);
+    const inHub = a => !a.dataset.hub && HUB_OF[file(a) || 'index.html'];
+    members.filter(inHub).forEach(a => a.classList.add('hidden'));
+    const links = [...nav.querySelectorAll(':scope > a.nav-item')].filter(a => !inHub(a));
     const today = links.find(a => file(a) === 'today.html'), foot = nav.querySelector('.mt-auto');
     let open = {}; try { open = JSON.parse(localStorage.getItem('nav_open') || '{}'); } catch (e) {}
     let ns = { pins: [], hidden: [] }; try { ns = Object.assign(ns, JSON.parse(localStorage.getItem(NAVS) || '{}')); } catch (e) {}
     const saveNs = () => { try { localStorage.setItem(NAVS, JSON.stringify(ns)); } catch (e) {} };
+    const toHub = k => HUB_OF[k] ? 'hub:' + HUB_OF[k] : k; ns.pins = [...new Set(ns.pins.map(toHub))]; ns.hidden = [...new Set(ns.hidden.map(toHub))];
     let editing = false;
-    const base = NAV_GROUPS.map(g => [g, links.filter(a => g[3].includes(file(a))).sort((a, b) => g[3].indexOf(file(a)) - g[3].indexOf(file(b)))]);
+    const base = NAV_GROUPS.map(g => [g, links.filter(a => g[3].includes(key(a))).sort((a, b) => g[3].indexOf(key(a)) - g[3].indexOf(key(b)))]);
     const rest = links.filter(a => a !== today && !base.some(([, ls]) => ls.includes(a)));
     if (rest.length) base.push([['etc', '✨', '더보기', []], rest]);
     // 편집용 📌 👁 버튼 (편집 모드에서만 보임)
@@ -257,7 +292,8 @@
       nav.classList.toggle('nav-editing', editing);
       const hid = new Set(ns.hidden), byKey = k => links.find(a => key(a) === k);
       // ⭐ 자주 쓰는 것: 고정한 것 + 많이 연 것 (합쳐 6개까지, 숨긴 것·오늘 제외)
-      const c = navCount(), pins = ns.pins.map(byKey).filter(a => a && !hid.has(key(a)));
+      const c0 = navCount(), c = {}; Object.entries(c0).forEach(([k, v]) => { const h = toHub(NAV_ALIAS[k] || k), o = c[h]; c[h] = o ? { n: navScore(o) + navScore(v), t: Date.now() } : v; });
+      const pins = ns.pins.map(byKey).filter(a => a && !hid.has(key(a)));
       const auto = links.filter(a => a !== today && !hid.has(key(a)) && !pins.includes(a) && navScore(c[key(a)]) >= 2).sort((x, y) => navScore(c[key(y)]) - navScore(c[key(x)])).slice(0, Math.max(0, 6 - pins.length));
       const fav = [...pins, ...auto];
       const fh = document.createElement('div'); fh.className = 'flex items-center gap-2 px-3 pt-1 pb-0.5';
@@ -276,10 +312,22 @@
     if (today) today.after(wrap); else if (foot) nav.insertBefore(wrap, foot); else nav.appendChild(wrap);
     const groups = base;
     const groupOf = a => { const g = groups.find(([, ls]) => ls.includes(a)); return g ? g[0][2] : ''; };
-    const sbox = navSearch(nav, links, wrap, file, groupOf);
+    const hubName = a => { const h = HUBS.find(x => x[0] === HUB_OF[file(a) || 'index.html']); return h ? h[1] + ' ' + h[2] : ''; };
+    const sbox = navSearch(nav, links.concat(members.filter(inHub)), wrap, file, a => inHub(a) ? hubName(a) : groupOf(a));
     const first = today || wrap; first.parentNode.insertBefore(sbox, first);
   }
-  function init() { rememberPage(); groupNav(); addButton(); addVersion(); saveBrief(); }
+  // 묶음 안 화면: 머리 카드 아래에 탭 줄 (메뉴 글씨·아이콘을 그대로 씀)
+  function hubTabs() {
+    let f = location.pathname.split('/').pop() || 'index.html'; f = NAV_ALIAS[f] || f; const h = HUBS.find(x => x[3].includes(f)); if (!h) return;
+    const nav = document.getElementById('sideNav'), hd = document.querySelector('header'); if (!nav || !hd || document.getElementById('hubTabs')) return;
+    const lab = g => { const a = [...nav.querySelectorAll('a.nav-item')].find(x => !x.dataset.hub && ((x.getAttribute('href') || '').replace(/^\.\//, '').replace(/[?#].*$/, '') || 'index.html') === g); return a ? [...a.childNodes].filter(n => !(n.classList && n.classList.contains('nav-ed'))).map(n => n.textContent).join('').replace(/\s+/g, ' ').trim() : null; };
+    const tabs = h[3].map(g => [g, lab(g)]).filter(x => x[1]); if (tabs.length < 2) return;
+    const bar = document.createElement('nav'); bar.id = 'hubTabs'; bar.setAttribute('aria-label', h[2]);
+    bar.className = 'flex gap-1.5 overflow-x-auto pb-0.5 -mx-0.5 px-0.5'; bar.style.scrollbarWidth = 'none';
+    bar.innerHTML = tabs.map(([g, l]) => `<a href="./${g === 'index.html' ? '' : g}" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-extrabold whitespace-nowrap ${g === f ? 'bg-indigo-600 text-white' : 'bg-white/60 text-slate-700 border border-slate-200'}" ${g === f ? 'aria-current="page"' : ''}>${l}</a>`).join('');
+    hd.after(bar); const cur = bar.querySelector('[aria-current]'); if (cur) bar.scrollLeft = Math.max(0, cur.offsetLeft - 60);
+  }
+  function init() { rememberPage(); groupNav(); hubTabs(); addButton(); addVersion(); saveBrief(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
   window.installApp = install;
   // ---------- ✏️ 기록 고치기 공통 창 ----------
