@@ -25,6 +25,10 @@
     ['points', '🪙', '포인트 지킴이', '곳', [1, 5], '포인트 지갑에 넣은 곳', './points.html'],
     ['savings', '🏦', '만기 축하', '번', [1, 3, 10], '예적금 만기 받은 것', './savings.html'],
     ['songs', '🎤', '우리집 작곡가', '곡', [1, 5, 20], '노래방에 만든 노래', './songs.html'],
+    ['conquer', '🚉', '출퇴근 정복', '번', [10, 50, 100, 365], '출퇴근 도장', './conquer.html'],
+    ['devq', '💻', '코드 근육', '문제', [10, 50, 150], '개발 퀴즈 맞힌 문제', './devquiz.html'],
+    ['quiz', '🙋', '퀴즈쇼 진행자', '판', [1, 10, 30], '우리 집 퀴즈쇼', './quiz.html'],
+    ['mystery', '🕵️', '명탐정', '건', [1, 10, 30], '해결한 추리 사건', './mystery.html'],
     ['early', '🌅', '아침형 인간', '번', [1, 10, 50], '새벽 5~7시에 한 기록', './today.html'],
     ['owl', '🦉', '올빼미', '번', [1, 10, 50], '자정~새벽 4시에 한 기록', './today.html'],
     ['backup', '💾', '든든한 백업', '번', [1], '전체 백업 해 두기', './backup.html'],
@@ -43,6 +47,8 @@
       diary: ((L('argon_diary_v1', {}) || {}).entries || []).length || n('argon_diary_v1'), mood: moodDays, workout: n('argon_workout_v1'), sleep: n('argon_sleep_v1'),
       prices: ((L('argon_prices_v1', {}) || {}).recs || []).length, points: ((L('argon_points_v1', {}) || {}).items || []).length,
       savings: ((L('argon_savings_v1', {}) || {}).items || []).filter(i => i.done).length, songs: ((L('argon_songs_v1', {}) || {}).songs || []).length,
+      conquer: ((L('argon_conquer_v1', {}) || {}).logs || []).length, devq: Object.values((L('argon_devquiz_v1', {}) || {}).cards || {}).reduce((a, c) => a + (c.ok || 0), 0),
+      quiz: ((L('argon_quiz_v1', {}) || {}).games || []).length, mystery: ((L('argon_mystery_v1', {}) || {}).log || []).filter(g => g.ok).length,
       early: evs.filter(e => e.h >= 5 && e.h < 7).length, owl: evs.filter(e => e.h < 4).length, backup: localStorage.getItem('backup_last_v1') ? 1 : 0,
     };
   }
