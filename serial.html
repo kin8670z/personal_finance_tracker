@@ -250,6 +250,7 @@
     <p class="text-[10px] text-slate-500 text-center px-3">모든 연재는 Claude가 지어낸 창작 이야기예요 · 등장 인물·단체·지명은 모두 가상이에요 · 새 화는 작품마다 정해진 요일 아침에 올라와요</p>
   </div>
   <style>html, body { overflow-x: clip !important; }</style>
+  <style>#rbar, #readNav { transition: transform .25s ease, opacity .25s ease; } body.imm #rbar { transform: translateY(-110%); opacity: 0; pointer-events: none; } body.imm #readNav { transform: translateY(115%); opacity: 0; pointer-events: none; }</style>
   <script src="serial-data.js"></script>
   <script src="serial-court.js"></script>
   <script src="serial-office.js"></script>
@@ -411,14 +412,29 @@ ${e.body}
       document.getElementById('readNav').classList.remove('hidden');
     }
     function openEp(n) {
-      const e = S.eps.find(x => x.n === n); if (!e) return; if (!T.chain) ttsStop(); else T.chain = false; cur = n; st.last[S.id] = n; persist(); try { localStorage.setItem('serial_last_open_v1', JSON.stringify({ s: S.id, ep: n })); } catch (err) {}
+      const e = S.eps.find(x => x.n === n); if (!e) return; document.body.classList.remove('imm'); immY = 0; if (!T.chain) ttsStop(); else T.chain = false; cur = n; st.last[S.id] = n; persist(); try { localStorage.setItem('serial_last_open_v1', JSON.stringify({ s: S.id, ep: n })); } catch (err) {}
       const blocks = e.body.split(/\n\s*\n/).map(b => b.trim()).filter(Boolean);
       document.getElementById('page').innerHTML = `<p class="text-[11px] font-black tracking-widest opacity-60">${esc(S.title)} · 제${e.n}화</p><h2 class="text-2xl font-black mt-1 mb-6 leading-snug">${esc(e.t)}</h2>` + (!e.toon ? '<div id="localToon"></div>' : '') + (e.toon ? `<details class="mb-6 rounded-xl overflow-hidden" style="background:rgba(127,127,127,.12)"><summary class="cursor-pointer px-3 py-2.5 text-sm font-extrabold">🎨 웹툰으로 보기 <span class="text-[11px] font-bold opacity-60">(우리집 팬아트)</span></summary>${[].concat(e.toon).map((u, i) => `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="${e.n}화 웹툰 ${i + 1}" loading="lazy" class="block w-full h-auto"></a>`).join('')}<p class="px-3 py-1.5 text-[10px] opacity-60">그림을 누르면 크게 열려요</p></details>` : '') + blocks.map((b, i) => b === '---' ? `<p data-tts="${i}" data-brk="1" class="text-center my-6 opacity-50 tracking-[1em]">✦ ✦ ✦</p>` : `<div data-tts="${i}" class="rounded-lg transition-colors" style="margin:0 -6px;padding:0 6px">${para(b)}</div>`).join('') + `<p class="text-center mt-8 text-sm font-bold opacity-60">— 제${e.n}화 끝 —</p>`;
       document.getElementById('page').style.lineHeight = '1.9';
       paint(); renderEnd(); if (!e.toon) showLocalToon(e); document.getElementById('listBox').classList.add('hidden'); document.getElementById('cover').classList.add('hidden'); document.getElementById('bibleBox').classList.add('hidden'); document.getElementById('reader').classList.remove('hidden');
       nav('#s=' + S.id + '&ep=' + n); renderNav(); scrollTo({ top: 0 }); watchEnd();
     }
-    function closeEp() { ttsStop(); document.getElementById('reader').classList.add('hidden'); document.getElementById('readNav').classList.add('hidden'); document.getElementById('bibleBox').classList.add('hidden'); document.getElementById('listBox').classList.remove('hidden'); document.getElementById('cover').classList.remove('hidden'); nav('#s=' + S.id); renderCover(); scrollTo({ top: 0 }); }
+    // ---------- 📖 몰입 모드: 읽는 중엔 위 도구 줄·아래 이전/목차/다음을 숨김 → 본문 누르면 토글, 맨 끝·맨 위에선 보임 (듣기 중엔 늘 보임) ----------
+    let immY = 0;
+    const readerOn = () => !document.getElementById('reader').classList.contains('hidden');
+    const ttsOn = () => !document.getElementById('ttsBar').classList.contains('hidden');
+    function setImm(on) { document.body.classList.toggle('imm', !!on && readerOn() && !ttsOn());
+      if (document.body.classList.contains('imm') && !localStorage.getItem('serial_imm_hint')) { localStorage.setItem('serial_imm_hint', '1'); const t = document.createElement('div'); t.textContent = '👆 본문을 톡 누르면 메뉴가 다시 나와요'; t.style.cssText = 'position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;background:rgba(15,23,42,.85);color:#fff;font-size:12px;font-weight:800;padding:8px 14px;border-radius:999px;pointer-events:none;transition:opacity .4s'; document.body.appendChild(t); setTimeout(() => { t.style.opacity = '0'; setTimeout(() => t.remove(), 500); }, 2600); } }
+    addEventListener('scroll', () => {
+      if (!readerOn()) return; const y = scrollY, nearEnd = innerHeight + y >= document.documentElement.scrollHeight - 160, top = document.getElementById('reader').getBoundingClientRect().top > -40;
+      if (nearEnd || top) setImm(false); else if (y - immY > 24) setImm(true);
+      if (Math.abs(y - immY) > 24 || nearEnd || top) immY = y;
+    }, { passive: true });
+    document.getElementById('page').addEventListener('click', ev => {
+      if (ttsOn() || ev.target.closest('a,button,[role=button],summary,details,input,textarea,select,img,video') || String(getSelection() || '').length) return;
+      setImm(!document.body.classList.contains('imm'));
+    });
+    function closeEp() { document.body.classList.remove('imm'); ttsStop(); document.getElementById('reader').classList.add('hidden'); document.getElementById('readNav').classList.add('hidden'); document.getElementById('bibleBox').classList.add('hidden'); document.getElementById('listBox').classList.remove('hidden'); document.getElementById('cover').classList.remove('hidden'); nav('#s=' + S.id); renderCover(); scrollTo({ top: 0 }); }
     let io = null;
     function watchEnd() { if (io) io.disconnect(); if (!('IntersectionObserver' in window)) return markRead(); io = new IntersectionObserver(es => { if (es.some(x => x.isIntersecting)) { markRead(); io.disconnect(); } }); io.observe(document.getElementById('endBox')); }
     function markRead() { if (!RD()[cur]) { RD()[cur] = today(); persist(); } }
@@ -497,7 +513,7 @@ ${e.body}
     function ttsToggleBar() {
       const bar = document.getElementById('ttsBar'), show = bar.classList.contains('hidden');
       if (!synth) { alert('이 브라우저는 소리로 읽기를 지원하지 않아요'); return; }
-      bar.classList.toggle('hidden', !show); if (!show) { ttsStop(); return; }
+      bar.classList.toggle('hidden', !show); setImm(false); if (!show) { ttsStop(); return; }
       document.getElementById('ttsRate').value = String(tts.rate); document.getElementById('ttsAuto').checked = !!tts.auto; document.getElementById('ttsSleep').value = '0'; ttsFillVoices();
       const [, bg] = PAPERS[st.paper] || PAPERS.paper; bar.style.background = bg + 'ee';
       const els = ttsEls(), y = window.innerHeight * .25; T.i = Math.max(0, els.findIndex(el => el.getBoundingClientRect().bottom > y)); ttsPaint();
