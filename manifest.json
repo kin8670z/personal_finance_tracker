@@ -32,8 +32,10 @@
   ],
   "shortcuts": [
     {
-      "name": "오늘",
-      "url": "./today.html",
+      "name": "빠른 기록",
+      "short_name": "빠른 기록",
+      "description": "한 줄로 가계부·일정·할 일 넣기",
+      "url": "./today.html?quick=1",
       "icons": [
         {
           "src": "icons/icon-192.png",
@@ -42,8 +44,8 @@
       ]
     },
     {
-      "name": "지하철",
-      "url": "./subway.html",
+      "name": "가계부",
+      "url": "./index.html",
       "icons": [
         {
           "src": "icons/icon-192.png",
@@ -52,8 +54,9 @@
       ]
     },
     {
-      "name": "여행 외국어",
-      "url": "./english.html",
+      "name": "이번 주 챙길 것",
+      "short_name": "이번 주",
+      "url": "./week.html",
       "icons": [
         {
           "src": "icons/icon-192.png",
@@ -62,8 +65,9 @@
       ]
     },
     {
-      "name": "점심 룰렛",
-      "url": "./lunch.html",
+      "name": "영수증 찍기",
+      "short_name": "영수증",
+      "url": "./receipt.html",
       "icons": [
         {
           "src": "icons/icon-192.png",
@@ -79,6 +83,7 @@
     "params": {
       "title": "title",
       "text": "text",
+      "url": "url",
       "files": [
         {
           "name": "images",
