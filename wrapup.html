@@ -103,6 +103,7 @@
     <a href="./schedule.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📅 <span>일정·예약</span></a>
     <a href="./ripen.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">⏳ <span>숙성 상자</span></a>
     <a href="./breathe.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🌬️ <span>숨 고르기</span></a>
+    <a href="./mind.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🌿 <span>마음 돌봄</span></a>
     <a href="./worklog.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">💼 <span>업무일지</span></a>
     <a href="./routine.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🗓️ <span>하루 일과</span></a>
     <a href="./gift.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🧧 <span>기프티콘</span></a>
@@ -251,7 +252,7 @@
       document.getElementById('dots').innerHTML = s.map(b => `<span class="flex-1 h-1.5 rounded-full ${b ? 'bg-emerald-500' : 'bg-slate-200'}"></span>`).join('');
       // 1 기분
       const m = mood();
-      document.getElementById('s1').innerHTML = H(1, '오늘 하루 어땠어요?', s[0]) + `<div class="grid grid-cols-5 gap-2">${FACES.map(([v, e]) => `<span role="button" tabindex="0" onclick="setMood(${v})" class="cursor-pointer text-3xl text-center py-1 rounded-xl ${m && m.s === v ? 'bg-indigo-100 ring-2 ring-indigo-400' : 'bg-slate-50'}">${e}</span>`).join('')}</div>`;
+      document.getElementById('s1').innerHTML = H(1, '오늘 하루 어땠어요?', s[0]) + `<div class="grid grid-cols-5 gap-2">${FACES.map(([v, e]) => `<span role="button" tabindex="0" onclick="setMood(${v})" class="cursor-pointer text-3xl text-center py-1 rounded-xl ${m && m.s === v ? 'bg-indigo-100 ring-2 ring-indigo-400' : 'bg-slate-50'}">${e}</span>`).join('')}</div><a href="./mind.html" class="block mt-2 text-[11px] font-bold text-emerald-700">🌿 감정에 이름 붙이기 · 감사 세 줄 → 마음 돌봄</a>`;
       // 2 일기
       const ds = diary();
       document.getElementById('s2').innerHTML = H(2, '한 줄로 남기기', s[1]) + (ds.length ? `<div class="space-y-1 mb-2">${ds.map(x => `<p class="text-sm text-slate-700">${esc(x.emoji || '🙂')} ${esc(x.text)}</p>`).join('')}</div>` : '')
