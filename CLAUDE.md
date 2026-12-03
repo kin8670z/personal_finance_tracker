@@ -50,10 +50,10 @@
 - 천체 계산은 `vendor/astronomy.min.js` (Astronomy Engine, MIT) — 기기에서 계산, 키·서버 없음.
 - 경제 일정(FOMC·CPI·고용·금통위)은 `market-events.js`에 직접 적어 둔 것 — 연말마다 다음 해 일정 확인해서 추가하기.
 
-## 🚀 배포 흐름 (사용자 요청: 머지까지만 하고 배포는 물어보기)
+## 🚀 배포 흐름 (사용자 요청 2026-12-03: 기본은 자동 배포, "배포하지 마"라고 할 때만 멈춤)
 - 작업 브랜치 `claude/*` → PR → **`dev`에 머지** (vercel.json `git.deploymentEnabled`로 `dev`·`claude/*`는 자동 배포 안 됨).
-- 배포는 사용자가 OK 했을 때만 `dev` → `main` PR(merge commit)로 한 번에. `main` 머지 = 운영 배포 1회.
-- **예외 — 무협 연재 자동 배포** (사용자 요청 2026-12-02): 예약 작업(월 07:13 office · 월 07:53 revenge · 화 07:17 sf · 화 07:57 esper · 수 07:27 school · 수 07:37 pingpong · 목 07:33 fantasy · 목 07:03 hero · 금 07:23 court · 금 07:53 joseon · 토 07:43 면객 · 토 07:07 murim · 토 07:25 gamble · 일 07:47 tower · 일 07:11 history, 모두 KST)이 새 화를 쓸 때는 그 작품 파일(`serial-*.js` 중 하나)(+ CLAUDE.md 연재 설정 줄)만 바꾸고, `origin/main`에서 딴 `claude/serial-ep*` 브랜치 → **main으로 바로** PR·머지(물어보지 않음) → dev에 main을 합쳐 둔다. dev→main 머지는 절대 하지 않음(쌓여 있는 다른 기능이 같이 나가므로). 다른 파일을 바꿔야 하면 머지하지 말고 멈춤.
-- 미리보기가 꼭 필요하면(예: api/ 새 엔드포인트 확인) 배포 1회가 드니 먼저 물어보기.
+- 대화 중 작업은 dev 머지 후 **묻지 않고 바로** `dev` → `main` PR(merge commit)로 운영 배포 (`main` 머지 = 운영 배포 1회). 사용자가 "배포하지 마"·"배포는 나중에"라고 하면 그 작업은 dev에만 두고, 배포해 달라고 할 때 같이 내보냄.
+- 하루 배포 100회 제한이 있으니 한 번의 요청 안에서 여러 수정은 모아서 한 번에 배포.
+- **예외 — 무협 연재 자동 배포** (사용자 요청 2026-12-02): 예약 작업(월 07:13 office · 월 07:53 revenge · 화 07:17 sf · 화 07:57 esper · 수 07:27 school · 수 07:37 pingpong · 목 07:33 fantasy · 목 07:03 hero · 금 07:23 court · 금 07:53 joseon · 토 07:43 면객 · 토 07:07 murim · 토 07:25 gamble · 일 07:47 tower · 일 07:11 history, 모두 KST)이 새 화를 쓸 때는 그 작품 파일(`serial-*.js` 중 하나)(+ CLAUDE.md 연재 설정 줄)만 바꾸고, `origin/main`에서 딴 `claude/serial-ep*` 브랜치 → **main으로 바로** PR·머지(물어보지 않음) → dev에 main을 합쳐 둔다. 예약 작업은 dev→main 머지를 하지 않음(대화에서 '배포하지 마'로 dev에 남겨 둔 기능이 같이 나갈 수 있으므로). 다른 파일을 바꿔야 하면 머지하지 말고 멈춤.
 - 새 작업 브랜치는 항상 최신 `dev`에서 따기.
 
