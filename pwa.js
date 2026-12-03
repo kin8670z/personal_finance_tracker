@@ -74,7 +74,7 @@
     foot.insertBefore(btn, foot.firstChild);
   }
   // 사이드 메뉴 맨 아래: 버전 · 업데이트 노트 (새 버전을 아직 안 봤으면 점 표시)
-  const VERSION = '14.35';
+  const VERSION = '14.36';
   window.ARGON_VERSION = VERSION;
   function addVersion() {
     const nav = document.getElementById('sideNav');
@@ -316,6 +316,42 @@
     const groups = base;
     const groupOf = a => { const g = groups.find(([, ls]) => ls.includes(a)); return g ? g[0][2] : ''; };
     const hubName = a => { const h = HUBS.find(x => x[0] === HUB_OF[file(a) || 'index.html']); return h ? h[1] + ' ' + h[2] : ''; };
+    // 🗺️ 전체 메뉴 한눈에: 분류 → 묶음 → 화면, 누르면 바로 이동
+    const labOf = a => [...a.childNodes].filter(n => !(n.classList && n.classList.contains('nav-ed'))).map(n => n.textContent).join('').replace(/\s+/g, ' ').trim();
+    const byFile = f => members.find(a => !a.dataset.hub && (file(a) || 'index.html') === f);
+    const esc_ = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const cur = (() => { const f = location.pathname.split('/').pop() || 'index.html'; return NAV_ALIAS[f] || f; })();
+    const chipA = f => { const a = byFile(f); if (!a) return ''; const on = f === cur; return `<a href="${a.getAttribute('href')}" class="mm-a inline-flex items-center px-2.5 py-1.5 rounded-xl text-xs font-bold ${on ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700'}" data-t="${esc_(labOf(a))}">${esc_(labOf(a))}</a>`; };
+    function openMap() {
+      let ov = document.getElementById('menuMap');
+      if (!ov) {
+        ov = document.createElement('div'); ov.id = 'menuMap'; ov.className = 'fixed inset-0 z-[70] bg-black/40 flex justify-center items-end sm:items-center';
+        ov.innerHTML = `<div class="bg-white w-full max-w-lg max-h-[88vh] rounded-t-3xl sm:rounded-3xl flex flex-col shadow-2xl" style="padding-bottom:env(safe-area-inset-bottom)">
+          <div class="flex items-center gap-2 p-4 pb-2"><h2 class="flex-1 text-base font-extrabold text-slate-900">🗺️ 전체 메뉴</h2><button type="button" data-x class="px-3 py-1 rounded-lg bg-slate-100 text-sm font-extrabold text-slate-600">✕</button></div>
+          <div class="px-4 pb-2"><input type="search" data-q placeholder="🔍 여기서 찾기" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-bold text-slate-800"></div>
+          <div data-body class="overflow-y-auto px-4 pb-4 space-y-4"></div></div>`;
+        document.body.appendChild(ov);
+        ov.addEventListener('click', e => { if (e.target === ov || e.target.closest('[data-x]')) ov.remove(); });
+        const body = ov.querySelector('[data-body]');
+        body.innerHTML = `<a href="./today.html" class="mm-a inline-flex items-center px-2.5 py-1.5 rounded-xl text-xs font-bold bg-amber-100 text-amber-900" data-t="오늘">☀️ 오늘</a>` + NAV_GROUPS.map(([, emo, name, ks]) => {
+          const singles = ks.filter(k => !k.startsWith('hub:')), hubs = ks.filter(k => k.startsWith('hub:')).map(k => HUBS.find(h => h[0] === k.slice(4))).filter(Boolean);
+          return `<section class="mm-sec"><h3 class="text-sm font-extrabold text-slate-900 mb-2">${emo} ${name}</h3><div class="space-y-2 pl-1">`
+            + hubs.map(([, he, hn, fs]) => `<div class="mm-hub rounded-2xl border border-slate-100 p-2.5"><p class="text-[11px] font-extrabold text-slate-500 mb-1.5">${he} ${hn} <span class="font-bold text-slate-400">· ${fs.length}</span></p><div class="flex flex-wrap gap-1.5">${fs.map(chipA).join('')}</div></div>`).join('')
+            + (singles.length ? `<div class="mm-hub flex flex-wrap gap-1.5">${singles.map(chipA).join('')}</div>` : '') + '</div></section>';
+        }).join('') + `<p class="text-[11px] font-bold text-slate-400 text-center pt-2">메뉴엔 묶음 하나씩만 보이고, 묶음 안 화면은 위쪽 탭으로 오가요</p>`;
+        const q = ov.querySelector('[data-q]');
+        q.addEventListener('input', () => { const v = norm(q.value), cv = /^[ㄱ-ㅎ]+$/.test(v);
+          body.querySelectorAll('.mm-a').forEach(a => { const t = norm(a.dataset.t).replace(/^\S+/, '') || norm(a.dataset.t), kw = norm(NAV_KW[(a.getAttribute('href') || '').replace(/^\.\//, '') || 'index.html'] || ''); a.classList.toggle('hidden', !!v && !(cv ? cho(t).includes(v) : (t.includes(v) || kw.includes(v)))); });
+          body.querySelectorAll('.mm-hub').forEach(h => h.classList.toggle('hidden', !!v && !h.querySelector('.mm-a:not(.hidden)')));
+          body.querySelectorAll('.mm-sec').forEach(h => h.classList.toggle('hidden', !!v && !h.querySelector('.mm-a:not(.hidden)'))); });
+      }
+      if (window.closeSideNav) window.closeSideNav();
+    }
+    window.openMenuMap = openMap;
+    const mapBtn = document.createElement('button'); mapBtn.type = 'button';
+    mapBtn.className = 'mt-1 mb-1 w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-sm font-extrabold text-indigo-700 bg-indigo-50 hover:bg-indigo-100';
+    mapBtn.innerHTML = '🗺️ 전체 메뉴 한눈에 보기'; mapBtn.addEventListener('click', openMap);
+    wrap.after(mapBtn);
     const sbox = navSearch(nav, links.concat(members.filter(inHub)), wrap, file, a => inHub(a) ? hubName(a) : groupOf(a));
     const first = today || wrap; first.parentNode.insertBefore(sbox, first);
   }
