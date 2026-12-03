@@ -1,0 +1,19 @@
+# 🗳️ 연재 투표 결과 읽기 — 연재 예약 작업(클라우드 세션)은 운영 사이트에 직접 못 가서, GitHub에서 대신 읽어 로그에 POLL=… 로 남김
+# 사용: gh workflow run poll-read.yml --ref main -f s=gamble -f ep=1  →  gh run view <id> --log | grep POLL=
+name: poll-read
+on:
+  workflow_dispatch:
+    inputs:
+      s: { description: '작품 id (영문 소문자)', required: true }
+      ep: { description: '화 번호', required: true }
+permissions: {}
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: read poll
+        env: { S: '${{ inputs.s }}', EP: '${{ inputs.ep }}' }
+        run: |
+          [[ "$S" =~ ^[a-z]{2,16}$ && "$EP" =~ ^[0-9]{1,3}$ ]] || { echo "POLL=ERR bad input"; exit 1; }
+          echo "POLL=$(curl -s --max-time 20 "https://personalfinancetracker-topaz.vercel.app/api/games?svc=poll&op=get&s=$S&ep=$EP")"
