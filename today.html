@@ -93,9 +93,9 @@
     @media (min-width: 768px) { #tiles { gap: 1rem; } }
     #tiles > * { grid-column: 1 / -1; min-width: 0; margin: 0 !important; }
     #tiles > .tile-s { grid-column: span 1; min-height: 8.5rem; }
-    #tiles > .tile-s > a.flex { flex-direction: column; align-items: flex-start; height: 100%; gap: .45rem; }
-    #tiles > .tile-s > a.flex > span:first-child { font-size: 1.9rem; line-height: 1; }
-    #tiles > .tile-s .truncate { white-space: normal; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+    #tiles > .tile-a > a.flex { flex-direction: column; align-items: flex-start; height: 100%; gap: .45rem; }
+    #tiles > .tile-a > a.flex > span:first-child { font-size: 1.9rem; line-height: 1; }
+    #tiles > .tile-a .truncate { white-space: normal; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
     #tiles > .tile-s .tile-arrow { display: none; }
     #tiles > .f-off { display: none !important; }
     #tiles > .tile-c { max-height: 9.5rem; overflow: hidden; cursor: pointer; -webkit-mask-image: linear-gradient(#000 62%, transparent); mask-image: linear-gradient(#000 62%, transparent); }
@@ -396,6 +396,7 @@
   <script src="tax-calc.js"></script>
   <script src="tax-prep.js"></script>
   <script src="saju.js"></script>
+  <script src="tarot-data.js"></script>
   <script src="market-events.js"></script>
   <script src="countries-data.js"></script>
   <script src="activity.js"></script>
@@ -847,9 +848,10 @@
       const e = (t.journal || []).find(j => j.mode === 'daily' && j.d === today());
       box.classList.remove('hidden');
       if (!e) { box.innerHTML = `<a href="./tarot.html?daily=1" class="flex items-center gap-3"><span class="text-3xl">🔮</span><span class="min-w-0 flex-1"><span class="block text-sm font-extrabold text-slate-900">오늘의 타로 카드</span><span class="block text-[11px] font-bold text-slate-500">하루 한 장, 오늘의 키워드를 뽑아 봐요</span></span><span class="text-xs font-extrabold text-violet-700">뽑기 →</span></a>`; return; }
-      const c = e.cards[0], MAJ = ['바보', '마법사', '여사제', '여황제', '황제', '교황', '연인', '전차', '힘', '은둔자', '운명의 수레바퀴', '정의', '매달린 사람', '죽음', '절제', '악마', '탑', '별', '달', '태양', '심판', '세계'], SU = { w: '완드', c: '컵', s: '소드', p: '펜타클' }, RK = ['에이스', '2', '3', '4', '5', '6', '7', '8', '9', '10', '시종', '기사', '여왕', '왕'];
-      const name = c.id[0] === 'M' ? MAJ[+c.id.slice(1)] : `${SU[c.id[0]]} ${RK[+c.id.slice(1)]}`;
-      box.innerHTML = `<a href="./tarot.html" class="flex items-center gap-3"><span class="text-3xl">🔮</span><span class="min-w-0 flex-1"><span class="block text-[11px] font-bold text-violet-700">오늘의 카드</span><span class="block text-sm font-extrabold text-slate-900">${name}${c.rev ? ' (역방향)' : ''}</span>${e.note ? `<span class="block text-[11px] text-slate-500 truncate">📝 ${esc(e.note)}</span>` : ''}</span><span class="text-xs font-extrabold text-violet-700">해석 →</span></a>`;
+      const c = e.cards[0], T = window.DDTarot;
+      if (!T) { box.classList.add('hidden'); return; }
+      const r = T.daily(c.id, c.rev);
+      box.innerHTML = `<a href="./tarot.html" class="flex items-center gap-3"><span class="text-3xl">${r.c.e || '🔮'}</span><span class="min-w-0 flex-1"><span class="block text-[11px] font-bold text-violet-700">오늘의 카드 · ${esc(r.c.n)}${c.rev ? ' (역)' : ''}</span><span class="block text-sm font-extrabold text-slate-900">${esc(r.kw)}</span><span class="block text-xs text-slate-600 leading-snug mt-0.5">💡 ${esc(r.msg)}</span>${e.note ? `<span class="block text-[11px] text-slate-500 truncate">📝 ${esc(e.note)}</span>` : ''}</span><span class="text-xs font-extrabold text-violet-700">→</span></a>`;
     }
     // 👔 오늘 코디 추천: 아침(6~11시)·저장한 코디가 있고 오늘 날씨를 알 때
     function renderClosetCard() {
@@ -1052,7 +1054,7 @@
       });
       if (!rows.length) { box.classList.add('hidden'); return; }
       box.classList.remove('hidden');
-      box.innerHTML = head('🍿 오늘 볼 애니', './anime.html', '방영표') + rows.slice(0, 6).map(([a, b]) => `<a href="./anime.html" class="flex justify-between py-1"><span class="text-sm font-bold text-slate-800 truncate">${a}</span><span class="text-xs font-extrabold text-indigo-600 shrink-0">${b}</span></a>`).join('');
+      box.innerHTML = head('🍿 오늘 볼 애니', './anime.html', '방영표') + rows.slice(0, 4).map(([a, b]) => `<a href="./anime.html" class="flex justify-between gap-1 py-1"><span class="text-sm font-bold text-slate-800 truncate">${a}</span><span class="text-xs font-extrabold text-indigo-600 shrink-0">${b}</span></a>`).join('');
     }
     // ---------- 🎫 공연·전시: 오늘·내일 공연, 오늘 티켓 오픈, 무료 취소 오늘·내일까지, 전시 3일 안 끝 ----------
     function renderTicketCard() {
@@ -1738,7 +1740,12 @@
     };
     // 사용자 요청(2026-12-04): 맨 위 뉴스 → 날씨, 지하철은 출근 준비(6:00~9:30)·퇴근 무렵(17:00~20:00) 평일에만 위로(아니면 기록 아래), 구독은 가계부 바로 아래
     function subwayHot() { const n = new Date(), m = n.getHours() * 60 + n.getMinutes(); return !!(window.ArgonTT && ArgonTT.dayType() === '1' && !leaveToday() && ((m >= 360 && m < 570) || (m >= 1020 && m < 1200))); }
+    // 반쪽으로 나란히 놓을 짝 (사용자 요청 2026-12-04): 연재 소설 + 오늘 볼 애니, 오늘의 타로 + 오늘의 운세
+    const TILE_PAIRS = [['serialCard', 'otakuCard'], ['tarotCard', 'sajuCard']], TILE_HALF = new Set(TILE_PAIRS.flat());
+    const TILE_PAIR_ORD = { serialCard: 41, otakuCard: 42, tarotCard: 43, sajuCard: 44 };
     function tileOrder(id) {
+      if (id === 'ddays') return 0;
+      if (id in TILE_PAIR_ORD) return TILE_PAIR_ORD[id];
       if (id === 'headCard') return 1;
       if (id === 'weather') return 2;
       if (id === 'subway') return subwayHot() ? 5 : 35;
@@ -1759,13 +1766,16 @@
         if (el.classList.contains('card') && !el.classList.contains(want)) el.classList.add(want);
         const ord = String(tileOrder(el.id)); if (el.style.order !== ord) el.style.order = ord;
         const isC = TILE_COMPACT.has(el.id); if (el.classList.contains('tile-c') !== isC) el.classList.toggle('tile-c', isC);
-        const a = el.firstElementChild, isS = isC || (!TILE_WIDE.has(el.id) && el.children.length === 1 && a && a.tagName === 'A' && a.classList.contains('flex') && el.textContent.trim().length < 90);
+        const a = el.firstElementChild, isS = isC || TILE_HALF.has(el.id) || (!TILE_WIDE.has(el.id) && el.children.length === 1 && a && a.tagName === 'A' && a.classList.contains('flex') && el.textContent.trim().length < 90);
+        const isA = isS && el.children.length === 1 && a && a.tagName === 'A' && a.classList.contains('flex'); if (el.classList.contains('tile-a') !== isA) el.classList.toggle('tile-a', isA);
         if (isS && shown.includes(el) && (tileF === 'all' || cat === tileF)) small.push(el);
-        if (isS) a.querySelectorAll(':scope > span').forEach(sp => { if (sp !== a.firstElementChild && /^→$|^[가-힣\s]{0,4}→$/.test(sp.textContent.trim())) sp.classList.add('tile-arrow'); });
+        if (isS && a && a.tagName === 'A') a.querySelectorAll(':scope > span').forEach(sp => { if (sp !== a.firstElementChild && /^→$|^[가-힣\s]{0,4}→$/.test(sp.textContent.trim())) sp.classList.add('tile-arrow'); });
         const off = tileF !== 'all' && cat !== tileF;
         if (el.classList.contains('f-off') !== off) el.classList.toggle('f-off', off);
       });
       small.sort((x, y) => (+x.style.order || 20) - (+y.style.order || 20));
+      // 짝 카드가 둘 다 보이면 반드시 같은 줄에: 앞에 짝 없는 반쪽이 하나 남아 있으면 그걸 한 줄로
+      for (let i = 0; i < small.length; i++) { const pr = TILE_PAIRS.find(p => p[0] === small[i].id); if (!pr || !small.some(x => x.id === pr[1])) continue; if (i % 2 === 1) { small.splice(i - 1, 1); i--; } i++; }
       // 반쪽 타일이 홀수면 마지막 하나는 한 줄 전체로
       kids.forEach(el => { const s2 = small.includes(el) && !(small.length % 2 === 1 && el === small[small.length - 1]); if (el.classList.contains('tile-s') !== s2) el.classList.toggle('tile-s', s2); });
       const cnt = c => shown.filter(el => c === 'all' || (CAT_OF[el.id] || 'life') === c).length;
