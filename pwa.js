@@ -74,7 +74,7 @@
     foot.insertBefore(btn, foot.firstChild);
   }
   // 사이드 메뉴 맨 아래: 버전 · 업데이트 노트 (새 버전을 아직 안 봤으면 점 표시)
-  const VERSION = '14.39';
+  const VERSION = '14.40';
   window.ARGON_VERSION = VERSION;
   function addVersion() {
     const nav = document.getElementById('sideNav');
@@ -159,7 +159,7 @@
     ['kidplay', '🧸', '아이 놀이', ['kidmode.html', 'piano.html', 'storybook.html', 'drawing.html', 'songs.html', 'countries.html', 'bingo.html', 'treasure.html', 'mystery.html']],
     ['ledger', '📒', '가계부', ['index.html', 'receipt.html', 'report.html']],
     ['out', '🧾', '나가는 돈', ['subs.html', 'bills.html', 'ceremony.html', 'tax.html']],
-    ['save', '🏦', '모으는 돈', ['assets.html', 'stocks.html', 'savings.html', 'points.html', 'benefits.html', 'whatif.html']],
+    ['save', '🏦', '모으는 돈', ['assets.html', 'savings.html', 'points.html', 'benefits.html', 'whatif.html']],
     ['buy', '🛒', '살 것', ['prices.html', 'wish.html', 'groupbuy.html']],
     ['commute', '🚇', '출퇴근', ['subway.html', 'conquer.html', 'leave.html', 'worklog.html']],
     ['food', '🍚', '먹거리', ['lunch.html', 'recipes.html', 'meal.html', 'fridge.html']],
@@ -176,7 +176,7 @@
   const NAV_GROUPS = [
     ['daily', '☀️', '매일', ['hub:day', 'hub:plan', 'hub:habit', 'hub:mind', 'hub:health', 'goals.html', 'recap.html', 'search.html', 'backup.html']],
     ['kid', '👶', '아이', ['hub:kidrec', 'hub:kidcare', 'hub:kidplay']],
-    ['money', '💰', '돈', ['hub:ledger', 'hub:out', 'hub:save', 'hub:buy', 'lotto.html']],
+    ['money', '💰', '돈', ['hub:ledger', 'hub:out', 'hub:save', 'stocks.html', 'hub:buy', 'lotto.html']],
     ['life', '🏠', '생활', ['weather.html', 'hub:season', 'hub:commute', 'hub:food', 'hub:house', 'hub:home', 'hub:news']],
     ['fun', '🎮', '취미·재미', ['serial.html', 'tarot.html', 'hub:hobby', 'hub:dd']],
     ['trip', '✈️', '여행·공부', ['hub:trip', 'hub:study']]
