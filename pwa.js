@@ -6,7 +6,7 @@
     if (!ok.includes(f)) { location.replace('./kidmode.html'); return; }
     document.documentElement.classList.add('kid-lock');
     const st = document.createElement('style');
-    st.textContent = '.kid-lock #sideNav,.kid-lock #sideNavBackdrop,.kid-lock [onclick="openSideNav()"]{display:none!important}.kid-lock #kidHome{display:flex}';
+    st.textContent = '.kid-lock #sideNav,.kid-lock #sideNavBackdrop,.kid-lock [onclick="openSideNav()"],.kid-lock #hubHead{display:none!important}.kid-lock #kidHome{display:flex}';
     document.head.appendChild(st);
     const add = () => { if (f === 'kidmode.html' || document.getElementById('kidHome')) return; const a = document.createElement('a'); a.id = 'kidHome'; a.href = './kidmode.html'; a.textContent = '🧸'; a.setAttribute('aria-label', '아이 모드 처음으로'); a.style.cssText = 'position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:60;width:52px;height:52px;border-radius:999px;background:#fde68a;align-items:center;justify-content:center;font-size:28px;box-shadow:0 4px 14px rgba(0,0,0,.2);text-decoration:none'; document.body.appendChild(a); };
     document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', add) : add();
@@ -74,7 +74,7 @@
     foot.insertBefore(btn, foot.firstChild);
   }
   // 사이드 메뉴 맨 아래: 버전 · 업데이트 노트 (새 버전을 아직 안 봤으면 점 표시)
-  const VERSION = '14.47';
+  const VERSION = '14.48';
   window.ARGON_VERSION = VERSION;
   function addVersion() {
     const nav = document.getElementById('sideNav');
@@ -374,15 +374,23 @@
     const first = today || wrap; first.parentNode.insertBefore(sbox, first);
   }
   // 묶음 안 화면: 머리 카드 아래에 탭 줄 (메뉴 글씨·아이콘을 그대로 씀)
+  // 묶음(HUBS) 화면: 맨 위 [☰ 묶음 이름] + 탭 줄을 같은 모양으로 → 탭을 옮겨 다녀도 위쪽이 그대로. 원래 머리 카드는 ☰·제목을 빼고 그 화면 내용(부제·버튼)만 남김
   function hubTabs() {
     let f = location.pathname.split('/').pop() || 'index.html'; f = NAV_ALIAS[f] || f; const h = HUBS.find(x => x[3].includes(f)); if (!h) return;
     const nav = document.getElementById('sideNav'), hd = document.querySelector('header'); if (!nav || !hd || document.getElementById('hubTabs')) return;
     const lab = g => { const a = [...nav.querySelectorAll('a.nav-item')].find(x => !x.dataset.hub && ((x.getAttribute('href') || '').replace(/^\.\//, '').replace(/[?#].*$/, '') || 'index.html') === g); return a ? [...a.childNodes].filter(n => !(n.classList && n.classList.contains('nav-ed'))).map(n => n.textContent).join('').replace(/\s+/g, ' ').trim() : null; };
     const tabs = h[3].map(g => [g, lab(g)]).filter(x => x[1]); if (tabs.length < 2) return;
-    const bar = document.createElement('nav'); bar.id = 'hubTabs'; bar.setAttribute('aria-label', h[2]);
-    bar.className = 'flex gap-1.5 overflow-x-auto pb-0.5 -mx-0.5 px-0.5'; bar.style.scrollbarWidth = 'none';
-    bar.innerHTML = tabs.map(([g, l]) => `<a href="./${g === 'index.html' ? '' : g}" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-extrabold whitespace-nowrap ${g === f ? 'bg-indigo-600 text-white' : 'bg-white/60 text-slate-700 border border-slate-200'}" ${g === f ? 'aria-current="page"' : ''}>${l}</a>`).join('');
-    hd.after(bar); const cur = bar.querySelector('[aria-current]'); if (cur) bar.scrollLeft = Math.max(0, cur.offsetLeft - 60);
+    const box = document.createElement('div'); box.id = 'hubHead'; box.className = 'card p-3 md:p-4';
+    box.innerHTML = `<div class="flex items-center gap-2 min-w-0 mb-2.5"><button type="button" onclick="openSideNav()" aria-label="메뉴 열기" class="w-9 h-9 flex items-center justify-center rounded-xl bg-white/70 border border-slate-200 text-slate-700 font-bold shrink-0">☰</button><a href="./today.html" title="☀️ 오늘 화면으로" class="min-w-0 truncate text-base sm:text-lg md:text-xl font-extrabold text-slate-900 tracking-tight">${h[1]} ${h[2]}</a></div>
+      <nav id="hubTabs" aria-label="${h[2]}" class="flex gap-1.5 overflow-x-auto pb-0.5 -mx-0.5 px-0.5" style="scrollbar-width:none">${tabs.map(([g, l]) => `<a href="./${g === 'index.html' ? '' : g}" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-extrabold whitespace-nowrap ${g === f ? 'bg-indigo-600 text-white' : 'bg-white/60 text-slate-700 border border-slate-200'}" ${g === f ? 'aria-current="page"' : ''}>${l}</a>`).join('')}</nav>`;
+    hd.before(box); const bar = box.querySelector('#hubTabs'), cur = bar.querySelector('[aria-current]'); if (cur) bar.scrollLeft = Math.max(0, cur.offsetLeft - 60);
+    // 원래 머리 카드: ☰ 버튼·제목(h1)은 숨기고, 남는 게 없으면 카드째 숨김 (나중에 채워지면 다시 보임)
+    hd.classList.add('hub-sub');
+    hd.querySelectorAll('button[onclick*="openSideNav"]').forEach(b => { b.style.display = 'none'; });
+    const h1 = hd.querySelector('h1'); if (h1) h1.style.display = 'none';
+    const vis = el => [...el.querySelectorAll('*')].some(x => x.offsetParent !== null && (/^(INPUT|SELECT|TEXTAREA|BUTTON|CANVAS|IMG|SVG|svg|AUDIO|VIDEO)$/.test(x.tagName) || [...x.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())));
+    const upd = () => { hd.style.display = ''; if (!vis(hd)) hd.style.display = 'none'; };
+    upd(); new MutationObserver(() => upd()).observe(hd, { subtree: true, childList: true, characterData: true }); window.addEventListener('load', upd);
   }
   function init() { rememberPage(); groupNav(); hubTabs(); addButton(); addVersion(); saveBrief(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
