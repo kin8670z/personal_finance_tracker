@@ -244,6 +244,7 @@
         <div class="flex items-center gap-2"><span class="text-[11px] font-bold text-slate-500 shrink-0">취소 마감</span><input id="fCancel" type="date" class="border border-slate-200 rounded-lg px-2 py-1.5 bg-white text-sm"><span class="text-[10px] text-slate-400">수수료 없이 취소 가능한 마지막 날</span></div>
         <label id="ledgerRow" class="flex items-center gap-2 text-sm font-bold text-slate-700"><input id="fLedger" type="checkbox" class="w-4 h-4"> 📒 가계부에도 넣기 (🎬 문화/여가)</label>
       </div>
+      <div class="mt-2"><p class="text-[10px] font-bold text-slate-500">📷 사진 (티켓·포스터·현장, 8장까지)</p><div id="fPics" class="flex flex-wrap gap-1.5 mt-1"></div></div>
       <input id="fMemo" maxlength="100" placeholder="메모 (예: 주차 안 됨, 30분 전 도착)" class="w-full mt-2 border border-slate-200 rounded-lg px-2.5 py-1.5 bg-white text-sm">
       <div class="flex gap-2 mt-3"><button type="button" onclick="closeForm()" class="px-4 py-2.5 bg-slate-100 text-slate-600 font-extrabold rounded-xl">취소</button><button type="button" id="delBtn" onclick="sure(this,'삭제?',delItem)" class="hidden px-4 py-2.5 bg-slate-100 text-rose-500 font-extrabold rounded-xl">삭제</button><button type="button" onclick="saveItem()" class="flex-1 py-2.5 bg-indigo-600 text-white font-extrabold rounded-xl">저장</button></div>
     </section>
@@ -260,6 +261,30 @@
     const pad = n => String(n).padStart(2, '0');
     const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
     const D = s => { const [y, m, d] = String(s).slice(0, 10).split('-').map(Number); return new Date(y, m - 1, d); };
+    // ---------- 📷 사진 (IndexedDB dd_tickets, 기기에만 — 백업에 포함) ----------
+    const pdb = () => new Promise(res => { const r = indexedDB.open('dd_tickets', 1); r.onupgradeneeded = () => r.result.createObjectStore('pics', { keyPath: 'id' }); r.onsuccess = () => res(r.result); r.onerror = () => res(null); });
+    async function putPic(id, data) { const d = await pdb(); if (!d) return; await new Promise(res => { const t = d.transaction('pics', 'readwrite'), os = t.objectStore('pics'); if (data) os.put({ id, data }); else os.delete(id); t.oncomplete = res; t.onerror = res; }); if (!data) delete picCache[id]; }
+    const picCache = {};
+    async function getPic(id) { if (picCache[id]) return picCache[id]; const d = await pdb(); if (!d) return ''; return new Promise(res => { const q = d.transaction('pics').objectStore('pics').get(id); q.onsuccess = () => res(picCache[id] = (q.result || {}).data || ''); q.onerror = () => res(''); }); }
+    function fillPics(root) { (root || document).querySelectorAll('img[data-pic]').forEach(async im => { const u = await getPic(im.dataset.pic); if (u) im.src = u; }); }
+    function shrinkPic(f) { return new Promise(res => { const img = new Image(); img.onload = () => { const k = Math.min(1, 1280 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = img.width * k; c.height = img.height * k; c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(img.src); res(c.toDataURL('image/jpeg', 0.78)); }; img.onerror = () => res(''); img.src = URL.createObjectURL(f); }); }
+    function choosePics(max, cb) { const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.multiple = true; inp.onchange = async () => { const out = []; for (const f of [...inp.files].slice(0, max)) { const data = await shrinkPic(f); if (data) { const id = 't' + Date.now() + '_' + out.length; picCache[id] = data; out.push([id, data]); } } cb(out); }; inp.click(); }
+    let fPics = [], fNew = {}, fDel = [];
+    function renderPics() {
+      const box = document.getElementById('fPics');
+      box.innerHTML = fPics.map(id => `<div class="relative w-16 h-16 rounded-lg overflow-hidden bg-slate-200"><img data-pic="${id}" alt="" class="w-full h-full object-cover"><span role="button" tabindex="0" aria-label="사진 빼기" onclick="rmPic('${id}')" class="cursor-pointer absolute top-0.5 right-0.5 w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-black" style="background:rgba(0,0,0,.6);color:#fff">✕</span></div>`).join('')
+        + (fPics.length < 8 ? `<span role="button" tabindex="0" onclick="addPics()" class="cursor-pointer w-16 h-16 rounded-lg border-2 border-dashed border-slate-300 flex flex-col items-center justify-center text-[11px] font-extrabold text-slate-500 leading-tight">📷<span>추가</span></span>` : '');
+      fillPics(box);
+    }
+    function addPics() { choosePics(8 - fPics.length, arr => { arr.forEach(([id, data]) => { fNew[id] = data; fPics.push(id); }); renderPics(); }); }
+    function rmPic(id) { fPics = fPics.filter(x => x !== id); if (fNew[id]) delete fNew[id]; else fDel.push(id); renderPics(); }
+    let vw = null;
+    function viewPics(itemId, k) {
+      const i = st.items.find(x => x.id === itemId); if (!i || !(i.pics || []).length) return; vw = { id: itemId, k: Math.max(0, Math.min(k, i.pics.length - 1)) }; const n = i.pics.length, id = i.pics[vw.k];
+      document.getElementById('sheetBody').innerHTML = `<p class="text-sm font-extrabold text-slate-900 truncate">📷 ${esc(i.title)} <span class="text-slate-500">${vw.k + 1}/${n}</span></p><img data-pic="${id}" alt="" class="w-full mt-2 rounded-xl bg-slate-100" style="max-height:65vh;object-fit:contain"><div class="flex gap-2 mt-2">${n > 1 ? `<button type="button" onclick="viewPics(${itemId},${(vw.k + n - 1) % n})" class="px-4 py-2 rounded-xl bg-slate-100 font-extrabold text-slate-700">‹</button>` : ''}<a id="picDl" download="${esc(i.title)}-${vw.k + 1}.jpg" class="flex-1 py-2 rounded-xl bg-slate-100 font-extrabold text-slate-700 text-center text-sm">💾 저장</a>${n > 1 ? `<button type="button" onclick="viewPics(${itemId},${(vw.k + 1) % n})" class="px-4 py-2 rounded-xl bg-slate-100 font-extrabold text-slate-700">›</button>` : ''}</div>`;
+      fillPics(document.getElementById('sheetBody')); getPic(id).then(u => { const a = document.getElementById('picDl'); if (a) a.href = u; });
+      document.getElementById('sheet').classList.remove('hidden');
+    }
     const W = '일월화수목금토', md = s => { const d = D(s); return `${String(d.getFullYear()).slice(2)}.${d.getMonth() + 1}.${d.getDate()}(${W[d.getDay()]})`; };
     const dday = s => Math.round((D(s) - new Date(new Date().toDateString())) / 864e5);
     const won = n => Math.round(n || 0).toLocaleString('ko-KR') + '원';
@@ -286,6 +311,7 @@
     const phase = i => { const t = today(); if (i.from && i.from > t) return ['soon', dday(i.from)]; if (i.until && i.until < t) return ['end', 0]; return ['on', i.until ? dday(i.until) : null]; };
     const phaseBadge = i => { const [p, n] = phase(i); if (i.from === today()) return ['🎉 오늘 오픈', 'background:#fee2e2;color:#b91c1c']; return p === 'soon' ? [n === 0 ? '오늘 오픈!' : n === 1 ? '내일 오픈' : `D-${n} 오픈`, n <= 1 ? 'background:#fee2e2;color:#b91c1c' : 'background:#e0e7ff;color:#4338ca'] : p === 'end' ? ['끝났어요', 'background:#f1f5f9;color:#94a3b8'] : [n == null ? '🟢 진행 중' : n === 0 ? '🟢 오늘까지' : `🟢 진행 중 · D-${n} 종료`, n != null && n <= 3 ? 'background:#ffedd5;color:#c2410c' : 'background:#dcfce7;color:#15803d']; };
     function openForm(id, pre) {
+      { const e0 = id ? st.items.find(x => x.id === id) : null; fPics = e0 && e0.pics ? e0.pics.slice() : []; fNew = {}; fDel = []; renderPics(); }
       const e = id ? st.items.find(x => x.id === id) : null; editId = e ? e.id : null; if (!e || bookingFrom !== e.id) bookingFrom = null;
       fst = e ? e.status : (pre || (tab === 'want' ? 'want' : 'booked')); fkind = e ? e.kind : (st.lastKind || 'musical'); fsite = e ? e.site || '인터파크' : (st.lastSite || '인터파크');
       const v = (i, x) => document.getElementById(i).value = x ?? '';
@@ -308,12 +334,13 @@
       document.getElementById('bookRows').classList.toggle('hidden', fst !== 'booked');
       document.getElementById('ledgerRow').classList.toggle('hidden', !!editId && bookingFrom !== editId);
       document.getElementById('periodRow').classList.toggle('hidden', !isEx({ kind: fkind }));
-      document.getElementById('dateLab').textContent = isEx({ kind: fkind }) ? '📅 가는 날·예약 시간 (선택)' : '📅 공연 날짜·시간';
+      document.getElementById('dateLab').textContent = isEx({ kind: fkind }) ? '📅 가는 날·예약 시간 (선택)' : fkind === 'movie' ? '📅 관람 날짜·시간' : '📅 공연 날짜·시간';
       document.querySelector('#openRow p').textContent = isEx({ kind: fkind }) ? '🔔 사전예약 오픈 (선택)' : '🔔 티켓 오픈';
     }
     function saveItem() {
       const g = i => document.getElementById(i).value.trim(), title = g('fTitle'); if (!title) return document.getElementById('fTitle').focus();
-      const v = { title, kind: fkind, venue: g('fVenue'), status: editId ? st.items.find(x => x.id === editId).status === 'done' ? 'done' : fst : fst, date: g('fDate'), time: g('fTime'), until: isEx({ kind: fkind }) ? g('fUntil') : '', from: isEx({ kind: fkind }) ? g('fFrom') : '', open: fst === 'want' ? g('fOpen') : '', site: fsite, seat: g('fSeat'), qty: num(g('fQty')) || 0, price: num(g('fPrice')), who: g('fWho'), cancel: g('fCancel'), memo: g('fMemo') };
+      const v = { title, kind: fkind, venue: g('fVenue'), status: editId ? st.items.find(x => x.id === editId).status === 'done' ? 'done' : fst : fst, date: g('fDate'), time: g('fTime'), until: isEx({ kind: fkind }) ? g('fUntil') : '', from: isEx({ kind: fkind }) ? g('fFrom') : '', open: fst === 'want' ? g('fOpen') : '', site: fsite, seat: g('fSeat'), qty: num(g('fQty')) || 0, price: num(g('fPrice')), who: g('fWho'), cancel: g('fCancel'), memo: g('fMemo'), pics: fPics.slice() };
+      for (const id in fNew) putPic(id, fNew[id]); fDel.forEach(id => putPic(id, null)); fNew = {}; fDel = [];
       if (!v.date && !v.until && v.status === 'booked') return document.getElementById('fDate').focus();
       if (editId) {
         const it = st.items.find(x => x.id === editId), was = it.status; Object.assign(it, v);
@@ -327,16 +354,17 @@
       persist(); closeForm(); render();
     }
     function addTx(v) { const tx = load('argon_tx_v3', []) || []; tx.push({ id: Date.now() + 7, createdAt: Date.now() * 1000, date: today(), type: 'expense', category: '🎬 문화/여가', method: '', cardCompany: '', merchant: v.site && v.site !== '현장·기타' ? v.site : v.title.slice(0, 30), memo: `🎫 ${v.title}`.slice(0, 60), amount: v.price, installmentMonths: 1, installmentCurrent: 1, installmentTotalAmount: v.price, groupId: null }); save('argon_tx_v3', tx); }
-    function delItem() { st.items = st.items.filter(x => x.id !== editId); persist(); closeForm(); render(); }
+    function delItem() { const it = st.items.find(x => x.id === editId); ((it && it.pics) || []).forEach(id => putPic(id, null)); st.items = st.items.filter(x => x.id !== editId); persist(); closeForm(); render(); }
     let bookingFrom = null;   // 🔔 예매 예정 → 🎟️ 예매했어요 로 바꾸는 중
     function booked(id) { bookingFrom = id; openForm(id); fst = 'booked'; document.getElementById('fLedger').checked = st.ledger !== false; renderForm(); }
     // 다녀왔어요 → 별점·한 줄 → 🍿 콘텐츠 기록에도
     function doneSheet(id) {
       const i = st.items.find(x => x.id === id); sheetId = id;
-      document.getElementById('sheetBody').innerHTML = `<p class="text-sm font-extrabold text-slate-900">🎉 ${esc(i.title)} 어땠어요?</p><div id="sStar" class="flex gap-1 mt-2 text-2xl"></div><input id="sRev" maxlength="100" placeholder="한 줄 (선택)" class="w-full mt-2 border border-slate-200 rounded-lg px-2.5 py-1.5 bg-white text-sm"><label class="flex items-center gap-2 mt-2 text-sm font-bold text-slate-700"><input id="sMedia" type="checkbox" checked class="w-4 h-4"> 🍿 콘텐츠 기록에도 남기기</label><button type="button" onclick="doneSave()" class="w-full mt-3 py-2.5 bg-indigo-600 text-white font-extrabold rounded-xl">저장</button>`;
+      document.getElementById('sheetBody').innerHTML = `<p class="text-sm font-extrabold text-slate-900">🎉 ${esc(i.title)} 어땠어요?</p><div id="sStar" class="flex gap-1 mt-2 text-2xl"></div><input id="sRev" maxlength="100" placeholder="한 줄 (선택)" class="w-full mt-2 border border-slate-200 rounded-lg px-2.5 py-1.5 bg-white text-sm"><span role="button" tabindex="0" onclick="donePics()" id="sPicBtn" class="cursor-pointer inline-block mt-2 px-3 py-1.5 rounded-lg bg-slate-100 text-xs font-extrabold text-slate-700">📷 사진 남기기${(i.pics || []).length ? ` (${i.pics.length}장)` : ''}</span><label class="flex items-center gap-2 mt-2 text-sm font-bold text-slate-700"><input id="sMedia" type="checkbox" checked class="w-4 h-4"> 🍿 콘텐츠 기록에도 남기기</label><button type="button" onclick="doneSave()" class="w-full mt-3 py-2.5 bg-indigo-600 text-white font-extrabold rounded-xl">저장</button>`;
       sStar = 4; drawStars(); document.getElementById('sheet').classList.remove('hidden');
     }
     let sStar = 4;
+    function donePics() { const i = st.items.find(x => x.id === sheetId); if (!i) return; i.pics = i.pics || []; choosePics(8 - i.pics.length, arr => { arr.forEach(([id, data]) => { putPic(id, data); i.pics.push(id); }); persist(); const b = document.getElementById('sPicBtn'); if (b) b.textContent = `📷 사진 남기기 (${i.pics.length}장)`; }); }
     function drawStars() { document.getElementById('sStar').innerHTML = [1, 2, 3, 4, 5].map(n => `<span role="button" tabindex="0" onclick="sStar=${n};drawStars()" class="cursor-pointer ${n <= sStar ? '' : 'opacity-25 grayscale'}">⭐</span>`).join(''); }
     function doneSave() {
       const i = st.items.find(x => x.id === sheetId), rev = document.getElementById('sRev').value.trim();
@@ -371,6 +399,7 @@
         ${i.status === 'done' ? `<p class="text-xs mt-0.5">${'⭐'.repeat(i.star || 0)} <span class="font-bold text-slate-600">${esc(i.review || '')}</span></p>` : ''}
         ${i.memo ? `<p class="text-[11px] text-slate-500 mt-0.5">📝 ${esc(i.memo)}</p>` : ''}${cancelWarn}</div>
         ${badge ? `<span class="shrink-0 px-2 py-1 rounded-full text-[11px] font-extrabold" style="${bs}">${badge}</span>` : ''}</div>
+        ${(i.pics || []).length ? `<div class="flex gap-1.5 mt-2">${i.pics.slice(0, 4).map((id, k) => `<span role="button" tabindex="0" onclick="viewPics(${i.id},${k})" class="cursor-pointer relative w-14 h-14 rounded-lg overflow-hidden bg-slate-200 shrink-0"><img data-pic="${id}" alt="" class="w-full h-full object-cover">${k === 3 && i.pics.length > 4 ? `<span class="absolute inset-0 flex items-center justify-center text-sm font-black" style="background:rgba(0,0,0,.5);color:#fff">+${i.pics.length - 4}</span>` : ''}</span>`).join('')}</div>` : ''}
         ${acts ? `<div class="flex flex-wrap gap-1.5 mt-2.5">${acts}</div>` : ''}</div>`;
     }
     function render() {
@@ -382,6 +411,7 @@
       const xs = tab === 'up' ? up : tab === 'want' ? want : done;
       document.getElementById('list').innerHTML = (tab === 'done' && (yDone.length || ySpent) ? `<section class="card p-4 text-xs font-bold text-slate-600">${yr}년 · 다녀온 공연·전시 <b class="text-slate-900">${yDone.length}번</b>${ySpent ? ` · 예매에 쓴 돈 <b class="text-slate-900">${won(ySpent)}</b>` : ''}</section>` : '')
         + (xs.map(card).join('') || `<section class="card p-4 text-xs text-slate-500">${tab === 'up' ? '예매한 공연·전시·팝업을 적어 두면 날짜·좌석·취소 마감까지 챙겨 줘요' : tab === 'want' ? '가고 싶은 공연의 티켓 오픈 시간이나 팝업스토어 기간을 적어 두면 그때 알려줘요 🔔' : '다녀온 공연·전시가 여기 쌓여요'}</section>`);
+      fillPics(document.getElementById('list'));
     }
     function openSideNav() { document.getElementById('sideNav').classList.add('open'); document.getElementById('sideNavBackdrop').classList.add('open'); }
     function closeSideNav() { document.getElementById('sideNav').classList.remove('open'); document.getElementById('sideNavBackdrop').classList.remove('open'); }
