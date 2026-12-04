@@ -74,7 +74,7 @@
     foot.insertBefore(btn, foot.firstChild);
   }
   // 사이드 메뉴 맨 아래: 버전 · 업데이트 노트 (새 버전을 아직 안 봤으면 점 표시)
-  const VERSION = '14.46';
+  const VERSION = '14.47';
   window.ARGON_VERSION = VERSION;
   function addVersion() {
     const nav = document.getElementById('sideNav');
@@ -165,20 +165,19 @@
     ['commute', '🚇', '출퇴근', ['subway.html', 'conquer.html', 'leave.html', 'worklog.html']],
     ['food', '🍚', '먹거리', ['lunch.html', 'recipes.html', 'meal.html', 'fridge.html']],
     ['house', '📦', '집안 관리', ['parcel.html', 'gift.html', 'warranty.html', 'renew.html', 'supplies.html', 'trash.html', 'stash.html', 'parking.html', 'car.html']],
-    ['home', '🏠', '우리 집', ['layout.html', 'closet.html', 'mailbox.html']],
-    ['news', '📰', '뉴스', ['headlines.html', 'news.html', 'sky.html']],
+    ['home', '🏠', '우리 집', ['layout.html', 'closet.html', 'mailbox.html', 'news.html', 'awards.html', 'quiz.html']],
     ['season', '🍂', '계절', ['seasons.html', 'advent.html', 'bucket.html', 'firstseason.html', 'seasonprep.html']],
-    ['dd', '🐣', '든든이', ['pet.html', 'badges.html', 'mirror.html', 'awards.html', 'quiz.html']],
+    ['dd', '🐣', '든든이', ['pet.html', 'badges.html', 'mirror.html']],
     ['hobby', '🎮', '취미', ['arcade.html', 'mygames.html', 'games.html', 'anime.html', 'tomica.html', 'media.html', 'tickets.html']],
     ['trip', '✈️', '여행·나들이', ['trip.html', 'weekend.html', 'places.html', 'visited.html', 'fx.html']],
     ['study', '📚', '공부', ['english.html', 'devquiz.html', 'dict.html', 'til.html']]
   ];
   const HUB_OF = {}; HUBS.forEach(h => h[3].forEach(f => { HUB_OF[f] = h[0]; }));
   const NAV_GROUPS = [
-    ['daily', '☀️', '매일', ['hub:day', 'hub:plan', 'hub:habit', 'hub:mind', 'hub:health', 'hub:goal', 'trend.html', 'recap.html', 'search.html', 'backup.html']],
+    ['daily', '☀️', '매일', ['hub:day', 'weekly.html', 'hub:plan', 'hub:habit', 'hub:mind', 'hub:health', 'hub:goal', 'trend.html', 'recap.html', 'search.html', 'backup.html']],
     ['kid', '👶', '아이', ['hub:kidrec', 'hub:kidcare', 'hub:kidplay']],
     ['money', '💰', '돈', ['hub:ledger', 'hub:out', 'hub:save', 'stocks.html', 'hub:buy', 'lotto.html']],
-    ['life', '🏠', '생활', ['weather.html', 'hub:season', 'hub:commute', 'hub:food', 'hub:house', 'hub:home', 'hub:news']],
+    ['life', '🏠', '생활', ['weather.html', 'hub:season', 'hub:commute', 'hub:food', 'hub:house', 'hub:home', 'headlines.html', 'sky.html']],
     ['fun', '🎮', '취미·재미', ['serial.html', 'tarot.html', 'hub:hobby', 'hub:dd']],
     ['trip', '✈️', '여행·공부', ['hub:trip', 'hub:study']]
   ];
@@ -233,7 +232,7 @@
   const NAVC = 'nav_count_v1', NAVS = 'argon_nav_v1';   // NAVS = 고정·숨김 (기기 간 동기화)
   const navCount = () => { try { return JSON.parse(localStorage.getItem(NAVC) || '{}'); } catch (e) { return {}; } };
   const navScore = c => c ? c.n * Math.pow(0.97, (Date.now() - c.t) / 864e5) : 0;
-  const NAV_ALIAS = { 'pension.html': 'lotto.html', 'weekly.html': 'news.html', 'insight.html': 'report.html', 'blocks.html': 'arcade.html', 'breakout.html': 'arcade.html', 'snake.html': 'arcade.html', 'runner.html': 'arcade.html', 'flappy.html': 'arcade.html', 'crossy.html': 'arcade.html', 'maze.html': 'arcade.html', 'invaders.html': 'arcade.html', 'shooter.html': 'arcade.html', 'pong.html': 'arcade.html', 'pinball.html': 'arcade.html', 'brain.html': 'arcade.html', 'mines.html': 'arcade.html', 'slide.html': 'arcade.html', 'hanoi.html': 'arcade.html', 'baseball.html': 'arcade.html', 'jigsaw.html': 'arcade.html', 'gomoku.html': 'arcade.html', 'othello.html': 'arcade.html', 'connect4.html': 'arcade.html', 'chess.html': 'arcade.html', 'janggi.html': 'arcade.html', 'wuxia.html': 'arcade.html', 'dressup.html': 'arcade.html', 'solitaire.html': 'arcade.html', 'freecell.html': 'arcade.html', 'spider.html': 'arcade.html' };   // 탭으로 묶인 화면은 메뉴 하나로 셈
+  const NAV_ALIAS = { 'pension.html': 'lotto.html', 'insight.html': 'report.html', 'blocks.html': 'arcade.html', 'breakout.html': 'arcade.html', 'snake.html': 'arcade.html', 'runner.html': 'arcade.html', 'flappy.html': 'arcade.html', 'crossy.html': 'arcade.html', 'maze.html': 'arcade.html', 'invaders.html': 'arcade.html', 'shooter.html': 'arcade.html', 'pong.html': 'arcade.html', 'pinball.html': 'arcade.html', 'brain.html': 'arcade.html', 'mines.html': 'arcade.html', 'slide.html': 'arcade.html', 'hanoi.html': 'arcade.html', 'baseball.html': 'arcade.html', 'jigsaw.html': 'arcade.html', 'gomoku.html': 'arcade.html', 'othello.html': 'arcade.html', 'connect4.html': 'arcade.html', 'chess.html': 'arcade.html', 'janggi.html': 'arcade.html', 'wuxia.html': 'arcade.html', 'dressup.html': 'arcade.html', 'solitaire.html': 'arcade.html', 'freecell.html': 'arcade.html', 'spider.html': 'arcade.html' };   // 탭으로 묶인 화면은 메뉴 하나로 셈
   function rememberPage() { try { let f = location.pathname.split('/').pop() || ''; f = NAV_ALIAS[f] || f || 'index.html'; if (f === 'today.html') return; const hb = HUB_OF[f]; if (hb) { try { const L = JSON.parse(localStorage.getItem('hub_last_v1') || '{}'); L[hb] = f; localStorage.setItem('hub_last_v1', JSON.stringify(L)); } catch (e) {} f = 'hub:' + hb; } let r = JSON.parse(localStorage.getItem('nav_recent') || '[]'); r = [f, ...r.filter(x => x !== f)].slice(0, 8); localStorage.setItem('nav_recent', JSON.stringify(r));
     const c = navCount(), k = f || 'index.html', o = c[k]; c[k] = { n: navScore(o) + 1, t: Date.now() }; localStorage.setItem(NAVC, JSON.stringify(c)); } catch (e) {} }
   function groupNav() {
@@ -259,7 +258,7 @@
     let open = {}; try { open = JSON.parse(localStorage.getItem('nav_open') || '{}'); } catch (e) {}
     let ns = { pins: [], hidden: [] }; try { ns = Object.assign(ns, JSON.parse(localStorage.getItem(NAVS) || '{}')); } catch (e) {}
     const saveNs = () => { try { localStorage.setItem(NAVS, JSON.stringify(ns)); } catch (e) {} };
-    const toHub = k => HUB_OF[k] ? 'hub:' + HUB_OF[k] : k; ns.pins = [...new Set(ns.pins.map(toHub))]; ns.hidden = [...new Set(ns.hidden.map(toHub))];
+    const toHub = k => { k = ({ 'hub:news': 'headlines.html' })[k] || k; return HUB_OF[k] ? 'hub:' + HUB_OF[k] : k; }; ns.pins = [...new Set(ns.pins.map(toHub))]; ns.hidden = [...new Set(ns.hidden.map(toHub))];
     let editing = false;
     const base = NAV_GROUPS.map(g => [g, links.filter(a => g[3].includes(key(a))).sort((a, b) => g[3].indexOf(key(a)) - g[3].indexOf(key(b)))]);
     const rest = links.filter(a => a !== today && !base.some(([, ls]) => ls.includes(a)));
