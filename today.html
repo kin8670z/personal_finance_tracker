@@ -1941,7 +1941,7 @@
       [...fav, ...QI_BASE].forEach(x => { const k = (x[0] || '').replace(/^\.\//, '').replace(/[?#].*$/, '') || 'index.html'; const k2 = k === '' ? 'index.html' : k; if (seen.has(k2) || list.length >= 9) return; seen.add(k2); list.push(x); });
       const dk = document.documentElement.classList.contains('dark');
       document.getElementById('quickIcons').innerHTML = list.map((x, i) => `<a href="${esc(x[0])}"><span class="qi" style="background:${(dk ? QI_BGD : QI_BG)[i % 9]}">${esc(x[1])}</span><span class="ql">${esc(x[2])}</span></a>`).join('')
-        + `<a href="#" onclick="event.preventDefault(); openSideNav()"><span class="qi" style="background:${dk ? '#1f2937' : '#f1f5f9'}">☰</span><span class="ql">전체</span></a>`;
+        + `<a href="#" onclick="event.preventDefault(); window.openMenuMap ? openMenuMap() : openSideNav()"><span class="qi" style="background:${dk ? '#1f2937' : '#f1f5f9'}">☰</span><span class="ql">전체</span></a>`;
     }
     new MutationObserver(() => renderQuickIcons()).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
     if (document.readyState === 'complete') setTimeout(renderQuickIcons, 50); else window.addEventListener('load', () => setTimeout(renderQuickIcons, 50));
