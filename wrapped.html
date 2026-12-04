@@ -273,7 +273,7 @@
     function shrink(file, max = 1200) { return new Promise(res => { const img = new Image(); img.onload = () => { const s = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = img.width * s; c.height = img.height * s; c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(img.src); res(c.toDataURL('image/jpeg', 0.72)); }; img.src = URL.createObjectURL(file); }); }
     const chip = (on, label, fn) => `<span role="button" tabindex="0" onclick="${fn}" class="cursor-pointer px-2.5 py-1 rounded-full text-xs font-bold ${on ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600'}">${label}</span>`;
     const kids = () => (load('argon_kid_v1', {}).kids || []);
-    const kidOf = (id, fb) => (kids().find(k => k.id === id) || (kids().length === 1 ? kids()[0] : {})).name || fb;
+    const kidOf = (id, fb) => (kids().find(k => String(k.id) === String(id)) || (kids().length === 1 ? kids()[0] : {})).name || fb;
     const inp = 'border border-slate-200 rounded-lg px-2.5 py-1.5 bg-white text-sm';
     const F = window.DDFri;
     const n0 = new Date(), thisW = F.monOf(), defW = [5, 6, 0].includes(n0.getDay()) ? thisW : F.add(thisW, -7);
