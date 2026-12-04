@@ -250,7 +250,7 @@
     const inp = 'border border-slate-200 rounded-lg px-2.5 py-1.5 bg-white text-sm';
     const KN = [['birth', '🎂 생일'], ['first', '🌟 순간'], ['say', '💬 어록'], ['word', '🔤 단어'], ['trip', '✈️ 여행'], ['place', '📍 처음 간 곳'], ['photo', '📷 사진'], ['letter', '💌 편지'], ['media', '📚 책·영화']];
     let off = new Set(JSON.parse(localStorage.getItem('timeline_off_v1') || '[]')), kidSel = null, newest = true;
-    const kidName = id => (kids().find(k => k.id === id) || {}).name || '';
+    const kidName = id => (kids().find(k => String(k.id) === String(id)) || {}).name || '';
     function collect() {
       const ev = [], add = (d, kind, icon, text, href, o = {}) => { if (d && /^\d{4}-\d{2}-\d{2}/.test(d) && d.slice(0, 10) <= today()) ev.push(Object.assign({ d: d.slice(0, 10), kind, icon, text, href, sub: '', kid: null }, o)); };
       const safe = f => { try { f(); } catch (e) {} };
@@ -278,7 +278,7 @@
     }
     function draw() {
       const all = collect(), ks = kids();
-      const xs = all.filter(e => !off.has(e.kind) && (!kidSel || !e.kid || e.kid === kidSel)).sort((a, b) => newest ? b.d.localeCompare(a.d) : a.d.localeCompare(b.d));
+      const xs = all.filter(e => !off.has(e.kind) && (!kidSel || e.kid == null || e.kid === '' || String(e.kid) === String(kidSel))).sort((a, b) => newest ? b.d.localeCompare(a.d) : a.d.localeCompare(b.d));
       document.getElementById('sub').textContent = all.length ? `${all.length}개의 날 · ${all.length ? [...all].sort((a, b) => a.d.localeCompare(b.d))[0].d.slice(0, 4) : ''}년부터` : '';
       document.getElementById('ordBtn').textContent = newest ? '⬇️ 최근부터' : '⬆️ 처음부터';
       document.getElementById('kinds').innerHTML = KN.filter(([k]) => all.some(e => e.kind === k)).map(([k, l]) => chip(!off.has(k), `${l} ${all.filter(e => e.kind === k).length}`, `tog('${k}')`)).join('');

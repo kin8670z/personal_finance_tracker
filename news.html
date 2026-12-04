@@ -267,6 +267,7 @@
     function shrink(file, max = 1200) { return new Promise(res => { const img = new Image(); img.onload = () => { const s = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = img.width * s; c.height = img.height * s; c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(img.src); res(c.toDataURL('image/jpeg', 0.72)); }; img.src = URL.createObjectURL(file); }); }
     const chip = (on, label, fn) => `<span role="button" tabindex="0" onclick="${fn}" class="cursor-pointer px-2.5 py-1 rounded-full text-xs font-bold ${on ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600'}">${label}</span>`;
     const kids = () => (load('argon_kid_v1', {}).kids || []);
+    const knTag = i => { const ks = kids(); if (ks.length < 2) return ''; const n = (ks.find(x => String(x.id) === String(i.kid)) || {}).name; return n ? `${n} · ` : ''; };
     const inp = 'border border-slate-200 rounded-lg px-2.5 py-1.5 bg-white text-sm';
     const KEY = 'argon_news_v1', HOME = { name: '하남시', lat: 37.5393, lng: 127.2149 };
     let st = Object.assign({ title: '', issues: {} }, load(KEY, {})), wx = null;
@@ -303,10 +304,10 @@
       return R;
     }
     function headlines(R) {
-      const k = R.kid, H = [];
-      R.firsts.filter(i => (i.kind || 'first') === 'first').forEach(i => H.push([`${k}, 생애 첫 「${strip(i.title)}」 성공… 온 가족 감격`, i.memo || '가족들은 "믿을 수 없다"며 박수를 쳤다.']));
-      R.firsts.filter(i => i.kind === 'did').forEach(i => H.push([`${k}, 「${strip(i.title)}」 해내… "역시 우리 집 자랑"`, i.memo || '주변에서는 칭찬이 쏟아졌다.']));
-      R.says.forEach(i => H.push([`"${String(i.text).slice(0, 26)}" — ${(kids().find(x => x.id === i.kid) || {}).name || k} 이번 주 어록 화제`, i.ctx ? `(${i.ctx})` : '가족들 사이에서 두고두고 회자될 전망이다.']));
+      const k = R.kid, H = [], kn = i => (kids().find(x => String(x.id) === String(i.kid)) || {}).name || k;
+      R.firsts.filter(i => (i.kind || 'first') === 'first').forEach(i => H.push([`${kn(i)}, 생애 첫 「${strip(i.title)}」 성공… 온 가족 감격`, i.memo || '가족들은 "믿을 수 없다"며 박수를 쳤다.']));
+      R.firsts.filter(i => i.kind === 'did').forEach(i => H.push([`${kn(i)}, 「${strip(i.title)}」 해내… "역시 우리 집 자랑"`, i.memo || '주변에서는 칭찬이 쏟아졌다.']));
+      R.says.forEach(i => H.push([`"${String(i.text).slice(0, 26)}" — ${kn(i)} 이번 주 어록 화제`, i.ctx ? `(${i.ctx})` : '가족들 사이에서 두고두고 회자될 전망이다.']));
       R.firsts.filter(i => i.kind === 'moment').forEach(i => H.push([`${strip(i.title)}… 따뜻했던 그 순간`, i.memo || '']));
       if (R.bingo.length) H.push([`가족 빙고 ${R.bingo.length}칸 도장 쾅!… 빙고판 '들썩'`, `${R.bingo.map(c => strip(c.t)).slice(0, 3).join(', ')} 등을 해냈다.`]);
       R.shows.forEach(i => H.push([`「${i.title}」 관람… "또 가고 싶어요"`, i.venue ? `${i.venue}에서.` : '']));
@@ -337,7 +338,7 @@
       const fam = st.title || ((kids()[0] || {}).name ? `${R.kid}네` : '우리 집');
       const col = (t, body) => body ? `<div class="col"><h3>${t}</h3>${body}</div>` : '';
       const econ = R.spend ? `<p>이번 주 지출 <b>${won2(R.spend)}</b>${R.prev ? ` (지난주보다 ${R.spend >= R.prev ? '▲' : '▼'}${Math.abs(Math.round((R.spend - R.prev) / R.prev * 100))}%)` : ''}.</p>${R.topCat ? `<p>가장 많이 쓴 곳은 ${esc(R.topCat[0])} ${won2(R.topCat[1])}.</p>` : ''}` : '';
-      const kidc = R.firsts.length + R.says.length ? `<ul>${R.firsts.map(i => `<li>· ${esc(strip(i.title))} <span class="muted">(${md(i.date)})</span></li>`).join('')}${R.says.slice(0, 2).map(i => `<li>· "${esc(i.text)}"</li>`).join('')}</ul>` : '';
+      const kidc = R.firsts.length + R.says.length ? `<ul>${R.firsts.map(i => `<li>· ${esc(knTag(i))}${esc(strip(i.title))} <span class="muted">(${md(i.date)})</span></li>`).join('')}${R.says.slice(0, 2).map(i => `<li>· ${esc(knTag(i))}"${esc(i.text)}"</li>`).join('')}</ul>` : '';
       const health = R.workout.length || R.sleep ? `<p>${R.workout.length ? `운동 ${R.workout.length}번${R.workout.reduce((a, l) => a + (l.min || 0), 0) ? ` · ${R.workout.reduce((a, l) => a + (l.min || 0), 0)}분` : ''}.` : ''} ${R.sleep ? `평균 수면 ${R.sleep.toFixed(1)}시간.` : ''}</p>` : '';
       const culture = R.media.length + R.shows.length + R.plans.length ? `<ul>${R.media.slice(0, 3).map(i => `<li>· 「${esc(i.title)}」 ${i.star ? '★'.repeat(i.star) : ''}</li>`).join('')}${R.shows.slice(0, 2).map(i => `<li>· 「${esc(i.title)}」 관람</li>`).join('')}${R.plans.slice(0, 2).map(p => `<li>· ${esc(strip(p.t))}</li>`).join('')}</ul>` : '';
       const letters = R.notes.length ? R.notes.slice(0, 2).map(n => `<p>"${esc(n.text)}" <span class="muted">— ${esc(n.from)}</span></p>`).join('') : '';
