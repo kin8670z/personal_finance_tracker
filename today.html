@@ -1824,8 +1824,9 @@
     }
     document.addEventListener('keydown', e => { if (e.key === 'Escape') closeTileSheet(); });
     // 📰 브리핑 탭엔 세상 소식 + 지금 할 것(TILE_P 1단계: 일정·출퇴근·타이머·하루 마감·분리수거·어린이집 등)과 아픈 곳도 같이 (원래 탭에도 그대로)
-    const BRIEF_EXTRA = new Set(TILE_P[1].filter(id => id !== 'mindCard')); // 마음 돌봄·아픈 곳은 생활에만 (사용자 요청 2026-12-04)
-    const inTab = (el, t) => { const c = CAT_OF[el.id] || 'life'; return t === 'all' || c === t || (t === 'world' && BRIEF_EXTRA.has(el.id)); };
+    // 브리핑으로 옮긴 '지금 할 것' — 원래 탭엔 안 나옴, 겹치지 않게 (사용자 요청 2026-12-04)
+    const BRIEF_ONLY = new Set(['apptCard', 'commuteCard', 'timer', 'parcelCard']);
+    const inTab = (el, t) => { const c = BRIEF_ONLY.has(el.id) ? 'world' : (CAT_OF[el.id] || 'life'); return t === 'all' || c === t; };
     function setTileF(c) { tileF = c; localStorage.setItem('today_tile_f_v1', c); tileize(); }
     let tileRaf = 0; new MutationObserver(() => { if (tileBusy) return; cancelAnimationFrame(tileRaf); tileRaf = requestAnimationFrame(tileize); }).observe(document.getElementById('tiles'), { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
     // ---------- ⭐ 자주 쓰는 화면 아이콘 (메뉴의 ⭐ 자주 쓰는 것 + 기본) ----------
