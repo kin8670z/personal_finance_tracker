@@ -271,8 +271,9 @@
     const kids = () => (load('argon_kid_v1', {}).kids || []);
     const inp = 'border border-slate-200 rounded-lg px-2.5 py-1.5 bg-white text-sm';
     const KEY = 'argon_tickets_v1';
-    const KINDS = [['concert', '🎤 콘서트'], ['musical', '🎭 뮤지컬'], ['play', '🎬 연극'], ['exhibit', '🖼️ 전시'], ['classic', '🎻 클래식'], ['popup', '🛍️ 팝업스토어'], ['fest', '🎪 행사·축제'], ['kids', '🧸 아이랑'], ['sports', '⚾ 스포츠'], ['etc', '✨ 기타']];
-    const SITES = [['인터파크', 'https://tickets.interpark.com/search?keyword='], ['예스24', 'https://ticket.yes24.com/New/Search.aspx?query='], ['멜론티켓', 'https://ticket.melon.com/search/index.htm?q='], ['티켓링크', 'https://www.ticketlink.co.kr/search?query='], ['네이버', 'https://search.naver.com/search.naver?query='], ['현장·기타', '']];
+    const KINDS = [['concert', '🎤 콘서트'], ['movie', '🎞️ 영화'], ['musical', '🎭 뮤지컬'], ['play', '🎬 연극'], ['exhibit', '🖼️ 전시'], ['classic', '🎻 클래식'], ['popup', '🛍️ 팝업스토어'], ['fest', '🎪 행사·축제'], ['kids', '🧸 아이랑'], ['sports', '⚾ 스포츠'], ['etc', '✨ 기타']];
+    const SITES = [['인터파크', 'https://tickets.interpark.com/search?keyword='], ['예스24', 'https://ticket.yes24.com/New/Search.aspx?query='], ['멜론티켓', 'https://ticket.melon.com/search/index.htm?q='], ['티켓링크', 'https://www.ticketlink.co.kr/search?query='], ['네이버', 'https://search.naver.com/search.naver?query='], ['CGV', 'https://search.naver.com/search.naver?query=CGV+'], ['롯데시네마', 'https://search.naver.com/search.naver?query=롯데시네마+'], ['메가박스', 'https://search.naver.com/search.naver?query=메가박스+'], ['현장·기타', '']];
+    const MSITES = ['CGV', '롯데시네마', '메가박스'], siteOk = (k, s) => k === 'movie' ? MSITES.includes(s) || s === '현장·기타' : !MSITES.includes(s);
     let st = Object.assign({ items: [] }, load(KEY, {})), tab = 'up', editId = null, fst = 'booked', fkind = 'musical', fsite = '인터파크', sheetId = null;
     const persist = () => save(KEY, st);
     const K = k => KINDS.find(x => x[0] === k) || KINDS[KINDS.length - 1];
@@ -296,12 +297,13 @@
     }
     function closeForm() { document.getElementById('form').classList.add('hidden'); editId = null; bookingFrom = null; }
     function setFst(s) { fst = s; renderForm(); }
-    function setKind(k) { fkind = k; renderForm(); }
+    function setKind(k) { fkind = k; if (!siteOk(k, fsite)) fsite = k === 'movie' ? 'CGV' : '인터파크'; renderForm(); }
     function setSite(s) { fsite = s; renderForm(); }
     function renderForm() {
       document.getElementById('fStat').innerHTML = [['want', isEx({ kind: fkind }) ? '📌 가 볼 곳 · 예약 기다림' : '🔔 예매 예정 (티켓 오픈 기다림)'], ['booked', isEx({ kind: fkind }) ? '🎟️ 예약 완료' : '🎟️ 예매 완료']].map(([k, l]) => chip(fst === k, l, `setFst('${k}')`)).join('');
+      document.getElementById('fVenue').placeholder = fkind === 'movie' ? '극장·관 (예: CGV 하남 3관)' : '장소 (예: 블루스퀘어 신한카드홀)'; document.getElementById('fSeat').placeholder = fkind === 'movie' ? '좌석 (예: F열 7·8)' : '좌석 (예: 1층 B열 12)';
       document.getElementById('fKind').innerHTML = KINDS.map(([k, l]) => chip(fkind === k, l, `setKind('${k}')`)).join('');
-      document.getElementById('fSite').innerHTML = '<span class="text-[11px] font-bold text-slate-500 self-center">🎫</span>' + SITES.map(([s]) => chip(fsite === s, s, `setSite('${s}')`)).join('');
+      document.getElementById('fSite').innerHTML = '<span class="text-[11px] font-bold text-slate-500 self-center">🎫</span>' + SITES.filter(([s]) => siteOk(fkind, s)).map(([s]) => chip(fsite === s, s, `setSite('${s}')`)).join('');
       document.getElementById('openRow').classList.toggle('hidden', fst !== 'want');
       document.getElementById('bookRows').classList.toggle('hidden', fst !== 'booked');
       document.getElementById('ledgerRow').classList.toggle('hidden', !!editId && bookingFrom !== editId);
@@ -339,7 +341,7 @@
     function doneSave() {
       const i = st.items.find(x => x.id === sheetId), rev = document.getElementById('sRev').value.trim();
       Object.assign(i, { status: 'done', star: sStar, review: rev, wentAt: i.date && i.date <= today() ? i.date : today() });
-      if (document.getElementById('sMedia').checked) { const m = load('argon_media_v1', {}) || {}; m.items = m.items || []; if (!m.items.some(x => x.type === 'show' && x.title === i.title && x.date === i.wentAt)) { m.items.push({ id: Date.now(), type: 'show', title: i.title, status: 'done', star: sStar, review: rev, date: i.wentAt }); save('argon_media_v1', m); } }
+      if (document.getElementById('sMedia').checked) { const m = load('argon_media_v1', {}) || {}; m.items = m.items || []; const mt = i.kind === 'movie' ? 'movie' : 'show'; if (!m.items.some(x => x.type === mt && x.title === i.title && x.date === i.wentAt)) { m.items.push({ id: Date.now(), type: mt, title: i.title, status: 'done', star: sStar, review: rev, date: i.wentAt }); save('argon_media_v1', m); } }
       persist(); document.getElementById('sheet').classList.add('hidden'); tab = 'done'; render();
     }
     function cancelIt(id) { const i = st.items.find(x => x.id === id); i.status = 'canceled'; i.canceledAt = today(); persist(); render(); }
