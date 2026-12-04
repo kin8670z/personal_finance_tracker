@@ -77,6 +77,32 @@
     @media (prefers-reduced-motion: reduce) { #sideNav, #sideNavBackdrop, .tile, .skel, .live-dot, .flash-up, .flash-down { transition: none; animation: none; } }
     .tick { font-variant-numeric: tabular-nums; }
   </style>
+  <style>
+    /* ☀️ 오늘 화면: 위 = 포털형 머리(띠 + 빠른 기록 + 자주 쓰는 화면), 아래 = 타일 보드 (2026-12-04) */
+    .hero-band { background: #4f46e5; border-radius: 1rem 1rem 0 0; }
+    html.dark .hero-band { background: #312e81; }
+    #hero .hb-title { color: #fff !important; } #hero .hb-sub { color: #e0e7ff !important; }
+    #hero .hb-btn { background: rgba(255,255,255,.16) !important; color: #fff !important; border: 1px solid rgba(255,255,255,.22) !important; }
+    #hero .hb-in { background: #fff !important; color: #0f172a !important; border: 0 !important; }
+    html.dark #hero .hb-in { background: #1e293b !important; color: #f1f5f9 !important; }
+    #quickIcons a { display: flex; flex-direction: column; align-items: center; gap: 4px; text-decoration: none; min-width: 0; }
+    #quickIcons .qi { width: 46px; height: 46px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 22px; }
+    #quickIcons .ql { font-size: 11px; font-weight: 700; color: #334155; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 2px; }
+    html.dark #quickIcons .ql { color: #cbd5e1; }
+    #tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; grid-auto-flow: row dense; }
+    @media (min-width: 768px) { #tiles { gap: 1rem; } }
+    #tiles > * { grid-column: 1 / -1; min-width: 0; margin: 0 !important; }
+    #tiles > .tile-s { grid-column: span 1; min-height: 8.5rem; }
+    #tiles > .tile-s > a.flex { flex-direction: column; align-items: flex-start; height: 100%; gap: .45rem; }
+    #tiles > .tile-s > a.flex > span:first-child { font-size: 1.9rem; line-height: 1; }
+    #tiles > .tile-s .truncate { white-space: normal; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+    #tiles > .tile-s .tile-arrow { display: none; }
+    #tiles > .f-off { display: none !important; }
+    .t-money { background: #ecfdf5 !important; } .t-kid { background: #fdf2f8 !important; } .t-fun { background: #fff7ed !important; }
+    .t-world { background: #eff6ff !important; } .t-life { background: #f5f3ff !important; }
+    html.dark .card.t-money { background: #0f2e26 !important; } html.dark .card.t-kid { background: #35172a !important; } html.dark .card.t-fun { background: #33210f !important; }
+    html.dark .card.t-world { background: #12233f !important; } html.dark .card.t-life { background: #241d42 !important; }
+  </style>
 </head>
 <body class="text-slate-800">
   <!-- 사이드 메뉴 (가계부와 동일) -->
@@ -214,27 +240,34 @@
     <span role="button" tabindex="0" onclick="radioNext()" aria-label="다음 소식" class="cursor-pointer w-9 h-9 flex items-center justify-center rounded-full bg-white text-slate-700 border border-amber-200">⏭</span>
     <span role="button" tabindex="0" onclick="radioStop()" aria-label="라디오 끄기" class="cursor-pointer w-8 h-8 flex items-center justify-center text-slate-500">✕</span></div></div>
   <div class="w-full max-w-3xl mx-auto space-y-3 md:space-y-4">
-    <header class="card p-4">
+    <header class="card p-0" id="hero">
+      <div class="hero-band px-4 pt-4 pb-4">
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2 min-w-0">
-          <button type="button" onclick="openSideNav()" aria-label="메뉴 열기" class="w-9 h-9 flex items-center justify-center rounded-xl bg-white/70 border border-slate-200 text-slate-700 font-bold shrink-0">☰</button>
-          <div class="min-w-0"><h1 id="hello" onclick="window.scrollTo({ top: 0, behavior: 'smooth' }); refreshAll()" title="새로고침" class="cursor-pointer text-base sm:text-lg md:text-xl font-extrabold text-slate-900 tracking-tight truncate">☀️ 오늘</h1>
-          <p id="dateLine" class="text-[11px] font-bold text-slate-500"></p></div>
+          <button type="button" onclick="openSideNav()" aria-label="메뉴 열기" class="hb-btn w-9 h-9 flex items-center justify-center rounded-xl font-bold shrink-0">☰</button>
+          <div class="min-w-0"><h1 id="hello" onclick="window.scrollTo({ top: 0, behavior: 'smooth' }); refreshAll()" title="새로고침" class="hb-title cursor-pointer text-base sm:text-lg md:text-xl font-extrabold tracking-tight truncate">☀️ 오늘</h1>
+          <p id="dateLine" class="hb-sub text-[11px] font-bold"></p></div>
         </div>
-        <button type="button" onclick="radioStart()" aria-label="든든 라디오 듣기" title="📻 오늘 소식을 라디오처럼 읽어 줘요" class="h-9 px-2.5 flex items-center justify-center gap-1 rounded-xl bg-amber-100 text-amber-900 text-xs font-extrabold shrink-0 ml-auto">📻 라디오</button>
-        <button type="button" onclick="refreshAll()" aria-label="새로고침" id="refreshBtn" class="w-9 h-9 flex items-center justify-center rounded-xl bg-white/70 border border-slate-200 text-slate-700 shrink-0">🔄</button>
+        <button type="button" onclick="radioStart()" aria-label="든든 라디오 듣기" title="📻 오늘 소식을 라디오처럼 읽어 줘요" class="hb-btn h-9 px-2.5 flex items-center justify-center gap-1 rounded-xl text-xs font-extrabold shrink-0 ml-auto">📻 라디오</button>
+        <button type="button" onclick="refreshAll()" aria-label="새로고침" id="refreshBtn" class="hb-btn w-9 h-9 flex items-center justify-center rounded-xl shrink-0">🔄</button>
       </div>
       <form id="quickForm" onsubmit="return quickSave(event)" class="mt-3 flex gap-1.5">
-        <input id="qIn" enterkeyhint="done" autocomplete="off" oninput="quickPreview()" placeholder="⚡ 한 줄 기록 (점심 김치찌개 9000)" class="flex-1 min-w-0 border border-amber-200 rounded-xl px-3 py-2 bg-amber-50/60 text-sm">
-        <button type="button" id="qMic" onclick="quickVoice()" aria-label="말로 기록" class="w-10 h-10 shrink-0 flex items-center justify-center rounded-xl bg-amber-100 text-lg">🎙️</button>
+        <input id="qIn" enterkeyhint="done" autocomplete="off" oninput="quickPreview()" placeholder="⚡ 한 줄 기록 (점심 김치찌개 9000)" class="hb-in flex-1 min-w-0 rounded-xl px-3.5 h-11 text-sm">
+        <button type="button" id="qMic" onclick="quickVoice()" aria-label="말로 기록" class="hb-btn w-11 h-11 shrink-0 flex items-center justify-center rounded-xl text-lg">🎙️</button>
       </form>
-      <div id="qPrev" class="hidden mt-1.5"></div>
+      </div>
+      <div class="px-4 pb-3">
+      <div id="qPrev" class="hidden mt-1"></div>
       <form id="dictForm" onsubmit="return goDict(event)" class="mt-3 flex gap-1.5" role="search">
         <input id="dictQ" type="search" enterkeyhint="search" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="📖 사전 찾기 (영어·국어·일본어)" class="flex-1 min-w-0 border border-slate-200 rounded-xl px-3 py-2 bg-white text-sm">
         <button type="submit" class="shrink-0 px-3 rounded-xl bg-indigo-600 text-white text-sm font-extrabold">찾기</button><button type="button" onclick="goSearch()" title="내 기록에서 찾기" aria-label="내 기록에서 찾기" class="shrink-0 px-2.5 rounded-xl bg-slate-100 text-sm font-extrabold">🔎</button>
       </form>
       <div id="dictRecent" class="hidden flex flex-wrap gap-1.5 mt-2"></div>
+      <nav id="quickIcons" aria-label="자주 쓰는 화면" class="grid grid-cols-5 gap-y-3 mt-3"></nav>
+      </div>
     </header>
+    <div id="tileChips" class="flex gap-1.5 overflow-x-auto -mx-0.5 px-0.5" style="scrollbar-width:none"></div>
+    <div id="tiles">
 
     <section id="headCard" class="hidden card p-4"></section>
 
@@ -334,6 +367,7 @@
     <section id="lotto" class="hidden card p-4"></section>
     <section id="pension" class="hidden card p-4"></section>
 
+    </div>
     <details class="card p-4">
       <summary class="cursor-pointer text-xs font-extrabold text-slate-500">⚙️ 이 화면 설정 (아침 알림 · 시작 화면)</summary>
       <div class="mt-3">
@@ -1683,12 +1717,60 @@
     function toggleFx() { localStorage.setItem('season_fx_v1', fxOn() ? '0' : '1'); renderFx(); }
     renderFx();
 
+    // ---------- 🧱 타일 보드: 짧은 카드는 반쪽 타일, 긴 카드는 한 줄 전체 · 종류별 색 · 위 칩으로 골라 보기 ----------
+    const TILE_CAT = {
+      money: ['gifts', 'subs', 'warranty', 'savingsCard', 'pointsCard', 'benefitCard', 'money', 'billsCard', 'loanCard', 'lotto', 'pension', 'taxCard', 'groupbuy', 'wishCard', 'renewCard', 'market', 'mkev'],
+      kid: ['fever', 'sticker', 'kidsay', 'daycare', 'voiceCard', 'santaCard', 'allowCard', 'countryCard', 'bingoCard', 'ivCard', 'mailCard'],
+      fun: ['games', 'badgeCard', 'conquerCard', 'devqCard', 'awardsCard', 'serialCard', 'tarotCard', 'sajuCard', 'petCard', 'otakuCard', 'ticketCard', 'weekendCard', 'lunch'],
+      world: ['headCard', 'weather', 'subway', 'newsCard', 'phrase', 'skyCard', 'trendCard', 'quote']
+    };
+    const CAT_OF = {}; Object.entries(TILE_CAT).forEach(([c, ids]) => ids.forEach(id => { CAT_OF[id] = c; }));
+    const TILE_CHIPS = [['all', '✨ 전체'], ['life', '🏠 생활'], ['money', '💰 돈'], ['kid', '👶 아이'], ['fun', '🎮 재미'], ['world', '🌏 세상']];
+    const TILE_WIDE = new Set(['lunch', 'headCard', 'ddays', 'quote', 'weather', 'subway', 'phrase', 'habits', 'todo', 'diary', 'money', 'market', 'mkev', 'commuteCard', 'weekCard', 'seasonCard', 'apptCard']);
+    let tileF = localStorage.getItem('today_tile_f_v1') || 'all', tileBusy = false;
+    function tileize() {
+      const box = document.getElementById('tiles'); if (!box || tileBusy) return; tileBusy = true;
+      const kids = [...box.children].filter(el => el.id && el.tagName !== 'STYLE');
+      const shown = kids.filter(el => !el.classList.contains('hidden'));
+      const small = [];
+      kids.forEach(el => {
+        const cat = CAT_OF[el.id] || 'life', want = 't-' + cat;
+        ['t-money', 't-kid', 't-fun', 't-world', 't-life'].forEach(c => { if (c !== want && el.classList.contains(c)) el.classList.remove(c); });
+        if (el.classList.contains('card') && !el.classList.contains(want)) el.classList.add(want);
+        const a = el.firstElementChild, isS = !TILE_WIDE.has(el.id) && el.children.length === 1 && a && a.tagName === 'A' && a.classList.contains('flex') && el.textContent.trim().length < 90;
+        if (isS && shown.includes(el) && (tileF === 'all' || cat === tileF)) small.push(el);
+        if (isS) a.querySelectorAll(':scope > span').forEach(sp => { if (sp !== a.firstElementChild && /^→$|^[가-힣\s]{0,4}→$/.test(sp.textContent.trim())) sp.classList.add('tile-arrow'); });
+        const off = tileF !== 'all' && cat !== tileF;
+        if (el.classList.contains('f-off') !== off) el.classList.toggle('f-off', off);
+      });
+      // 반쪽 타일이 홀수면 마지막 하나는 한 줄 전체로
+      kids.forEach(el => { const s2 = small.includes(el) && !(small.length % 2 === 1 && el === small[small.length - 1]); if (el.classList.contains('tile-s') !== s2) el.classList.toggle('tile-s', s2); });
+      const cnt = c => shown.filter(el => c === 'all' || (CAT_OF[el.id] || 'life') === c).length;
+      document.getElementById('tileChips').innerHTML = TILE_CHIPS.map(([c, l]) => { const n = cnt(c); return n || c === 'all' ? `<span role="button" tabindex="0" onclick="setTileF('${c}')" class="cursor-pointer shrink-0 px-3.5 py-2 rounded-full text-[13px] font-extrabold whitespace-nowrap ${tileF === c ? 'bg-indigo-600 text-white' : 'bg-white text-slate-700 border border-slate-200'}">${l} <span class="${tileF === c ? 'text-white/70' : 'text-slate-500'}">${n}</span></span>` : ''; }).join('');
+      setTimeout(() => { tileBusy = false; }, 0);
+    }
+    function setTileF(c) { tileF = c; localStorage.setItem('today_tile_f_v1', c); tileize(); }
+    let tileRaf = 0; new MutationObserver(() => { if (tileBusy) return; cancelAnimationFrame(tileRaf); tileRaf = requestAnimationFrame(tileize); }).observe(document.getElementById('tiles'), { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
+    // ---------- ⭐ 자주 쓰는 화면 아이콘 (메뉴의 ⭐ 자주 쓰는 것 + 기본) ----------
+    const QI_BASE = [['./', '📒', '가계부'], ['./schedule.html', '📅', '일정'], ['./todo.html', '✅', '할 일'], ['./subway.html', '🚇', '지하철'], ['./kid.html', '👶', '아이'], ['./serial.html', '📖', '연재'], ['./saju.html', '🀄', '운세'], ['./photoday.html', '📷', '한 장'], ['./weather.html', '🌤️', '날씨']];
+    const QI_BG = ['#eef2ff', '#ecfdf5', '#fef3c7', '#fdf2f8', '#eff6ff', '#fff7ed', '#f5f3ff', '#f0fdfa', '#fef2f2'], QI_BGD = ['#272b52', '#0f2e26', '#33290f', '#35172a', '#12233f', '#33210f', '#241d42', '#0f2c2a', '#3a1717'];
+    function renderQuickIcons() {
+      const fav = [...document.querySelectorAll('#sideNav .nav-fav a')].map(a => { const t = [...a.childNodes].filter(n => !(n.classList && (n.classList.contains('nav-ed') || n.textContent.trim() === '📌'))).map(n => n.textContent).join(' ').replace(/📌/g, '').replace(/\s+/g, ' ').trim(), m = t.match(/^(\S+)\s+(.*)$/); return m ? [a.getAttribute('href'), m[1], m[2].replace(/\s*\d+$/, '')] : null; }).filter(Boolean);
+      const seen = new Set(), list = [];
+      [...fav, ...QI_BASE].forEach(x => { const k = (x[0] || '').replace(/^\.\//, '').replace(/[?#].*$/, '') || 'index.html'; const k2 = k === '' ? 'index.html' : k; if (seen.has(k2) || list.length >= 9) return; seen.add(k2); list.push(x); });
+      const dk = document.documentElement.classList.contains('dark');
+      document.getElementById('quickIcons').innerHTML = list.map((x, i) => `<a href="${esc(x[0])}"><span class="qi" style="background:${(dk ? QI_BGD : QI_BG)[i % 9]}">${esc(x[1])}</span><span class="ql">${esc(x[2])}</span></a>`).join('')
+        + `<a href="#" onclick="event.preventDefault(); openSideNav()"><span class="qi" style="background:${dk ? '#1f2937' : '#f1f5f9'}">☰</span><span class="ql">전체</span></a>`;
+    }
+    new MutationObserver(() => renderQuickIcons()).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    if (document.readyState === 'complete') setTimeout(renderQuickIcons, 50); else window.addEventListener('load', () => setTimeout(renderQuickIcons, 50));
     let busy = false;
     async function refreshAll() {
       if (busy) return; busy = true; document.getElementById('refreshBtn').style.opacity = '.5';
       renderHello(); renderWrapCard(); renderMindCard(); renderCommuteCard(); renderWeekCard(); renderSeasonCard(); renderTrendCard(); renderTaxCard(); renderSajuCard(); renderIvCard(); renderMandalCard(); renderHeadCard(); renderApptCard(); renderClosetCard(); renderCapsuleCard(); renderRipenCard(); renderSerialCard(); renderTarotCard(); renderPetCard(); renderNewsCard(); renderMailCard(); renderWeekendCard(); renderBingoCard(); renderCountryCard(); renderDdays(); if (quoteIdx == null) renderQuote(); renderLunch(); renderGifts(); renderTrip(); renderParking(); renderGames(); renderFever(); renderSticker(); renderKidsay(); renderDaycare(); renderGoalsCard(); renderWishCard(); renderFridgeCard(); renderRenewCard(); renderParcelCard(); renderVoiceCard(); renderRecapCard(); renderBackupCard(); renderBillsCard(); renderSantaCard(); renderWorklogCard(); renderOtakuCard(); renderTicketCard(); renderLoanCard(); renderMealCard(); renderPhotodayCard(); renderAllowCard(); renderSkyCard(); renderRoutineCard(); renderWorkoutCard(); renderMkEvents(); renderSubs(); renderSupplies(); renderWarranty(); renderBadgeCard(); renderConquerCard(); renderDevqCard(); renderAwardsCard(); renderSavingsCard(); renderPointsCard(); renderBenefitCard(); renderLeave(); renderTrash(); renderWeekly(); renderTimer(); renderHealth(); renderSleep(); renderMood(); renderCeremony(); renderGroupbuy(); renderFood(); renderHabits(); renderTodo(); if (!document.activeElement || document.activeElement.id !== 'diaryText') renderDiary(); renderPhrase(); renderMoney();
+      tileize();
       await Promise.all([loadWeather(), loadSubway(), loadMarket(), loadLotto(), loadPension()]);
-      busy = false; document.getElementById('refreshBtn').style.opacity = '';
+      busy = false; tileize(); document.getElementById('refreshBtn').style.opacity = '';
     }
     setInterval(tick, 1000);
     setInterval(() => { if (document.visibilityState === 'visible') loadSubway(); }, 30000);
