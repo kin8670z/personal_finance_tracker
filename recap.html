@@ -103,6 +103,7 @@
     <a href="./search.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🔎 <span>기록 검색</span></a>
     <a href="./backup.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">💾 <span>백업·복원</span></a>
     <a href="./goals.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🎯 <span>목표</span></a>
+    <a href="./trend.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🧭 <span>트렌드 나침반</span></a>
     <a href="./mood.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🙂 <span>기분</span></a>
     <a href="./todo.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">✅ <span>할 일·장보기</span></a>
     <a href="./schedule.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📅 <span>일정·예약</span></a>
@@ -337,6 +338,9 @@
         S.push(slide('save', '🌱', `<p class="lab">${Y}년 잘한 것들</p>${wd.length ? `<p class="big num mt-1">${man(saved)}원 아낌</p><p class="text-sm font-bold mt-1 opacity-90">위시리스트에서 안 사기로 한 것 ${wd.length}개</p><div class="mt-2">${wd.slice(0, 6).map(i => `<span class="pill">${esc(i.name)}</span>`).join('')}</div>` : ''}
           <div class="mt-4">${fl.length >= 5 ? `<div class="row"><span>🥛 냉장고 안 버린 비율</span><span class="num">${Math.round(ate / fl.length * 100)}%</span></div>` : ''}${lv.length ? `<div class="row"><span>🏖️ 쓴 연차</span><span class="num">${lvDays}일</span></div>` : ''}${svInt ? `<div class="row"><span>🏦 예적금 이자 (${sv.length}개 만기)</span><span class="num">${svInt.toLocaleString('ko-KR')}원</span></div>` : ''}${bnY ? `<div class="row"><span>👶 받은 육아 지원금</span><span class="num">${bnY.toLocaleString('ko-KR')}원</span></div>` : ''}</div>`));
       }
+      // 🧭 트렌드 나침반: 올해 고른 키워드·다짐·달마다 체크
+      { const tr = (L('argon_trend_v1', {}) || {})[Y]; if (tr && (tr.picks || []).length) { const cnt = id => Object.values(tr.checks || {}).filter(c => c[id] === 'yes').length;
+        S.push(slide('save', '🧭', `<p class="lab">${Y}년 나의 트렌드 키워드</p><p class="text-sm font-bold opacity-90 mt-1">${esc(tr.book || '')}</p><div class="mt-3">${tr.picks.map(id => `<div class="row"><span>${esc((tr.labels || {})[id] || id)}${tr.pledge && tr.pledge[id] ? `<br><span class="text-xs opacity-80">${esc(tr.pledge[id])}</span>` : ''}</span><span class="num">👍 ${cnt(id)}달</span></div>`).join('')}</div>`)); } }
       // 마지막
       const total = S.length;
       S.unshift(slide('end', '🎆', `<p class="lab">든든 ${Y}</p><p class="big mt-2">${Y}년,<br>수고 많았어요 💛</p><p class="text-sm font-bold mt-3 opacity-90 leading-relaxed">${total ? `한 해 동안 적은 기록으로<br>${total}장의 결산을 만들었어요.<br>옆으로 넘겨 보세요 →` : '아직 결산할 기록이 부족해요.<br>내년엔 조금씩 적어 볼까요?'}</p>${counts.tx ? `<p class="mt-auto text-xs font-bold opacity-80">가계부 ${counts.tx.toLocaleString()}건${counts.media ? ` · 콘텐츠 ${counts.media}개` : ''} …</p>` : ''}`));
