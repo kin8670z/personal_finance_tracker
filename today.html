@@ -93,8 +93,9 @@
     @media (min-width: 768px) { #tiles { gap: 1rem; } }
     #tiles > * { grid-column: 1 / -1; min-width: 0; margin: 0 !important; }
     #tiles > .tile-s { grid-column: span 1; min-height: 8.5rem; }
-    #tiles > .tile-a > a.flex { flex-direction: column; align-items: flex-start; height: 100%; gap: .45rem; }
-    #tiles > .tile-a > a.flex > span:first-child { font-size: 1.9rem; line-height: 1; }
+    #tiles > .tile-a > a.tile-body { flex-direction: column; align-items: flex-start; gap: .4rem; }
+    #tiles > .tile-a > a.tile-body > span.text-3xl { font-size: 1.9rem; line-height: 1; }
+    #tiles > .tile-s > .tile-head { flex-wrap: wrap; row-gap: .1rem; }
     #tiles > .tile-a .truncate { white-space: normal; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
     #tiles > .tile-s .tile-arrow { display: none; }
     #tiles > .f-off { display: none !important; }
@@ -423,7 +424,16 @@
     const pad = n => String(n).padStart(2, '0');
     const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
     const today = () => ymd(new Date());
-    const head = (title, link, linkText) => `<div class="flex items-center justify-between gap-2 mb-2"><h2 class="text-sm md:text-base font-extrabold text-slate-900">${title}</h2>${link ? `<a href="${link}" class="text-[11px] font-bold text-indigo-600 shrink-0">${linkText || '자세히'} →</a>` : ''}</div>`;
+    // 카드 머리 = 왼쪽 제목 + 오른쪽 '이동할 메뉴 이름 →' (사용자 요청 2026-12-04: 전체·열기·기록 같은 제각각 말 대신 메뉴 이름으로 통일)
+    let MENU_NAMES = null;
+    const menuKey = h => (h || '').replace(/^\.\//, '').split(/[?#]/)[0];
+    function menuName(href) {
+      if (!MENU_NAMES) { MENU_NAMES = {}; document.querySelectorAll('a.nav-item[href]').forEach(a => { const k = menuKey(a.getAttribute('href')), s = a.querySelector('span'); if (s && !(k in MENU_NAMES)) MENU_NAMES[k] = s.textContent.trim(); }); MENU_NAMES['index.html'] = MENU_NAMES['']; }
+      return MENU_NAMES[menuKey(href)] || '';
+    }
+    const head = (title, link, linkText) => `<div class="tile-head flex items-center justify-between gap-2 mb-2"><h2 class="text-sm md:text-base font-extrabold text-slate-900">${title}</h2>${link ? `<a href="${link}" class="text-[11px] font-bold text-indigo-600 shrink-0">${menuName(link) || linkText || '자세히'} →</a>` : ''}</div>`;
+    // 짧은 알림 카드: 머리 + 누르면 가는 한 덩어리(.tile-body) — 짧으면 저절로 반쪽 타일
+    const card1 = (title, link, emo, body, href) => head(title, link) + `<a href="${href || link}" class="tile-body flex items-center gap-3">${emo ? `<span class="text-3xl shrink-0">${emo}</span>` : ''}<span class="min-w-0 flex-1">${body}</span></a>`;
     const PLACE_KEY = 'argon_today_place_v1';
     const HOME = { name: '하남시', lat: 37.5393, lng: 127.2149 };
 
@@ -652,9 +662,7 @@
       if (h < 11 || h >= 13) { box.classList.add('hidden'); return; }   // 점심시간 11~13시만 (맨 위)
       const today = ymd(new Date()), ate = st && st.history && st.history.find(x => x.date === today), last = st && st.history && st.history.find(x => x.date !== today);
       box.classList.remove('hidden');
-      box.innerHTML = `<a href="./lunch.html" class="flex items-center justify-between gap-3">
-          <span class="min-w-0"><span class="block text-sm md:text-base font-extrabold text-slate-900">🍱 ${ate ? `오늘 점심은 ${esc(ate.name)}` : '점심 뭐 먹지?'}</span><span class="block text-[11px] text-slate-500">${ate ? '맛점하세요 😋' : last ? `지난번엔 ${esc(last.name)} · 룰렛 돌리러 가기` : '룰렛 돌리러 가기'}</span></span>
-          <span class="text-2xl shrink-0">🎡</span></a>`;
+      box.innerHTML = head('🍱 점심 뭐 먹지?', './lunch.html') + `<a href="./lunch.html" class="tile-body flex items-center justify-between gap-3"><span class="min-w-0"><span class="block text-sm md:text-base font-extrabold text-slate-900">${ate ? `오늘 점심은 ${esc(ate.name)}` : '룰렛 돌려 볼까요?'}</span><span class="block text-[11px] text-slate-500">${ate ? '맛점하세요 😋' : last ? `지난번엔 ${esc(last.name)}` : '오늘 메뉴 정하기'}</span></span><span class="text-2xl shrink-0">🎡</span></a>`;
       const again = ((load('argon_places_v1', {}) || {}).items || []).filter(p => p.again && !/카페|디저트|술집|놀러|여행/.test(p.cat || ''));
       if (!ate && again.length) { const p = again[new Date().getDate() % again.length]; box.insertAdjacentHTML('beforeend', `<a href="./places.html" class="block mt-2 text-[11px] font-bold text-amber-700">😋 또 가고 싶은 곳: ${esc(p.name)}${p.menu ? ` · ${esc(p.menu)}` : ''}</a>`); }
     }
@@ -821,7 +829,7 @@
       const box = document.getElementById('capsuleCard'), xs = ((load('argon_capsule_v1', {}) || {}).letters || []).filter(a => !a.openedAt && a.openAt <= today());
       if (!xs.length) { box.classList.add('hidden'); return; }
       box.classList.remove('hidden');
-      box.innerHTML = `<a href="./capsule.html" class="flex items-center gap-3"><span class="text-3xl">💌</span><span class="min-w-0 flex-1"><span class="block text-sm font-extrabold text-slate-900">오늘 열 수 있는 편지가 ${xs.length}통 있어요</span><span class="block text-[11px] font-bold text-slate-500 truncate">${xs.map(a => `To. ${esc(a.to)} — ${esc(a.title)}`).join(' · ')}</span></span><span class="text-xs font-extrabold text-rose-600">열기 →</span></a>`;
+      box.innerHTML = card1('💌 타임캡슐 편지', './capsule.html', '', `<span class="block text-sm font-extrabold text-slate-900">오늘 열 수 있는 편지가 ${xs.length}통 있어요</span><span class="block text-[11px] font-bold text-slate-500 truncate">${xs.map(a => `To. ${esc(a.to)} — ${esc(a.title)}`).join(' · ')}</span>`);
     }
     // 📦 숙성 상자: 다시 볼 날이 된 고민(결정 전까지)
     function renderRipenCard() {
@@ -841,7 +849,7 @@
       const fresh = []; Object.values(ALL).forEach(S => { const r = reads[S.id] || {}; S.eps.forEach(e => { if (!r[e.n] && (Date.now() - new Date(e.d + 'T00:00')) / 864e5 <= 3) fresh.push([S, e]); }); });
       if (!fresh.length) return el.classList.add('hidden');
       fresh.sort((a, b) => b[1].d.localeCompare(a[1].d)); const [S, e] = fresh[0], more = fresh.length - 1;
-      el.innerHTML = `<a href="./serial.html#s=${S.id}&ep=${e.n}" class="flex items-center gap-3"><span class="text-3xl">${S.cover || '📖'}</span><span class="min-w-0 flex-1"><span class="block text-[11px] font-black text-amber-700">📖 연재 소설 새 화${more ? ` +${more}` : ''}</span><span class="block text-sm font-extrabold text-slate-900 truncate">「${esc(S.title)}」 ${e.n}화 · ${esc(e.t)}</span><span class="block mt-1 text-xs font-extrabold"><span class="text-amber-700">읽기 →</span> <span role="button" tabindex="0" onclick="event.preventDefault(); event.stopPropagation(); location.href='./serial.html'" class="cursor-pointer ml-2 px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">📚 서재</span></span></span></a>`;
+      el.innerHTML = card1(`📖 연재 소설 새 화${more ? ` <span class="text-xs font-bold text-slate-500">+${more}</span>` : ''}`, './serial.html', S.cover || '📖', `<span class="block text-sm font-extrabold text-slate-900 truncate">「${esc(S.title)}」 ${e.n}화</span><span class="block text-[11px] font-bold text-slate-500 truncate">${esc(e.t)}</span>`, `./serial.html#s=${S.id}&ep=${e.n}`);
       el.classList.remove('hidden');
     }
     function renderTarotCard() {
@@ -849,11 +857,11 @@
       if (t.today === false) { box.classList.add('hidden'); return; }
       const e = (t.journal || []).find(j => j.mode === 'daily' && j.d === today());
       box.classList.remove('hidden');
-      if (!e) { box.innerHTML = `<a href="./tarot.html?daily=1" class="flex items-center gap-3"><span class="text-3xl">🔮</span><span class="min-w-0 flex-1"><span class="block text-sm font-extrabold text-slate-900">오늘의 타로 카드</span><span class="block text-[11px] font-bold text-slate-500">하루 한 장, 오늘의 키워드를 뽑아 봐요</span></span><span class="text-xs font-extrabold text-violet-700">뽑기 →</span></a>`; return; }
+      if (!e) { box.innerHTML = card1('🔮 오늘의 타로', './tarot.html', '', `<span class="block text-sm font-extrabold text-slate-900">오늘의 한 장 뽑기</span><span class="block text-[11px] font-bold text-slate-500">하루 한 장, 오늘의 키워드</span>`, './tarot.html?daily=1'); return; }
       const c = e.cards[0], T = window.DDTarot;
       if (!T) { box.classList.add('hidden'); return; }
       const r = T.daily(c.id, c.rev);
-      box.innerHTML = `<a href="./tarot.html" class="flex items-center gap-3"><span class="text-3xl">${r.c.e || '🔮'}</span><span class="min-w-0 flex-1"><span class="block text-[11px] font-bold text-violet-700">오늘의 카드 · ${esc(r.c.n)}${c.rev ? ' (역)' : ''}</span><span class="block text-sm font-extrabold text-slate-900">${esc(r.kw)}</span><span class="block text-xs text-slate-600 leading-snug mt-0.5">💡 ${esc(r.msg)}</span>${e.note ? `<span class="block text-[11px] text-slate-500 truncate">📝 ${esc(e.note)}</span>` : ''}</span><span class="text-xs font-extrabold text-violet-700">→</span></a>`;
+      box.innerHTML = card1('🔮 오늘의 타로', './tarot.html', r.c.e || '🔮', `<span class="block text-[11px] font-bold text-violet-700">${esc(r.c.n)}${c.rev ? ' (역)' : ''}</span><span class="block text-sm font-extrabold text-slate-900">${esc(r.kw)}</span><span class="block text-xs text-slate-600 leading-snug mt-0.5">💡 ${esc(r.msg)}</span>${e.note ? `<span class="block text-[11px] text-slate-500 truncate">📝 ${esc(e.note)}</span>` : ''}`);
     }
     // 👔 오늘 코디 추천: 아침(6~11시)·저장한 코디가 있고 오늘 날씨를 알 때
     function renderClosetCard() {
@@ -1124,7 +1132,7 @@
       const x = DDCountries.ofDay();
       if ((st.stamps || {})[x.c]) { box.classList.add('hidden'); return; }
       box.classList.remove('hidden');
-      box.innerHTML = `<a href="./countries.html" class="flex items-center gap-3"><span class="text-5xl shrink-0" style="font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif">${DDCountries.flag(x.c)}</span><span class="min-w-0 flex-1"><span class="block text-[11px] font-extrabold text-indigo-600">🌍 오늘의 나라</span><span class="block text-lg font-black text-slate-900">${esc(x.n)} <span class="text-sm font-bold text-slate-500">· ${esc(x.hi)} [${esc(x.hiKo)}]</span></span><span class="block text-xs font-bold text-slate-600 truncate">${esc(x.animal)} · ${esc(x.food)} · 도장 찍으러 가기 ›</span></span></a>`;
+      box.innerHTML = head('🌍 오늘의 나라', './countries.html') + `<a href="./countries.html" class="tile-body flex items-center gap-3"><span class="text-5xl shrink-0" style="font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif">${DDCountries.flag(x.c)}</span><span class="min-w-0 flex-1"><span class="block text-lg font-black text-slate-900">${esc(x.n)} <span class="text-sm font-bold text-slate-500">· ${esc(x.hi)} [${esc(x.hiKo)}]</span></span><span class="block text-xs font-bold text-slate-600 truncate">${esc(x.animal)} · ${esc(x.food)} · 도장 찍으러 가기</span></span></a>`;
     }
     // 가족 우체통: 다른 사람이 보낸(나한테·가족 모두) 새 쪽지가 있을 때만
     function renderMailCard() {
@@ -1168,7 +1176,7 @@
       else if (ev.length && new Date().getHours() >= 20 && !ev.some(e => e.d === t)) msg = wx ? `📜 ${esc(name)}, 오늘 수련 기록이 아직 없소` : `🍚 ${esc(name)}${ga} 배고파요. 오늘 기록이 아직 없어요`;
       if (!msg) { box.classList.add('hidden'); return; }
       box.classList.remove('hidden');
-      box.innerHTML = `<a href="./pet.html" class="flex items-center gap-3"><span class="text-4xl">${wx ? '🥋' : SG[s][1]}</span><span class="text-sm font-bold text-slate-800">${msg}</span></a>`;
+      box.innerHTML = card1(wx ? '🥋 무공 수련' : '🐣 든든이', './pet.html', wx ? '🥋' : SG[s][1], `<span class="block text-sm font-bold text-slate-800">${msg.replace(/\s*(보러 가기\s*)?→\s*$/, '')}</span>`);
     }
     // 주간 신문: 일요일 18시~
     function renderNewsCard() {
@@ -1176,7 +1184,7 @@
       if (!(n.getDay() === 0 && n.getHours() >= 18)) { box.classList.add('hidden'); return; }
       const st = load('argon_news_v1', {}) || {}, kn = (((load('argon_kid_v1', {}) || {}).kids || [])[0] || {}).name, fam = st.title || (kn ? `${kn}네` : '우리 집');
       box.classList.remove('hidden');
-      box.innerHTML = `<a href="./news.html" class="flex items-center gap-3"><span class="text-4xl">📰</span><span><span class="block text-sm font-extrabold text-slate-900">${esc(fam)} 일보 이번 주 호 나왔어요!</span><span class="block text-xs font-bold text-slate-500">한 주 기록으로 만든 신문 1면 보러 가기 →</span></span></a>`;
+      box.innerHTML = card1('🗞️ 우리 집 주간 신문', './news.html', '', `<span class="block text-sm font-extrabold text-slate-900">${esc(fam)} 일보 이번 주 호 나왔어요!</span><span class="block text-[11px] font-bold text-slate-500">한 주 기록으로 만든 신문 1면</span>`);
     }
     function renderRoutineCard() {
       const box = document.getElementById('routineCard'), r = load('argon_routine_v1', null), n = new Date(), p = r && r.showToday !== false && (r.plans || []).find(x => (x.days || []).includes(n.getDay()));
@@ -1185,7 +1193,7 @@
       let s = i, e = i; while (p.slots[(s - 1 + N) % N] === a && s > i - N + 1) s--; while (p.slots[(e + 1) % N] === a && e < i + N - 1) e++;
       const tm = k => { const m = ((k % N) + N) % N * st; return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; }, act = p.acts[a], nx = p.acts[p.slots[(e + 1) % N]];
       box.classList.remove('hidden');
-      box.innerHTML = `<a href="./routine.html" class="flex items-center gap-3"><span class="text-3xl">${act.emo}</span><span class="min-w-0 flex-1"><span class="block text-[11px] font-extrabold text-amber-700">🗓️ ${esc(p.name)} · 지금은</span><span class="block text-base font-extrabold text-slate-900">${esc(act.t)} 시간 <span class="text-xs font-bold text-slate-500">~${tm(e + 1)}</span></span>${nx && nx !== act ? `<span class="block text-[11px] font-bold text-slate-500">다음: ${nx.emo} ${esc(nx.t)}</span>` : ''}</span></a>`;
+      box.innerHTML = card1('🗓️ 하루 일과', './routine.html', act.emo, `<span class="block text-[11px] font-extrabold text-amber-700">${esc(p.name)} · 지금은</span><span class="block text-base font-extrabold text-slate-900">${esc(act.t)} 시간 <span class="text-xs font-bold text-slate-500">~${tm(e + 1)}</span></span>${nx && nx !== act ? `<span class="block text-[11px] font-bold text-slate-500">다음: ${nx.emo} ${esc(nx.t)}</span>` : ''}`);
     }
     // ---------- 📅 시장 이벤트: 오늘(한국 시간) 있는 경제 일정·내 종목 실적, 저녁엔 내일 새벽 것도 ----------
     function renderMkEvents() {
@@ -1318,12 +1326,12 @@
       if (w.done) { box.classList.add('hidden'); return; }
       const done = [!!((load('argon_mood_v1', {}) || {}).days || {})[t], ((load('argon_diary_v1', {}) || {}).entries || []).some(x => x.date === t), !!(load('photoday_index_v1', {}) || {})[t] || !!w.noPhoto, (load('argon_tx_v3', []) || []).some(x => x.date === t) || !!w.noSpend, !!w.plan].filter(Boolean).length;
       box.classList.remove('hidden');
-      box.innerHTML = `<a href="./wrapup.html" class="flex items-center gap-3"><span class="text-3xl">🌙</span><span class="flex-1 min-w-0"><span class="block text-sm font-extrabold text-slate-900">하루 마감 3분</span><span class="block text-[11px] font-bold text-slate-500">기분 · 한 줄 · 사진 · 가계부 · 내일 — ${done}/5</span></span><span class="text-xs font-extrabold text-indigo-600 shrink-0">마감하기 →</span></a>`;
+      box.innerHTML = card1('🌙 하루 마감', './wrapup.html', '', `<span class="block text-sm font-extrabold text-slate-900">하루 마감 3분 · ${done}/5</span><span class="block text-[11px] font-bold text-slate-500">기분 · 한 줄 · 사진 · 가계부 · 내일</span>`);
     }
     // ---------- 🍂 계절: 절기 당일 · 어드벤트(12/1~24 오늘 칸) · 계절 준비(계절 시작 3주, 남은 것) · 버킷리스트(주말 오전, 남은 것) ----------
     function renderSeasonCard() {
       const box = document.getElementById('seasonCard'); if (!window.DDSeason) return box.classList.add('hidden');
-      const S = DDSeason, t = today(), n = new Date(), m = n.getMonth() + 1, d = n.getDate(), se = S.seasonOf(t), rows = [], R = (href, l, r) => rows.push(`<a href="${href}" class="flex items-center gap-2 py-1"><span class="flex-1 min-w-0 text-sm font-bold text-slate-800">${l}</span><span class="text-xs font-extrabold text-indigo-600 shrink-0">${r} →</span></a>`);
+      const S = DDSeason, t = today(), n = new Date(), m = n.getMonth() + 1, d = n.getDate(), se = S.seasonOf(t), rows = [], R = (href, l, r) => rows.push(`<a href="${href}" class="flex items-center gap-2 py-1"><span class="flex-1 min-w-0 text-sm font-bold text-slate-800">${l}</span><span class="text-xs font-extrabold text-indigo-600 shrink-0">${menuName(href) || r} →</span></a>`);
       const term = S.termOn(t); if (term) R('./seasons.html', `🍂 오늘은 <b>${term}</b> <span class="block text-[11px] font-bold text-slate-500">${esc(S.INFO[term])} · 제철 ${S.FOOD[m].slice(0, 3).join('·')}</span>`, '절기');
       if (m === 12 && d <= 24) { const a = ((load('argon_advent_v1', {}) || {})[n.getFullYear()] || {}); if (!(a.open || {})[d]) R('./advent.html', `🧦 어드벤트 ${d}일 칸이 기다려요`, '열기'); else if (!(a.done || {})[d]) R('./advent.html', `🧦 오늘 ${d}일 미션 했나요?`, '보기'); }
       const since = Math.round((new Date(t + 'T12:00') - new Date(se.start + 'T12:00')) / 864e5);
@@ -1337,11 +1345,11 @@
     function renderTrendCard() {
       const box = document.getElementById('trendCard'), n = new Date(), last = new Date(n.getFullYear(), n.getMonth() + 1, 0).getDate(), all = load('argon_trend_v1', {}) || {};
       const br = (window.DD_BRIEFS || [])[0];
-      if (br && br.ym === today().slice(0, 7) && localStorage.getItem('trend_brief_seen_v1') !== br.ym) { box.classList.remove('hidden'); box.innerHTML = `<a href="./trend.html#brief" class="flex items-center gap-3"><span class="text-3xl">🗞️</span><span class="flex-1 min-w-0"><span class="block text-sm font-extrabold text-slate-900">${+br.ym.slice(5)}월 트렌드 브리핑이 나왔어요</span><span class="block text-[11px] font-bold text-slate-500 truncate">${br.items.map(x => x.e + ' ' + x.t).slice(0, 2).map(esc).join(' · ')}</span></span><span class="text-xs font-extrabold text-indigo-600 shrink-0">읽기 →</span></a>`; return; }
+      if (br && br.ym === today().slice(0, 7) && localStorage.getItem('trend_brief_seen_v1') !== br.ym) { box.classList.remove('hidden'); box.innerHTML = card1('🧭 트렌드 브리핑', './trend.html', '', `<span class="block text-sm font-extrabold text-slate-900">${+br.ym.slice(5)}월 트렌드 브리핑이 나왔어요</span><span class="block text-[11px] font-bold text-slate-500 truncate">${br.items.map(x => x.e + ' ' + x.t).slice(0, 2).map(esc).join(' · ')}</span>`, './trend.html#brief'); return; }
       const y = Object.keys(all).filter(k => /^\d{4}$/.test(k) && (all[k].picks || []).length).sort().pop(), m = y && all[y], ym = today().slice(0, 7);
       if (!m || n.getDate() < last - 2) return box.classList.add('hidden');
       const left = m.picks.filter(id => !((m.checks || {})[ym] || {})[id]); if (!left.length) return box.classList.add('hidden');
-      box.classList.remove('hidden'); box.innerHTML = `<a href="./trend.html" class="flex items-center gap-3"><span class="text-3xl">🧭</span><span class="flex-1 min-w-0"><span class="block text-sm font-extrabold text-slate-900">이번 달 트렌드 다짐, 해봤나요?</span><span class="block text-[11px] font-bold text-slate-500 truncate">${left.map(id => esc((m.labels || {})[id] || id)).join(' · ')}</span></span><span class="text-xs font-extrabold text-indigo-600 shrink-0">체크 →</span></a>`;
+      box.classList.remove('hidden'); box.innerHTML = card1('🧭 트렌드 다짐', './trend.html', '', `<span class="block text-sm font-extrabold text-slate-900">이번 달 트렌드 다짐, 해봤나요?</span><span class="block text-[11px] font-bold text-slate-500 truncate">${left.map(id => esc((m.labels || {})[id] || id)).join(' · ')}</span>`);
     }
     // ---------- 🧾 연말정산: 12/15~31 챙길 것 남았을 때 · 1/15~25 간소화 자료 확인 안 했을 때 (tax-prep.js) ----------
     function renderTaxCard() {
@@ -1356,7 +1364,7 @@
       }
       if (m === 1 && d >= 15 && d <= 25 && P.left(P.year(), 'jan').length) {
         box.classList.remove('hidden');
-        box.innerHTML = `<a href="./tax.html" class="flex items-center gap-3"><span class="text-3xl">🧾</span><span class="flex-1 min-w-0"><span class="block text-sm font-extrabold text-slate-900">연말정산 간소화 자료가 열렸어요</span><span class="block text-xs font-bold text-slate-500">빠진 영수증 없는지 보고 회사에 내기</span></span><span class="text-indigo-600 font-extrabold">→</span></a>`;
+        box.innerHTML = card1('🧾 연말정산', './tax.html', '', `<span class="block text-sm font-extrabold text-slate-900">간소화 자료가 열렸어요</span><span class="block text-[11px] font-bold text-slate-500">빠진 영수증 없는지 보고 회사에 내기</span>`);
         return;
       }
       box.classList.add('hidden');
@@ -1369,7 +1377,7 @@
       const left = (ks.length ? ks.map(k => [String(k.id), k.name]) : [['x', '아이']]).filter(([id]) => !(Y[id] || {}).d);
       if (!left.length) return box.classList.add('hidden');
       box.classList.remove('hidden');
-      box.innerHTML = `<a href="./interview.html" class="flex items-center gap-3"><span class="text-3xl">🧒</span><span class="flex-1 min-w-0"><span class="block text-sm font-extrabold text-slate-900">${esc(left.map(x => x[1]).join('·'))} ${y}년 연말 인터뷰</span><span class="block text-xs font-bold text-slate-500">해마다 같은 질문 12개 · 목소리도 같이 남겨요</span></span><span class="text-indigo-600 font-extrabold">→</span></a>`;
+      box.innerHTML = card1(`🧒 ${y} 연말 인터뷰`, './interview.html', '', `<span class="block text-sm font-extrabold text-slate-900">${esc(left.map(x => x[1]).join('·'))} 인터뷰 해 볼까요?</span><span class="block text-[11px] font-bold text-slate-500">해마다 같은 질문 12개 · 목소리도 같이</span>`);
     }
     // ---------- 🧩 만다라트: 12/26~1/7, 새해 계획표가 아직 없을 때 ----------
     function renderMandalCard() {
@@ -1378,7 +1386,7 @@
       const y = m === 12 ? n.getFullYear() + 1 : n.getFullYear(), bs = (load('argon_mandal_v1', {}) || {}).boards || [];
       if (bs.some(b => +b.year === y)) return box.classList.add('hidden');
       box.classList.remove('hidden');
-      box.innerHTML = `<a href="./mandal.html" class="flex items-center gap-3"><span class="text-3xl">🧩</span><span class="flex-1 min-w-0"><span class="block text-sm font-extrabold text-slate-900">${y}년 만다라트 짜 볼까요?</span><span class="block text-xs font-bold text-slate-500">큰 목표 1 → 세부 목표 8 → 실천 64</span></span><span class="text-indigo-600 font-extrabold">→</span></a>`;
+      box.innerHTML = card1('🧩 새해 계획표', './mandal.html', '', `<span class="block text-sm font-extrabold text-slate-900">${y}년 만다라트 짜 볼까요?</span><span class="block text-[11px] font-bold text-slate-500">큰 목표 1 → 세부 목표 8 → 실천 64</span>`);
     }
     // ---------- 🀄 오늘의 운세: 사주에 '나'를 넣었고 끄지 않았을 때 (saju.js) ----------
     function renderSajuCard() {
@@ -1386,7 +1394,7 @@
       if (!window.DDSaju || !p || !p.p || sj.today === false) return box.classList.add('hidden');
       const r = DDSaju.daily(p, today()), st = n => '★'.repeat(n) + '☆'.repeat(5 - n);
       box.classList.remove('hidden');
-      box.innerHTML = `<a href="./saju.html" class="flex items-center gap-3"><span class="text-3xl">🀄</span><span class="flex-1 min-w-0"><span class="block text-sm font-extrabold text-slate-900">오늘의 운세 <span class="text-amber-500">${st(r.st.all)}</span></span><span class="block text-xs font-bold text-slate-600 truncate">${esc(r.title)} · 💰${r.st.money} 💼${r.st.work} 💗${r.st.love} 🍀${r.st.health} · 🎨${esc(r.lucky.color)}</span></span><span class="text-indigo-600 font-extrabold">→</span></a>`;
+      box.innerHTML = card1('🀄 오늘의 운세', './saju.html', '', `<span class="block text-sm font-extrabold text-amber-500">${st(r.st.all)}</span><span class="block text-xs font-bold text-slate-600 truncate">${esc(r.title)} · 💰${r.st.money} 💼${r.st.work} 💗${r.st.love} 🍀${r.st.health} · 🎨${esc(r.lucky.color)}</span>`);
     }
     // ---------- 📆 이번 주 챙길 것: 일요일 17시~·월요일 오전, 앞으로 7일 날짜 있는 것 (week.js) ----------
     function renderWeekCard() {
@@ -1450,7 +1458,7 @@
       const box = document.getElementById('weekly'), d = new Date(), sun = d.getDay() === 0 && d.getHours() >= 17, mon = d.getDay() === 1 && d.getHours() < 12;
       if (!sun && !mon) { box.classList.add('hidden'); return; }
       box.classList.remove('hidden');
-      box.innerHTML = `<a href="./weekly.html${mon ? '?w=last' : ''}" class="flex items-center gap-3"><span class="text-3xl">📰</span><span class="flex-1"><span class="block text-sm font-extrabold text-slate-900">${sun ? '이번 주 정리가 나왔어요' : '지난주 정리 보고 시작해요'}</span><span class="block text-[11px] font-bold text-slate-500">지출·수면·기분·집중을 한 장으로</span></span><span class="text-indigo-600 font-extrabold">→</span></a>`;
+      box.innerHTML = card1('🪞 이번 주 나', './weekly.html', '', `<span class="block text-sm font-extrabold text-slate-900">${sun ? '이번 주 정리가 나왔어요' : '지난주 정리 보고 시작해요'}</span><span class="block text-[11px] font-bold text-slate-500">지출·수면·기분·집중을 한 장으로</span>`, `./weekly.html${mon ? '?w=last' : ''}`);
     }
 
     // ---------- ⏱️ 타이머: 돌고 있을 때만 (1초마다 갱신) ----------
@@ -1773,10 +1781,9 @@
         if (el.classList.contains('card') && !el.classList.contains(want)) el.classList.add(want);
         const ord = String(Math.round(tileOrder(el.id) * 10)); if (el.style.order !== ord) el.style.order = ord;
         const isC = TILE_COMPACT.has(el.id); if (el.classList.contains('tile-c') !== isC) el.classList.toggle('tile-c', isC);
-        const a = el.firstElementChild, isS = isC || TILE_HALF.has(el.id) || (!TILE_WIDE.has(el.id) && el.children.length === 1 && a && a.tagName === 'A' && a.classList.contains('flex') && el.textContent.trim().length < 90);
-        const isA = isS && el.children.length === 1 && a && a.tagName === 'A' && a.classList.contains('flex'); if (el.classList.contains('tile-a') !== isA) el.classList.toggle('tile-a', isA);
+        const b = el.children.length === 2 && el.children[1].matches('a.tile-body') ? el.children[1] : null, isS = isC || TILE_HALF.has(el.id) || (!TILE_WIDE.has(el.id) && b && el.textContent.trim().length < 115);
+        const isA = isS && !!b; if (el.classList.contains('tile-a') !== isA) el.classList.toggle('tile-a', isA);
         if (isS && shown.includes(el) && inTab(el, tileF)) small.push(el);
-        if (isS && a && a.tagName === 'A') a.querySelectorAll(':scope > span').forEach(sp => { if (sp !== a.firstElementChild && /^→$|^[가-힣\s]{0,4}→$/.test(sp.textContent.trim())) sp.classList.add('tile-arrow'); });
         const off = !inTab(el, tileF);
         if (el.classList.contains('f-off') !== off) el.classList.toggle('f-off', off);
       });
