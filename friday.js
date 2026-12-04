@@ -12,9 +12,10 @@
     ['work', '💼', '업무일지', 3, 6], ['habit', '💧', '습관', 2, 8], ['workout', '🏃', '운동', 10, 2], ['conquer', '🚇', '출퇴근', 5, 2],
     ['diary', '📔', '한줄 일기', 4, 2], ['mood', '🙂', '기분', 2, 1], ['kidsay', '💬', '아이 어록', 6, 3], ['first', '🌟', '처음·순간', 10, 3],
     ['tx', '📒', '가계부', 1, 10], ['devq', '💻', '개발 퀴즈', 3, 1], ['sleep', '😴', '수면 기록', 2, 2], ['photo', '📷', '하루 한 장', 3, 1],
-    ['media', '🎬', '다 본 것', 8, 2], ['serial', '📖', '연재 읽기', 2, 4], ['visit', '📍', '나들이', 8, 2]
+    ['media', '🎬', '다 본 것', 8, 2], ['serial', '📖', '연재 읽기', 2, 4], ['visit', '📍', '나들이', 8, 2], ['quest', '🎲', '요일 미션', 20, 1]
   ];
   const K = {}; KINDS.forEach(k => { K[k[0]] = { id: k[0], e: k[1], n: k[2], p: k[3], max: k[4] }; });
+  let inQ = false;
   function collect(ws) {
     ws = ws || monOf(); const we = add(ws, 6), inW = s => s && String(s).slice(0, 10) >= ws && String(s).slice(0, 10) <= we, ev = [];
     const push = (k, d, t) => { if (inW(d)) ev.push({ k, d: String(d).slice(0, 10), t: t || '' }); };
@@ -35,6 +36,8 @@
     tryIt(() => { const r = ((load('argon_serial_v1', {}) || {}).reads) || {}; Object.values(r).forEach(m => Object.values(m || {}).forEach(d => { if (typeof d === 'string') push('serial', d); })); });
     tryIt(() => (((load('argon_visited_v1', {}) || {}).visits) || []).forEach(v => push('visit', v.date, v.place)));
     tryIt(() => (((load('argon_places_v1', {}) || {}).items) || []).forEach(p => (p.visits || []).forEach(d => push('visit', d, p.name))));
+    // 🎲 요일 컨셉 미션 성공 (dayquest.js — 그 안에서 collect를 다시 부르므로 한 번만)
+    if (!inQ && window.DDDay) { inQ = true; try { DDDay.wins(ws).forEach(d => push('quest', d, DDDay.of(d).n)); } catch (e) {} finally { inQ = false; } }
     // 하루 최대 횟수까지만 점수
     const cnt = {}, byKind = {}, byDay = {}; let pts = 0;
     ev.sort((a, b) => a.d.localeCompare(b.d)).forEach(x => {

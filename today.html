@@ -227,6 +227,7 @@
     <a href="./news.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🗞️ <span>우리 집 주간 신문</span></a>
     <a href="./weekly.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🪞 <span>이번 주 나</span></a>
     <a href="./mirror.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🔍 <span>든든이가 본 나</span></a>
+    <a href="./dayquest.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🃏 <span>요일 컨셉</span></a>
     <a href="./boss.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🐉 <span>주간 보스전</span></a>
     <a href="./wrapped.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🎞️ <span>위클리 랩드</span></a>
     <a href="./gacha.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🎰 <span>금요 가챠</span></a>
@@ -369,6 +370,7 @@
     <section id="petCard" class="hidden card p-4"></section>
     <section id="newsCard" class="hidden card p-4"></section>
     <section id="fridayCard" class="hidden card p-4"></section>
+    <section id="dayCard" class="hidden card p-4"></section>
     <section id="bossCard" class="hidden card p-4"></section>
     <section id="weekendCard" class="hidden card p-4"></section>
     <section id="bingoCard" class="hidden card p-4"></section>
@@ -421,6 +423,7 @@
   <script src="quotes.js"></script>
   <script src="habits-core.js"></script>
   <script src="friday.js"></script>
+  <script src="dayquest.js"></script>
   <script>
     function load(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }
     function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -1173,6 +1176,15 @@
       for (let i = 0; i < 34; i++) { const s = document.createElement('span'); s.textContent = set[i % set.length]; s.style.cssText = `position:absolute;left:${10 + Math.random() * 80}%;top:100%;font-size:${16 + Math.random() * 16}px;--dx:${(Math.random() - .5) * 220}px;--dy:${-(45 + Math.random() * 55)}vh;--r:${(Math.random() - .5) * 720}deg;animation:ddpop ${1.6 + Math.random() * 1.4}s cubic-bezier(.2,.7,.4,1) ${Math.random() * .4}s forwards`; box.appendChild(s); }
       document.body.appendChild(box); setTimeout(() => box.remove(), 3800);
     }
+    // 🃏 요일 컨셉 (dayquest.js): 오늘의 컨셉 미션 — 금요일은 불금 카드가 대신, 월요일 처음엔 이번 주 라인업 공개
+    function renderDayCard() {
+      const box = document.getElementById('dayCard'), Q = window.DDDay; if (!box || !Q) return;
+      const t = today(), c = Q.of(t); if (c.id === 'fri') { box.classList.add('hidden'); return; }
+      const x = Q.state(t), ws = Q.monOf(), W = Q.plan(ws); box.classList.remove('hidden'); box.dataset.ok = x.ok ? '1' : ''; const rv = !W.seen && ['월', '화'].includes('일월화수목금토'[new Date().getDay()]);
+      const line = rv ? `<div class="grid grid-cols-7 gap-1 mb-2">${[0, 1, 2, 3, 4, 5, 6].map(i => { const cc = Q.of(Q.add(ws, i)); return `<a href="./dayquest.html" class="rounded-lg ${Q.add(ws, i) === t ? 'bg-indigo-100' : 'bg-slate-100'} py-1 text-center"><span class="block text-[10px] font-black text-slate-500">${Q.WD[i]}</span><span class="block text-lg leading-tight">${cc.e}</span></a>`; }).join('')}</div>` : '';
+      box.innerHTML = head(rv ? '🃏 이번 주 요일 컨셉 공개!' : `🃏 오늘은 ${c.e} ${esc(c.n)}`, './dayquest.html') + line + (rv ? `<p class="text-sm font-extrabold text-slate-900">오늘은 ${c.e} ${esc(c.n)}</p>` : '') + `<p class="text-xs font-bold text-slate-500 mb-2">${esc(c.d)}</p>` + Q.ui(t);
+    }
+    function dqAct(d, k) { const Q = window.DDDay, before = Q.state(d).ok, x = Q.act(d, k); renderDayCard(); renderBossCard(); if (x.ok && !before) friConfetti(); }
     // 🐉 주간 보스전: 월~목(금 12시 전)엔 이번 주 보스 HP, 주말엔 최종 일격·뽑기권이 남았을 때만 (금요일 오후엔 불금 카드가 대신)
     function renderBossCard() {
       const box = document.getElementById('bossCard'), FR = window.DDFri; if (!box || !FR) return;
@@ -1818,12 +1830,12 @@
       money: ['gifts', 'subs', 'warranty', 'savingsCard', 'pointsCard', 'benefitCard', 'money', 'billsCard', 'loanCard', 'lotto', 'pension', 'taxCard', 'groupbuy', 'wishCard', 'renewCard', 'market', 'mkev'],
       kid: ['fever', 'sticker', 'kidsay', 'daycare', 'voiceCard', 'santaCard', 'allowCard', 'countryCard', 'bingoCard', 'ivCard', 'mailCard'],
       fun: ['bossCard', 'games', 'badgeCard', 'conquerCard', 'devqCard', 'awardsCard', 'serialCard', 'tarotCard', 'sajuCard', 'petCard', 'otakuCard', 'ticketCard', 'weekendCard'],
-      world: ['lunch', 'fridayCard', 'ddays', 'headCard', 'weather', 'subway', 'newsCard', 'skyCard', 'trendCard']
+      world: ['lunch', 'fridayCard', 'dayCard', 'ddays', 'headCard', 'weather', 'subway', 'newsCard', 'skyCard', 'trendCard']
     };
     const CAT_OF = {}; Object.entries(TILE_CAT).forEach(([c, ids]) => ids.forEach(id => { CAT_OF[id] = c; }));
     // (2026-12-04) '전체'는 빼고 탭처럼 하나씩 — 맨 앞 📰 브리핑(뉴스·날씨·D-Day·명언·점심·지하철)이 기본
     const TILE_CHIPS = [['world', '📰 브리핑'], ['life', '🏠 생활'], ['money', '💰 돈'], ['kid', '👶 아이'], ['fun', '🎮 재미']];
-    const TILE_WIDE = new Set(['fridayCard', 'routineCard', 'timer', 'lunch', 'headCard', 'ddays', 'quote', 'weather', 'subway', 'phrase', 'habits', 'todo', 'diary', 'money', 'market', 'mkev', 'commuteCard', 'weekCard', 'seasonCard', 'apptCard']);
+    const TILE_WIDE = new Set(['fridayCard', 'dayCard', 'routineCard', 'timer', 'lunch', 'headCard', 'ddays', 'quote', 'weather', 'subway', 'phrase', 'habits', 'todo', 'diary', 'money', 'market', 'mkev', 'commuteCard', 'weekCard', 'seasonCard', 'apptCard']);
     // 중요한 순서: 1 지금 할 것 → 2 오늘 알림·마감 → 3 기록·정보 → 4 매일 같은 것·재미 (같은 단계 안에선 원래 순서)
     const TILE_P = {
       1: ['commuteCard', 'wrapCard', 'apptCard', 'timer', 'subway', 'daycare', 'trash', 'fever', 'mindCard', 'parking', 'mood', 'sleep', 'weekCard', 'worklogCard', 'mealCard', 'photodayCard', 'allowCard', 'ticketCard', 'parcelCard', 'leave', 'ceremony', 'todo'],
@@ -1839,6 +1851,7 @@
       if (id === 'lunch') return -1;
       if (id === 'ddays') return 0;
       if (id === 'fridayCard') return 0.5; // 불금 모드: D-Day 바로 아래
+      if (id === 'dayCard') { const b = document.getElementById('dayCard'); return b && b.dataset.ok ? 36 : 0.6; } // 요일 컨셉: 해내면 아래로
       if (id === 'quote') return 1;
       if (id in TILE_PAIR_ORD) return TILE_PAIR_ORD[id];
       if (id === 'headCard') return 2;
@@ -1934,7 +1947,7 @@
     let busy = false;
     async function refreshAll() {
       if (busy) return; busy = true; document.getElementById('refreshBtn').style.opacity = '.5';
-      renderHello(); renderWrapCard(); renderMindCard(); renderCommuteCard(); renderWeekCard(); renderSeasonCard(); renderTrendCard(); renderTaxCard(); renderSajuCard(); renderIvCard(); renderMandalCard(); renderHeadCard(); renderApptCard(); renderClosetCard(); renderCapsuleCard(); renderRipenCard(); renderSerialCard(); renderTarotCard(); renderPetCard(); renderNewsCard(); renderMailCard(); renderFridayCard(); renderBossCard(); renderWeekendCard(); renderBingoCard(); renderCountryCard(); renderDdays(); if (quoteIdx == null) renderQuote(); renderLunch(); renderGifts(); renderTrip(); renderParking(); renderGames(); renderFever(); renderSticker(); renderKidsay(); renderDaycare(); renderGoalsCard(); renderWishCard(); renderFridgeCard(); renderRenewCard(); renderParcelCard(); renderVoiceCard(); renderRecapCard(); renderBackupCard(); renderBillsCard(); renderSantaCard(); renderWorklogCard(); renderOtakuCard(); renderTicketCard(); renderLoanCard(); renderMealCard(); renderPhotodayCard(); renderAllowCard(); renderSkyCard(); renderRoutineCard(); renderWorkoutCard(); renderMkEvents(); renderSubs(); renderSupplies(); renderWarranty(); renderBadgeCard(); renderConquerCard(); renderDevqCard(); renderAwardsCard(); renderSavingsCard(); renderPointsCard(); renderBenefitCard(); renderLeave(); renderTrash(); renderWeekly(); renderTimer(); renderHealth(); renderSleep(); renderMood(); renderCeremony(); renderGroupbuy(); renderFood(); renderHabits(); renderTodo(); if (!document.activeElement || document.activeElement.id !== 'diaryText') renderDiary(); renderPhrase(); renderMoney();
+      renderHello(); renderWrapCard(); renderMindCard(); renderCommuteCard(); renderWeekCard(); renderSeasonCard(); renderTrendCard(); renderTaxCard(); renderSajuCard(); renderIvCard(); renderMandalCard(); renderHeadCard(); renderApptCard(); renderClosetCard(); renderCapsuleCard(); renderRipenCard(); renderSerialCard(); renderTarotCard(); renderPetCard(); renderNewsCard(); renderMailCard(); renderFridayCard(); renderDayCard(); renderBossCard(); renderWeekendCard(); renderBingoCard(); renderCountryCard(); renderDdays(); if (quoteIdx == null) renderQuote(); renderLunch(); renderGifts(); renderTrip(); renderParking(); renderGames(); renderFever(); renderSticker(); renderKidsay(); renderDaycare(); renderGoalsCard(); renderWishCard(); renderFridgeCard(); renderRenewCard(); renderParcelCard(); renderVoiceCard(); renderRecapCard(); renderBackupCard(); renderBillsCard(); renderSantaCard(); renderWorklogCard(); renderOtakuCard(); renderTicketCard(); renderLoanCard(); renderMealCard(); renderPhotodayCard(); renderAllowCard(); renderSkyCard(); renderRoutineCard(); renderWorkoutCard(); renderMkEvents(); renderSubs(); renderSupplies(); renderWarranty(); renderBadgeCard(); renderConquerCard(); renderDevqCard(); renderAwardsCard(); renderSavingsCard(); renderPointsCard(); renderBenefitCard(); renderLeave(); renderTrash(); renderWeekly(); renderTimer(); renderHealth(); renderSleep(); renderMood(); renderCeremony(); renderGroupbuy(); renderFood(); renderHabits(); renderTodo(); if (!document.activeElement || document.activeElement.id !== 'diaryText') renderDiary(); renderPhrase(); renderMoney();
       tileize();
       await Promise.all([loadWeather(), loadSubway(), loadMarket(), loadLotto(), loadPension()]);
       busy = false; tileize(); document.getElementById('refreshBtn').style.opacity = '';
