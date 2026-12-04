@@ -227,6 +227,9 @@
     <a href="./news.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🗞️ <span>우리 집 주간 신문</span></a>
     <a href="./weekly.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🪞 <span>이번 주 나</span></a>
     <a href="./mirror.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🔍 <span>든든이가 본 나</span></a>
+    <a href="./boss.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🐉 <span>주간 보스전</span></a>
+    <a href="./wrapped.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🎞️ <span>위클리 랩드</span></a>
+    <a href="./gacha.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🎰 <span>금요 가챠</span></a>
     <a href="./countries.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🌍 <span>오늘의 나라</span></a>
     <a href="./drawing.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🖍️ <span>그림 살아 움직이기</span></a>
     <a href="./piano.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🎹 <span>꼬마 피아노</span></a>
@@ -366,6 +369,7 @@
     <section id="petCard" class="hidden card p-4"></section>
     <section id="newsCard" class="hidden card p-4"></section>
     <section id="fridayCard" class="hidden card p-4"></section>
+    <section id="bossCard" class="hidden card p-4"></section>
     <section id="weekendCard" class="hidden card p-4"></section>
     <section id="bingoCard" class="hidden card p-4"></section>
     <section id="workoutCard" class="hidden card p-4"></section>
@@ -416,6 +420,7 @@
   <script src="japanese-deck.js"></script>
   <script src="quotes.js"></script>
   <script src="habits-core.js"></script>
+  <script src="friday.js"></script>
   <script>
     function load(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }
     function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -1160,22 +1165,6 @@
       if (m >= (work && !stamped ? end : 720)) return { k: 'party' };
       return null;
     }
-    function friHighlights() {
-      const n = new Date(), mon = new Date(n); mon.setDate(n.getDate() - (n.getDay() + 6) % 7); const ws = ymd(mon), t = today(), inW = s => s && s >= ws && s <= t;
-      const pm = new Date(mon); pm.setDate(pm.getDate() - 7); const pws = ymd(pm), pn = new Date(n); pn.setDate(pn.getDate() - 7); const pt = ymd(pn);
-      const kid = ((((load('argon_kid_v1', {}) || {}).kids) || [])[0] || {}).name || '우리 아이', H = [];
-      ((load('argon_firsts_v1', {}) || {}).items || []).filter(i => inW(i.date)).slice(0, 2).forEach(i => H.push(`🌟 ${esc(kid)}, ${i.kind === 'moment' ? '' : '처음 '}「${esc(String(i.title || '').replace(/^\p{Extended_Pictographic}️?\s*/u, ''))}」`));
-      const say = ((load('argon_kidsay_v1', {}) || {}).items || []).filter(i => inW(i.date))[0]; if (say) H.push(`💬 “${esc(String(say.text).slice(0, 30))}”`);
-      ((load('argon_media_v1', {}) || {}).items || []).filter(i => i.status === 'done' && inW(i.date)).slice(0, 1).forEach(i => H.push(`🎬 「${esc(i.title)}」 다 봤어요`));
-      const wl = Object.entries(((load('argon_worklog_v1', null) || {}).days) || {}).filter(([d]) => inW(d)), wn = wl.reduce((a, [, d]) => a + (d.items || []).filter(x => x.st !== 'todo').length, 0);
-      if (wn) H.push(`💼 이번 주 한 일 ${wn}개 기록 (${wl.length}일)`);
-      const cq = (((load('argon_conquer_v1', null) || {}).logs) || []).filter(l => inW(l.d)).length; if (cq >= 3) H.push(`🚇 출퇴근 ${cq}번 완주`);
-      const wo = (((load('argon_workout_v1', null) || {}).logs) || []).filter(l => inW(l.date)).length; if (wo) H.push(`🏃 운동 ${wo}번`);
-      try { const Hb = window.Habits, st = Hb && Hb.get(); if (st && st.habits.length) { let c = 0; for (let d = new Date(mon); ymd(d) <= t; d.setDate(d.getDate() + 1)) c += st.habits.filter(h => Hb.done(st, h, ymd(d))).length; if (c) H.push(`💧 습관 ${c}번 체크`); } } catch (e) {}
-      const tx = (load('argon_tx_v3', []) || []).filter(x => x.type === 'expense'), sum = (a, b) => tx.filter(x => x.date >= a && x.date <= b).reduce((s, x) => s + (Number(x.amount) || 0), 0), s1 = sum(ws, t), s0 = sum(pws, pt);
-      if (s0 && s1 && s1 < s0 * 0.9) H.push(`💰 지출이 지난주보다 ${Math.round((1 - s1 / s0) * 100)}% 적어요`);
-      return H.slice(0, 3);
-    }
     function friConfetti() {
       if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       const box = document.createElement('div'); box.setAttribute('aria-hidden', 'true'); box.style.cssText = 'position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:60';
@@ -1183,6 +1172,20 @@
       const set = ['🎉', '🎊', '✨', '🥳', '🍻', '⭐', '🎈'];
       for (let i = 0; i < 34; i++) { const s = document.createElement('span'); s.textContent = set[i % set.length]; s.style.cssText = `position:absolute;left:${10 + Math.random() * 80}%;top:100%;font-size:${16 + Math.random() * 16}px;--dx:${(Math.random() - .5) * 220}px;--dy:${-(45 + Math.random() * 55)}vh;--r:${(Math.random() - .5) * 720}deg;animation:ddpop ${1.6 + Math.random() * 1.4}s cubic-bezier(.2,.7,.4,1) ${Math.random() * .4}s forwards`; box.appendChild(s); }
       document.body.appendChild(box); setTimeout(() => box.remove(), 3800);
+    }
+    // 🐉 주간 보스전: 월~목(금 12시 전)엔 이번 주 보스 HP, 주말엔 최종 일격·뽑기권이 남았을 때만 (금요일 오후엔 불금 카드가 대신)
+    function renderBossCard() {
+      const box = document.getElementById('bossCard'), FR = window.DDFri; if (!box || !FR) return;
+      const n = new Date(), d = n.getDay(), R = FR.collect(), B = FR.boss(null, R), pct = Math.round(B.left / B.hp * 100), wk = FR.K[B.b[3]];
+      if (d === 5 && n.getHours() >= 12 && friMode()) { box.classList.add('hidden'); return; }
+      if (d === 6 || d === 0 || (d === 5 && n.getHours() >= 12)) {
+        const T = FR.tickets(null, R); if (B.res && !T.left) { box.classList.add('hidden'); return; }
+        box.classList.remove('hidden');
+        box.innerHTML = card1('🎉 금요일 이벤트', './boss.html', B.res === 'win' ? '🏆' : B.b[0], `<span class="block text-sm font-extrabold text-slate-900">${B.res ? `🎰 뽑기권 ${T.left}장 남았어요` : '⚔️ 최종 일격이 남았어요!'}</span><span class="block text-[11px] font-bold text-slate-500">일요일 밤이 지나면 사라져요</span>`, B.res ? './gacha.html' : './boss.html');
+        return;
+      }
+      box.classList.remove('hidden');
+      box.innerHTML = card1(d === 1 && n.getHours() < 12 ? '🚨 새 보스 등장!' : '🐉 주간 보스전', './boss.html', B.b[0], `<span class="block text-sm font-extrabold text-slate-900 truncate">${esc(FR.bossName(B.b))}</span><span class="block mt-1 h-2 rounded-full bg-slate-100 overflow-hidden"><span class="block h-full rounded-full" style="width:${pct}%;background:linear-gradient(90deg,#ef4444,#f97316)"></span></span><span class="block text-[11px] font-bold text-slate-500 mt-0.5">HP ${pct}% · 약점 ${wk.e} ${wk.n}</span>`);
     }
     function renderFridayCard() {
       const box = document.getElementById('fridayCard'); if (!box || friSpin) return;
@@ -1192,16 +1195,18 @@
       const c = friCfg(), t = today(), set = `<span role="button" tabindex="0" onclick="friSettings()" class="cursor-pointer text-[11px] font-bold text-slate-500">⚙️ 퇴근 ${c.end}</span>`;
       if (md.k === 'count') {
         const left = md.end - md.m, st = Math.min(540, md.end - 60), pct = Math.max(0, Math.min(100, Math.round((md.m - st) / (md.end - st) * 100)));
-        box.innerHTML = head('🎉 불금 카운트다운', './weekend.html') + `<div class="flex items-end justify-between gap-2"><p class="text-sm font-extrabold text-slate-800">불금까지 <span class="text-2xl font-black text-rose-600 num">${left >= 60 ? `${Math.floor(left / 60)}시간 ` : ''}${left % 60}분</span></p>${set}</div>
+        box.innerHTML = head('🎉 불금 카운트다운', './boss.html') + `<div class="flex items-end justify-between gap-2"><p class="text-sm font-extrabold text-slate-800">불금까지 <span class="text-2xl font-black text-rose-600 num">${left >= 60 ? `${Math.floor(left / 60)}시간 ` : ''}${left % 60}분</span></p>${set}</div>
           <div class="mt-2 h-3 rounded-full bg-slate-100 overflow-hidden"><div class="h-full rounded-full" style="width:${pct}%;background:linear-gradient(90deg,#f59e0b,#ef4444,#ec4899)"></div></div>
-          <p class="mt-1 text-[11px] font-bold text-slate-500">${pct >= 90 ? '🏃 거의 다 왔어요! 짐 챙기기' : pct >= 60 ? '☕ 조금만 더 힘내요' : '💪 이번 주 마지막 오후'} · ${pct}%</p>`;
+          <p class="mt-1 text-[11px] font-bold text-slate-500">${pct >= 90 ? '🏃 거의 다 왔어요! 짐 챙기기' : pct >= 60 ? '☕ 조금만 더 힘내요' : '💪 이번 주 마지막 오후'} · ${pct}%</p>` + (window.DDFri ? (() => { const B = DDFri.boss(); return `<a href="./boss.html" class="mt-2 flex items-center gap-2 rounded-xl bg-violet-50 px-3 py-2"><span class="text-2xl">${B.b[0]}</span><span class="flex-1 min-w-0 text-xs font-extrabold text-violet-800">${esc(DDFri.bossName(B.b))} HP ${Math.round(B.left / B.hp * 100)}% 남음<span class="block text-[11px] font-bold text-slate-500">퇴근하면 최종 일격! 그 전까지 기록으로 깎아 두기</span></span></a>`; })() : '');
         return;
       }
       const seenK = 'friday_confetti_v1'; if (localStorage.getItem(seenK) !== t) { localStorage.setItem(seenK, t); setTimeout(friConfetti, 300); }
-      const H = friHighlights(), pick = c.dinner[t], lastD = Object.keys(c.dinner).filter(d => d < t).sort().pop();
-      box.innerHTML = head('🥳 불금이에요!', './weekend.html') + `<p class="text-sm font-extrabold text-slate-800">이번 주도 수고했어요 👏</p>
-        <div class="mt-1.5 space-y-0.5">${H.length ? H.map(x => `<p class="text-[13px] font-bold text-slate-700">${x}</p>`).join('') : '<p class="text-[13px] font-bold text-slate-700">☕ 별일 없이 지나간 평화로운 한 주</p>'}</div>
-        <div class="mt-3 flex items-center gap-2 rounded-xl bg-amber-50 px-3 py-2"><span class="text-xs font-extrabold text-amber-700 shrink-0">🍽️ 불금 저녁</span><span id="friPick" class="flex-1 min-w-0 truncate text-sm font-black text-slate-900">${pick ? esc(pick) : lastD ? `<span class="text-xs font-bold text-slate-500">지난 금요일엔 ${esc(c.dinner[lastD])}</span>` : ''}</span><span role="button" tabindex="0" onclick="friRoll()" class="cursor-pointer shrink-0 px-3 py-1.5 rounded-full bg-amber-500 text-white text-xs font-extrabold">${pick ? '🎰 다시' : '🎰 뽑기'}</span></div>
+      const pick = c.dinner[t], lastD = Object.keys(c.dinner).filter(d => d < t).sort().pop(), FR = window.DDFri;
+      let ev = '';
+      if (FR) { const R = FR.collect(), B = FR.boss(null, R), T = FR.tickets(null, R), btn = (href, e, l, s2, hot) => `<a href="${href}" class="rounded-xl ${hot ? 'bg-rose-500 text-white' : 'bg-slate-100 text-slate-800'} px-2 py-2.5 text-center"><span class="block text-2xl leading-none">${e}</span><span class="block text-xs font-black mt-1">${l}</span><span class="block text-[10px] font-bold ${hot ? 'text-white/85' : 'text-slate-500'} truncate">${s2}</span></a>`;
+        ev = `<div class="mt-2 grid grid-cols-3 gap-1.5">${btn('./boss.html', B.res === 'win' ? '🏆' : B.res === 'flee' ? '💨' : B.b[0], B.res ? '보스전' : '최종 일격!', B.res === 'win' ? '처치 성공' : B.res === 'flee' ? '도망침' : `HP ${B.left}/${B.hp}`, !B.res)}${btn('./wrapped.html?play=1', '🎞️', '위클리 랩드', `기록 ${R.n}개`, false)}${btn('./gacha.html', '🎰', '금요 가챠', `🎟️ ${T.left}장`, T.left > 0 && !!B.res)}</div>`; }
+      box.innerHTML = head('🥳 불금이에요!', './boss.html') + `<p class="text-sm font-extrabold text-slate-800">이번 주도 수고했어요 👏</p>${ev}
+        <div class="mt-3 flex items-center gap-2 rounded-xl bg-amber-50 px-3 py-2"><span class="text-xs font-extrabold text-amber-700 shrink-0">🍽️ 불금 저녁</span><span id="friPick" class="flex-1 min-w-0 truncate text-sm font-black text-slate-900">${pick ? esc(pick) : lastD ? `<span class="text-xs font-bold text-slate-500">지난 금요일엔 ${esc(c.dinner[lastD])}</span>` : ''}</span><span role="button" tabindex="0" onclick="friRoll()" class="cursor-pointer shrink-0 px-3 py-1.5 rounded-full bg-amber-600 text-white text-xs font-extrabold">${pick ? '🎰 다시' : '🎰 뽑기'}</span></div>
         <div class="mt-2 flex justify-end">${set}</div>`;
     }
     function friRoll() {
@@ -1812,7 +1817,7 @@
     const TILE_CAT = {
       money: ['gifts', 'subs', 'warranty', 'savingsCard', 'pointsCard', 'benefitCard', 'money', 'billsCard', 'loanCard', 'lotto', 'pension', 'taxCard', 'groupbuy', 'wishCard', 'renewCard', 'market', 'mkev'],
       kid: ['fever', 'sticker', 'kidsay', 'daycare', 'voiceCard', 'santaCard', 'allowCard', 'countryCard', 'bingoCard', 'ivCard', 'mailCard'],
-      fun: ['games', 'badgeCard', 'conquerCard', 'devqCard', 'awardsCard', 'serialCard', 'tarotCard', 'sajuCard', 'petCard', 'otakuCard', 'ticketCard', 'weekendCard'],
+      fun: ['bossCard', 'games', 'badgeCard', 'conquerCard', 'devqCard', 'awardsCard', 'serialCard', 'tarotCard', 'sajuCard', 'petCard', 'otakuCard', 'ticketCard', 'weekendCard'],
       world: ['lunch', 'fridayCard', 'ddays', 'headCard', 'weather', 'subway', 'newsCard', 'skyCard', 'trendCard']
     };
     const CAT_OF = {}; Object.entries(TILE_CAT).forEach(([c, ids]) => ids.forEach(id => { CAT_OF[id] = c; }));
@@ -1929,7 +1934,7 @@
     let busy = false;
     async function refreshAll() {
       if (busy) return; busy = true; document.getElementById('refreshBtn').style.opacity = '.5';
-      renderHello(); renderWrapCard(); renderMindCard(); renderCommuteCard(); renderWeekCard(); renderSeasonCard(); renderTrendCard(); renderTaxCard(); renderSajuCard(); renderIvCard(); renderMandalCard(); renderHeadCard(); renderApptCard(); renderClosetCard(); renderCapsuleCard(); renderRipenCard(); renderSerialCard(); renderTarotCard(); renderPetCard(); renderNewsCard(); renderMailCard(); renderFridayCard(); renderWeekendCard(); renderBingoCard(); renderCountryCard(); renderDdays(); if (quoteIdx == null) renderQuote(); renderLunch(); renderGifts(); renderTrip(); renderParking(); renderGames(); renderFever(); renderSticker(); renderKidsay(); renderDaycare(); renderGoalsCard(); renderWishCard(); renderFridgeCard(); renderRenewCard(); renderParcelCard(); renderVoiceCard(); renderRecapCard(); renderBackupCard(); renderBillsCard(); renderSantaCard(); renderWorklogCard(); renderOtakuCard(); renderTicketCard(); renderLoanCard(); renderMealCard(); renderPhotodayCard(); renderAllowCard(); renderSkyCard(); renderRoutineCard(); renderWorkoutCard(); renderMkEvents(); renderSubs(); renderSupplies(); renderWarranty(); renderBadgeCard(); renderConquerCard(); renderDevqCard(); renderAwardsCard(); renderSavingsCard(); renderPointsCard(); renderBenefitCard(); renderLeave(); renderTrash(); renderWeekly(); renderTimer(); renderHealth(); renderSleep(); renderMood(); renderCeremony(); renderGroupbuy(); renderFood(); renderHabits(); renderTodo(); if (!document.activeElement || document.activeElement.id !== 'diaryText') renderDiary(); renderPhrase(); renderMoney();
+      renderHello(); renderWrapCard(); renderMindCard(); renderCommuteCard(); renderWeekCard(); renderSeasonCard(); renderTrendCard(); renderTaxCard(); renderSajuCard(); renderIvCard(); renderMandalCard(); renderHeadCard(); renderApptCard(); renderClosetCard(); renderCapsuleCard(); renderRipenCard(); renderSerialCard(); renderTarotCard(); renderPetCard(); renderNewsCard(); renderMailCard(); renderFridayCard(); renderBossCard(); renderWeekendCard(); renderBingoCard(); renderCountryCard(); renderDdays(); if (quoteIdx == null) renderQuote(); renderLunch(); renderGifts(); renderTrip(); renderParking(); renderGames(); renderFever(); renderSticker(); renderKidsay(); renderDaycare(); renderGoalsCard(); renderWishCard(); renderFridgeCard(); renderRenewCard(); renderParcelCard(); renderVoiceCard(); renderRecapCard(); renderBackupCard(); renderBillsCard(); renderSantaCard(); renderWorklogCard(); renderOtakuCard(); renderTicketCard(); renderLoanCard(); renderMealCard(); renderPhotodayCard(); renderAllowCard(); renderSkyCard(); renderRoutineCard(); renderWorkoutCard(); renderMkEvents(); renderSubs(); renderSupplies(); renderWarranty(); renderBadgeCard(); renderConquerCard(); renderDevqCard(); renderAwardsCard(); renderSavingsCard(); renderPointsCard(); renderBenefitCard(); renderLeave(); renderTrash(); renderWeekly(); renderTimer(); renderHealth(); renderSleep(); renderMood(); renderCeremony(); renderGroupbuy(); renderFood(); renderHabits(); renderTodo(); if (!document.activeElement || document.activeElement.id !== 'diaryText') renderDiary(); renderPhrase(); renderMoney();
       tileize();
       await Promise.all([loadWeather(), loadSubway(), loadMarket(), loadLotto(), loadPension()]);
       busy = false; tileize(); document.getElementById('refreshBtn').style.opacity = '';
