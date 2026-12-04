@@ -229,13 +229,31 @@
     <section class="card p-2"><div class="relative mx-auto" style="width:min(calc(100vw - 32px), 460px)">
       <canvas id="cv" width="720" height="720" class="w-full rounded-xl block" style="aspect-ratio:1;touch-action:none"></canvas>
       <div id="gkOv" class="hidden absolute inset-0 rounded-xl flex flex-col items-center justify-center text-center p-6" style="background:rgba(15,23,42,.75)"></div></div>
-      <div class="grid grid-cols-2 gap-2 mt-2 max-w-md mx-auto"><button type="button" onclick="undo()" class="py-3 rounded-xl bg-slate-100 font-extrabold text-slate-700">↶ 무르기</button><button type="button" onclick="start()" class="py-3 rounded-xl bg-indigo-600 text-white font-extrabold">🔀 새 판</button></div><div class="flex justify-center mt-2"><button type="button" onclick="setFlip()" class="text-xs font-bold text-slate-500 underline">🔄 판 돌리기</button></div>
+      <div class="grid grid-cols-3 gap-2 mt-2 max-w-md mx-auto"><button type="button" onclick="undo()" class="py-3 rounded-xl bg-slate-100 font-extrabold text-slate-700">↶ 무르기</button><button type="button" onclick="hint()" class="py-3 rounded-xl bg-emerald-100 font-extrabold text-emerald-800">💡 힌트</button><button id="newBtn" type="button" onclick="newGame()" class="py-3 rounded-xl bg-indigo-600 text-white font-extrabold">🔀 새 판</button></div><div class="flex justify-center mt-2"><button type="button" onclick="setFlip()" class="text-xs font-bold text-slate-500 underline">🔄 판 돌리기</button></div>
+    </section>
+    <section id="learnBox" class="card p-4 hidden">
+      <div class="flex items-center justify-between"><h2 class="text-sm font-extrabold text-slate-900">🎓 체스 배우기</h2><span id="learnCnt" class="text-xs font-bold text-slate-500"></span></div>
+      <p id="learnTip" class="text-xs text-slate-700 mt-2 leading-relaxed bg-amber-50 border border-amber-200 rounded-xl p-2.5"></p>
+      <div id="learnList" class="grid grid-cols-3 gap-1.5 mt-2"></div>
+      <p class="text-[11px] text-slate-500 mt-2">★ 칸으로 말을 옮겨 별을 모아요 · 가장 짧게 모으면 ⭐⭐⭐</p>
+    </section>
+    <section id="pzBox" class="card p-4 hidden">
+      <div class="flex items-center justify-between"><h2 class="text-sm font-extrabold text-slate-900">🧩 오늘의 퍼즐</h2><span id="pzCnt" class="text-xs font-bold text-slate-500"></span></div>
+      <p id="pzTip" class="text-xs text-slate-700 mt-2 leading-relaxed bg-sky-50 border border-sky-200 rounded-xl p-2.5"></p>
+      <div id="pzList" class="flex flex-wrap gap-1.5 mt-2"></div>
+      <p class="text-[11px] text-slate-500 mt-2">매일 한 문제씩 바뀌어요 · 💡 힌트를 한 번 누르면 움직일 말, 두 번 누르면 정답</p>
+    </section>
+    <section id="infoBox" class="card p-4 hidden">
+      <div id="capW" class="text-xs flex items-center gap-1.5 flex-wrap"></div>
+      <div id="capB" class="text-xs flex items-center gap-1.5 flex-wrap mt-1.5"></div>
+      <div class="flex items-center justify-between mt-3"><h2 class="text-xs font-extrabold text-slate-700">📜 기보</h2><button id="pgnBtn" type="button" onclick="copyPgn()" class="text-[11px] font-bold text-indigo-600">📋 기보 복사</button></div>
+      <div id="moveList" class="text-xs font-mono text-slate-700 mt-1 max-h-24 overflow-y-auto leading-relaxed"></div>
     </section>
     <section class="card p-4">
       <div class="flex flex-wrap items-center gap-1.5"><span class="text-xs font-bold text-slate-500">하는 사람</span><div id="gkPlayers" class="flex flex-wrap gap-1.5"></div></div>
-      <div class="flex flex-wrap items-center gap-1.5 mt-2"><span class="text-xs font-bold text-slate-500">상대</span><div id="modeOpt" class="flex gap-1.5"></div></div><div id="lvRow" class="flex flex-wrap items-center gap-1.5 mt-2"><span class="text-xs font-bold text-slate-500">컴퓨터 실력</span><div id="lvOpt" class="flex gap-1.5"></div></div>
+      <div class="flex flex-wrap items-center gap-1.5 mt-2"><span class="text-xs font-bold text-slate-500">상대</span><div id="modeOpt" class="flex flex-wrap gap-1.5"></div></div><div id="lvRow" class="flex flex-wrap items-center gap-1.5 mt-2"><span class="text-xs font-bold text-slate-500">컴퓨터 실력</span><div id="lvOpt" class="flex flex-wrap gap-1.5"></div></div>
       <label class="flex items-center gap-2 mt-2 text-xs font-bold text-slate-600"><input id="gkSound" type="checkbox" class="w-4 h-4 accent-indigo-600"> 효과음</label>
-      <p class="text-[11px] text-slate-500 mt-2 leading-relaxed">⚪ 흰색(나)이 먼저 · 말을 누르면 갈 수 있는 곳이 점으로 보여요 · 캐슬링·앙파상 돼요, 폰이 끝에 닿으면 퀸이 돼요 · 기록은 컴퓨터를 체크메이트한 판 (적은 수가 위)</p>
+      <p class="text-[11px] text-slate-500 mt-2 leading-relaxed">⚪ 흰색(나)이 먼저 · 말을 누르면 갈 수 있는 곳이 점으로 보여요 · 캐슬링·앙파상 돼요, 폰이 끝에 닿으면 퀸·룩·비숍·나이트 중 골라요 · 하던 판은 저절로 저장돼 다음에 이어서 · 👑 고수는 1.5초 동안 깊게 생각해요 · 기록은 컴퓨터를 체크메이트한 판 (적은 수가 위)</p>
     </section>
     <section class="card p-4">
       <div class="flex items-center justify-between"><h2 class="text-sm font-extrabold text-slate-900">🏆 최고 기록</h2><span id="gkCount" class="text-xs font-bold text-slate-500"></span></div>
@@ -263,8 +281,8 @@
     const kids = () => (load('argon_kid_v1', {}).kids || []);
     const inp = 'border border-slate-200 rounded-lg px-2.5 py-1.5 bg-white text-sm';
 
-    const K = GK({ key: 'game_chess_v1', unit: '수', asc: true, fmt: (s, r) => `${s}수 만에 이김` }), cv = document.getElementById('cv'), g = cv.getContext('2d'); g.scale(2, 2);
-    const LV = [['easy', '🐣 쉬움'], ['normal', '🙂 보통'], ['hard', '🔥 어려움']], SQ = 44, OFF = 4;
+    const K = GK({ key: 'game_chess_v1', unit: '수', asc: true, fmt: (s, r) => `${s}수 만에 이김${r.x ? ` · ${r.x}` : ''}` }), cv = document.getElementById('cv'), g = cv.getContext('2d'); g.scale(2, 2);
+    const LV = [['easy', '🐣 쉬움'], ['normal', '🙂 보통'], ['hard', '🔥 어려움'], ['master', '👑 고수']], SQ = 44, OFF = 4, CUR = 'game_chess_cur_v1';
     const GLYPH = { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' }, VAL = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 20000 };
     const PST = { p: [0, 0, 0, 0, 0, 0, 0, 0, 50, 50, 50, 50, 50, 50, 50, 50, 10, 10, 20, 30, 30, 20, 10, 10, 5, 5, 10, 25, 25, 10, 5, 5, 0, 0, 0, 20, 20, 0, 0, 0, 5, -5, -10, 0, 0, -10, -5, 5, 5, 10, 10, -20, -20, 10, 10, 5, 0, 0, 0, 0, 0, 0, 0, 0],
       n: [-50, -40, -30, -30, -30, -30, -40, -50, -40, -20, 0, 0, 0, 0, -20, -40, -30, 0, 10, 15, 15, 10, 0, -30, -30, 5, 15, 20, 20, 15, 5, -30, -30, 0, 15, 20, 20, 15, 0, -30, -30, 5, 10, 15, 15, 10, 5, -30, -40, -20, 0, 5, 5, 0, -20, -40, -50, -40, -30, -30, -30, -30, -40, -50],
@@ -272,11 +290,18 @@
       r: [0, 0, 0, 0, 0, 0, 0, 0, 5, 10, 10, 10, 10, 10, 10, 5, -5, 0, 0, 0, 0, 0, 0, -5, -5, 0, 0, 0, 0, 0, 0, -5, -5, 0, 0, 0, 0, 0, 0, -5, -5, 0, 0, 0, 0, 0, 0, -5, -5, 0, 0, 0, 0, 0, 0, -5, 0, 0, 0, 5, 5, 0, 0, 0],
       q: [-20, -10, -10, -5, -5, -10, -10, -20, -10, 0, 0, 0, 0, 0, 0, -10, -10, 0, 5, 5, 5, 5, 0, -10, -5, 0, 5, 5, 5, 5, 0, -5, 0, 0, 5, 5, 5, 5, 0, -5, -10, 5, 5, 5, 5, 5, 0, -10, -10, 0, 5, 0, 0, 0, 0, -10, -20, -10, -10, -5, -5, -10, -10, -20],
       k: [-30, -40, -40, -50, -50, -40, -40, -30, -30, -40, -40, -50, -50, -40, -40, -30, -30, -40, -40, -50, -50, -40, -40, -30, -30, -40, -40, -50, -50, -40, -40, -30, -20, -30, -30, -40, -40, -30, -30, -20, -10, -20, -20, -20, -20, -20, -20, -10, 20, 20, 0, 0, 0, 0, 20, 20, 20, 30, 10, 0, 0, 10, 30, 20] };
-    let S, hist, sel = null, legal = [], over2 = null, mode = K.st.mode || 'ai', lv = K.st.lv || 'normal', thinking = false, lastMv = null, flip = false;
-    K.st.w = K.st.w || 0; K.st.l = K.st.l || 0;
+    let S, hist, sel = null, legal = [], over2 = null, mode = K.st.mode || 'ai', lv = K.st.lv || 'normal', thinking = false, lastMv = null, flip = false, hintMv = null, hintLv = 0, promo = null;
+    K.st.w = K.st.w || 0; K.st.l = K.st.l || 0; K.st.learn = K.st.learn || {}; K.st.pz = K.st.pz || {};
     const isW = p => p && p === p.toUpperCase(), col = p => p ? (isW(p) ? 'w' : 'b') : null, low = p => p.toLowerCase();
-    function start() { const b = Array(64).fill(''), back = 'rnbqkbnr'; for (let c = 0; c < 8; c++) { b[c] = back[c]; b[8 + c] = 'p'; b[48 + c] = 'P'; b[56 + c] = back[c].toUpperCase(); }
-      S = { b, t: 'w', cr: 'KQkq', ep: -1, n: 1 }; hist = []; sel = null; legal = []; over2 = null; thinking = false; lastMv = null; K.overlay(null); draw(); hud(); }
+    const sqn = i => 'abcdefgh'[i & 7] + (8 - (i >> 3)), sqi = n => (8 - +n[1]) * 8 + 'abcdefgh'.indexOf(n[0]);
+    function fen(f) { const [rows, t, cr] = f.split(' '), b = []; rows.split('/').forEach(r => { for (const ch of r) { if (/\d/.test(ch)) for (let k = 0; k < +ch; k++) b.push(''); else b.push(ch); } }); return { b, t: t || 'w', cr: cr && cr !== '-' ? cr : '', ep: -1, n: 1 }; }
+    function reset() { hist = []; sel = null; legal = []; over2 = null; thinking = false; lastMv = null; hintMv = null; hintLv = 0; promo = null; K.overlay(null); }
+    function start() {
+      if (mode === 'learn') return lesson(L.cur);
+      if (mode === 'puzzle') return puzzle(P.cur);
+      const b = Array(64).fill(''), back = 'rnbqkbnr'; for (let c = 0; c < 8; c++) { b[c] = back[c]; b[8 + c] = 'p'; b[48 + c] = 'P'; b[56 + c] = back[c].toUpperCase(); }
+      S = { b, t: 'w', cr: 'KQkq', ep: -1, n: 1 }; reset(); flip = false; localStorage.removeItem(CUR); draw(); hud(); panels();
+    }
     const N8 = [[-2, -1], [-2, 1], [-1, -2], [-1, 2], [1, -2], [1, 2], [2, -1], [2, 1]], K8 = [[-1, -1], [-1, 0], [-1, 1], [0, -1], [0, 1], [1, -1], [1, 0], [1, 1]];
     function attacked(b, sq, by) { const r = sq >> 3, c = sq & 7, at = (rr, cc) => rr >= 0 && rr < 8 && cc >= 0 && cc < 8 ? b[rr * 8 + cc] : null, mine = p => p && col(p) === by;
       for (const [dr, dc] of N8) { const p = at(r + dr, c + dc); if (mine(p) && low(p) === 'n') return true; }
@@ -287,9 +312,9 @@
     function pseudo(s) { const b = s.b, me = s.t, out = [];
       for (let f = 0; f < 64; f++) { const p = b[f]; if (!p || col(p) !== me) continue; const r = f >> 3, c = f & 7, t = low(p), add = (to, x = {}) => out.push({ f, t: to, ...x });
         const slide = dirs => { for (const [dr, dc] of dirs) { let rr = r + dr, cc = c + dc; while (rr >= 0 && rr < 8 && cc >= 0 && cc < 8) { const q = b[rr * 8 + cc]; if (q) { if (col(q) !== me) add(rr * 8 + cc, { x: q }); break; } add(rr * 8 + cc); rr += dr; cc += dc; } } };
-        if (t === 'p') { const d = me === 'w' ? -1 : 1, r1 = r + d, home = me === 'w' ? 6 : 1, last = me === 'w' ? 0 : 7; const pro = rr => rr === last ? { pr: me === 'w' ? 'Q' : 'q' } : {};
-          if (r1 >= 0 && r1 < 8 && !b[r1 * 8 + c]) { add(r1 * 8 + c, pro(r1)); if (r === home && !b[(r + 2 * d) * 8 + c]) add((r + 2 * d) * 8 + c, { dbl: 1 }); }
-          for (const dc of [-1, 1]) { const cc = c + dc; if (cc < 0 || cc > 7 || r1 < 0 || r1 > 7) continue; const to = r1 * 8 + cc, q = b[to]; if (q && col(q) !== me) add(to, { x: q, ...pro(r1) }); else if (to === s.ep) add(to, { epx: r * 8 + cc, x: me === 'w' ? 'p' : 'P' }); } }
+        if (t === 'p') { const d = me === 'w' ? -1 : 1, r1 = r + d, home = me === 'w' ? 6 : 1, last = me === 'w' ? 0 : 7; const PR = me === 'w' ? 'QRBN' : 'qrbn', pad = (to, x) => { if ((to >> 3) === last) for (const pr of PR) add(to, { ...x, pr }); else add(to, x); };
+          if (r1 >= 0 && r1 < 8 && !b[r1 * 8 + c]) { pad(r1 * 8 + c, {}); if (r === home && !b[(r + 2 * d) * 8 + c]) add((r + 2 * d) * 8 + c, { dbl: 1 }); }
+          for (const dc of [-1, 1]) { const cc = c + dc; if (cc < 0 || cc > 7 || r1 < 0 || r1 > 7) continue; const to = r1 * 8 + cc, q = b[to]; if (q && col(q) !== me) pad(to, { x: q }); else if (to === s.ep) add(to, { epx: r * 8 + cc, x: me === 'w' ? 'p' : 'P' }); } }
         else if (t === 'n' || t === 'k') { for (const [dr, dc] of t === 'n' ? N8 : K8) { const rr = r + dr, cc = c + dc; if (rr < 0 || rr > 7 || cc < 0 || cc > 7) continue; const q = b[rr * 8 + cc]; if (!q || col(q) !== me) add(rr * 8 + cc, q ? { x: q } : {}); }
           if (t === 'k') { const opp = me === 'w' ? 'b' : 'w', home = me === 'w' ? 60 : 4, [KS, QS] = me === 'w' ? ['K', 'Q'] : ['k', 'q'];
             if (f === home && !attacked(b, f, opp)) { if (s.cr.includes(KS) && !b[f + 1] && !b[f + 2] && !attacked(b, f + 1, opp) && !attacked(b, f + 2, opp)) add(f + 2, { cs: 'k' }); if (s.cr.includes(QS) && !b[f - 1] && !b[f - 2] && !b[f - 3] && !attacked(b, f - 1, opp) && !attacked(b, f - 2, opp)) add(f - 2, { cs: 'q' }); } } }
@@ -301,81 +326,222 @@
     const kingSq = (b, c) => b.indexOf(c === 'w' ? 'K' : 'k');
     const inCheck = s => attacked(s.b, kingSq(s.b, s.t), s.t === 'w' ? 'b' : 'w');
     function legalMoves(s) { return pseudo(s).filter(m => { const n = make(s, m); return !attacked(n.b, kingSq(n.b, s.t), n.t); }); }
-    function hud() { const ck = S && !over2 && inCheck(S); document.getElementById('sub').textContent = over2 ? over2 : `${S.t === 'w' ? '⚪ 흰색' : '⚫ 검은색'} 차례${mode === 'ai' ? (S.t === 'w' ? ' (나)' : ' · 컴퓨터 생각 중…') : ''}${ck ? ' · ⚠️ 장군!' : ''}${mode === 'ai' ? ` · ${K.st.w}승 ${K.st.l}패` : ''}`; }
+    // ---------- 기보 (SAN) ----------
+    function san(s, m, all) {
+      const p = s.b[m.f], t = low(p); let r;
+      if (m.cs) r = m.cs === 'k' ? 'O-O' : 'O-O-O';
+      else if (t === 'p') r = (m.x ? 'abcdefgh'[m.f & 7] + 'x' : '') + sqn(m.t) + (m.pr ? '=' + m.pr.toUpperCase() : '');
+      else { const amb = all.filter(o => o.f !== m.f && o.t === m.t && s.b[o.f] === p); let d = '';
+        if (amb.length) d = !amb.some(o => (o.f & 7) === (m.f & 7)) ? 'abcdefgh'[m.f & 7] : !amb.some(o => (o.f >> 3) === (m.f >> 3)) ? String(8 - (m.f >> 3)) : sqn(m.f);
+        r = t.toUpperCase() + d + (m.x ? 'x' : '') + sqn(m.t); }
+      const n = make(s, m); if (inCheck(n)) r += legalMoves(n).length ? '+' : '#'; return r;
+    }
+    const FIG = { K: '♔', Q: '♕', R: '♖', B: '♗', N: '♘' }, figs = t => t.replace(/[KQRBN]/g, c => FIG[c]);
+    function hud() {
+      const el = document.getElementById('sub');
+      if (mode === 'learn') { const ls = LESSONS[L.cur]; el.textContent = over2 || `${ls.e} ${ls.name} · ⭐ ${L.left.length}개 남음 · ${L.moves}수`; return; }
+      if (mode === 'puzzle') { el.textContent = over2 || `${S.t === 'w' ? '⚪ 흰색' : '⚫ 검은색'}으로 한 번에 체크메이트!${P.tries ? ` · ${P.tries}번 시도` : ''}`; return; }
+      const ck = S && !over2 && inCheck(S);
+      el.textContent = over2 ? over2 : `${S.t === 'w' ? '⚪ 흰색' : '⚫ 검은색'} 차례${mode === 'ai' ? (S.t === 'w' ? ' (나)' : ' · 컴퓨터 생각 중…') : ''}${ck ? ' · ⚠️ 장군!' : ''}${mode === 'ai' ? ` · ${K.st.w}승 ${K.st.l}패` : ''}`;
+    }
+    function play(m) { hintMv = null; hintLv = 0; if (mode === 'learn') learnMove(m); else if (mode === 'puzzle') pzMove(m); else doMove(m); }
     function doMove(m) {
-      hist.push({ S, lastMv }); const cap = m.x; S = make(S, m); lastMv = m; sel = null; legal = [];
+      const sn = san(S, m, legalMoves(S)); hist.push({ S, lastMv, san: sn }); const cap = m.x; S = make(S, m); lastMv = m; sel = null; legal = [];
       K.beep(cap ? 300 : 520, .06, 'triangle'); const lm = legalMoves(S), ck = inCheck(S);
       const pcs = S.b.filter(Boolean); const insuf = pcs.length === 2 || (pcs.length === 3 && pcs.some(p => 'nNbB'.includes(p)));
-      if (!lm.length || insuf) { const winner = ck && lm.length === 0 ? (S.t === 'w' ? 'b' : 'w') : null; over2 = winner ? `체크메이트! ${winner === 'w' ? '⚪ 흰색' : '⚫ 검은색'} 승리` : insuf ? '말이 모자라 비겼어요' : '스테일메이트 · 비겼어요'; draw(); hud();
+      if (!lm.length || insuf) { const winner = ck && lm.length === 0 ? (S.t === 'w' ? 'b' : 'w') : null; over2 = winner ? `체크메이트! ${winner === 'w' ? '⚪ 흰색' : '⚫ 검은색'} 승리` : insuf ? '말이 모자라 비겼어요' : '스테일메이트 · 비겼어요'; draw(); hud(); panels(); localStorage.removeItem(CUR);
         const moves = S.n - (S.t === 'w' ? 1 : 0);
         if (mode === 'ai') { if (winner === 'w') { K.st.w++; K.add(moves, { x: LVN() }); K.celebrate('🏆'); K.tune([523, 659, 784, 1047]); endMsg('🏆', '체크메이트! 내가 이겼다', `${moves}수`); } else if (winner === 'b') { K.st.l++; K.beep(150, .4, 'sawtooth'); endMsg('🤖', '컴퓨터 승리', '체크메이트'); } else endMsg('🤝', '비겼어요', over2); K.save(); }
         else { K.tune([523, 784]); endMsg(winner ? (winner === 'w' ? '⚪' : '⚫') : '🤝', over2, `${moves}수`); }
         return; }
       if (ck) K.beep(880, .12, 'square', .05);
-      draw(); hud(); aiTurn();
+      saveCur(); draw(); hud(); panels(); aiTurn();
     }
-    // ---------- 컴퓨터: 알파베타 (왕을 잡으면 끝) ----------
+    // ---------- 컴퓨터: 알파베타 (왕을 잡으면 끝) + 고수는 시간 제한 반복 심화 ----------
     function evalS(b) { let s = 0; for (let i = 0; i < 64; i++) { const p = b[i]; if (!p) continue; const t = low(p), w = isW(p), v = VAL[t] + PST[t][w ? i : (7 - (i >> 3)) * 8 + (i & 7)]; s += w ? -v : v; } return s; } // 검은색(컴퓨터) 기준
-    function order(ms) { return ms.sort((a, b) => (b.x ? VAL[low(b.x)] * 10 - VAL[low(S.b[b.f] || 'p')] : 0) - (a.x ? VAL[low(a.x)] * 10 : 0)); }
-    let nodes = 0;
+    let nodes = 0, dl = 0;
+    const tick = () => { if (dl && (++nodes & 1023) === 0 && Date.now() > dl) throw 'T'; };
+    const mvv = (a, b) => ((b.x ? VAL[low(b.x)] : 0) + (b.pr ? 800 : 0)) - ((a.x ? VAL[low(a.x)] : 0) + (a.pr ? 800 : 0));
     function ab(s, d, al, be) {
-      nodes++; if (d === 0) return quies(s, al, be, 3);
-      const ms = pseudo(s).sort((a, b) => (b.x ? VAL[low(b.x)] : 0) - (a.x ? VAL[low(a.x)] : 0)); const max = s.t === 'b';
+      tick(); if (d === 0) return quies(s, al, be, 3);
+      const ms = pseudo(s).sort(mvv), max = s.t === 'b';
       if (!ms.length) return 0;
       for (const m of ms) { if (m.x && low(m.x) === 'k') return max ? 1e6 + d : -1e6 - d; }
       let v = max ? -1e9 : 1e9;
       for (const m of ms) { const r = ab(make(s, m), d - 1, al, be); if (max) { if (r > v) v = r; if (v > al) al = v; } else { if (r < v) v = r; if (v < be) be = v; } if (al >= be) break; }
       return v;
     }
-    function quies(s, al, be, d) { const st = evalS(s.b); if (!d) return st; const max = s.t === 'b';
+    function quies(s, al, be, d) { tick(); const st = evalS(s.b); if (!d) return st; const max = s.t === 'b';
       if (max) { if (st >= be) return st; if (st > al) al = st; } else { if (st <= al) return st; if (st < be) be = st; }
       const caps = pseudo(s).filter(m => m.x).sort((a, b) => VAL[low(b.x)] - VAL[low(a.x)]); let v = st;
       for (const m of caps) { if (low(m.x) === 'k') return max ? 1e6 : -1e6; const r = quies(make(s, m), al, be, d - 1); if (max) { if (r > v) v = r; if (v > al) al = v; } else { if (r < v) v = r; if (v < be) be = v; } if (al >= be) break; }
       return v; }
+    // 두는 쪽 기준으로 가장 좋은 수 (depth 고정, time이 있으면 1수부터 깊이를 늘리다 시간 되면 멈춤)
+    function think(s, depth, time = 0, noise = 0) {
+      const ms = legalMoves(s).sort(mvv); if (!ms.length) return null; const max = s.t === 'b', sg = max ? 1 : -1; let best = ms[0];
+      dl = time ? Date.now() + time : 0; nodes = 0;
+      try { for (let d = time ? 1 : depth; d <= depth; d++) { let bv = -1e9, bm = ms[0];
+        for (const m of [best, ...ms.filter(x => x !== best)]) { const r = ab(make(s, m), d - 1, max ? bv : -1e9, max ? 1e9 : -bv), v = sg * r + Math.random() * noise; if (v > bv) { bv = v; bm = m; } }
+        best = bm; if (bv > 9e5) break; } } catch (e) { if (e !== 'T') throw e; }
+      dl = 0; return best;
+    }
     function aiMove() {
       const ms = legalMoves(S); if (lv === 'easy' && Math.random() < .35) return ms[Math.floor(Math.random() * ms.length)];
-      const depth = lv === 'easy' ? 1 : lv === 'normal' ? 2 : 4; let best = ms[0], bv = -1e9;
-      ms.sort((a, b) => (b.x ? VAL[low(b.x)] : 0) - (a.x ? VAL[low(a.x)] : 0));
-      for (const m of ms) { const v = ab(make(S, m), depth - 1, bv, 1e9) + Math.random() * (lv === 'easy' ? 60 : lv === 'normal' ? 12 : 3); if (v > bv) { bv = v; best = m; } }
-      return best;
+      return lv === 'master' ? think(S, 7, 1500, 2) : think(S, lv === 'easy' ? 1 : lv === 'normal' ? 2 : 4, 0, lv === 'easy' ? 60 : lv === 'normal' ? 12 : 3);
     }
     function aiTurn() { if (mode !== 'ai' || S.t !== 'b' || over2) return; thinking = true; hud(); setTimeout(() => { const m = aiMove(); thinking = false; if (m) doMove(m); }, 300); }
-    function undo() { if (thinking || !hist.length) return; if (over2) { if (mode === 'ai') { if (over2.includes('흰색 승리')) K.st.w--; else if (over2.includes('검은색 승리')) K.st.l--; K.save(); } over2 = null; K.overlay(null); }
-      let h = hist.pop(); if (mode === 'ai' && h.S.t === 'b' && hist.length) h = hist.pop(); S = h.S; lastMv = h.lastMv; sel = null; legal = []; draw(); hud(); }
-    const view = i => flip ? 63 - i : i;
+    function undo() {
+      if (thinking || promo) return;
+      if (mode === 'learn' || mode === 'puzzle') { if (!hist.length) return; const h = hist.pop(); S = h.S; lastMv = h.lastMv; if (mode === 'learn') { L.left = h.left; L.moves--; } over2 = null; K.overlay(null); sel = null; legal = []; hintMv = null; draw(); hud(); return; }
+      if (!hist.length) return;
+      if (over2) { if (mode === 'ai') { if (over2.includes('흰색 승리')) K.st.w--; else if (over2.includes('검은색 승리')) K.st.l--; K.save(); } over2 = null; K.overlay(null); }
+      let h = hist.pop(); if (mode === 'ai' && h.S.t === 'b' && hist.length) h = hist.pop(); S = h.S; lastMv = h.lastMv; sel = null; legal = []; hintMv = null; saveCur(); draw(); hud(); panels();
+    }
+    // ---------- 💡 힌트 ----------
+    function hint() {
+      if (thinking || over2 || promo || !S) return; if (mode === 'ai' && S.t !== 'w') return;
+      if (mode === 'learn') { const ls = LESSONS[L.cur]; if (ls.mate) hintMv = mateMoves(S)[0]; else { const p = lpath(); hintMv = p && p[0]; } hintLv = 2; }
+      else if (mode === 'puzzle') { const mm = mateMoves(S); hintMv = mm[0]; hintLv = Math.min(2, hintLv + 1); P.hints++; }
+      else { const el = document.getElementById('sub'); el.textContent = '💡 생각 중…'; thinking = true; setTimeout(() => { hintMv = think(S, lv === 'master' || lv === 'hard' ? 5 : 3, 900); hintLv = 2; thinking = false; hud(); draw(); }, 30); return; }
+      draw();
+    }
+    const mateMoves = s => legalMoves(s).filter(m => { const n = make(s, m); return inCheck(n) && !legalMoves(n).length; });
+    // ---------- 판 이어하기 ----------
+    function saveCur() { if ((mode === 'ai' || mode === 'two') && !over2 && hist.length) localStorage.setItem(CUR, JSON.stringify({ mode, S, hist, lastMv, flip, at: Date.now() })); else if (mode === 'ai' || mode === 'two') localStorage.removeItem(CUR); }
+    function resume(m) { try { const c = JSON.parse(localStorage.getItem(CUR) || 'null'); if (!c || c.mode !== m || !c.S) return false; reset(); S = c.S; hist = c.hist || []; lastMv = c.lastMv; flip = !!c.flip; draw(); hud(); panels(); const el = document.getElementById('sub'); el.textContent = `↩️ 하던 판 이어서 · ${el.textContent}`; aiTurn(); return true; } catch (e) { return false; } }
+    // ---------- 승진 말 고르기 ----------
+    function askPromo(ms) {
+      promo = ms; const b = (pr, n) => `<button type="button" onclick="pickPromo('${pr}')" class="w-16 h-16 rounded-2xl bg-white text-4xl font-black text-slate-900 flex flex-col items-center justify-center leading-none" aria-label="${n}">${GLYPH[pr]}︎<span class="text-[10px] font-extrabold text-slate-500 mt-0.5">${n}</span></button>`;
+      K.overlay(`<p class="text-sm font-black text-white">폰이 끝에 닿았어요! 무엇이 될까?</p><div class="grid grid-cols-4 gap-2 mt-3">${b('q', '퀸')}${b('r', '룩')}${b('b', '비숍')}${b('n', '나이트')}</div><button type="button" onclick="pickPromo('')" class="mt-3 text-xs font-bold text-slate-300 underline">취소</button>`);
+    }
+    function pickPromo(t) { const ms = promo; promo = null; K.overlay(null); if (!t) { sel = null; legal = []; draw(); return; } const m = ms.find(x => low(x.pr) === t); if (m) play(m); }
+    // ---------- 그리기 ----------
+    const view = i => flip ? 63 - i : i, ctr = i => { const v = view(i); return [OFF + (v & 7) * SQ + SQ / 2, OFF + (v >> 3) * SQ + SQ / 2]; };
     function draw() {
       for (let i = 0; i < 64; i++) { const v = view(i), x = OFF + (v & 7) * SQ, y = OFF + (v >> 3) * SQ; g.fillStyle = ((i >> 3) + (i & 7)) % 2 ? '#b58863' : '#f0d9b5'; g.fillRect(x, y, SQ, SQ); }
       g.fillStyle = '#7c5a2b'; g.fillRect(0, 0, 360, OFF); g.fillRect(0, 356, 360, 4); g.fillRect(0, 0, OFF, 360); g.fillRect(356, 0, 4, 360);
       if (!S) return;
       const hl = (i, c) => { const v = view(i); g.fillStyle = c; g.fillRect(OFF + (v & 7) * SQ, OFF + (v >> 3) * SQ, SQ, SQ); };
       if (lastMv) { hl(lastMv.f, 'rgba(250,204,21,.38)'); hl(lastMv.t, 'rgba(250,204,21,.5)'); }
-      if (!over2 && inCheck(S)) hl(kingSq(S.b, S.t), 'rgba(239,68,68,.6)');
+      if (!over2 && kingSq(S.b, S.t) >= 0 && inCheck(S)) hl(kingSq(S.b, S.t), 'rgba(239,68,68,.6)');
       if (sel != null) hl(sel, 'rgba(59,130,246,.45)');
+      if (hintMv) { hl(hintMv.f, 'rgba(34,197,94,.55)'); if (hintLv > 1) hl(hintMv.t, 'rgba(34,197,94,.4)'); }
       g.textAlign = 'center'; g.textBaseline = 'middle';
+      if (mode === 'learn' && L.left) L.left.forEach(i => { if (S.b[i]) return; const [x, y] = ctr(i); g.font = '26px sans-serif'; g.fillStyle = '#f59e0b'; g.strokeStyle = '#78350f'; g.lineWidth = 2; g.strokeText('★', x, y + 1); g.fillText('★', x, y + 1); });
       for (let i = 0; i < 64; i++) { const p = S.b[i]; if (!p) continue; const v = view(i), x = OFF + (v & 7) * SQ + SQ / 2, y = OFF + (v >> 3) * SQ + SQ / 2 + 2; g.font = '38px "Segoe UI Symbol","Apple Symbols","Noto Sans Symbols 2",serif'; const ch = GLYPH[low(p)] + '︎';
-        if (isW(p)) { g.lineWidth = 3; g.strokeStyle = '#1e293b'; g.strokeText(ch, x, y); g.fillStyle = '#fff'; g.fillText(ch, x, y); } else { g.lineWidth = 2; g.strokeStyle = '#e2e8f0'; g.strokeText(ch, x, y); g.fillStyle = '#0f172a'; g.fillText(ch, x, y); } }
-      legal.forEach(m => { const v = view(m.t), x = OFF + (v & 7) * SQ + SQ / 2, y = OFF + (v >> 3) * SQ + SQ / 2; g.fillStyle = 'rgba(15,23,42,.35)'; g.beginPath(); if (m.x) { g.lineWidth = 4; g.strokeStyle = 'rgba(15,23,42,.4)'; g.arc(x, y, 19, 0, 7); g.stroke(); } else { g.arc(x, y, 7, 0, 7); g.fill(); } });
-      g.fillStyle = '#fef3c7'; g.font = 'bold 8px sans-serif'; for (let i = 0; i < 8; i++) { const fi = flip ? 7 - i : i; g.fillText('abcdefgh'[fi], OFF + i * SQ + SQ - 5, 352); }
+        if (isW(p)) { g.lineWidth = 3; g.strokeStyle = '#1e293b'; g.strokeText(ch, x, y); g.fillStyle = '#fff'; g.fillText(ch, x, y); } else { g.lineWidth = 2; g.strokeStyle = '#e2e8f0'; g.strokeText(ch, x, y); g.fillStyle = '#0f172a'; g.fillText(ch, x, y); }
+        if (mode === 'learn' && L.left && L.left.includes(i)) { g.font = '14px sans-serif'; g.fillStyle = '#f59e0b'; g.fillText('★', x + 14, y - 15); } }
+      if (hintMv && hintLv > 1) { const [x1, y1] = ctr(hintMv.f), [x2, y2] = ctr(hintMv.t), a = Math.atan2(y2 - y1, x2 - x1); g.strokeStyle = 'rgba(22,163,74,.85)'; g.fillStyle = 'rgba(22,163,74,.85)'; g.lineWidth = 6; g.lineCap = 'round'; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2 - Math.cos(a) * 12, y2 - Math.sin(a) * 12); g.stroke(); g.beginPath(); g.moveTo(x2, y2); g.lineTo(x2 - Math.cos(a - .5) * 16, y2 - Math.sin(a - .5) * 16); g.lineTo(x2 - Math.cos(a + .5) * 16, y2 - Math.sin(a + .5) * 16); g.fill(); }
+      legal.forEach(m => { const [x, y] = ctr(m.t); g.fillStyle = 'rgba(15,23,42,.35)'; g.beginPath(); if (m.x) { g.lineWidth = 4; g.strokeStyle = 'rgba(15,23,42,.4)'; g.arc(x, y, 19, 0, 7); g.stroke(); } else { g.arc(x, y, 7, 0, 7); g.fill(); } });
+      g.fillStyle = '#fef3c7'; g.font = 'bold 8px sans-serif'; for (let i = 0; i < 8; i++) { const fi = flip ? 7 - i : i; g.fillText('abcdefgh'[fi], OFF + i * SQ + SQ - 5, 352); g.fillText(String(flip ? i + 1 : 8 - i), OFF + 5, OFF + i * SQ + 7); }
     }
     cv.addEventListener('pointerdown', e => {
-      if (thinking || over2) return; if (mode === 'ai' && S.t !== 'w') return;
+      if (thinking || over2 || promo) return; if (mode === 'ai' && S.t !== 'w') return;
       const r = cv.getBoundingClientRect(), x = Math.floor(((e.clientX - r.left) / r.width * 360 - OFF) / SQ), y = Math.floor(((e.clientY - r.top) / r.height * 360 - OFF) / SQ); if (x < 0 || y < 0 || x > 7 || y > 7) return;
-      const i = view(y * 8 + x), m = legal.find(m => m.t === i);
-      if (m) { doMove(m); return; }
-      if (S.b[i] && col(S.b[i]) === S.t) { sel = i; legal = legalMoves(S).filter(m => m.f === i); K.beep(600, .02, 'triangle', .03); } else { sel = null; legal = []; }
+      const i = view(y * 8 + x), ms = legal.filter(m => m.t === i);
+      if (ms.length > 1 && ms[0].pr) { askPromo(ms); return; }
+      if (ms.length) { play(ms[0]); return; }
+      if (S.b[i] && col(S.b[i]) === S.t) { sel = i; legal = movesOf(i); K.beep(600, .02, 'triangle', .03); } else { sel = null; legal = []; }
       draw();
     });
+    const movesOf = i => mode === 'learn' && !LESSONS[L.cur].mate && !LESSONS[L.cur].legal ? pseudo(S).filter(m => m.f === i) : legalMoves(S).filter(m => m.f === i);
     function setFlip() { flip = !flip; draw(); }
+    // ---------- 잡은 말 · 기보 ----------
+    function panels() {
+      const box = document.getElementById('infoBox'); if (!box) return; const on = mode === 'ai' || mode === 'two'; box.classList.toggle('hidden', !on); if (!on || !S) return;
+      const init = { q: 1, r: 2, b: 2, n: 2, p: 8 }, cnt = {}; S.b.forEach(p => { if (p) cnt[p] = (cnt[p] || 0) + 1; });
+      let wTook = '', bTook = '', mat = 0; for (const t of 'qrbnp') { wTook += GLYPH[t].repeat(Math.max(0, init[t] - (cnt[t] || 0))); bTook += GLYPH[t].repeat(Math.max(0, init[t] - (cnt[t.toUpperCase()] || 0))); mat += ((cnt[t.toUpperCase()] || 0) - (cnt[t] || 0)) * VAL[t] / 100; }
+      mat = Math.round(mat); const adv = v => v > 0 ? `<span class="text-emerald-600 font-black">+${v}</span>` : '';
+      document.getElementById('capW').innerHTML = `<span class="text-slate-500 font-bold">⚪ 잡은 말</span> <span class="text-lg leading-none">${wTook ? wTook.split('').map(c => c + '︎').join('') : '<span class="text-xs text-slate-500">없음</span>'}</span> ${adv(mat)}`;
+      document.getElementById('capB').innerHTML = `<span class="text-slate-500 font-bold">⚫ 잡은 말</span> <span class="text-lg leading-none">${bTook ? bTook.replace(/./gu, c => ({ '♛': '♕', '♜': '♖', '♝': '♗', '♞': '♘', '♟': '♙' })[c] + '︎') : '<span class="text-xs text-slate-500">없음</span>'}</span> ${adv(-mat)}`;
+      const sans = hist.map(h => h.san).filter(Boolean), rows = []; for (let k = 0; k < sans.length; k += 2) rows.push(`<span class="inline-block mr-2"><span class="text-slate-500">${k / 2 + 1}.</span> ${figs(sans[k])}${sans[k + 1] ? ' ' + figs(sans[k + 1]) : ''}</span>`);
+      const mv = document.getElementById('moveList'); mv.innerHTML = rows.length ? rows.join('') : '<span class="text-slate-500">아직 둔 수가 없어요</span>'; mv.scrollTop = mv.scrollHeight;
+    }
+    function copyPgn() { const sans = hist.map(h => h.san).filter(Boolean); let t = ''; for (let k = 0; k < sans.length; k += 2) t += `${k / 2 + 1}. ${sans[k]}${sans[k + 1] ? ' ' + sans[k + 1] : ''} `; navigator.clipboard?.writeText(t.trim()); document.getElementById('pgnBtn').textContent = '✅ 복사됨'; setTimeout(() => document.getElementById('pgnBtn').textContent = '📋 기보 복사', 1500); }
 
-    function setMode(m) { mode = m; K.st.mode = m; K.save(); opts(); start(); }
+    // ---------- 🎓 배우기 ----------
+    const LESSONS = [
+      { id: 'r', e: '🏰', name: '룩', tip: '룩은 가로·세로로 막힘없이 쭉 가요. 별을 모두 모아 봐요!', fen: '8/8/8/8/8/8/8/R7 w', stars: ['a7', 'e7', 'e2', 'h2'] },
+      { id: 'b', e: '⛪', name: '비숍', tip: '비숍은 대각선으로만! 그래서 처음 칸과 같은 색 칸에만 갈 수 있어요.', fen: '8/8/8/8/8/8/8/2B5 w', stars: ['f4', 'h6', 'd6', 'a3'] },
+      { id: 'q', e: '👸', name: '퀸', tip: '퀸은 룩 + 비숍. 가로·세로·대각선 어디로든 쭉!', fen: '8/8/8/8/8/8/8/3Q4 w', stars: ['d7', 'h3', 'a6', 'g8'] },
+      { id: 'n', e: '🐴', name: '나이트', tip: '나이트는 ㄱ자(두 칸 + 옆 한 칸)로 뛰고, 다른 말을 뛰어넘을 수 있어요.', fen: '8/8/8/8/8/8/8/1N6 w', stars: ['c3', 'e4', 'f6', 'g8'] },
+      { id: 'p', e: '♟️', name: '폰', tip: '폰은 앞으로 한 칸(처음엔 두 칸도). 잡을 땐 대각선 앞! 끝 줄에 닿으면 다른 말로 승진해요.', fen: '8/8/8/3p4/8/8/4P3/8 w', stars: ['e4', 'd5', 'd7', 'd8'] },
+      { id: 'k', e: '🤴', name: '킹', tip: '킹은 어느 쪽으로든 딱 한 칸. 가장 소중한 말이에요.', fen: '8/8/8/8/8/8/8/4K3 w', stars: ['e3', 'g4', 'g2', 'c2'] },
+      { id: 'x', e: '⚔️', name: '잡기 연습', tip: '★ 붙은 검은 말을 퀸으로 모두 잡아요. 다른 말은 뛰어넘을 수 없어요!', fen: '8/2p2p2/8/8/8/2p5/7p/Q7 w', stars: ['c7', 'f7', 'c3', 'h2'] },
+      { id: 'c', e: '🔀', name: '캐슬링', tip: '킹과 룩이 한 번도 안 움직였으면, 킹을 룩 쪽으로 두 칸 옮기는 특별한 수! 킹을 g1로 옮겨 봐요.', fen: 'k7/8/8/8/8/8/8/4K2R w K', stars: ['g1'], legal: 1 },
+      { id: 'm', e: '🏁', name: '체크메이트', tip: '상대 킹이 잡힐 위기(장군)인데 피할 곳이 없으면 체크메이트 — 이겨요! 룩으로 끝내 봐요.', fen: 'k7/8/1K6/8/8/8/8/7R w', mate: 1 },
+    ];
+    const L = { cur: Math.max(0, LESSONS.findIndex(l => !K.st.learn[l.id])) , left: [], moves: 0 };
+    if (L.cur < 0) L.cur = 0;
+    function lesson(k) {
+      L.cur = k; const ls = LESSONS[k]; reset(); S = fen(ls.fen); flip = false; L.left = (ls.stars || []).map(sqi); L.moves = 0; L.par = ls.mate ? 1 : (lpath() || []).length;
+      draw(); hud(); learnUi();
+    }
+    // 가장 적은 수로 별 모으기 (판이 작아서 BFS로 충분)
+    function lpath() {
+      const ls = LESSONS[L.cur]; if (ls.mate) return null; const key = (s, left) => s.b.join(',') + '|' + left.join(',');
+      let q = [{ s: { ...S, t: 'w' }, left: L.left.slice(), path: [] }], seen = new Set([key(S, L.left)]);
+      while (q.length) { const nq = []; for (const { s, left, path } of q) { for (const m of (ls.legal ? legalMoves(s) : pseudo(s))) { const n = make(s, m); n.t = 'w'; const nl = left.filter(i => i !== m.t); if (!nl.length) return [...path, m]; const k2 = key(n, nl); if (seen.has(k2)) continue; seen.add(k2); nq.push({ s: n, left: nl, path: [...path, m] }); } } q = nq; if (q.length > 20000) break; }
+      return null;
+    }
+    function learnMove(m) {
+      const ls = LESSONS[L.cur]; hist.push({ S, lastMv, left: L.left.slice() }); const n = make(S, m); if (!ls.mate) n.t = 'w'; S = n; lastMv = m; sel = null; legal = []; L.moves++;
+      const got = L.left.includes(m.t); L.left = L.left.filter(i => i !== m.t); K.beep(got ? 880 : 520, .07, 'triangle');
+      if (ls.mate) { if (inCheck(S) && !legalMoves(S).length) return lessonDone(); K.beep(200, .2, 'sawtooth'); draw(); document.getElementById('sub').textContent = '🙂 장군이 아니거나 킹이 도망갈 수 있어요. 다시!'; setTimeout(() => { const h = hist.pop(); if (h) { S = h.S; lastMv = h.lastMv; } L.moves--; draw(); }, 700); return; }
+      if (!L.left.length) return lessonDone();
+      draw(); hud();
+    }
+    function lessonDone() {
+      const ls = LESSONS[L.cur], st = L.moves <= L.par ? 3 : L.moves <= L.par + 2 ? 2 : 1; K.st.learn[ls.id] = Math.max(K.st.learn[ls.id] || 0, st); K.save();
+      over2 = `${ls.e} ${ls.name} 완료! ${'⭐'.repeat(st)}`; draw(); hud(); learnUi(); K.tune([523, 659, 784, 1047]); if (st === 3) K.celebrate('⭐');
+      const nx = L.cur + 1 < LESSONS.length ? L.cur + 1 : -1;
+      setTimeout(() => K.overlay(`<p class="text-5xl">${'⭐'.repeat(st)}</p><p class="text-2xl font-black text-white mt-1">${ls.name} 완료!</p><p class="text-sm font-bold text-amber-300 mt-1">${L.moves}수${ls.mate ? '' : ` · 가장 짧게는 ${L.par}수`}</p>${nx >= 0 ? `<button type="button" onclick="lesson(${nx})" class="mt-5 px-8 py-3 rounded-xl bg-indigo-500 text-white font-black">다음: ${LESSONS[nx].e} ${LESSONS[nx].name} →</button>` : `<button type="button" onclick="setMode('ai')" class="mt-5 px-8 py-3 rounded-xl bg-indigo-500 text-white font-black">🤖 컴퓨터랑 한 판!</button>`}<button type="button" onclick="lesson(${L.cur})" class="mt-2 text-xs font-bold text-slate-300 underline">다시 하기</button>`), 500);
+    }
+    function learnUi() {
+      const ls = LESSONS[L.cur];
+      document.getElementById('learnTip').innerHTML = `<b>${ls.e} ${ls.name}</b> · ${ls.tip}`;
+      document.getElementById('learnList').innerHTML = LESSONS.map((l, k) => { const s = K.st.learn[l.id] || 0, on = k === L.cur; return `<button type="button" onclick="lesson(${k})" aria-pressed="${on}" class="px-2 py-2 rounded-xl text-xs font-extrabold ${on ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700'}">${l.e} ${l.name}<span class="block text-[10px] ${on ? 'text-indigo-100' : 'text-amber-600'}">${s ? '⭐'.repeat(s) : '·'}</span></button>`; }).join('');
+      const n = LESSONS.filter(l => K.st.learn[l.id]).length; document.getElementById('learnCnt').textContent = `${n}/${LESSONS.length} 완료`;
+    }
+
+    // ---------- 🧩 오늘의 퍼즐 (한 수 메이트, 엔진으로 확인한 것만) ----------
+    const PZ = [["6k1/5ppp/8/8/8/8/8/R5K1 w", "뒷줄 메이트"], ["7k/8/6K1/8/8/8/8/1Q6 w", "퀸 키스"], ["6rk/6pp/7N/8/8/8/8/6K1 w", "질식 메이트"], ["k7/7R/8/8/8/8/8/K5R1 w", "두 룩 사다리"], ["r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5Q2/PPPP1PPP/RNB1K1NR w KQkq", "4수 메이트"], ["7k/R7/5N2/8/8/8/8/7K w", "아라비안 메이트"], ["k7/8/1K6/8/8/8/7Q/8 w", "구석 퀸"], ["6k1/R7/8/8/8/8/8/1R4K1 w", "룩 두 개"], ["6k1/5ppp/8/8/8/8/1B6/3Q2K1 w", "퀸 뒷줄"], ["k7/2P5/1K6/8/8/8/8/8 w", "승진 메이트"], ["7K/8/7k/8/8/8/q7/8 b", "검은색 뒷줄"], ["7k/5K1p/8/8/8/8/8/2B5 w", "비숍 대각선"], ["4k3/8/4K3/8/8/8/8/R7 w", "룩 + 킹"], ["4k3/8/4K3/8/8/8/8/7Q w", "퀸 + 킹"], ["r5k1/8/8/8/8/8/5PPP/6K1 b", "검은 룩 뒷줄"], ["6k1/1R6/8/8/8/8/8/Q5K1 w", "퀸 룩 합동"], ["2k5/8/2K5/8/8/8/8/R7 w", "룩 + 킹 2"], ["6k1/5p1p/6pB/8/8/8/8/3Q2K1 w", "퀸 비숍"]];
+    const dayNo = () => { const d = new Date(); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); };
+    const todayPz = () => dayNo() % PZ.length, tdy = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+    const P = { cur: todayPz(), tries: 0, hints: 0 };
+    function puzzle(k) { P.cur = k; P.tries = 0; P.hints = 0; reset(); S = fen(PZ[k][0]); flip = S.t === 'b'; draw(); hud(); pzUi(); }
+    function pzMove(m) {
+      hist.push({ S, lastMv }); S = make(S, m); lastMv = m; sel = null; legal = []; P.tries++;
+      if (inCheck(S) && !legalMoves(S).length) {
+        const sv = K.st.pz.solved = K.st.pz.solved || {}; const first = !sv[P.cur]; sv[P.cur] = sv[P.cur] || tdy(); if (P.cur === todayPz()) { K.st.pz.days = K.st.pz.days || {}; K.st.pz.days[tdy()] = 1; } K.save();
+        over2 = `🎉 체크메이트! ${P.tries === 1 && !P.hints ? '한 번에 성공' : `${P.tries}번 만에`}`; draw(); hud(); pzUi(); K.tune([523, 659, 784, 1047]); K.celebrate('🧩');
+        const nx = PZ.findIndex((p, i) => !(K.st.pz.solved || {})[i]);
+        setTimeout(() => K.overlay(`<p class="text-5xl">🧩</p><p class="text-2xl font-black text-white mt-1">체크메이트!</p><p class="text-sm font-bold text-amber-300 mt-1">${PZ[P.cur][1]} · ${P.tries === 1 && !P.hints ? '한 번에!' : `${P.tries}번 만에`}${first ? ' · 새로 풀었어요' : ''}</p><p class="text-xs font-bold text-slate-300 mt-1">🔥 연속 ${pzStreak()}일 · 푼 퍼즐 ${Object.keys(K.st.pz.solved).length}/${PZ.length}</p>${nx >= 0 ? `<button type="button" onclick="puzzle(${nx})" class="mt-5 px-8 py-3 rounded-xl bg-indigo-500 text-white font-black">다른 퍼즐 풀기 →</button>` : ''}<button type="button" onclick="K.overlay(null)" class="mt-2 text-xs font-bold text-slate-300 underline">판 보기</button>`), 600);
+        return;
+      }
+      K.beep(200, .2, 'sawtooth'); draw(); document.getElementById('sub').textContent = inCheck(S) ? '😮 장군이지만 피할 수 있어요. 다시!' : '🤔 아직 체크메이트가 아니에요. 다시!';
+      setTimeout(() => { const h = hist.pop(); if (h) { S = h.S; lastMv = h.lastMv; } draw(); }, 700);
+    }
+    function pzStreak() { const d = K.st.pz.days || {}; let n = 0; const c = new Date(); if (!d[tdy()]) c.setDate(c.getDate() - 1); for (;;) { const k = `${c.getFullYear()}-${String(c.getMonth() + 1).padStart(2, '0')}-${String(c.getDate()).padStart(2, '0')}`; if (!d[k]) break; n++; c.setDate(c.getDate() - 1); } return n; }
+    function pzUi() {
+      const sv = K.st.pz.solved || {}, t = todayPz();
+      document.getElementById('pzTip').innerHTML = `<b>${P.cur === t ? '📅 오늘의 퍼즐' : `🧩 퍼즐 ${P.cur + 1}`}</b> · ${PZ[P.cur][1]} — ${S.t === 'w' ? '⚪ 흰색' : '⚫ 검은색'}이 둘 차례, <b>한 수</b>로 체크메이트! ${sv[P.cur] ? '<span class="text-emerald-600 font-black">✅ 푼 퍼즐</span>' : ''}`;
+      document.getElementById('pzList').innerHTML = PZ.map((p, k) => { const on = k === P.cur; return `<button type="button" onclick="puzzle(${k})" aria-pressed="${on}" aria-label="퍼즐 ${k + 1}" class="w-9 h-9 rounded-xl text-xs font-black ${on ? 'bg-indigo-600 text-white' : sv[k] ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-600'}">${k === t ? '📅' : sv[k] ? '✓' : k + 1}</button>`; }).join('');
+      document.getElementById('pzCnt').textContent = `푼 퍼즐 ${Object.keys(sv).length}/${PZ.length} · 🔥 ${pzStreak()}일`;
+    }
+
+    function setMode(m) { mode = m; K.st.mode = m; K.save(); opts(); if ((m === 'ai' || m === 'two') && resume(m)) return; if (m === 'puzzle') P.cur = todayPz(); start(); }
     function setLv(l) { lv = l; K.st.lv = l; K.save(); opts(); }
+    function newGame() { if (mode === 'ai' || mode === 'two') localStorage.removeItem(CUR); start(); }
     function opts() {
       const pill = (on, l, fn) => `<button type="button" onclick="${fn}" aria-pressed="${on}" class="px-3 py-1.5 rounded-full text-xs font-extrabold ${on ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600'}">${l}</button>`;
-      document.getElementById('modeOpt').innerHTML = pill(mode === 'ai', '🤖 컴퓨터랑', "setMode('ai')") + pill(mode === 'two', '👨‍👧 둘이서', "setMode('two')");
+      document.getElementById('modeOpt').innerHTML = [['ai', '🤖 컴퓨터랑'], ['two', '👨‍👧 둘이서'], ['learn', '🎓 배우기'], ['puzzle', '🧩 오늘의 퍼즐']].map(([k, l]) => pill(mode === k, l, `setMode('${k}')`)).join('');
       document.getElementById('lvOpt').innerHTML = LV.map(([k, l]) => pill(lv === k, l, `setLv('${k}')`)).join(''); document.getElementById('lvRow').classList.toggle('hidden', mode !== 'ai');
+      document.getElementById('learnBox').classList.toggle('hidden', mode !== 'learn'); document.getElementById('pzBox').classList.toggle('hidden', mode !== 'puzzle');
+      document.getElementById('newBtn').textContent = mode === 'learn' || mode === 'puzzle' ? '🔁 처음부터' : '🔀 새 판'; panels();
     }
     const LVN = () => LV.find(v => v[0] === lv)[1];
-    function endMsg(emoji, title, line) { setTimeout(() => K.overlay(`<p class="text-5xl">${emoji}</p><p class="text-2xl font-black text-white mt-1">${title}</p>${line ? `<p class="text-sm font-bold text-amber-300 mt-1">${line}</p>` : ''}<button type="button" onclick="start()" class="mt-5 px-8 py-3 rounded-xl bg-indigo-500 text-white font-black">새 판</button><button type="button" onclick="K.overlay(null)" class="mt-2 text-xs font-bold text-slate-300 underline">판 다시 보기</button>`), 600); }
+    function endMsg(emoji, title, line) { setTimeout(() => K.overlay(`<p class="text-5xl">${emoji}</p><p class="text-2xl font-black text-white mt-1">${title}</p>${line ? `<p class="text-sm font-bold text-amber-300 mt-1">${line}</p>` : ''}<button type="button" onclick="newGame()" class="mt-5 px-8 py-3 rounded-xl bg-indigo-500 text-white font-black">새 판</button><button type="button" onclick="K.overlay(null)" class="mt-2 text-xs font-bold text-slate-300 underline">판 다시 보기</button>`), 600); }
 
     function openSideNav() { document.getElementById('sideNav').classList.add('open'); document.getElementById('sideNavBackdrop').classList.add('open'); }
     function closeSideNav() { document.getElementById('sideNav').classList.remove('open'); document.getElementById('sideNavBackdrop').classList.remove('open'); }
@@ -386,7 +552,7 @@
       document.getElementById('darkBtn').textContent = on ? '☀️ 라이트 모드' : '🌙 다크 모드';
     }
     document.getElementById('darkBtn').textContent = isDark() ? '☀️ 라이트 모드' : '🌙 다크 모드';
-    K.renderPlayers(); K.renderScores(); opts(); start();
+    K.renderPlayers(); K.renderScores(); opts(); if (!((mode === 'ai' || mode === 'two') && resume(mode))) start();
   </script>
 </body>
 </html>
