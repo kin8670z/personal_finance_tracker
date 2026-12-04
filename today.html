@@ -85,8 +85,8 @@
     #hero .hb-btn { background: rgba(255,255,255,.16) !important; color: #fff !important; border: 1px solid rgba(255,255,255,.22) !important; }
     #hero .hb-in { background: #fff !important; color: #0f172a !important; border: 0 !important; }
     html.dark #hero .hb-in { background: #1e293b !important; color: #f1f5f9 !important; }
-    #quickIcons a { display: flex; flex-direction: column; align-items: center; gap: 4px; text-decoration: none; min-width: 0; }
-    #quickIcons .qi { width: 46px; height: 46px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 22px; }
+    #quickIcons a { display: flex; flex-direction: column; align-items: center; gap: 3px; text-decoration: none; flex: 0 0 62px; }
+    #quickIcons .qi { width: 42px; height: 42px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 22px; }
     #quickIcons .ql { font-size: 11px; font-weight: 700; color: #334155; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 2px; }
     html.dark #quickIcons .ql { color: #cbd5e1; }
     #tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; grid-auto-flow: row dense; }
@@ -98,6 +98,9 @@
     #tiles > .tile-s .truncate { white-space: normal; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
     #tiles > .tile-s .tile-arrow { display: none; }
     #tiles > .f-off { display: none !important; }
+    #tiles > .tile-c { max-height: 9.5rem; overflow: hidden; cursor: pointer; -webkit-mask-image: linear-gradient(#000 62%, transparent); mask-image: linear-gradient(#000 62%, transparent); }
+    #tiles > .tile-c .text-3xl, #tiles > .tile-c .text-4xl { font-size: 1.5rem; }
+    #tiles > .tile-open { grid-column: 1 / -1; }
     .t-money { background: #ecfdf5 !important; } .t-kid { background: #fdf2f8 !important; } .t-fun { background: #fff7ed !important; }
     .t-world { background: #eff6ff !important; } .t-life { background: #f5f3ff !important; }
     html.dark .card.t-money { background: #0f2e26 !important; } html.dark .card.t-kid { background: #35172a !important; } html.dark .card.t-fun { background: #33210f !important; }
@@ -241,7 +244,7 @@
     <span role="button" tabindex="0" onclick="radioStop()" aria-label="라디오 끄기" class="cursor-pointer w-8 h-8 flex items-center justify-center text-slate-500">✕</span></div></div>
   <div class="w-full max-w-3xl mx-auto space-y-3 md:space-y-4">
     <header class="card p-0" id="hero">
-      <div class="hero-band px-4 pt-4 pb-4">
+      <div class="hero-band px-4 pt-3.5 pb-3.5">
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2 min-w-0">
           <button type="button" onclick="openSideNav()" aria-label="메뉴 열기" class="hb-btn w-9 h-9 flex items-center justify-center rounded-xl font-bold shrink-0">☰</button>
@@ -258,12 +261,12 @@
       </div>
       <div class="px-4 pb-3">
       <div id="qPrev" class="hidden mt-1"></div>
-      <form id="dictForm" onsubmit="return goDict(event)" class="mt-3 flex gap-1.5" role="search">
+      <form id="dictForm" onsubmit="return goDict(event)" class="mt-2.5 flex gap-1.5" role="search">
         <input id="dictQ" type="search" enterkeyhint="search" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="📖 사전 찾기 (영어·국어·일본어)" class="flex-1 min-w-0 border border-slate-200 rounded-xl px-3 py-2 bg-white text-sm">
         <button type="submit" class="shrink-0 px-3 rounded-xl bg-indigo-600 text-white text-sm font-extrabold">찾기</button><button type="button" onclick="goSearch()" title="내 기록에서 찾기" aria-label="내 기록에서 찾기" class="shrink-0 px-2.5 rounded-xl bg-slate-100 text-sm font-extrabold">🔎</button>
       </form>
       <div id="dictRecent" class="hidden flex flex-wrap gap-1.5 mt-2"></div>
-      <nav id="quickIcons" aria-label="자주 쓰는 화면" class="grid grid-cols-5 gap-y-3 mt-3"></nav>
+      <nav id="quickIcons" aria-label="자주 쓰는 화면" class="flex gap-1 mt-2.5 overflow-x-auto -mx-1 px-1" style="scrollbar-width:none"></nav>
       </div>
     </header>
     <div id="tileChips" class="flex gap-1.5 overflow-x-auto -mx-0.5 px-0.5" style="scrollbar-width:none"></div>
@@ -1727,6 +1730,16 @@
     const CAT_OF = {}; Object.entries(TILE_CAT).forEach(([c, ids]) => ids.forEach(id => { CAT_OF[id] = c; }));
     const TILE_CHIPS = [['all', '✨ 전체'], ['life', '🏠 생활'], ['money', '💰 돈'], ['kid', '👶 아이'], ['fun', '🎮 재미'], ['world', '🌏 세상']];
     const TILE_WIDE = new Set(['lunch', 'headCard', 'ddays', 'quote', 'weather', 'subway', 'phrase', 'habits', 'todo', 'diary', 'money', 'market', 'mkev', 'commuteCard', 'weekCard', 'seasonCard', 'apptCard']);
+    // 중요한 순서: 1 지금 할 것 → 2 오늘 알림·마감 → 3 기록·정보 → 4 매일 같은 것·재미 (같은 단계 안에선 원래 순서)
+    const TILE_P = {
+      1: ['commuteCard', 'wrapCard', 'apptCard', 'timer', 'subway', 'daycare', 'trash', 'fever', 'mindCard', 'parking', 'mood', 'sleep', 'weekCard', 'worklogCard', 'mealCard', 'photodayCard', 'allowCard', 'ticketCard', 'parcelCard', 'leave', 'ceremony', 'todo'],
+      3: ['headCard', 'weather', 'habits', 'diary', 'money', 'ddays'],
+      4: ['serialCard', 'tarotCard', 'sajuCard', 'countryCard', 'devqCard', 'conquerCard', 'lunch', 'sticker', 'quote', 'phrase', 'lotto', 'pension', 'workoutCard', 'food', 'kidsay', 'market', 'mkev', 'games', 'otakuCard', 'skyCard', 'bingoCard', 'petCard', 'badgeCard']
+    };
+    const P_OF = {}; Object.entries(TILE_P).forEach(([p, ids]) => ids.forEach(id => { P_OF[id] = +p; }));
+    // 넓은 카드 중 반쪽으로 접어 두는 것 (톡 누르면 펼침)
+    const TILE_COMPACT = new Set(['weather', 'quote', 'phrase', 'market', 'mkev', 'money']);
+    const tileOpen = new Set();
     let tileF = localStorage.getItem('today_tile_f_v1') || 'all', tileBusy = false;
     function tileize() {
       const box = document.getElementById('tiles'); if (!box || tileBusy) return; tileBusy = true;
@@ -1737,18 +1750,27 @@
         const cat = CAT_OF[el.id] || 'life', want = 't-' + cat;
         ['t-money', 't-kid', 't-fun', 't-world', 't-life'].forEach(c => { if (c !== want && el.classList.contains(c)) el.classList.remove(c); });
         if (el.classList.contains('card') && !el.classList.contains(want)) el.classList.add(want);
-        const a = el.firstElementChild, isS = !TILE_WIDE.has(el.id) && el.children.length === 1 && a && a.tagName === 'A' && a.classList.contains('flex') && el.textContent.trim().length < 90;
+        const ord = String((P_OF[el.id] || 2) * 10); if (el.style.order !== ord) el.style.order = ord;
+        const isC = TILE_COMPACT.has(el.id) && !tileOpen.has(el.id); if (el.classList.contains('tile-c') !== isC) el.classList.toggle('tile-c', isC);
+        const isO = TILE_COMPACT.has(el.id) && tileOpen.has(el.id); if (el.classList.contains('tile-open') !== isO) el.classList.toggle('tile-open', isO);
+        const a = el.firstElementChild, isS = isC || (!TILE_WIDE.has(el.id) && el.children.length === 1 && a && a.tagName === 'A' && a.classList.contains('flex') && el.textContent.trim().length < 90);
         if (isS && shown.includes(el) && (tileF === 'all' || cat === tileF)) small.push(el);
         if (isS) a.querySelectorAll(':scope > span').forEach(sp => { if (sp !== a.firstElementChild && /^→$|^[가-힣\s]{0,4}→$/.test(sp.textContent.trim())) sp.classList.add('tile-arrow'); });
         const off = tileF !== 'all' && cat !== tileF;
         if (el.classList.contains('f-off') !== off) el.classList.toggle('f-off', off);
       });
+      small.sort((x, y) => (+x.style.order || 20) - (+y.style.order || 20));
       // 반쪽 타일이 홀수면 마지막 하나는 한 줄 전체로
       kids.forEach(el => { const s2 = small.includes(el) && !(small.length % 2 === 1 && el === small[small.length - 1]); if (el.classList.contains('tile-s') !== s2) el.classList.toggle('tile-s', s2); });
       const cnt = c => shown.filter(el => c === 'all' || (CAT_OF[el.id] || 'life') === c).length;
       document.getElementById('tileChips').innerHTML = TILE_CHIPS.map(([c, l]) => { const n = cnt(c); return n || c === 'all' ? `<span role="button" tabindex="0" onclick="setTileF('${c}')" class="cursor-pointer shrink-0 px-3.5 py-2 rounded-full text-[13px] font-extrabold whitespace-nowrap ${tileF === c ? 'bg-indigo-600 text-white' : 'bg-white text-slate-700 border border-slate-200'}">${l} <span class="${tileF === c ? 'text-white/70' : 'text-slate-500'}">${n}</span></span>` : ''; }).join('');
       setTimeout(() => { tileBusy = false; }, 0);
     }
+    document.getElementById('tiles').addEventListener('click', e => {
+      if (e.target.closest('a,button,input,select,textarea,[role=button],label,summary')) return;
+      const el = e.target.closest('#tiles > section'); if (!el || !TILE_COMPACT.has(el.id)) return;
+      if (tileOpen.has(el.id)) tileOpen.delete(el.id); else tileOpen.add(el.id); tileize();
+    });
     function setTileF(c) { tileF = c; localStorage.setItem('today_tile_f_v1', c); tileize(); }
     let tileRaf = 0; new MutationObserver(() => { if (tileBusy) return; cancelAnimationFrame(tileRaf); tileRaf = requestAnimationFrame(tileize); }).observe(document.getElementById('tiles'), { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
     // ---------- ⭐ 자주 쓰는 화면 아이콘 (메뉴의 ⭐ 자주 쓰는 것 + 기본) ----------
