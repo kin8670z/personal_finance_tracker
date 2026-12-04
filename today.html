@@ -1737,8 +1737,7 @@
       4: ['serialCard', 'tarotCard', 'sajuCard', 'countryCard', 'devqCard', 'conquerCard', 'lunch', 'sticker', 'quote', 'phrase', 'lotto', 'pension', 'workoutCard', 'food', 'kidsay', 'market', 'mkev', 'games', 'otakuCard', 'skyCard', 'bingoCard', 'petCard', 'badgeCard']
     };
     const P_OF = {}; Object.entries(TILE_P).forEach(([p, ids]) => ids.forEach(id => { P_OF[id] = +p; }));
-    // 넓은 카드 중 반쪽으로 접어 두는 것 (톡 누르면 펼침)
-    const TILE_COMPACT = new Set(['weather', 'quote', 'phrase', 'market', 'mkev', 'money']);
+    const TILE_COMPACT = new Set(); // (2026-12-04 사용자 요청) 내용 많은 카드는 접지 않고 한 줄 전체로 — 반쪽은 짧은 알림 카드만
     let tileF = localStorage.getItem('today_tile_f_v1') || 'all', tileBusy = false;
     function tileize() {
       const box = document.getElementById('tiles'); if (!box || tileBusy) return; tileBusy = true;
