@@ -83,7 +83,7 @@
   <!-- 사이드 메뉴 (가계부와 동일) -->
   <div id="sideNavBackdrop" onclick="closeSideNav()" class="fixed inset-0 bg-slate-900/40 z-40"></div>
   <nav id="sideNav" aria-label="페이지 이동" class="fixed top-0 left-0 bottom-0 w-64 max-w-[80vw] bg-white border-r border-slate-200 z-50 p-4 flex flex-col gap-1 shadow-xl" style="padding-top: max(1rem, env(safe-area-inset-top));">
-    <div class="flex items-center justify-between mb-3"><p class="text-sm font-extrabold text-slate-900">💛 든든</p><button type="button" onclick="closeSideNav()" class="text-slate-400 text-lg font-bold px-2" aria-label="메뉴 닫기">✕</button></div>
+    <div class="flex items-center justify-between mb-3"><p class="text-sm font-extrabold text-slate-900">💛 든든</p><button type="button" onclick="closeSideNav()" class="text-slate-500 text-lg font-bold px-2" aria-label="메뉴 닫기">✕</button></div>
     <a href="./today.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">☀️ <span>오늘</span></a>
     <a href="./weather.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🌤️ <span>날씨</span></a>
     <a href="./seasons.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🍂 <span>절기·제철</span></a>
@@ -192,7 +192,8 @@
     <a href="./pet.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🐣 <span>든든이 키우기</span></a>
     <a href="./badges.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🏆 <span>업적</span></a>
     <a href="./quiz.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🙋 <span>우리 집 퀴즈쇼</span></a>
-    <a href="./news.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🗞️ <span>주간 신문</span></a>
+    <a href="./news.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🗞️ <span>우리 집 주간 신문</span></a>
+    <a href="./weekly.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🪞 <span>이번 주 나</span></a>
     <a href="./mirror.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🔍 <span>든든이가 본 나</span></a>
     <a href="./countries.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🌍 <span>오늘의 나라</span></a>
     <a href="./drawing.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🖍️ <span>그림 살아 움직이기</span></a>
@@ -233,7 +234,7 @@
     <section class="card p-4"><h2 class="text-sm md:text-base font-extrabold text-slate-900 mb-1">🪐 이 시간에 보이는 행성</h2><div id="planets"></div></section>
     <section class="card p-4"><h2 class="text-sm md:text-base font-extrabold text-slate-900 mb-1">⭐ 찾아보기 좋은 별자리</h2><div id="consts"></div></section>
     <section class="card p-4"><h2 class="text-sm md:text-base font-extrabold text-slate-900 mb-1">📅 다가오는 하늘 이벤트</h2><div id="events"></div></section>
-    <p class="text-[10px] text-slate-400 text-center">천체 계산: <a href="https://github.com/cosinekitty/astronomy" target="_blank" rel="noopener" class="underline">Astronomy Engine</a> (기기에서 계산) · 구름: Open-Meteo · 도시 불빛 때문에 어두운 별은 안 보일 수 있어요</p>
+    <p class="text-[10px] text-slate-500 text-center">천체 계산: <a href="https://github.com/cosinekitty/astronomy" target="_blank" rel="noopener" class="underline">Astronomy Engine</a> (기기에서 계산) · 구름: Open-Meteo · 도시 불빛 때문에 어두운 별은 안 보일 수 있어요</p>
   </div>
   <script src="./vendor/astronomy.min.js"></script>
   <script>
@@ -317,7 +318,7 @@
         <p class="text-xs font-bold text-slate-500 mt-0.5">🌙 달 ${moon.r ? '뜨는 시각 ' + hmD(moon.r) : ''}${moon.r && moon.s ? ' · ' : ''}${moon.s ? '지는 시각 ' + hmD(moon.s) : ''}</p>
         <p class="text-xs font-bold text-slate-500">🌇 해 지는 시각 ${sun.s ? hm(sun.s) : '-'}${dusk ? ` · 완전히 어두워지는 시각 ${hm(dusk.date)}` : ''}${dawn ? ` ~ ${hm(dawn.date)}` : ''}</p>
         ${sky ? `<p class="text-xs font-extrabold mt-1 ${avg < 25 ? 'text-emerald-600' : avg < 60 ? 'text-amber-600' : 'text-slate-500'}">${sky}</p>` : ''}
-        ${ill > 0.85 ? '<p class="text-[11px] font-bold text-slate-400">달이 밝아서 어두운 별은 잘 안 보여요 — 대신 달 구경하기 좋은 날!</p>' : ill < 0.15 ? '<p class="text-[11px] font-bold text-indigo-500">달빛이 거의 없어서 별 보기 좋은 밤이에요 ✨</p>' : ''}</div></div>`;
+        ${ill > 0.85 ? '<p class="text-[11px] font-bold text-slate-500">달이 밝아서 어두운 별은 잘 안 보여요 — 대신 달 구경하기 좋은 날!</p>' : ill < 0.15 ? '<p class="text-[11px] font-bold text-indigo-500">달빛이 거의 없어서 별 보기 좋은 밤이에요 ✨</p>' : ''}</div></div>`;
     }
     let pts = [];
     function drawChart() {
@@ -349,13 +350,13 @@
     function renderPlanets() {
       const d = at(), t = A.MakeTime(d), noon = new Date(base()); noon.setHours(12);
       const xs = PL.map(([b, n, e, col, fact]) => { const h = bodyPos(b, t), mag = A.Illumination(b, t).mag, rs = riseSet(b, noon), sun = A.AngleFromSun(b, t); return { b, n, e, fact, h, mag, rs, sun }; }).sort((a, b) => b.h.alt - a.h.alt);
-      document.getElementById('planets').innerHTML = xs.map(p => { const vis = p.h.alt > 5 && p.sun > 12; return `<div class="flex items-start gap-2.5 py-2 border-b border-slate-100 last:border-0 ${vis ? '' : 'opacity-45'}"><span class="text-2xl leading-none mt-0.5">${p.e}</span><div class="min-w-0 flex-1"><p class="text-sm font-extrabold text-slate-800">${p.n} ${vis ? `<span class="text-[11px] font-extrabold text-emerald-600">보여요</span>` : `<span class="text-[11px] font-bold text-slate-400">${p.sun <= 12 ? '태양 가까이라 안 보여요' : '지금은 지평선 아래'}</span>`}</p>
-        <p class="text-xs font-bold text-slate-500">${vis ? `${dirKo(p.h.az)}쪽 ${altKo(p.h.alt)} · ${magKo(p.mag)}` : ''}${p.rs.r ? `${vis ? ' · ' : ''}뜨는 시각 ${hmD(p.rs.r)}` : ''}${p.rs.s ? ` · 지는 시각 ${hmD(p.rs.s)}` : ''}</p>${vis ? `<p class="text-[11px] text-slate-400 mt-0.5">👶 ${esc(p.fact)}</p>` : ''}</div></div>`; }).join('');
+      document.getElementById('planets').innerHTML = xs.map(p => { const vis = p.h.alt > 5 && p.sun > 12; return `<div class="flex items-start gap-2.5 py-2 border-b border-slate-100 last:border-0 ${vis ? '' : 'opacity-45'}"><span class="text-2xl leading-none mt-0.5">${p.e}</span><div class="min-w-0 flex-1"><p class="text-sm font-extrabold text-slate-800">${p.n} ${vis ? `<span class="text-[11px] font-extrabold text-emerald-600">보여요</span>` : `<span class="text-[11px] font-bold text-slate-500">${p.sun <= 12 ? '태양 가까이라 안 보여요' : '지금은 지평선 아래'}</span>`}</p>
+        <p class="text-xs font-bold text-slate-500">${vis ? `${dirKo(p.h.az)}쪽 ${altKo(p.h.alt)} · ${magKo(p.mag)}` : ''}${p.rs.r ? `${vis ? ' · ' : ''}뜨는 시각 ${hmD(p.rs.r)}` : ''}${p.rs.s ? ` · 지는 시각 ${hmD(p.rs.s)}` : ''}</p>${vis ? `<p class="text-[11px] text-slate-500 mt-0.5">👶 ${esc(p.fact)}</p>` : ''}</div></div>`; }).join('');
     }
     function renderConsts() {
       const t = A.MakeTime(at());
       const xs = CONST.map(c => { const ks = c[2].length ? [...new Set(c[2].flat())] : ['Alcyone'], hs = ks.map(k => hor(t, ST[k][1], ST[k][2])), alt = hs.reduce((a, h) => a + h.alt, 0) / hs.length, az = hs[0].az; return { c, alt, az, up: hs.every(h => h.alt > 5) }; }).sort((a, b) => b.up - a.up || b.alt - a.alt);
-      document.getElementById('consts').innerHTML = xs.map(({ c, alt, az, up }) => `<div class="flex items-start gap-2.5 py-2 border-b border-slate-100 last:border-0 ${up ? '' : 'opacity-45'}"><span class="text-xl leading-none mt-0.5 w-7 text-center">${c[1]}</span><div class="min-w-0 flex-1"><p class="text-sm font-extrabold text-slate-800">${c[0]} ${up ? `<span class="text-[11px] font-extrabold text-emerald-600">${dirKo(az)}쪽 ${altKo(alt)}</span>` : '<span class="text-[11px] font-bold text-slate-400">이 시간엔 안 보여요</span>'}</p><p class="text-[11px] text-slate-500 mt-0.5">${esc(c[3])}</p></div></div>`).join('');
+      document.getElementById('consts').innerHTML = xs.map(({ c, alt, az, up }) => `<div class="flex items-start gap-2.5 py-2 border-b border-slate-100 last:border-0 ${up ? '' : 'opacity-45'}"><span class="text-xl leading-none mt-0.5 w-7 text-center">${c[1]}</span><div class="min-w-0 flex-1"><p class="text-sm font-extrabold text-slate-800">${c[0]} ${up ? `<span class="text-[11px] font-extrabold text-emerald-600">${dirKo(az)}쪽 ${altKo(alt)}</span>` : '<span class="text-[11px] font-bold text-slate-500">이 시간엔 안 보여요</span>'}</p><p class="text-[11px] text-slate-500 mt-0.5">${esc(c[3])}</p></div></div>`).join('');
     }
     function renderEvents() {
       const now = new Date(), until = new Date(now.getTime() + 75 * 864e5), ev = [];
@@ -363,7 +364,7 @@
       [now.getFullYear(), now.getFullYear() + 1].forEach(y => METEOR.forEach(([md0, n, zhr]) => { const d = new Date(`${y}-${md0}T22:00:00`); if (d >= new Date(now.toDateString()) && d < until) ev.push([d, `🌠 ${n} 극대 (시간당 최대 ${zhr}개쯤)`]); }));
       try { const le = A.SearchLunarEclipse(A.MakeTime(now)); if (le.peak.date < new Date(now.getTime() + 400 * 864e5)) { const up = bodyPos('Moon', le.peak).alt > 0; ev.push([le.peak.date, `🌘 ${le.kind === 'total' ? '개기' : le.kind === 'partial' ? '부분' : '반영'}월식${up ? ' — 한국에서 보여요!' : ' (한국에선 달이 져서 안 보여요)'}`]); } } catch (e) {}
       ev.sort((a, b) => a[0] - b[0]);
-      document.getElementById('events').innerHTML = ev.map(([d, t]) => { const n = Math.round((new Date(d.toDateString()) - new Date(now.toDateString())) / 864e5); return `<div class="flex items-center gap-2 py-1.5 border-b border-slate-100 last:border-0"><span class="w-16 shrink-0 text-xs font-extrabold ${n <= 1 ? 'text-rose-500' : 'text-slate-500'}">${n === 0 ? '오늘 밤' : n === 1 ? '내일 밤' : `D-${n}`}</span><span class="flex-1 min-w-0 text-sm font-bold text-slate-700">${t}</span><span class="text-[11px] font-bold text-slate-400 shrink-0">${md(ymd(d)).slice(3)} ${hm(d)}</span></div>`; }).join('');
+      document.getElementById('events').innerHTML = ev.map(([d, t]) => { const n = Math.round((new Date(d.toDateString()) - new Date(now.toDateString())) / 864e5); return `<div class="flex items-center gap-2 py-1.5 border-b border-slate-100 last:border-0"><span class="w-16 shrink-0 text-xs font-extrabold ${n <= 1 ? 'text-rose-500' : 'text-slate-500'}">${n === 0 ? '오늘 밤' : n === 1 ? '내일 밤' : `D-${n}`}</span><span class="flex-1 min-w-0 text-sm font-bold text-slate-700">${t}</span><span class="text-[11px] font-bold text-slate-500 shrink-0">${md(ymd(d)).slice(3)} ${hm(d)}</span></div>`; }).join('');
       // 오늘 화면·아침 알림용 (기기에만)
       try { localStorage.setItem('sky_events_v1', JSON.stringify(ev.filter(([, t]) => !/안 보여요/.test(t)).map(([d, t]) => ({ d: ymd(d), t: t.replace(/\s*\(.*?\)/g, '').replace(/ — .*$/, '') })).filter(x => !/그믐|안 보여요/.test(x.t)))); } catch (e) {}
     }

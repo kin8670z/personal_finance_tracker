@@ -82,7 +82,7 @@
   <!-- 사이드 메뉴 (가계부와 동일) -->
   <div id="sideNavBackdrop" onclick="closeSideNav()" class="fixed inset-0 bg-slate-900/40 z-40"></div>
   <nav id="sideNav" aria-label="페이지 이동" class="fixed top-0 left-0 bottom-0 w-64 max-w-[80vw] bg-white border-r border-slate-200 z-50 p-4 flex flex-col gap-1 shadow-xl" style="padding-top: max(1rem, env(safe-area-inset-top));">
-    <div class="flex items-center justify-between mb-3"><p class="text-sm font-extrabold text-slate-900">💛 든든</p><button type="button" onclick="closeSideNav()" class="text-slate-400 text-lg font-bold px-2" aria-label="메뉴 닫기">✕</button></div>
+    <div class="flex items-center justify-between mb-3"><p class="text-sm font-extrabold text-slate-900">💛 든든</p><button type="button" onclick="closeSideNav()" class="text-slate-500 text-lg font-bold px-2" aria-label="메뉴 닫기">✕</button></div>
     <a href="./today.html" class="nav-item active flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold">☀️ <span>오늘</span></a>
     <a href="./weather.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🌤️ <span>날씨</span></a>
     <a href="./seasons.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🍂 <span>절기·제철</span></a>
@@ -191,7 +191,8 @@
     <a href="./pet.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🐣 <span>든든이 키우기</span></a>
     <a href="./badges.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🏆 <span>업적</span></a>
     <a href="./quiz.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🙋 <span>우리 집 퀴즈쇼</span></a>
-    <a href="./news.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🗞️ <span>주간 신문</span></a>
+    <a href="./news.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🗞️ <span>우리 집 주간 신문</span></a>
+    <a href="./weekly.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🪞 <span>이번 주 나</span></a>
     <a href="./mirror.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🔍 <span>든든이가 본 나</span></a>
     <a href="./countries.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🌍 <span>오늘의 나라</span></a>
     <a href="./drawing.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🖍️ <span>그림 살아 움직이기</span></a>
@@ -336,17 +337,17 @@
       <div class="mt-3">
     <div id="pushCard">
       <div class="flex items-center justify-between gap-3">
-        <div class="min-w-0"><p class="text-xs font-extrabold text-slate-700">🔔 아침 알림 (매일 8시쯤)</p><p id="pushSub" class="text-[10px] text-slate-400">기프티콘 만료·D-Day·오늘 할 일을 아침에 알려줘요</p></div>
+        <div class="min-w-0"><p class="text-xs font-extrabold text-slate-700">🔔 아침 알림 (매일 8시쯤)</p><p id="pushSub" class="text-[10px] text-slate-500">기프티콘 만료·D-Day·오늘 할 일을 아침에 알려줘요</p></div>
         <button type="button" id="pushBtn" onclick="togglePush()" role="switch" aria-checked="false" class="w-12 h-7 rounded-full relative shrink-0 transition-colors bg-slate-300"><span class="absolute top-1 left-1 w-5 h-5 rounded-full bg-white shadow transition-all"></span></button>
       </div>
       <p id="pushTestRow" class="hidden mt-2 text-right space-x-3"><span role="button" tabindex="0" onclick="localPush(this)" class="cursor-pointer text-[11px] font-bold text-slate-500">📱 폰에서 바로 띄워보기</span><span role="button" tabindex="0" onclick="testPush(this)" class="cursor-pointer text-[11px] font-bold text-indigo-600">지금 테스트 알림 받아보기 →</span></p><p id="pushHelp" class="hidden mt-1 text-[11px] font-bold text-amber-700 bg-amber-50 rounded-lg px-2.5 py-1.5"></p>
     </div>
     <div class="flex items-center justify-between gap-3 mt-3 pt-3 border-t border-slate-100">
-      <div class="min-w-0"><p class="text-xs font-extrabold text-slate-700">📲 앱을 열면 이 화면부터</p><p class="text-[10px] text-slate-400">끄면 가계부가 첫 화면이에요. 이 기기에만 적용돼요.</p></div>
+      <div class="min-w-0"><p class="text-xs font-extrabold text-slate-700">📲 앱을 열면 이 화면부터</p><p class="text-[10px] text-slate-500">끄면 가계부가 첫 화면이에요. 이 기기에만 적용돼요.</p></div>
       <button type="button" id="startBtn" onclick="toggleStart()" role="switch" class="w-12 h-7 rounded-full relative shrink-0 transition-colors"><span class="absolute top-1 w-5 h-5 rounded-full bg-white shadow transition-all"></span></button>
     </div>
     <div class="flex items-center justify-between gap-3 mt-3 pt-3 border-t border-slate-100">
-      <div class="min-w-0"><p class="text-xs font-extrabold text-slate-700">🎨 계절 꾸미기</p><p class="text-[10px] text-slate-400">열 때 눈·벚꽃·낙엽이 잠깐 내려와요. 이 기기에만 적용돼요.</p></div>
+      <div class="min-w-0"><p class="text-xs font-extrabold text-slate-700">🎨 계절 꾸미기</p><p class="text-[10px] text-slate-500">열 때 눈·벚꽃·낙엽이 잠깐 내려와요. 이 기기에만 적용돼요.</p></div>
       <button type="button" id="fxBtn" onclick="toggleFx()" role="switch" class="w-12 h-7 rounded-full relative shrink-0 transition-colors"><span class="absolute top-1 w-5 h-5 rounded-full bg-white shadow transition-all"></span></button>
     </div>
       </div>
@@ -394,7 +395,7 @@
     // ---------- 날씨 (Open-Meteo, 키 없이 무료) ----------
     const WMO = c => c === 0 ? ['☀️', '맑음'] : c <= 2 ? ['🌤️', '구름 조금'] : c === 3 ? ['☁️', '흐림'] : c <= 48 ? ['🌫️', '안개'] : c <= 57 ? ['🌦️', '이슬비'] : c <= 67 ? ['🌧️', '비'] : c <= 77 ? ['🌨️', '눈'] : c <= 82 ? ['🌧️', '소나기'] : c <= 86 ? ['🌨️', '눈 소나기'] : ['⛈️', '뇌우'];
     // 환경부 기준 미세먼지 등급
-    const pmGrade = (v, fine) => { const t = fine ? [15, 35, 75] : [30, 80, 150]; return v == null ? ['-', 'text-slate-400', ''] : v <= t[0] ? ['좋음', 'text-sky-600', 'bg-sky-50'] : v <= t[1] ? ['보통', 'text-emerald-600', 'bg-emerald-50'] : v <= t[2] ? ['나쁨', 'text-amber-600', 'bg-amber-50'] : ['매우 나쁨', 'text-rose-600', 'bg-rose-50']; };
+    const pmGrade = (v, fine) => { const t = fine ? [15, 35, 75] : [30, 80, 150]; return v == null ? ['-', 'text-slate-500', ''] : v <= t[0] ? ['좋음', 'text-sky-600', 'bg-sky-50'] : v <= t[1] ? ['보통', 'text-emerald-600', 'bg-emerald-50'] : v <= t[2] ? ['나쁨', 'text-amber-600', 'bg-amber-50'] : ['매우 나쁨', 'text-rose-600', 'bg-rose-50']; };
     async function loadWeather() {
       const box = document.getElementById('weather'), p = load(PLACE_KEY, HOME);
       try {
@@ -417,20 +418,20 @@
         if (hi - lo >= 10) tips.push(`🌡️ 일교차 ${hi - lo}도`);
         if (/나쁨/.test(g10[0] + g25[0])) tips.push('😷 마스크 챙기세요');
         if (hi >= 31) tips.push('🥵 더워요, 물 자주');
-        box.innerHTML = head(`🌤️ 날씨 <span class="text-[11px] font-bold text-slate-400">${esc(p.name)}</span>`, './weather.html', '주간·일출') +
+        box.innerHTML = head(`🌤️ 날씨 <span class="text-[11px] font-bold text-slate-500">${esc(p.name)}</span>`, './weather.html', '주간·일출') +
           `<div class="flex items-center gap-4">
             <div class="text-5xl leading-none">${ic}</div>
             <div class="min-w-0"><p class="text-3xl font-extrabold num text-slate-900">${Math.round(c.temperature_2m)}°</p>
               <p class="text-xs font-bold text-slate-500">${desc} · 체감 ${Math.round(c.apparent_temperature)}° · <span class="up">${hi}°</span> / <span class="down">${lo}°</span> · 비 ${rain ?? 0}%</p></div>
           </div>
           <div class="grid grid-cols-2 gap-2 mt-3">
-            <div class="rounded-xl px-3 py-2 ${g10[2] || 'bg-slate-50'}"><p class="text-[10px] font-bold text-slate-500">미세먼지</p><p class="text-sm font-extrabold ${g10[1]}">${g10[0]} <span class="text-[11px] font-bold text-slate-400 num">${pm10 ?? '-'}㎍</span></p></div>
-            <div class="rounded-xl px-3 py-2 ${g25[2] || 'bg-slate-50'}"><p class="text-[10px] font-bold text-slate-500">초미세먼지</p><p class="text-sm font-extrabold ${g25[1]}">${g25[0]} <span class="text-[11px] font-bold text-slate-400 num">${pm25 ?? '-'}㎍</span></p></div>
+            <div class="rounded-xl px-3 py-2 ${g10[2] || 'bg-slate-50'}"><p class="text-[10px] font-bold text-slate-500">미세먼지</p><p class="text-sm font-extrabold ${g10[1]}">${g10[0]} <span class="text-[11px] font-bold text-slate-500 num">${pm10 ?? '-'}㎍</span></p></div>
+            <div class="rounded-xl px-3 py-2 ${g25[2] || 'bg-slate-50'}"><p class="text-[10px] font-bold text-slate-500">초미세먼지</p><p class="text-sm font-extrabold ${g25[1]}">${g25[0]} <span class="text-[11px] font-bold text-slate-500 num">${pm25 ?? '-'}㎍</span></p></div>
           </div>
           ${tips.length ? `<div class="flex flex-wrap gap-1.5 mt-3">${tips.map(t => `<span class="text-[11px] font-bold px-2 py-1 rounded-full bg-indigo-50 text-indigo-700">${t}</span>`).join('')}</div>` : ''}
           <div class="flex gap-2 overflow-x-auto mt-3 pb-1 -mx-1 px-1">${hours.map((h, i) => `<div class="shrink-0 w-11 text-center rounded-lg py-1.5 ${i === 0 ? 'bg-indigo-50' : 'bg-slate-50'}">
-              <p class="text-[10px] font-bold text-slate-500">${i === 0 ? '지금' : h.h + '시'}</p><p class="text-base leading-tight">${WMO(h.code)[0]}</p><p class="text-xs font-extrabold num text-slate-800">${h.temp}°</p><p class="text-[9px] font-bold ${h.pop >= 50 ? 'text-sky-600' : 'text-slate-400'}">${h.pop ?? 0}%</p></div>`).join('')}</div>
-          <div class="flex items-center justify-between mt-2"><span role="button" tabindex="0" onclick="useMyPlace()" class="text-[11px] font-bold text-indigo-600 cursor-pointer">📍 지금 위치로</span>${p.name !== HOME.name ? `<span role="button" tabindex="0" onclick="resetPlace()" class="text-[11px] font-bold text-slate-400 cursor-pointer">하남시로</span>` : ''}<span class="text-[9px] text-slate-400">Open-Meteo · 미세먼지는 예측 모델 값</span></div>`;
+              <p class="text-[10px] font-bold text-slate-500">${i === 0 ? '지금' : h.h + '시'}</p><p class="text-base leading-tight">${WMO(h.code)[0]}</p><p class="text-xs font-extrabold num text-slate-800">${h.temp}°</p><p class="text-[9px] font-bold ${h.pop >= 50 ? 'text-sky-600' : 'text-slate-500'}">${h.pop ?? 0}%</p></div>`).join('')}</div>
+          <div class="flex items-center justify-between mt-2"><span role="button" tabindex="0" onclick="useMyPlace()" class="text-[11px] font-bold text-indigo-600 cursor-pointer">📍 지금 위치로</span>${p.name !== HOME.name ? `<span role="button" tabindex="0" onclick="resetPlace()" class="text-[11px] font-bold text-slate-500 cursor-pointer">하남시로</span>` : ''}<span class="text-[9px] text-slate-500">Open-Meteo · 미세먼지는 예측 모델 값</span></div>`;
       } catch (e) {
         box.innerHTML = head('🌤️ 날씨') + `<p class="text-xs text-slate-500">날씨를 불러오지 못했어요. 🔄 다시 시도해 보세요.</p>`;
       }
@@ -474,7 +475,7 @@
         box.innerHTML = head(title, './subway.html', '전체') + `<div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">${Object.values(dirs).slice(0, 4).map(g => {
             g.sort((x, y) => String(x.order).localeCompare(String(y.order))); const a = g[0];
             return `<div class="bg-slate-50 rounded-lg px-2.5 py-2 flex items-center justify-between gap-2">
-                <span class="min-w-0"><span class="block text-[10px] font-extrabold truncate" style="color:${a.color}">${esc(a.lineName)} · ${esc(a.dir)}</span><span class="block text-xs font-bold text-slate-700 truncate">${esc(a.dest || '')}행${a.est != null && a.pos ? ` <span class="text-[10px] text-slate-400">· ${esc(a.pos)}</span>` : ''}</span></span>
+                <span class="min-w-0"><span class="block text-[10px] font-extrabold truncate" style="color:${a.color}">${esc(a.lineName)} · ${esc(a.dir)}</span><span class="block text-xs font-bold text-slate-700 truncate">${esc(a.dest || '')}행${a.est != null && a.pos ? ` <span class="text-[10px] text-slate-500">· ${esc(a.pos)}</span>` : ''}</span></span>
                 <span class="text-xs font-extrabold num shrink-0 tick" data-sec="${a.sec || 0}" data-est="${a.est ?? ''}" data-msg="${esc(a.msg || '')}" data-at="${at}"></span></div>`;
           }).join('')}</div>`;
         box.insertAdjacentHTML('beforeend', setup);
@@ -491,14 +492,14 @@
       try {
         const t = await ArgonTT.load(name, ArgonTT.dayType());
         el.innerHTML = (t.lines || []).flatMap(L => L.dirs.map(D => { const nx = ArgonTT.upcoming(D.trains, 3);
-          return `<div class="bg-slate-50 rounded-lg px-2.5 py-2 mt-1.5"><p class="text-[10px] font-extrabold text-slate-500">${esc(L.line)} · ${esc(D.name)}</p><p class="text-xs font-bold text-slate-800 num mt-0.5">${nx.length ? nx.map(x => `${ArgonTT.disp(x[0])} <span class="text-[10px] text-slate-400">${ArgonTT.untilText(x[0])}</span>`).join(' · ') : '오늘 운행 끝 🌙'}</p></div>`; })).join('') || '';
+          return `<div class="bg-slate-50 rounded-lg px-2.5 py-2 mt-1.5"><p class="text-[10px] font-extrabold text-slate-500">${esc(L.line)} · ${esc(D.name)}</p><p class="text-xs font-bold text-slate-800 num mt-0.5">${nx.length ? nx.map(x => `${ArgonTT.disp(x[0])} <span class="text-[10px] text-slate-500">${ArgonTT.untilText(x[0])}</span>`).join(' · ') : '오늘 운행 끝 🌙'}</p></div>`; })).join('') || '';
       } catch (e) {}
     }
     async function appendLast(box, name) {
       try {
         const t = await ArgonTT.load(name, ArgonTT.dayType());
         const rows = (t.lines || []).flatMap(L => L.dirs.map(D => { const last = D.trains[D.trains.length - 1]; const gone = ArgonTT.minsOf(last[0]) < ArgonTT.nowMins();
-          return `<span class="text-[11px] font-bold ${gone ? 'text-slate-400 line-through' : 'text-slate-600'}">${esc(D.name)} ${ArgonTT.disp(last[0])}${gone ? '' : ` <span class="text-rose-600">${ArgonTT.untilText(last[0])} 남음</span>`}</span>`; }));
+          return `<span class="text-[11px] font-bold ${gone ? 'text-slate-500 line-through' : 'text-slate-600'}">${esc(D.name)} ${ArgonTT.disp(last[0])}${gone ? '' : ` <span class="text-rose-600">${ArgonTT.untilText(last[0])} 남음</span>`}</span>`; }));
         if (rows.length) box.insertAdjacentHTML('beforeend', `<div class="mt-2 pt-2 border-t border-slate-100 flex flex-wrap gap-x-3 gap-y-1 items-center"><span class="text-[11px] font-extrabold text-slate-700">🌙 막차</span>${rows.join('')}</div>`);
       } catch (e) {}
     }
@@ -561,8 +562,8 @@
       const [text, who] = Q[quoteIdx];
       box.innerHTML = `<div class="flex items-start gap-3">
           <span class="text-2xl leading-none shrink-0" aria-hidden="true">💬</span>
-          <span class="min-w-0 flex-1"><span class="block text-[10px] font-bold text-slate-400">${next ? '다른 명언' : '하루 명언'}</span><span class="block text-sm font-extrabold text-slate-800 leading-snug mt-0.5">${esc(text)}</span><span class="block text-[11px] font-bold text-slate-400 mt-1">— ${esc(who)}</span></span>
-          <span role="button" tabindex="0" onclick="renderQuote(true)" aria-label="다른 명언" class="cursor-pointer text-slate-400 text-lg leading-none px-1 shrink-0">↻</span>
+          <span class="min-w-0 flex-1"><span class="block text-[10px] font-bold text-slate-500">${next ? '다른 명언' : '하루 명언'}</span><span class="block text-sm font-extrabold text-slate-800 leading-snug mt-0.5">${esc(text)}</span><span class="block text-[11px] font-bold text-slate-500 mt-1">— ${esc(who)}</span></span>
+          <span role="button" tabindex="0" onclick="renderQuote(true)" aria-label="다른 명언" class="cursor-pointer text-slate-500 text-lg leading-none px-1 shrink-0">↻</span>
         </div>`;
     }
 
@@ -634,7 +635,7 @@
       ].filter(Boolean);
       box.innerHTML = `<h2 class="text-sm md:text-base font-extrabold text-slate-900 mb-2">🗣️ 오늘의 한 문장</h2><div class="space-y-2.5">${rows.map(({ c, lang, page, q, flag, s }) => `<div class="flex items-center gap-3">
           <span role="button" tabindex="0" onclick="sayPhrase(${JSON.stringify(c.t).replace(/"/g, '&quot;')}, '${lang}')" aria-label="듣기" class="cursor-pointer w-10 h-10 rounded-full flex items-center justify-center text-white shrink-0" style="background:#4f46e5">🔊</span>
-          <a href="${page}?${q}card=${encodeURIComponent(c.id)}" class="min-w-0 flex-1"><span class="block text-[10px] font-bold text-slate-400">${flag} ${esc(c.cat)}${s ? ` · 🔥 ${s}일 연속` : ''}</span><span class="block text-base font-extrabold text-slate-900">${esc(c.t)}</span>${c.p ? `<span class="block text-[11px] font-bold text-indigo-500">${esc(c.p)}</span>` : ''}<span class="block text-xs text-slate-500">${esc(c.ko)}</span></a>
+          <a href="${page}?${q}card=${encodeURIComponent(c.id)}" class="min-w-0 flex-1"><span class="block text-[10px] font-bold text-slate-500">${flag} ${esc(c.cat)}${s ? ` · 🔥 ${s}일 연속` : ''}</span><span class="block text-base font-extrabold text-slate-900">${esc(c.t)}</span>${c.p ? `<span class="block text-[11px] font-bold text-indigo-500">${esc(c.p)}</span>` : ''}<span class="block text-xs text-slate-500">${esc(c.ko)}</span></a>
         </div>`).join('')}</div>`;
     }
     function sayPhrase(t, lang) {
@@ -651,7 +652,7 @@
       const soon = (st.items || []).filter(x => !x.used && left(x.exp) >= 0 && left(x.exp) <= 7).sort((a, b) => a.exp.localeCompare(b.exp));
       if (!soon.length) { box.classList.add('hidden'); return; }
       box.classList.remove('hidden');
-      box.innerHTML = head('🧧 곧 만료되는 기프티콘', './gift.html', '전체') + `<div class="space-y-1.5">${soon.map(x => { const n = left(x.exp); return `<a href="./gift.html?id=${x.id}" class="flex items-center gap-2"><span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-rose-100 text-rose-600 shrink-0">${n === 0 ? '오늘까지' : `D-${n}`}</span><span class="text-sm font-bold text-slate-800 truncate">${esc(x.name)}</span><span class="text-[11px] text-slate-400 shrink-0">${esc(x.store || '')}</span></a>`; }).join('')}</div>`;
+      box.innerHTML = head('🧧 곧 만료되는 기프티콘', './gift.html', '전체') + `<div class="space-y-1.5">${soon.map(x => { const n = left(x.exp); return `<a href="./gift.html?id=${x.id}" class="flex items-center gap-2"><span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-rose-100 text-rose-600 shrink-0">${n === 0 ? '오늘까지' : `D-${n}`}</span><span class="text-sm font-bold text-slate-800 truncate">${esc(x.name)}</span><span class="text-[11px] text-slate-500 shrink-0">${esc(x.store || '')}</span></a>`; }).join('')}</div>`;
     }
 
     // ---------- 여행 (30일 안에 출발하거나 여행 중) ----------
@@ -685,7 +686,7 @@
         const want = plats.flatMap(p => PL[p] || []);
         const hits = gs.filter(g => g[0] === today && g[2] && !favT.has(String(g[1]).toLowerCase()) && (!want.length || (g[3] || []).some(x => want.includes(x))));
         const all = [...lines];
-        if (hits.length) all.push(`<a href="./games.html" class="block py-1"><span class="text-xs font-extrabold text-slate-500">🎮 오늘 출시 ${hits.length}개</span>${hits.slice(0, 4).map(g => `<span class="flex items-center justify-between gap-2 py-0.5"><span class="text-sm font-bold text-slate-800 truncate">${esc(g[1])}</span><span class="flex flex-wrap justify-end gap-0.5 shrink-0">${badges(g[3])}</span></span>`).join('')}${hits.length > 4 ? `<span class="block text-[11px] text-slate-400">외 ${hits.length - 4}개 →</span>` : ''}</a>`);
+        if (hits.length) all.push(`<a href="./games.html" class="block py-1"><span class="text-xs font-extrabold text-slate-500">🎮 오늘 출시 ${hits.length}개</span>${hits.slice(0, 4).map(g => `<span class="flex items-center justify-between gap-2 py-0.5"><span class="text-sm font-bold text-slate-800 truncate">${esc(g[1])}</span><span class="flex flex-wrap justify-end gap-0.5 shrink-0">${badges(g[3])}</span></span>`).join('')}${hits.length > 4 ? `<span class="block text-[11px] text-slate-500">외 ${hits.length - 4}개 →</span>` : ''}</a>`);
         if (!all.length) { box.classList.add('hidden'); return; }
         box.classList.remove('hidden');
         box.innerHTML = head('🎮 게임·토미카', './games.html', '캘린더') + all.join('');
@@ -721,9 +722,9 @@
     function renderKidsay() {
       const box = document.getElementById('kidsay'), t = new Date(), mdk = ymd(t).slice(5), y = String(t.getFullYear()), ago = d => `${t.getFullYear() - +d.slice(0, 4)}년 전`;
       const old = x => x.date && x.date.slice(5) === mdk && x.date.slice(0, 4) < y, lines = [];
-      (load('argon_kidsay_v1', {}).items || []).filter(old).slice(0, 2).forEach(x => lines.push(`<a href="./kidsay.html" class="block text-sm font-extrabold text-slate-800 py-1">${x.e || '💬'} “${esc(x.text)}” <span class="text-[10px] font-bold text-slate-400">${ago(x.date)}</span></a>`));
-      (load('argon_firsts_v1', {}).items || []).filter(old).slice(0, 2).forEach(x => lines.push(`<a href="./firsts.html" class="block text-sm font-extrabold text-slate-800 py-1">${({ did: '🏆', moment: '💛' })[x.kind] || '🌟 처음'} ${esc(x.title)} <span class="text-[10px] font-bold text-slate-400">${ago(x.date)}</span></a>`));
-      (load('argon_media_v1', {}).items || []).filter(x => x.status === 'done' && old(x)).slice(0, 2).forEach(x => lines.push(`<a href="./media.html" class="block text-sm font-bold text-slate-700 py-1">📚 ${esc(x.title)} ${x.star ? '⭐'.repeat(x.star) : ''} <span class="text-[10px] font-bold text-slate-400">${ago(x.date)} ${x.type === 'book' ? '읽었어요' : x.type === 'game' ? '했어요' : '봤어요'}</span></a>`));
+      (load('argon_kidsay_v1', {}).items || []).filter(old).slice(0, 2).forEach(x => lines.push(`<a href="./kidsay.html" class="block text-sm font-extrabold text-slate-800 py-1">${x.e || '💬'} “${esc(x.text)}” <span class="text-[10px] font-bold text-slate-500">${ago(x.date)}</span></a>`));
+      (load('argon_firsts_v1', {}).items || []).filter(old).slice(0, 2).forEach(x => lines.push(`<a href="./firsts.html" class="block text-sm font-extrabold text-slate-800 py-1">${({ did: '🏆', moment: '💛' })[x.kind] || '🌟 처음'} ${esc(x.title)} <span class="text-[10px] font-bold text-slate-500">${ago(x.date)}</span></a>`));
+      (load('argon_media_v1', {}).items || []).filter(x => x.status === 'done' && old(x)).slice(0, 2).forEach(x => lines.push(`<a href="./media.html" class="block text-sm font-bold text-slate-700 py-1">📚 ${esc(x.title)} ${x.star ? '⭐'.repeat(x.star) : ''} <span class="text-[10px] font-bold text-slate-500">${ago(x.date)} ${x.type === 'book' ? '읽었어요' : x.type === 'game' ? '했어요' : '봤어요'}</span></a>`));
       if (!lines.length) { box.classList.add('hidden'); return; }
       box.classList.remove('hidden');
       box.innerHTML = head('📅 몇 년 전 오늘', './kidsay.html', '추억') + lines.join('');
@@ -880,7 +881,7 @@
       const box = document.getElementById('dictRecent'), rs = ((load('argon_dict_v1', {}) || {}).recent || []).slice(0, 6);
       if (!on || !rs.length) { box.classList.add('hidden'); return; }
       box.classList.remove('hidden');
-      box.innerHTML = '<span class="text-[10px] font-bold text-slate-400 py-1">최근</span>' + rs.map(r => `<a href="./dict.html?src=${r.tab}&q=${encodeURIComponent(r.q)}" class="px-2 py-1 rounded-full bg-slate-100 text-[11px] font-bold text-slate-600">${esc(r.q)}</a>`).join('');
+      box.innerHTML = '<span class="text-[10px] font-bold text-slate-500 py-1">최근</span>' + rs.map(r => `<a href="./dict.html?src=${r.tab}&q=${encodeURIComponent(r.q)}" class="px-2 py-1 rounded-full bg-slate-100 text-[11px] font-bold text-slate-600">${esc(r.q)}</a>`).join('');
     }
     document.getElementById('dictQ').addEventListener('focus', () => showDictRecent(true));
     document.getElementById('dictQ').addEventListener('blur', () => setTimeout(() => showDictRecent(false), 200));
@@ -927,7 +928,7 @@
       const xs = (((load('argon_renew_v1', {}) || {}).items) || []).filter(i => { const n = dd(i.date); return (n <= 7 && n >= -30) || n === 30; }).sort((a, b) => a.date.localeCompare(b.date));
       if (!xs.length) { box.classList.add('hidden'); return; }
       box.classList.remove('hidden');
-      box.innerHTML = head('⏰ 만료·갱신 챙기기', './renew.html', '만료·갱신') + xs.map(i => { const n = dd(i.date); return `<a href="./renew.html" class="flex justify-between py-1"><span class="text-sm font-bold text-slate-800 truncate">${esc(i.name)}${i.who ? ` <span class="text-xs text-slate-400">${esc(i.who)}</span>` : ''}</span><span class="text-xs font-extrabold ${n < 0 ? 'text-rose-500' : n <= 7 ? 'text-amber-600' : 'text-slate-500'}">${n < 0 ? -n + '일 지남' : n === 0 ? '오늘 만료' : 'D-' + n}</span></a>`; }).join('');
+      box.innerHTML = head('⏰ 만료·갱신 챙기기', './renew.html', '만료·갱신') + xs.map(i => { const n = dd(i.date); return `<a href="./renew.html" class="flex justify-between py-1"><span class="text-sm font-bold text-slate-800 truncate">${esc(i.name)}${i.who ? ` <span class="text-xs text-slate-500">${esc(i.who)}</span>` : ''}</span><span class="text-xs font-extrabold ${n < 0 ? 'text-rose-500' : n <= 7 ? 'text-amber-600' : 'text-slate-500'}">${n < 0 ? -n + '일 지남' : n === 0 ? '오늘 만료' : 'D-' + n}</span></a>`; }).join('');
     }
     // ---------- 📦 택배: 오늘 도착 예정·늦어지는 것 ----------
     function renderParcelCard() {
@@ -1018,7 +1019,7 @@
       });
       if (!rows.length) { box.classList.add('hidden'); return; }
       box.classList.remove('hidden');
-      box.innerHTML = head('🎫 공연·전시·팝업', './tickets.html', '예매') + rows.sort((a, b) => a[0] - b[0]).map(([, a, b, c]) => `<a href="./tickets.html" class="block py-1"><span class="flex justify-between"><span class="text-sm font-bold text-slate-800 truncate">${a}</span><span class="text-xs font-extrabold text-indigo-600 shrink-0">${b}</span></span>${c ? `<span class="block text-[11px] font-bold text-slate-400 truncate">${c}</span>` : ''}</a>`).join('');
+      box.innerHTML = head('🎫 공연·전시·팝업', './tickets.html', '예매') + rows.sort((a, b) => a[0] - b[0]).map(([, a, b, c]) => `<a href="./tickets.html" class="block py-1"><span class="flex justify-between"><span class="text-sm font-bold text-slate-800 truncate">${a}</span><span class="text-xs font-extrabold text-indigo-600 shrink-0">${b}</span></span>${c ? `<span class="block text-[11px] font-bold text-slate-500 truncate">${c}</span>` : ''}</a>`).join('');
     }
     // ---------- 🏛️ 도서관 반납: 내일·오늘·연체 ----------
     function renderLoanCard() {
@@ -1132,7 +1133,7 @@
       let s = i, e = i; while (p.slots[(s - 1 + N) % N] === a && s > i - N + 1) s--; while (p.slots[(e + 1) % N] === a && e < i + N - 1) e++;
       const tm = k => { const m = ((k % N) + N) % N * st; return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; }, act = p.acts[a], nx = p.acts[p.slots[(e + 1) % N]];
       box.classList.remove('hidden');
-      box.innerHTML = `<a href="./routine.html" class="flex items-center gap-3"><span class="text-3xl">${act.emo}</span><span class="min-w-0 flex-1"><span class="block text-[11px] font-extrabold text-amber-700">🗓️ ${esc(p.name)} · 지금은</span><span class="block text-base font-extrabold text-slate-900">${esc(act.t)} 시간 <span class="text-xs font-bold text-slate-400">~${tm(e + 1)}</span></span>${nx && nx !== act ? `<span class="block text-[11px] font-bold text-slate-400">다음: ${nx.emo} ${esc(nx.t)}</span>` : ''}</span></a>`;
+      box.innerHTML = `<a href="./routine.html" class="flex items-center gap-3"><span class="text-3xl">${act.emo}</span><span class="min-w-0 flex-1"><span class="block text-[11px] font-extrabold text-amber-700">🗓️ ${esc(p.name)} · 지금은</span><span class="block text-base font-extrabold text-slate-900">${esc(act.t)} 시간 <span class="text-xs font-bold text-slate-500">~${tm(e + 1)}</span></span>${nx && nx !== act ? `<span class="block text-[11px] font-bold text-slate-500">다음: ${nx.emo} ${esc(nx.t)}</span>` : ''}</span></a>`;
     }
     // ---------- 📅 시장 이벤트: 오늘(한국 시간) 있는 경제 일정·내 종목 실적, 저녁엔 내일 새벽 것도 ----------
     function renderMkEvents() {
@@ -1157,7 +1158,7 @@
       const xs = [...(st.items || []).filter(i => i.date === k).map(i => ({ id: i.id, x: i.text, done: i.done, src: 'i' })), ...(st.weekly || []).filter(w => (w.days || []).includes(wd)).map(w => ({ id: w.id, x: w.text, done: ((st.wdone || {})[k] || []).includes(w.id), src: 'w' }))];
       if (!xs.length || xs.every(x => x.done)) { box.classList.add('hidden'); return; }
       box.classList.remove('hidden');
-      box.innerHTML = head(`🎒 ${h >= 15 ? '내일' : '오늘'} 어린이집`, './daycare.html', '알림장') + xs.map(x => `<div role="button" tabindex="0" onclick="dcTog('${x.src}', ${x.id}, '${k}')" class="cursor-pointer flex items-center gap-2 py-1"><span class="w-5 h-5 rounded-md border-2 flex items-center justify-center text-[11px] font-extrabold ${x.done ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-300'}">${x.done ? '✓' : ''}</span><span class="text-sm font-bold ${x.done ? 'text-slate-400 line-through' : 'text-slate-800'}">${esc(x.x)}</span></div>`).join('');
+      box.innerHTML = head(`🎒 ${h >= 15 ? '내일' : '오늘'} 어린이집`, './daycare.html', '알림장') + xs.map(x => `<div role="button" tabindex="0" onclick="dcTog('${x.src}', ${x.id}, '${k}')" class="cursor-pointer flex items-center gap-2 py-1"><span class="w-5 h-5 rounded-md border-2 flex items-center justify-center text-[11px] font-extrabold ${x.done ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-300'}">${x.done ? '✓' : ''}</span><span class="text-sm font-bold ${x.done ? 'text-slate-500 line-through' : 'text-slate-800'}">${esc(x.x)}</span></div>`).join('');
     }
     function dcTog(src, id, k) { const st = load('argon_daycare_v1', null); if (!st) return; if (src === 'i') { const i = (st.items || []).find(x => x.id === id); if (i) i.done = !i.done; } else { st.wdone = st.wdone || {}; const a = st.wdone[k] || []; st.wdone[k] = a.includes(id) ? a.filter(x => x !== id) : [...a, id]; } save('argon_daycare_v1', st); renderDaycare(); }
     // ---------- 🧾 구독: 오늘·내일 결제, 무료체험 오늘·내일 끝 ----------
@@ -1176,7 +1177,7 @@
       const late = ((st || {}).items || []).map(i => { const d = new Date(+i.last.slice(0, 4), +i.last.slice(5, 7) - 1, +i.last.slice(8) + i.cycle); return [i, Math.round((d - t0) / 864e5)]; }).filter(([, k]) => k <= 0).sort((a, b) => a[1] - b[1]);
       if (!late.length) { box.classList.add('hidden'); return; }
       box.classList.remove('hidden');
-      box.innerHTML = head('🔧 바꿀 때 됐어요', './supplies.html', '전체') + late.slice(0, 4).map(([i, k]) => `<div class="flex items-center gap-2 py-1"><span class="text-xl">${esc(i.emoji)}</span><span class="flex-1 min-w-0"><span class="block text-sm font-extrabold text-slate-800 truncate">${esc(i.name)}</span><span class="block text-[11px] font-bold ${k < 0 ? 'text-rose-500' : 'text-amber-600'}">${k < 0 ? `${-k}일 지났어요` : '오늘이에요'}</span></span><span role="button" tabindex="0" onclick="supDone(${i.id})" class="cursor-pointer shrink-0 px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-[11px] font-extrabold">바꿨어요</span></div>`).join('') + (late.length > 4 ? `<p class="text-[11px] font-bold text-slate-400">외 ${late.length - 4}개</p>` : '');
+      box.innerHTML = head('🔧 바꿀 때 됐어요', './supplies.html', '전체') + late.slice(0, 4).map(([i, k]) => `<div class="flex items-center gap-2 py-1"><span class="text-xl">${esc(i.emoji)}</span><span class="flex-1 min-w-0"><span class="block text-sm font-extrabold text-slate-800 truncate">${esc(i.name)}</span><span class="block text-[11px] font-bold ${k < 0 ? 'text-rose-500' : 'text-amber-600'}">${k < 0 ? `${-k}일 지났어요` : '오늘이에요'}</span></span><span role="button" tabindex="0" onclick="supDone(${i.id})" class="cursor-pointer shrink-0 px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-[11px] font-extrabold">바꿨어요</span></div>`).join('') + (late.length > 4 ? `<p class="text-[11px] font-bold text-slate-500">외 ${late.length - 4}개</p>` : '');
     }
     function supDone(id) { const st = load('argon_supplies_v1', null); if (!st) return; const i = st.items.find(x => x.id === id); if (!i) return; (i.hist = i.hist || []).push(i.last); i.hist = i.hist.slice(-12); i.last = ymd(new Date()); save('argon_supplies_v1', st); renderSupplies(); }
     // ---------- 📦 보증서: 보증 만료 14일 안 ----------
@@ -1185,7 +1186,7 @@
       const xs = (((load('argon_warranty_v1', {}) || {}).items) || []).filter(i => i.months).map(i => { const e = new Date(+i.date.slice(0, 4), +i.date.slice(5, 7) - 1 + +i.months, +i.date.slice(8) - 1); return [i, Math.round((e - t0) / 864e5)]; }).filter(([, k]) => k >= 0 && k <= 14).sort((a, b) => a[1] - b[1]);
       if (!xs.length) { box.classList.add('hidden'); return; }
       box.classList.remove('hidden');
-      box.innerHTML = head('🔖 보증 곧 끝나요', './warranty.html', '보증서') + xs.map(([i, k]) => `<a href="./warranty.html" class="flex justify-between py-1"><span class="text-sm font-bold text-slate-800 truncate">${esc(i.name)}</span><span class="text-sm font-extrabold ${k <= 3 ? 'text-rose-500' : 'text-amber-600'} shrink-0">${k ? `D-${k}` : '오늘까지'}</span></a>`).join('') + '<p class="text-[11px] font-bold text-slate-400 mt-1">고장 난 곳 있으면 보증 끝나기 전에 AS 받아요</p>';
+      box.innerHTML = head('🔖 보증 곧 끝나요', './warranty.html', '보증서') + xs.map(([i, k]) => `<a href="./warranty.html" class="flex justify-between py-1"><span class="text-sm font-bold text-slate-800 truncate">${esc(i.name)}</span><span class="text-sm font-extrabold ${k <= 3 ? 'text-rose-500' : 'text-amber-600'} shrink-0">${k ? `D-${k}` : '오늘까지'}</span></a>`).join('') + '<p class="text-[11px] font-bold text-slate-500 mt-1">고장 난 곳 있으면 보증 끝나기 전에 AS 받아요</p>';
     }
 
     // ---------- 🚉 출퇴근 정복기: 써 본 적 있을 때·평일 6~11시 출근 도장 / 17~23시 퇴근 도장 (한 번 눌러 바로 찍기) ----------
@@ -1342,7 +1343,7 @@
       const xs = (((load('argon_savings_v1', {}) || {}).items) || []).filter(i => !i.done && i.start && i.months).map(i => [i, ddOf(endOf(i))]).filter(([, k]) => k <= 7).sort((a, b) => a[1] - b[1]);
       if (!xs.length) { box.classList.add('hidden'); return; }
       box.classList.remove('hidden');
-      box.innerHTML = head('🏦 예적금 만기', './savings.html', '예적금') + xs.map(([i, k]) => `<a href="./savings.html" class="flex justify-between py-1"><span class="text-sm font-bold text-slate-800 truncate">${esc(i.name)}</span><span class="text-sm font-extrabold ${k <= 0 ? 'text-rose-500' : 'text-amber-600'} shrink-0">${ddTxt(k)}</span></a>`).join('') + '<p class="text-[11px] font-bold text-slate-400 mt-1">만기 돈을 어디로 옮길지 미리 금리 비교해 둬요</p>';
+      box.innerHTML = head('🏦 예적금 만기', './savings.html', '예적금') + xs.map(([i, k]) => `<a href="./savings.html" class="flex justify-between py-1"><span class="text-sm font-bold text-slate-800 truncate">${esc(i.name)}</span><span class="text-sm font-extrabold ${k <= 0 ? 'text-rose-500' : 'text-amber-600'} shrink-0">${ddTxt(k)}</span></a>`).join('') + '<p class="text-[11px] font-bold text-slate-500 mt-1">만기 돈을 어디로 옮길지 미리 금리 비교해 둬요</p>';
     }
     function renderPointsCard() {
       const box = document.getElementById('pointsCard');
@@ -1431,7 +1432,7 @@
       box.classList.remove('hidden');
       box.innerHTML = head('🤝 공동구매', './groupbuy.html', '전체') + rows.map(r => { const u = /^https?:\/\//i.test(r.i.link || '') ? r.i.link : '';
         return `<div class="flex items-center gap-2 py-1.5"><a href="./groupbuy.html" class="flex-1 min-w-0"><span class="block text-sm font-extrabold text-slate-800 truncate">${esc(r.i.name)}</span><span class="block text-[11px] font-bold text-slate-500 truncate">${esc(r.i.chan || '')}${r.i.seller ? ` · ${esc(r.i.seller)}` : ''}${r.i.price ? ` · ${Number(r.i.price).toLocaleString('ko-KR')}원` : ''}</span></a>
-          <span class="text-right shrink-0"><span class="block text-xs font-extrabold ${r.cls}">${r.txt}</span>${r.sub ? `<span class="block text-[10px] font-bold text-slate-400">${r.sub}</span>` : ''}</span>${u ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer" class="shrink-0 px-2 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-[11px] font-extrabold">🔗</a>` : ''}</div>`; }).join('');
+          <span class="text-right shrink-0"><span class="block text-xs font-extrabold ${r.cls}">${r.txt}</span>${r.sub ? `<span class="block text-[10px] font-bold text-slate-500">${r.sub}</span>` : ''}</span>${u ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer" class="shrink-0 px-2 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-[11px] font-extrabold">🔗</a>` : ''}</div>`; }).join('');
     }
 
     // ---------- 체온 (최근 24시간 안에 기록 있을 때만) ----------
@@ -1443,7 +1444,7 @@
       const ago = ms => { const m = Math.round(ms / 6e4); return m < 60 ? `${m}분 전` : `${Math.floor(m / 60)}시간 전`; };
       const col = v => v >= 39 ? 'text-rose-600' : v >= 38 ? 'text-orange-600' : v >= 37.5 ? 'text-amber-600' : 'text-emerald-600';
       const MN = { acet: '아세트아미노펜', ibu: '이부프로펜', dexi: '덱시부프로펜', other: '기타 약' };
-      box.innerHTML = head('🌡️ 체온', './fever.html', '기록하기') + rows.map(r => `<a href="./fever.html" class="flex items-center gap-2 py-1"><span class="text-sm font-extrabold text-slate-800 w-16 truncate">${esc(r.k.name)}</span>${r.t ? `<span class="num text-lg font-extrabold ${col(r.t.temp)}">${r.t.temp.toFixed(1)}℃</span><span class="text-[11px] font-bold text-slate-400">${ago(now - r.t.t)}</span>` : ''}${r.m ? `<span class="ml-auto text-[11px] font-bold text-slate-500 truncate">💊 ${MN[r.m.med] || '약'} ${ago(now - r.m.t)}</span>` : ''}</a>`).join('');
+      box.innerHTML = head('🌡️ 체온', './fever.html', '기록하기') + rows.map(r => `<a href="./fever.html" class="flex items-center gap-2 py-1"><span class="text-sm font-extrabold text-slate-800 w-16 truncate">${esc(r.k.name)}</span>${r.t ? `<span class="num text-lg font-extrabold ${col(r.t.temp)}">${r.t.temp.toFixed(1)}℃</span><span class="text-[11px] font-bold text-slate-500">${ago(now - r.t.t)}</span>` : ''}${r.m ? `<span class="ml-auto text-[11px] font-bold text-slate-500 truncate">💊 ${MN[r.m.med] || '약'} ${ago(now - r.m.t)}</span>` : ''}</a>`).join('');
     }
 
     // ---------- 칼로리 (오늘 기록이 있을 때만) ----------
@@ -1460,7 +1461,7 @@
       if (!st.habits.length) { box.classList.add('hidden'); return; }
       box.classList.remove('hidden');
       const n = st.habits.filter(h => H.done(st, h, today)).length;
-      box.innerHTML = head(`💧 습관 <span class="text-xs font-bold text-slate-400">${n}/${st.habits.length}${n === st.habits.length ? ' 🎉' : ''}</span>`, './habits.html', '전체') +
+      box.innerHTML = head(`💧 습관 <span class="text-xs font-bold text-slate-500">${n}/${st.habits.length}${n === st.habits.length ? ' 🎉' : ''}</span>`, './habits.html', '전체') +
         `<div class="flex flex-wrap gap-2">${st.habits.map(h => { const c = H.count(st, h, today), t = h.target || 1, ok = c >= t, s = H.streak(st, h);
           return `<span role="button" tabindex="0" onclick="tapHabit(${h.id})" title="${esc(h.name)}" class="${h.auto ? '' : 'cursor-pointer'} flex items-center gap-1 rounded-full px-2.5 py-1.5 text-xs font-extrabold ${ok ? 'bg-emerald-500 text-white' : 'bg-slate-100 text-slate-700'}">${esc(h.emoji)} ${esc(h.name)}${t > 1 ? ` <span class="num">${c}/${t}</span>` : ok ? ' ✓' : ''}${s > 1 ? ` <span class="${ok ? 'text-amber-200' : 'text-amber-600'}">🔥${s}</span>` : ''}</span>`; }).join('')}</div>`;
     }
@@ -1476,7 +1477,7 @@
       box.classList.remove('hidden');
       box.innerHTML = head('✅ 할 일', './todo.html', '전체') +
         (show.length ? `<div class="space-y-1.5">${show.map(x => `<div class="flex items-center gap-2"><span role="checkbox" tabindex="0" aria-checked="false" onclick="doneTodo(${x.id})" class="cursor-pointer w-5 h-5 rounded-md border-2 border-slate-300 shrink-0"></span><span class="flex-1 min-w-0 text-sm font-bold text-slate-800 truncate">${esc(x.text)}</span>${x.due && x.due < today ? '<span class="text-[10px] font-bold text-rose-600 shrink-0">지남</span>' : x.due === today ? '<span class="text-[10px] font-bold text-amber-600 shrink-0">오늘</span>' : ''}</div>`).join('')}</div>`
-          : `<p class="text-xs text-slate-400">오늘 할 일은 없어요 🎉</p>`) +
+          : `<p class="text-xs text-slate-500">오늘 할 일은 없어요 🎉</p>`) +
         `<div class="flex gap-3 mt-2 text-[11px] font-bold text-slate-500">${later > 0 ? `<span>나중 할 일 ${later}개</span>` : ''}${shop.length ? `<a href="./todo.html?tab=shop" class="text-indigo-600">🛒 장보기 ${shop.length}개: ${esc(shop.slice(0, 3).map(x => x.name).join(', '))}${shop.length > 3 ? '…' : ''}</a>` : ''}</div>`;
     }
     function doneTodo(id) { const st = load('argon_todo_v1', { todos: [] }); const t = (st.todos || []).find(x => x.id === id); if (t) { t.done = true; t.doneAt = Date.now(); save('argon_todo_v1', st); } renderTodo(); }
@@ -1487,7 +1488,7 @@
       const mine = (st.entries || []).filter(x => x.date === today).sort((a, b) => a.time.localeCompare(b.time));
       const t = new Date(), y1 = ymd(new Date(t.getFullYear() - 1, t.getMonth(), t.getDate())), past = (st.entries || []).filter(x => x.date === y1);
       box.innerHTML = head('📔 한줄 일기', './diary.html', '전체') +
-        (mine.length ? `<div class="space-y-1 mb-2">${mine.map(x => `<p class="text-sm text-slate-700"><span class="mr-1">${esc(x.emoji || '🙂')}</span>${esc(x.text)} <span class="text-[10px] text-slate-400 num">${esc(x.time)}</span></p>`).join('')}</div>` : '') +
+        (mine.length ? `<div class="space-y-1 mb-2">${mine.map(x => `<p class="text-sm text-slate-700"><span class="mr-1">${esc(x.emoji || '🙂')}</span>${esc(x.text)} <span class="text-[10px] text-slate-500 num">${esc(x.time)}</span></p>`).join('')}</div>` : '') +
         `<form onsubmit="quickDiary(event)" class="flex gap-2" autocomplete="off"><input id="diaryText" maxlength="200" placeholder="${mine.length ? '한 줄 더 남기기' : '오늘 있었던 일 한 줄'}" class="flex-1 min-w-0 border border-slate-200 rounded-lg px-2.5 py-1.5 bg-white"><button type="submit" class="px-3 bg-indigo-600 text-white font-bold rounded-lg shrink-0">기록</button></form>` +
         (past.length ? `<p class="text-[11px] text-slate-500 mt-2">💭 1년 전 오늘: ${past.map(x => `${esc(x.emoji || '')} ${esc(x.text)}`).join(' · ')}</p>` : '');
     }
@@ -1518,7 +1519,7 @@
         </div>
         ${budget ? `<div class="mt-3"><div class="relative h-2.5 rounded-full bg-slate-100 overflow-hidden"><div class="h-full rounded-full ${pct > dayPct + 5 ? 'bg-rose-500' : 'bg-indigo-500'}" style="width:${pct.toFixed(1)}%"></div></div>
           <div class="relative h-0"><span class="absolute -top-3 w-0.5 h-3.5 bg-slate-500" style="left:${dayPct.toFixed(1)}%"></span></div>
-          <p class="text-[10px] text-slate-400 mt-1.5">예산 ${won(budget)} 중 ${Math.round(pct)}% 사용 · 세로선은 오늘 (${d.getDate()}/${dim}일) · ${pct > dayPct + 5 ? '속도가 조금 빨라요' : '속도 괜찮아요'}</p></div>` : ''}`;
+          <p class="text-[10px] text-slate-500 mt-1.5">예산 ${won(budget)} 중 ${Math.round(pct)}% 사용 · 세로선은 오늘 (${d.getDate()}/${dim}일) · ${pct > dayPct + 5 ? '속도가 조금 빨라요' : '속도 괜찮아요'}</p></div>` : ''}`;
     }
 
     // ---------- 시장 ----------
@@ -1559,14 +1560,14 @@
       const ball = (n, hit) => `<span class="w-6 h-6 rounded-full inline-flex items-center justify-center text-[10px] font-extrabold text-white ${hit === false ? 'opacity-30' : ''}" style="background:${n <= 10 ? '#eab308' : n <= 20 ? '#3b82f6' : n <= 30 ? '#ef4444' : n <= 40 ? '#64748b' : '#22c55e'}">${n}</span>`;
       const mineHTML = (win, bonus) => tickets.map((m, i) => { const c = win ? m.nums.filter(n => win.has(n)).length : null, b = win && m.nums.includes(bonus);
         const rank = c === 6 ? '🥇 1등!' : c === 5 && b ? '🥈 2등!' : c === 5 ? '🥉 3등' : c === 4 ? '4등' : c === 3 ? '5등' : '';
-        return `<div class="flex items-center gap-1 mt-1.5 flex-wrap"><span class="text-[10px] font-bold text-slate-400 w-4">${'ABCDE'[i] || i + 1}</span>${m.nums.map(n => ball(n, win ? win.has(n) : undefined)).join('')}${c != null ? `<span class="text-[11px] font-extrabold ml-1 ${rank ? 'text-rose-600' : 'text-slate-400'}">${c}개${rank ? ` · ${rank}` : ''}</span>` : ''}</div>`; }).join('');
+        return `<div class="flex items-center gap-1 mt-1.5 flex-wrap"><span class="text-[10px] font-bold text-slate-500 w-4">${'ABCDE'[i] || i + 1}</span>${m.nums.map(n => ball(n, win ? win.has(n) : undefined)).join('')}${c != null ? `<span class="text-[11px] font-extrabold ml-1 ${rank ? 'text-rose-600' : 'text-slate-500'}">${c}개${rank ? ` · ${rank}` : ''}</span>` : ''}</div>`; }).join('');
       box.innerHTML = head(`🍀 로또 ${round}회 · 오늘 추첨`, './lotto.html', '자세히') + `<p class="text-xs font-bold text-slate-600">내 번호 ${tickets.length}게임 · 추첨 저녁 8:35</p>` + mineHTML(null);
       try {
         const r = await fetch('./api/lotto'); if (!r.ok) throw 0;
         const L = (await r.json()).latest;
         if (L && L.no === round) {   // 추첨 끝: 당첨번호랑 맞춰보기
           const win = new Set(L.nums);
-          box.innerHTML = head(`🍀 로또 ${round}회 결과`, './lotto.html', '자세히') + `<div class="flex items-center gap-1 flex-wrap">${L.nums.map(n => ball(n)).join('')}<span class="text-xs font-bold text-slate-400 mx-0.5">+</span>${ball(L.bonus)}</div><p class="text-[10px] text-slate-400 mt-1 mb-1">당첨번호 · 아래는 내 번호</p>` + mineHTML(win, L.bonus);
+          box.innerHTML = head(`🍀 로또 ${round}회 결과`, './lotto.html', '자세히') + `<div class="flex items-center gap-1 flex-wrap">${L.nums.map(n => ball(n)).join('')}<span class="text-xs font-bold text-slate-500 mx-0.5">+</span>${ball(L.bonus)}</div><p class="text-[10px] text-slate-500 mt-1 mb-1">당첨번호 · 아래는 내 번호</p>` + mineHTML(win, L.bonus);
         }
       } catch (e) {}
     }
@@ -1585,8 +1586,8 @@
       const tl = (a, b) => { let k = 0; while (k < 6 && a[5 - k] === b[5 - k]) k++; return k; };
       const RK = ['', '🥇 1등!', '🥈 2등!', '🥉 3등', '4등', '5등', '6등', '7등'];
       const row = (m, d) => { const k = d ? tl(m.n, d[3]) : 6, r = !d ? '' : m.n === d[4] && k < 6 ? '🎁 보너스!' : k === 6 ? RK[m.g === d[2] ? 1 : 2] : k ? RK[8 - k] : '';
-        return `<div class="flex items-center gap-1 mt-1.5"><span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-slate-800 text-white">${m.g}조</span>${[...m.n].map((c, j) => `<span class="w-5 h-5 rounded-full inline-flex items-center justify-center text-[10px] font-extrabold text-white ${d && j < 6 - k && m.n !== d[4] ? 'opacity-30' : ''}" style="background:${PC[j]}">${c}</span>`).join('')}${r ? `<span class="text-[11px] font-extrabold ml-1 text-rose-600">${r}</span>` : d ? '<span class="text-[11px] font-bold ml-1 text-slate-400">낙첨</span>' : ''}</div>`; };
-      const list = tickets.slice().sort((a, b) => a.n.localeCompare(b.n) || a.g - b.g).slice(0, 10), more = tickets.length > 10 ? `<p class="text-[10px] text-slate-400 mt-1">외 ${tickets.length - 10}장</p>` : '';
+        return `<div class="flex items-center gap-1 mt-1.5"><span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-slate-800 text-white">${m.g}조</span>${[...m.n].map((c, j) => `<span class="w-5 h-5 rounded-full inline-flex items-center justify-center text-[10px] font-extrabold text-white ${d && j < 6 - k && m.n !== d[4] ? 'opacity-30' : ''}" style="background:${PC[j]}">${c}</span>`).join('')}${r ? `<span class="text-[11px] font-extrabold ml-1 text-rose-600">${r}</span>` : d ? '<span class="text-[11px] font-bold ml-1 text-slate-500">낙첨</span>' : ''}</div>`; };
+      const list = tickets.slice().sort((a, b) => a.n.localeCompare(b.n) || a.g - b.g).slice(0, 10), more = tickets.length > 10 ? `<p class="text-[10px] text-slate-500 mt-1">외 ${tickets.length - 10}장</p>` : '';
       box.innerHTML = head(`🎫 연금복권 ${round}회 · 오늘 추첨`, './pension.html', '자세히') + `<p class="text-xs font-bold text-slate-600">내 번호 ${tickets.length}장 · 추첨 저녁 7:05</p>` + list.map(m => row(m)).join('') + more;
       try {
         const r = await fetch('./api/lotto?svc=720'); if (!r.ok) throw 0;
