@@ -74,7 +74,7 @@
     foot.insertBefore(btn, foot.firstChild);
   }
   // 사이드 메뉴 맨 아래: 버전 · 업데이트 노트 (새 버전을 아직 안 봤으면 점 표시)
-  const VERSION = '14.36';
+  const VERSION = '14.37';
   window.ARGON_VERSION = VERSION;
   function addVersion() {
     const nav = document.getElementById('sideNav');
@@ -333,16 +333,33 @@
         document.body.appendChild(ov);
         ov.addEventListener('click', e => { if (e.target === ov || e.target.closest('[data-x]')) ov.remove(); });
         const body = ov.querySelector('[data-body]');
-        body.innerHTML = `<a href="./today.html" class="mm-a inline-flex items-center px-2.5 py-1.5 rounded-xl text-xs font-bold bg-amber-100 text-amber-900" data-t="오늘">☀️ 오늘</a>` + NAV_GROUPS.map(([, emo, name, ks]) => {
-          const singles = ks.filter(k => !k.startsWith('hub:')), hubs = ks.filter(k => k.startsWith('hub:')).map(k => HUBS.find(h => h[0] === k.slice(4))).filter(Boolean);
-          return `<section class="mm-sec"><h3 class="text-sm font-extrabold text-slate-900 mb-2">${emo} ${name}</h3><div class="space-y-2 pl-1">`
-            + hubs.map(([, he, hn, fs]) => `<div class="mm-hub rounded-2xl border border-slate-100 p-2.5"><p class="text-[11px] font-extrabold text-slate-500 mb-1.5">${he} ${hn} <span class="font-bold text-slate-400">· ${fs.length}</span></p><div class="flex flex-wrap gap-1.5">${fs.map(chipA).join('')}</div></div>`).join('')
-            + (singles.length ? `<div class="mm-hub flex flex-wrap gap-1.5">${singles.map(chipA).join('')}</div>` : '') + '</div></section>';
-        }).join('') + `<p class="text-[11px] font-bold text-slate-400 text-center pt-2">메뉴엔 묶음 하나씩만 보이고, 묶음 안 화면은 위쪽 탭으로 오가요</p>`;
+        const ACC = ['#6366f1', '#ec4899', '#10b981', '#0ea5e9', '#f59e0b', '#8b5cf6'];
+        if (!document.getElementById('mmCss')) { const c = document.createElement('style'); c.id = 'mmCss'; c.textContent = `
+          #menuMap .mm-sheet{background:#fff}.dark #menuMap .mm-sheet{background:#0b1120}
+          #menuMap .mm-sec{border-radius:18px;border:1px solid #e2e8f0;background:#f8fafc;overflow:hidden}.dark #menuMap .mm-sec{background:#111827;border-color:#334155}
+          #menuMap .mm-cat{display:flex;align-items:center;gap:8px;padding:10px 12px;font-weight:900;font-size:15px;color:#fff}
+          #menuMap .mm-cat small{margin-left:auto;font-size:11px;font-weight:800;opacity:.85}
+          #menuMap .mm-in{padding:10px;display:flex;flex-direction:column;gap:8px}
+          #menuMap .mm-hub{border-radius:14px;border:1px solid #e2e8f0;background:#fff;padding:9px}.dark #menuMap .mm-hub{background:#1e293b;border-color:#475569}
+          #menuMap .mm-hh{display:flex;align-items:center;gap:6px;margin-bottom:7px;font-size:12px;font-weight:900;color:#334155}.dark #menuMap .mm-hh{color:#e2e8f0}
+          #menuMap .mm-tag{font-size:10px;font-weight:800;padding:1px 7px;border-radius:999px;background:#fef3c7;color:#92400e}.dark #menuMap .mm-tag{background:rgba(245,158,11,.2);color:#fcd34d}
+          #menuMap .mm-solo{border-radius:14px;border:1px dashed #cbd5e1;padding:9px}.dark #menuMap .mm-solo{border-color:#475569}
+          #menuMap .mm-a{background:#f1f5f9;color:#334155}.dark #menuMap .mm-a{background:#334155;color:#e2e8f0}
+          #menuMap .mm-a.on{background:#4f46e5!important;color:#fff!important}
+          #menuMap .mm-note{color:#64748b}.dark #menuMap .mm-note{color:#94a3b8}`; document.head.appendChild(c); }
+        ov.querySelector('.bg-white').classList.add('mm-sheet');
+        const chip = f => chipA(f).replace('bg-indigo-600 text-white', 'on').replace('bg-slate-100 text-slate-700', '');
+        body.innerHTML = `<a href="./today.html" class="mm-a inline-flex items-center px-2.5 py-1.5 rounded-xl text-xs font-bold" data-t="오늘">☀️ 오늘</a>` + NAV_GROUPS.map(([, emo, name, ks], gi) => {
+          const singles = ks.filter(k => !k.startsWith('hub:')), hubs = ks.filter(k => k.startsWith('hub:')).map(k => HUBS.find(h => h[0] === k.slice(4))).filter(Boolean), n = hubs.reduce((a, h) => a + h[3].length, 0) + singles.length;
+          return `<section class="mm-sec"><div class="mm-cat" style="background:${ACC[gi % ACC.length]}">${emo} ${name}<small>화면 ${n}개</small></div><div class="mm-in">`
+            + hubs.map(([, he, hn, fs]) => `<div class="mm-hub"><div class="mm-hh">${he} ${hn}<span class="mm-tag">탭 ${fs.length}개</span></div><div class="flex flex-wrap gap-1.5">${fs.map(chip).join('')}</div></div>`).join('')
+            + (singles.length ? `<div class="mm-solo"><div class="mm-hh">📄 따로 있는 화면</div><div class="flex flex-wrap gap-1.5">${singles.map(chip).join('')}</div></div>` : '') + '</div></section>';
+        }).join('') + `<p class="mm-note text-[11px] font-bold text-center pt-1">🟨 탭 묶음 = 메뉴엔 한 줄, 들어가면 위쪽 탭으로 오가요 · 📄 = 메뉴에 바로 있는 화면</p>`;
+        body.querySelectorAll('.mm-solo, .mm-hub').forEach(x => x.classList.add('mm-box'));
         const q = ov.querySelector('[data-q]');
         q.addEventListener('input', () => { const v = norm(q.value), cv = /^[ㄱ-ㅎ]+$/.test(v);
           body.querySelectorAll('.mm-a').forEach(a => { const t = norm(a.dataset.t).replace(/^\S+/, '') || norm(a.dataset.t), kw = norm(NAV_KW[(a.getAttribute('href') || '').replace(/^\.\//, '') || 'index.html'] || ''); a.classList.toggle('hidden', !!v && !(cv ? cho(t).includes(v) : (t.includes(v) || kw.includes(v)))); });
-          body.querySelectorAll('.mm-hub').forEach(h => h.classList.toggle('hidden', !!v && !h.querySelector('.mm-a:not(.hidden)')));
+          body.querySelectorAll('.mm-box').forEach(h => h.classList.toggle('hidden', !!v && !h.querySelector('.mm-a:not(.hidden)')));
           body.querySelectorAll('.mm-sec').forEach(h => h.classList.toggle('hidden', !!v && !h.querySelector('.mm-a:not(.hidden)'))); });
       }
       if (window.closeSideNav) window.closeSideNav();
