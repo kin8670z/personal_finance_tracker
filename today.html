@@ -98,6 +98,8 @@
     #tiles > .tile-a .truncate { white-space: normal; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
     #tiles > .tile-s .tile-arrow { display: none; }
     #tiles > .f-off { display: none !important; }
+    #tiles > .tile-s:not(.tile-a) a.flex { flex-wrap: wrap; column-gap: .4rem; }
+    #tiles > .tile-s:not(.tile-a) a.flex > span:last-child:not(:first-child) { white-space: nowrap; }
     #tiles > .tile-c { max-height: 9.5rem; overflow: hidden; cursor: pointer; -webkit-mask-image: linear-gradient(#000 62%, transparent); mask-image: linear-gradient(#000 62%, transparent); }
     #tiles > .tile-c .text-3xl, #tiles > .tile-c .text-4xl { font-size: 1.5rem; }
     #tiles > .tile-open { grid-column: 1 / -1; }
@@ -647,7 +649,7 @@
     // ---------- 점심 (오전 10시~오후 2시) ----------
     function renderLunch() {
       const box = document.getElementById('lunch'), h = new Date().getHours(), st = load('argon_lunch_v1', null);
-      if (h < 10 || h >= 14) { box.classList.add('hidden'); return; }
+      if (h < 11 || h >= 13) { box.classList.add('hidden'); return; }   // 점심시간 11~13시만 (맨 위)
       const today = ymd(new Date()), ate = st && st.history && st.history.find(x => x.date === today), last = st && st.history && st.history.find(x => x.date !== today);
       box.classList.remove('hidden');
       box.innerHTML = `<a href="./lunch.html" class="flex items-center justify-between gap-3">
@@ -839,7 +841,7 @@
       const fresh = []; Object.values(ALL).forEach(S => { const r = reads[S.id] || {}; S.eps.forEach(e => { if (!r[e.n] && (Date.now() - new Date(e.d + 'T00:00')) / 864e5 <= 3) fresh.push([S, e]); }); });
       if (!fresh.length) return el.classList.add('hidden');
       fresh.sort((a, b) => b[1].d.localeCompare(a[1].d)); const [S, e] = fresh[0], more = fresh.length - 1;
-      el.innerHTML = `<a href="./serial.html#s=${S.id}&ep=${e.n}" class="flex items-center gap-3"><span class="text-3xl">${S.cover || '📖'}</span><span class="min-w-0 flex-1"><span class="block text-[11px] font-black text-amber-700">📖 연재 소설 새 화${more ? ` +${more}` : ''}</span><span class="block text-sm font-extrabold text-slate-900 truncate">「${esc(S.title)}」 ${e.n}화 · ${esc(e.t)}</span></span><span class="text-xs font-extrabold text-amber-700 shrink-0">읽기 →</span></a>`;
+      el.innerHTML = `<a href="./serial.html#s=${S.id}&ep=${e.n}" class="flex items-center gap-3"><span class="text-3xl">${S.cover || '📖'}</span><span class="min-w-0 flex-1"><span class="block text-[11px] font-black text-amber-700">📖 연재 소설 새 화${more ? ` +${more}` : ''}</span><span class="block text-sm font-extrabold text-slate-900 truncate">「${esc(S.title)}」 ${e.n}화 · ${esc(e.t)}</span><span class="block mt-1 text-xs font-extrabold"><span class="text-amber-700">읽기 →</span> <span role="button" tabindex="0" onclick="event.preventDefault(); event.stopPropagation(); location.href='./serial.html'" class="cursor-pointer ml-2 px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">📚 서재</span></span></span></a>`;
       el.classList.remove('hidden');
     }
     function renderTarotCard() {
@@ -1741,13 +1743,15 @@
     // 사용자 요청(2026-12-04): 맨 위 뉴스 → 날씨, 지하철은 출근 준비(6:00~9:30)·퇴근 무렵(17:00~20:00) 평일에만 위로(아니면 기록 아래), 구독은 가계부 바로 아래
     function subwayHot() { const n = new Date(), m = n.getHours() * 60 + n.getMinutes(); return !!(window.ArgonTT && ArgonTT.dayType() === '1' && !leaveToday() && ((m >= 360 && m < 570) || (m >= 1020 && m < 1200))); }
     // 반쪽으로 나란히 놓을 짝 (사용자 요청 2026-12-04): 연재 소설 + 오늘 볼 애니, 오늘의 타로 + 오늘의 운세
-    const TILE_PAIRS = [['serialCard', 'otakuCard'], ['tarotCard', 'sajuCard']], TILE_HALF = new Set(TILE_PAIRS.flat());
-    const TILE_PAIR_ORD = { serialCard: 41, otakuCard: 42, tarotCard: 43, sajuCard: 44 };
+    const TILE_PAIRS = [['mindCard', 'health'], ['serialCard', 'otakuCard'], ['tarotCard', 'sajuCard']], TILE_HALF = new Set([...TILE_PAIRS.flat(), 'timer']);
+    const TILE_PAIR_ORD = { mindCard: 11, health: 12, serialCard: 41, otakuCard: 42, tarotCard: 43, sajuCard: 44 };
     function tileOrder(id) {
+      if (id === 'lunch') return -1;
       if (id === 'ddays') return 0;
+      if (id === 'quote') return 1;
       if (id in TILE_PAIR_ORD) return TILE_PAIR_ORD[id];
-      if (id === 'headCard') return 1;
-      if (id === 'weather') return 2;
+      if (id === 'headCard') return 2;
+      if (id === 'weather') return 3;
       if (id === 'subway') return subwayHot() ? 5 : 35;
       if (id === 'subs') return 31;
       return (P_OF[id] || 2) * 10;
@@ -1764,7 +1768,7 @@
         const cat = CAT_OF[el.id] || 'life', want = 't-' + cat;
         ['t-money', 't-kid', 't-fun', 't-world', 't-life'].forEach(c => { if (c !== want && el.classList.contains(c)) el.classList.remove(c); });
         if (el.classList.contains('card') && !el.classList.contains(want)) el.classList.add(want);
-        const ord = String(tileOrder(el.id)); if (el.style.order !== ord) el.style.order = ord;
+        const ord = String(tileOrder(el.id) * 10); if (el.style.order !== ord) el.style.order = ord;
         const isC = TILE_COMPACT.has(el.id); if (el.classList.contains('tile-c') !== isC) el.classList.toggle('tile-c', isC);
         const a = el.firstElementChild, isS = isC || TILE_HALF.has(el.id) || (!TILE_WIDE.has(el.id) && el.children.length === 1 && a && a.tagName === 'A' && a.classList.contains('flex') && el.textContent.trim().length < 90);
         const isA = isS && el.children.length === 1 && a && a.tagName === 'A' && a.classList.contains('flex'); if (el.classList.contains('tile-a') !== isA) el.classList.toggle('tile-a', isA);
@@ -1773,9 +1777,19 @@
         const off = tileF !== 'all' && cat !== tileF;
         if (el.classList.contains('f-off') !== off) el.classList.toggle('f-off', off);
       });
-      small.sort((x, y) => (+x.style.order || 20) - (+y.style.order || 20));
+      small.sort((x, y) => (+x.style.order || 200) - (+y.style.order || 200));
       // 짝 카드가 둘 다 보이면 반드시 같은 줄에: 앞에 짝 없는 반쪽이 하나 남아 있으면 그걸 한 줄로
-      for (let i = 0; i < small.length; i++) { const pr = TILE_PAIRS.find(p => p[0] === small[i].id); if (!pr || !small.some(x => x.id === pr[1])) continue; if (i % 2 === 1) { small.splice(i - 1, 1); i--; } i++; }
+      const inPair = el => TILE_PAIRS.some(p => p.includes(el.id));
+      for (let i = 0; i < small.length; i++) {
+        const pr = TILE_PAIRS.find(p => p[0] === small[i].id); if (!pr || !small.some(x => x.id === pr[1])) continue;
+        if (i % 2 === 1) {
+          const prev = small[i - 1], j = small.findIndex((x, k) => k > i + 1 && !inPair(x));
+          // 앞의 외톨이가 꼭 반쪽이어야 하는 카드(타이머 등)면 뒤쪽 짧은 카드 하나를 끌어와 옆에 붙이고, 아니면 외톨이를 한 줄로
+          if (TILE_HALF.has(prev.id) && !inPair(prev) && j > 0) { const [m] = small.splice(j, 1); m.style.order = String(+prev.style.order + 1); small.splice(i, 0, m); i++; }
+          else { small.splice(i - 1, 1); i--; }
+        }
+        i++;
+      }
       // 반쪽 타일이 홀수면 마지막 하나는 한 줄 전체로
       kids.forEach(el => { const s2 = small.includes(el) && !(small.length % 2 === 1 && el === small[small.length - 1]); if (el.classList.contains('tile-s') !== s2) el.classList.toggle('tile-s', s2); });
       const cnt = c => shown.filter(el => c === 'all' || (CAT_OF[el.id] || 'life') === c).length;
