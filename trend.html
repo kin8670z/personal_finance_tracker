@@ -249,7 +249,8 @@
     const kids = () => (load('argon_kid_v1', {}).kids || []);
     const inp = 'border border-slate-200 rounded-lg px-2.5 py-1.5 bg-white text-sm';
     const KEY = 'argon_trend_v1';
-    // 해마다 한 판씩 추가 (설명은 책 문장을 옮기지 않고 짧게 풀어 쓴 것)
+    // 해마다 한 판씩 추가 (설명은 책 문장을 옮기지 않고 짧게 풀어 쓴 것). 키워드 s: 'bored' 처럼 쓰면 그 점수 계산을 같이 씀
+    // 매년 12/1 예약 작업이 새 판을 맨 위에 추가 (CLAUDE.md 참고)
     const EDITIONS = {
       2027: { book: '트렌드 코리아 2027', slogan: 'ALPHA SHEEP · 알파쉽', motto: '양떼처럼 휩쓸리지 말고, 내 안목으로 먼저 해 보는 사람', by: '김난도 외 · 미래의창 (2026년 가을)', kw: [
         { id: 'bored', e: '🥱', n: '권태사회', d: '볼 건 넘치는데 무엇에도 푹 빠지지 못하는 바쁜 지루함.', q: ['요즘 시간 가는 줄 모르고 빠져든 게 있었나?', '쇼츠·피드 넘기다 하루가 간 적은?'], go: [['mind.html#me', '⏱️ 나를 위한 시간'], ['breathe.html', '🌬️ 숨 고르기'], ['serial.html', '📖 연재 소설']] },
@@ -272,6 +273,7 @@
     const L = (k, d) => load(k, d) || d;
     // ---------- 내 기록으로 보는 점수 (0~100, null = 기록 없음) ----------
     function scoreOf(id) {
+      const k0 = Object.values(EDITIONS).flatMap(e => e.kw).find(k => k.id === id); if (k0 && k0.s) id = k0.s; // 새 판 키워드가 기존 점수 계산을 빌려 씀
       const a30 = ago(30), a90 = ago(90), cl = v => Math.max(0, Math.min(100, Math.round(v)));
       try {
         if (id === 'bored') { const mt = ((L('argon_mind_v1', {}).metime) || []).filter(x => x.d >= a30).reduce((s, x) => s + (+x.min || 0), 0), br = ((L('argon_breathe_v1', {}).logs) || (L('argon_breathe_v1', {}).sessions) || []).length, rd = Object.values(L('argon_serial_v1', {}).reads || {}).reduce((s, r) => s + Object.values(r || {}).filter(d => String(d) >= a30).length, 0);
