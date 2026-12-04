@@ -1773,9 +1773,9 @@
         const isC = TILE_COMPACT.has(el.id); if (el.classList.contains('tile-c') !== isC) el.classList.toggle('tile-c', isC);
         const a = el.firstElementChild, isS = isC || TILE_HALF.has(el.id) || (!TILE_WIDE.has(el.id) && el.children.length === 1 && a && a.tagName === 'A' && a.classList.contains('flex') && el.textContent.trim().length < 90);
         const isA = isS && el.children.length === 1 && a && a.tagName === 'A' && a.classList.contains('flex'); if (el.classList.contains('tile-a') !== isA) el.classList.toggle('tile-a', isA);
-        if (isS && shown.includes(el) && (tileF === 'all' || cat === tileF)) small.push(el);
+        if (isS && shown.includes(el) && inTab(el, tileF)) small.push(el);
         if (isS && a && a.tagName === 'A') a.querySelectorAll(':scope > span').forEach(sp => { if (sp !== a.firstElementChild && /^→$|^[가-힣\s]{0,4}→$/.test(sp.textContent.trim())) sp.classList.add('tile-arrow'); });
-        const off = tileF !== 'all' && cat !== tileF;
+        const off = !inTab(el, tileF);
         if (el.classList.contains('f-off') !== off) el.classList.toggle('f-off', off);
       });
       small.sort((x, y) => (+x.style.order || 200) - (+y.style.order || 200));
@@ -1793,7 +1793,7 @@
       }
       // 반쪽 타일이 홀수면 마지막 하나는 한 줄 전체로
       kids.forEach(el => { const s2 = small.includes(el) && !(small.length % 2 === 1 && el === small[small.length - 1]); if (el.classList.contains('tile-s') !== s2) el.classList.toggle('tile-s', s2); });
-      const cnt = c => shown.filter(el => c === 'all' || (CAT_OF[el.id] || 'life') === c).length;
+      const cnt = c => shown.filter(el => inTab(el, c)).length;
       document.getElementById('tileChips').innerHTML = TILE_CHIPS.map(([c, l]) => { const n = cnt(c); return n || c === tileF ? `<span role="button" tabindex="0" onclick="setTileF('${c}')" class="cursor-pointer shrink-0 px-3.5 py-2 rounded-full text-[13px] font-extrabold whitespace-nowrap ${tileF === c ? 'bg-indigo-600 text-white' : 'bg-white text-slate-700 border border-slate-200'}">${l} <span class="${tileF === c ? 'text-white/70' : 'text-slate-500'}">${n}</span></span>` : ''; }).join('');
       setTimeout(() => { tileBusy = false; }, 0);
     }
@@ -1821,6 +1821,9 @@
       tileSheetEl = tileSheetMark = null; w.remove(); document.body.style.overflow = ''; tileize();
     }
     document.addEventListener('keydown', e => { if (e.key === 'Escape') closeTileSheet(); });
+    // 📰 브리핑 탭엔 세상 소식 + 지금 할 것(TILE_P 1단계: 일정·출퇴근·타이머·하루 마감·분리수거·어린이집 등)과 아픈 곳도 같이 (원래 탭에도 그대로)
+    const BRIEF_EXTRA = new Set([...TILE_P[1], 'health']);
+    const inTab = (el, t) => { const c = CAT_OF[el.id] || 'life'; return t === 'all' || c === t || (t === 'world' && BRIEF_EXTRA.has(el.id)); };
     function setTileF(c) { tileF = c; localStorage.setItem('today_tile_f_v1', c); tileize(); }
     let tileRaf = 0; new MutationObserver(() => { if (tileBusy) return; cancelAnimationFrame(tileRaf); tileRaf = requestAnimationFrame(tileize); }).observe(document.getElementById('tiles'), { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
     // ---------- ⭐ 자주 쓰는 화면 아이콘 (메뉴의 ⭐ 자주 쓰는 것 + 기본) ----------
