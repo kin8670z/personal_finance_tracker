@@ -1728,11 +1728,12 @@
     const TILE_CAT = {
       money: ['gifts', 'subs', 'warranty', 'savingsCard', 'pointsCard', 'benefitCard', 'money', 'billsCard', 'loanCard', 'lotto', 'pension', 'taxCard', 'groupbuy', 'wishCard', 'renewCard', 'market', 'mkev'],
       kid: ['fever', 'sticker', 'kidsay', 'daycare', 'voiceCard', 'santaCard', 'allowCard', 'countryCard', 'bingoCard', 'ivCard', 'mailCard'],
-      fun: ['games', 'badgeCard', 'conquerCard', 'devqCard', 'awardsCard', 'serialCard', 'tarotCard', 'sajuCard', 'petCard', 'otakuCard', 'ticketCard', 'weekendCard', 'lunch'],
-      world: ['headCard', 'weather', 'subway', 'newsCard', 'phrase', 'skyCard', 'trendCard', 'quote']
+      fun: ['games', 'badgeCard', 'conquerCard', 'devqCard', 'awardsCard', 'serialCard', 'tarotCard', 'sajuCard', 'petCard', 'otakuCard', 'ticketCard', 'weekendCard'],
+      world: ['lunch', 'ddays', 'headCard', 'weather', 'subway', 'newsCard', 'phrase', 'skyCard', 'trendCard', 'quote']
     };
     const CAT_OF = {}; Object.entries(TILE_CAT).forEach(([c, ids]) => ids.forEach(id => { CAT_OF[id] = c; }));
-    const TILE_CHIPS = [['all', '✨ 전체'], ['life', '🏠 생활'], ['money', '💰 돈'], ['kid', '👶 아이'], ['fun', '🎮 재미'], ['world', '🌏 세상']];
+    // (2026-12-04) '전체'는 빼고 탭처럼 하나씩 — 맨 앞 📰 브리핑(뉴스·날씨·D-Day·명언·점심·지하철)이 기본
+    const TILE_CHIPS = [['world', '📰 브리핑'], ['life', '🏠 생활'], ['money', '💰 돈'], ['kid', '👶 아이'], ['fun', '🎮 재미']];
     const TILE_WIDE = new Set(['lunch', 'headCard', 'ddays', 'quote', 'weather', 'subway', 'phrase', 'habits', 'todo', 'diary', 'money', 'market', 'mkev', 'commuteCard', 'weekCard', 'seasonCard', 'apptCard']);
     // 중요한 순서: 1 지금 할 것 → 2 오늘 알림·마감 → 3 기록·정보 → 4 매일 같은 것·재미 (같은 단계 안에선 원래 순서)
     const TILE_P = {
@@ -1758,7 +1759,7 @@
     }
     const P_OF = {}; Object.entries(TILE_P).forEach(([p, ids]) => ids.forEach(id => { P_OF[id] = +p; }));
     const TILE_COMPACT = new Set(); // (2026-12-04 사용자 요청) 내용 많은 카드는 접지 않고 한 줄 전체로 — 반쪽은 짧은 알림 카드만
-    let tileF = localStorage.getItem('today_tile_f_v1') || 'all', tileBusy = false;
+    let tileF = localStorage.getItem('today_tile_f_v1') || 'world', tileBusy = false; if (!TILE_CHIPS.some(c => c[0] === tileF)) tileF = 'world';
     function tileize() {
       const box = document.getElementById('tiles'); if (!box || tileBusy) return; tileBusy = true;
       const kids = [...box.children].filter(el => el.id && el.tagName !== 'STYLE');
@@ -1793,7 +1794,7 @@
       // 반쪽 타일이 홀수면 마지막 하나는 한 줄 전체로
       kids.forEach(el => { const s2 = small.includes(el) && !(small.length % 2 === 1 && el === small[small.length - 1]); if (el.classList.contains('tile-s') !== s2) el.classList.toggle('tile-s', s2); });
       const cnt = c => shown.filter(el => c === 'all' || (CAT_OF[el.id] || 'life') === c).length;
-      document.getElementById('tileChips').innerHTML = TILE_CHIPS.map(([c, l]) => { const n = cnt(c); return n || c === 'all' ? `<span role="button" tabindex="0" onclick="setTileF('${c}')" class="cursor-pointer shrink-0 px-3.5 py-2 rounded-full text-[13px] font-extrabold whitespace-nowrap ${tileF === c ? 'bg-indigo-600 text-white' : 'bg-white text-slate-700 border border-slate-200'}">${l} <span class="${tileF === c ? 'text-white/70' : 'text-slate-500'}">${n}</span></span>` : ''; }).join('');
+      document.getElementById('tileChips').innerHTML = TILE_CHIPS.map(([c, l]) => { const n = cnt(c); return n || c === tileF ? `<span role="button" tabindex="0" onclick="setTileF('${c}')" class="cursor-pointer shrink-0 px-3.5 py-2 rounded-full text-[13px] font-extrabold whitespace-nowrap ${tileF === c ? 'bg-indigo-600 text-white' : 'bg-white text-slate-700 border border-slate-200'}">${l} <span class="${tileF === c ? 'text-white/70' : 'text-slate-500'}">${n}</span></span>` : ''; }).join('');
       setTimeout(() => { tileBusy = false; }, 0);
     }
     // 접힌 카드(날씨·명언 등)를 누르면 자리는 그대로 두고 아래에서 올라오는 창으로 크게 보기 — 카드 자체를 잠깐 옮겼다가 닫으면 제자리로
