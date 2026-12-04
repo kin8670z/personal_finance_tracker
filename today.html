@@ -1736,6 +1736,15 @@
       3: ['headCard', 'weather', 'habits', 'diary', 'money', 'ddays'],
       4: ['serialCard', 'tarotCard', 'sajuCard', 'countryCard', 'devqCard', 'conquerCard', 'lunch', 'sticker', 'quote', 'phrase', 'lotto', 'pension', 'workoutCard', 'food', 'kidsay', 'market', 'mkev', 'games', 'otakuCard', 'skyCard', 'bingoCard', 'petCard', 'badgeCard']
     };
+    // 사용자 요청(2026-12-04): 맨 위 뉴스 → 날씨, 지하철은 출근 준비(6:00~9:30)·퇴근 무렵(17:00~20:00) 평일에만 위로(아니면 기록 아래), 구독은 가계부 바로 아래
+    function subwayHot() { const n = new Date(), m = n.getHours() * 60 + n.getMinutes(); return !!(window.ArgonTT && ArgonTT.dayType() === '1' && !leaveToday() && ((m >= 360 && m < 570) || (m >= 1020 && m < 1200))); }
+    function tileOrder(id) {
+      if (id === 'headCard') return 1;
+      if (id === 'weather') return 2;
+      if (id === 'subway') return subwayHot() ? 5 : 35;
+      if (id === 'subs') return 31;
+      return (P_OF[id] || 2) * 10;
+    }
     const P_OF = {}; Object.entries(TILE_P).forEach(([p, ids]) => ids.forEach(id => { P_OF[id] = +p; }));
     const TILE_COMPACT = new Set(); // (2026-12-04 사용자 요청) 내용 많은 카드는 접지 않고 한 줄 전체로 — 반쪽은 짧은 알림 카드만
     let tileF = localStorage.getItem('today_tile_f_v1') || 'all', tileBusy = false;
@@ -1748,7 +1757,7 @@
         const cat = CAT_OF[el.id] || 'life', want = 't-' + cat;
         ['t-money', 't-kid', 't-fun', 't-world', 't-life'].forEach(c => { if (c !== want && el.classList.contains(c)) el.classList.remove(c); });
         if (el.classList.contains('card') && !el.classList.contains(want)) el.classList.add(want);
-        const ord = String((P_OF[el.id] || 2) * 10); if (el.style.order !== ord) el.style.order = ord;
+        const ord = String(tileOrder(el.id)); if (el.style.order !== ord) el.style.order = ord;
         const isC = TILE_COMPACT.has(el.id); if (el.classList.contains('tile-c') !== isC) el.classList.toggle('tile-c', isC);
         const a = el.firstElementChild, isS = isC || (!TILE_WIDE.has(el.id) && el.children.length === 1 && a && a.tagName === 'A' && a.classList.contains('flex') && el.textContent.trim().length < 90);
         if (isS && shown.includes(el) && (tileF === 'all' || cat === tileF)) small.push(el);
