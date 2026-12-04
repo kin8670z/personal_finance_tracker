@@ -149,6 +149,7 @@
     <a href="./groupbuy.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🤝 <span>공동구매</span></a>
     <a href="./parcel.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📦 <span>택배</span></a>
     <a href="./parking.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🅿️ <span>주차 위치</span></a>
+    <a href="./docs.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📄 <span>서류 지갑</span></a>
     <a href="./stash.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🗃️ <span>물건 둔 곳</span></a>
     <a href="./trash.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🗑️ <span>분리수거</span></a>
     <a href="./supplies.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🔧 <span>교체 주기</span></a>
@@ -211,6 +212,7 @@
     <a href="./voice.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🎙️ <span>목소리 타임캡슐</span></a>
     <a href="./interview.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🧒 <span>연말 인터뷰</span></a>
     <a href="./growth.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📸 <span>성장 사진</span></a>
+    <a href="./reel.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🎬 <span>한 달 영상</span></a>
     <a href="./santa.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🎅 <span>산타 리스트</span></a>
     <a href="./allowance.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🐷 <span>용돈 저금통</span></a>
     <a href="./daycare.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🎒 <span>어린이집</span></a>
@@ -374,6 +376,8 @@
     <section id="dayCard" class="hidden card p-4"></section>
     <section id="bossCard" class="hidden card p-4"></section>
     <section id="weekendCard" class="hidden card p-4"></section>
+    <section id="reelCard" class="hidden card p-4"></section>
+    <section id="docsCard" class="hidden card p-4"></section>
     <section id="bingoCard" class="hidden card p-4"></section>
     <section id="workoutCard" class="hidden card p-4"></section>
     <section id="mkev" class="hidden card p-4"></section>
@@ -1177,6 +1181,23 @@
       for (let i = 0; i < 34; i++) { const s = document.createElement('span'); s.textContent = set[i % set.length]; s.style.cssText = `position:absolute;left:${10 + Math.random() * 80}%;top:100%;font-size:${16 + Math.random() * 16}px;--dx:${(Math.random() - .5) * 220}px;--dy:${-(45 + Math.random() * 55)}vh;--r:${(Math.random() - .5) * 720}deg;animation:ddpop ${1.6 + Math.random() * 1.4}s cubic-bezier(.2,.7,.4,1) ${Math.random() * .4}s forwards`; box.appendChild(s); }
       document.body.appendChild(box); setTimeout(() => box.remove(), 3800);
     }
+    // 🎬 한 달 영상: 매달 1~5일, 지난달 사진(하루 한 장·성장 사진)이 5장 넘고 아직 안 만들었을 때
+    function renderReelCard() {
+      const box = document.getElementById('reelCard'), n = new Date(); if (!box) return;
+      const pm = ymd(new Date(n.getFullYear(), n.getMonth() - 1, 1)).slice(0, 7), made = ((load('argon_reel_v1', {}) || {}).made || {})[pm];
+      const c = Object.keys(load('photoday_index_v1', {}) || {}).filter(d => d.startsWith(pm)).length + (load('growth_index_v1', []) || []).filter(g => (g.date || '').startsWith(pm) || g.ym === pm).length;
+      if (n.getDate() > 5 || made || c < 5) { box.classList.add('hidden'); return; }
+      box.classList.remove('hidden');
+      box.innerHTML = card1('🎬 지난달 영상', './reel.html', '🎞️', `<span class="block text-sm font-extrabold text-slate-900">${+pm.slice(5)}월 사진 ${c}장으로 영상 만들기</span><span class="block text-[11px] font-bold text-slate-500">음악 깔린 30초 세로 영상 — 가족 단톡에 딱</span>`, './reel.html?ym=' + pm);
+    }
+    // 📄 서류 지갑: 낼 날이 7일 안(지난 것 포함)인데 아직 못 챙긴 서류가 있는 일
+    function renderDocsCard() {
+      const box = document.getElementById('docsCard'); if (!box) return;
+      const t = today(), xs = (((load('argon_docs_v1', {}) || {}).packs) || []).filter(p => !p.done && p.due && (new Date(p.due + 'T00:00') - new Date(t + 'T00:00')) / 864e5 <= 7 && p.items.some(i => !i.done));
+      if (!xs.length) { box.classList.add('hidden'); return; }
+      box.classList.remove('hidden');
+      box.innerHTML = head('📄 서류 챙기기', './docs.html') + xs.slice(0, 3).map(p => { const dd = Math.round((new Date(p.due + 'T00:00') - new Date(t + 'T00:00')) / 864e5), left = p.items.filter(i => !i.done).length; return `<a href="./docs.html" class="flex justify-between gap-2 py-1"><span class="text-sm font-bold text-slate-800 truncate">${esc(p.title)} · ${left}개 남음</span><span class="text-xs font-extrabold ${dd <= 1 ? 'text-rose-600' : 'text-amber-600'} shrink-0">${dd > 0 ? `D-${dd}` : dd === 0 ? '오늘' : `${-dd}일 지남`}</span></a>`; }).join('');
+    }
     // 🃏 요일 컨셉 (dayquest.js): 오늘의 컨셉 미션 — 금요일은 불금 카드가 대신, 월요일 처음엔 이번 주 라인업 공개
     function renderDayCard() {
       const box = document.getElementById('dayCard'), Q = window.DDDay; if (!box || !Q) return;
@@ -1829,7 +1850,7 @@
     // ---------- 🧱 타일 보드: 짧은 카드는 반쪽 타일, 긴 카드는 한 줄 전체 · 종류별 색 · 위 칩으로 골라 보기 ----------
     const TILE_CAT = {
       money: ['gifts', 'subs', 'warranty', 'savingsCard', 'pointsCard', 'benefitCard', 'money', 'billsCard', 'loanCard', 'lotto', 'pension', 'taxCard', 'groupbuy', 'wishCard', 'renewCard', 'market', 'mkev'],
-      kid: ['fever', 'sticker', 'kidsay', 'daycare', 'voiceCard', 'santaCard', 'allowCard', 'countryCard', 'bingoCard', 'ivCard', 'mailCard'],
+      kid: ['reelCard', 'fever', 'sticker', 'kidsay', 'daycare', 'voiceCard', 'santaCard', 'allowCard', 'countryCard', 'bingoCard', 'ivCard', 'mailCard'],
       fun: ['bossCard', 'games', 'badgeCard', 'conquerCard', 'devqCard', 'awardsCard', 'serialCard', 'tarotCard', 'sajuCard', 'petCard', 'otakuCard', 'ticketCard', 'weekendCard'],
       world: ['lunch', 'fridayCard', 'dayCard', 'ddays', 'headCard', 'weather', 'subway', 'newsCard', 'skyCard', 'trendCard']
     };
@@ -1948,7 +1969,7 @@
     let busy = false;
     async function refreshAll() {
       if (busy) return; busy = true; document.getElementById('refreshBtn').style.opacity = '.5';
-      renderHello(); renderWrapCard(); renderMindCard(); renderCommuteCard(); renderWeekCard(); renderSeasonCard(); renderTrendCard(); renderTaxCard(); renderSajuCard(); renderIvCard(); renderMandalCard(); renderHeadCard(); renderApptCard(); renderClosetCard(); renderCapsuleCard(); renderRipenCard(); renderSerialCard(); renderTarotCard(); renderPetCard(); renderNewsCard(); renderMailCard(); renderFridayCard(); renderDayCard(); renderBossCard(); renderWeekendCard(); renderBingoCard(); renderCountryCard(); renderDdays(); if (quoteIdx == null) renderQuote(); renderLunch(); renderGifts(); renderTrip(); renderParking(); renderGames(); renderFever(); renderSticker(); renderKidsay(); renderDaycare(); renderGoalsCard(); renderWishCard(); renderFridgeCard(); renderRenewCard(); renderParcelCard(); renderVoiceCard(); renderRecapCard(); renderBackupCard(); renderBillsCard(); renderSantaCard(); renderWorklogCard(); renderOtakuCard(); renderTicketCard(); renderLoanCard(); renderMealCard(); renderPhotodayCard(); renderAllowCard(); renderSkyCard(); renderRoutineCard(); renderWorkoutCard(); renderMkEvents(); renderSubs(); renderSupplies(); renderWarranty(); renderBadgeCard(); renderConquerCard(); renderDevqCard(); renderAwardsCard(); renderSavingsCard(); renderPointsCard(); renderBenefitCard(); renderLeave(); renderTrash(); renderWeekly(); renderTimer(); renderHealth(); renderSleep(); renderMood(); renderCeremony(); renderGroupbuy(); renderFood(); renderHabits(); renderTodo(); if (!document.activeElement || document.activeElement.id !== 'diaryText') renderDiary(); renderPhrase(); renderMoney();
+      renderHello(); renderWrapCard(); renderMindCard(); renderCommuteCard(); renderWeekCard(); renderSeasonCard(); renderTrendCard(); renderTaxCard(); renderSajuCard(); renderIvCard(); renderMandalCard(); renderHeadCard(); renderApptCard(); renderClosetCard(); renderCapsuleCard(); renderRipenCard(); renderSerialCard(); renderTarotCard(); renderPetCard(); renderNewsCard(); renderMailCard(); renderReelCard(); renderDocsCard(); renderFridayCard(); renderDayCard(); renderBossCard(); renderWeekendCard(); renderBingoCard(); renderCountryCard(); renderDdays(); if (quoteIdx == null) renderQuote(); renderLunch(); renderGifts(); renderTrip(); renderParking(); renderGames(); renderFever(); renderSticker(); renderKidsay(); renderDaycare(); renderGoalsCard(); renderWishCard(); renderFridgeCard(); renderRenewCard(); renderParcelCard(); renderVoiceCard(); renderRecapCard(); renderBackupCard(); renderBillsCard(); renderSantaCard(); renderWorklogCard(); renderOtakuCard(); renderTicketCard(); renderLoanCard(); renderMealCard(); renderPhotodayCard(); renderAllowCard(); renderSkyCard(); renderRoutineCard(); renderWorkoutCard(); renderMkEvents(); renderSubs(); renderSupplies(); renderWarranty(); renderBadgeCard(); renderConquerCard(); renderDevqCard(); renderAwardsCard(); renderSavingsCard(); renderPointsCard(); renderBenefitCard(); renderLeave(); renderTrash(); renderWeekly(); renderTimer(); renderHealth(); renderSleep(); renderMood(); renderCeremony(); renderGroupbuy(); renderFood(); renderHabits(); renderTodo(); if (!document.activeElement || document.activeElement.id !== 'diaryText') renderDiary(); renderPhrase(); renderMoney();
       tileize();
       await Promise.all([loadWeather(), loadSubway(), loadMarket(), loadLotto(), loadPension()]);
       busy = false; tileize(); document.getElementById('refreshBtn').style.opacity = '';
