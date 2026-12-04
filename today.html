@@ -85,6 +85,11 @@
     <div class="flex items-center justify-between mb-3"><p class="text-sm font-extrabold text-slate-900">💛 든든</p><button type="button" onclick="closeSideNav()" class="text-slate-400 text-lg font-bold px-2" aria-label="메뉴 닫기">✕</button></div>
     <a href="./today.html" class="nav-item active flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold">☀️ <span>오늘</span></a>
     <a href="./weather.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🌤️ <span>날씨</span></a>
+    <a href="./seasons.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🍂 <span>절기·제철</span></a>
+    <a href="./firstseason.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🌨️ <span>계절의 처음</span></a>
+    <a href="./advent.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🧦 <span>어드벤트 캘린더</span></a>
+    <a href="./bucket.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">⛄ <span>계절 버킷리스트</span></a>
+    <a href="./seasonprep.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🧤 <span>계절 준비</span></a>
     <a href="./closet.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">👔 <span>내 옷장</span></a>
     <a href="./headlines.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📰 <span>오늘의 뉴스</span></a>
     <a href="./tarot.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🔮 <span>오늘의 타로</span></a>
@@ -263,6 +268,7 @@
     <section id="mindCard" class="hidden card p-4"></section>
     <section id="commuteCard" class="hidden card p-4"></section>
     <section id="weekCard" class="hidden card p-4"></section>
+    <section id="seasonCard" class="hidden card p-4"></section>
     <section id="savingsCard" class="hidden card p-4"></section>
     <section id="pointsCard" class="hidden card p-4"></section>
     <section id="benefitCard" class="hidden card p-4"></section>
@@ -332,6 +338,10 @@
       <div class="min-w-0"><p class="text-xs font-extrabold text-slate-700">📲 앱을 열면 이 화면부터</p><p class="text-[10px] text-slate-400">끄면 가계부가 첫 화면이에요. 이 기기에만 적용돼요.</p></div>
       <button type="button" id="startBtn" onclick="toggleStart()" role="switch" class="w-12 h-7 rounded-full relative shrink-0 transition-colors"><span class="absolute top-1 w-5 h-5 rounded-full bg-white shadow transition-all"></span></button>
     </div>
+    <div class="flex items-center justify-between gap-3 mt-3 pt-3 border-t border-slate-100">
+      <div class="min-w-0"><p class="text-xs font-extrabold text-slate-700">🎨 계절 꾸미기</p><p class="text-[10px] text-slate-400">열 때 눈·벚꽃·낙엽이 잠깐 내려와요. 이 기기에만 적용돼요.</p></div>
+      <button type="button" id="fxBtn" onclick="toggleFx()" role="switch" class="w-12 h-7 rounded-full relative shrink-0 transition-colors"><span class="absolute top-1 w-5 h-5 rounded-full bg-white shadow transition-all"></span></button>
+    </div>
       </div>
     </details>
   </div>
@@ -343,6 +353,8 @@
   <script src="badges.js"></script>
   <script src="quick.js"></script>
   <script src="week.js"></script>
+  <script src="seasons-data.js"></script>
+  <script src="season-fx.js"></script>
   <script src="tt.js"></script>
   <script src="commute.js"></script>
   <script src="english-deck.js"></script>
@@ -1246,6 +1258,19 @@
       box.classList.remove('hidden');
       box.innerHTML = `<a href="./wrapup.html" class="flex items-center gap-3"><span class="text-3xl">🌙</span><span class="flex-1 min-w-0"><span class="block text-sm font-extrabold text-slate-900">하루 마감 3분</span><span class="block text-[11px] font-bold text-slate-500">기분 · 한 줄 · 사진 · 가계부 · 내일 — ${done}/5</span></span><span class="text-xs font-extrabold text-indigo-600 shrink-0">마감하기 →</span></a>`;
     }
+    // ---------- 🍂 계절: 절기 당일 · 어드벤트(12/1~24 오늘 칸) · 계절 준비(계절 시작 3주, 남은 것) · 버킷리스트(주말 오전, 남은 것) ----------
+    function renderSeasonCard() {
+      const box = document.getElementById('seasonCard'); if (!window.DDSeason) return box.classList.add('hidden');
+      const S = DDSeason, t = today(), n = new Date(), m = n.getMonth() + 1, d = n.getDate(), se = S.seasonOf(t), rows = [], R = (href, l, r) => rows.push(`<a href="${href}" class="flex items-center gap-2 py-1"><span class="flex-1 min-w-0 text-sm font-bold text-slate-800">${l}</span><span class="text-xs font-extrabold text-indigo-600 shrink-0">${r} →</span></a>`);
+      const term = S.termOn(t); if (term) R('./seasons.html', `🍂 오늘은 <b>${term}</b> <span class="block text-[11px] font-bold text-slate-500">${esc(S.INFO[term])} · 제철 ${S.FOOD[m].slice(0, 3).join('·')}</span>`, '절기');
+      if (m === 12 && d <= 24) { const a = ((load('argon_advent_v1', {}) || {})[n.getFullYear()] || {}); if (!(a.open || {})[d]) R('./advent.html', `🧦 어드벤트 ${d}일 칸이 기다려요`, '열기'); else if (!(a.done || {})[d]) R('./advent.html', `🧦 오늘 ${d}일 미션 했나요?`, '보기'); }
+      const since = Math.round((new Date(t + 'T12:00') - new Date(se.start + 'T12:00')) / 864e5);
+      if (since < 21) { const p = load('argon_seasonprep_v1', {}) || {}, done = Object.keys((p.done || {})[se.key] || {}).length, PREN = { winter: 10, spring: 8, summer: 8, autumn: 8 }[se.id] - (p.hidden || []).filter(h => h[0] === { winter: 'w', spring: 'p', summer: 's', autumn: 'a' }[se.id]).length + (p.custom || []).filter(c => c.s === se.id).length;
+        if (done < PREN) R('./seasonprep.html', `🧤 ${se.name} 준비 ${done}/${PREN}`, '챙기기'); }
+      const dw = n.getDay(); if ((dw === 6 || dw === 0) && n.getHours() < 13) { const b = ((load('argon_bucket_v1', {}) || {}).items || []).filter(x => x.s === se.key && !x.done); if (b.length) { const x = b[(n.getDate() + dw) % b.length]; R('./bucket.html', `⛄ 이번 주말엔? ${esc(x.t)}`, '버킷'); } }
+      if (!rows.length) return box.classList.add('hidden');
+      box.classList.remove('hidden'); box.innerHTML = head(`${se.emoji} ${se.name}`, './seasons.html', '계절') + rows.join('');
+    }
     // ---------- 📆 이번 주 챙길 것: 일요일 17시~·월요일 오전, 앞으로 7일 날짜 있는 것 (week.js) ----------
     function renderWeekCard() {
       const box = document.getElementById('weekCard'), n = new Date(), dw = n.getDay(), h = n.getHours();
@@ -1577,11 +1602,15 @@
     pushState().catch(() => {});
 
     function toggleStart() { localStorage.setItem('argon_start_today', startOn() ? '0' : '1'); renderStart(); }
+    const fxOn = () => localStorage.getItem('season_fx_v1') !== '0';
+    function renderFx() { const b = document.getElementById('fxBtn'); if (!b) return; const on = fxOn(); b.setAttribute('aria-checked', String(on)); b.style.background = on ? '#4f46e5' : '#cbd5e1'; b.firstElementChild.style.left = on ? '1.5rem' : '.25rem'; }
+    function toggleFx() { localStorage.setItem('season_fx_v1', fxOn() ? '0' : '1'); renderFx(); }
+    renderFx();
 
     let busy = false;
     async function refreshAll() {
       if (busy) return; busy = true; document.getElementById('refreshBtn').style.opacity = '.5';
-      renderHello(); renderWrapCard(); renderMindCard(); renderCommuteCard(); renderWeekCard(); renderHeadCard(); renderApptCard(); renderClosetCard(); renderCapsuleCard(); renderRipenCard(); renderSerialCard(); renderTarotCard(); renderPetCard(); renderNewsCard(); renderMailCard(); renderWeekendCard(); renderBingoCard(); renderCountryCard(); renderDdays(); if (quoteIdx == null) renderQuote(); renderLunch(); renderGifts(); renderTrip(); renderParking(); renderGames(); renderFever(); renderSticker(); renderKidsay(); renderDaycare(); renderGoalsCard(); renderWishCard(); renderFridgeCard(); renderRenewCard(); renderParcelCard(); renderVoiceCard(); renderRecapCard(); renderBackupCard(); renderBillsCard(); renderSantaCard(); renderWorklogCard(); renderOtakuCard(); renderTicketCard(); renderLoanCard(); renderMealCard(); renderPhotodayCard(); renderAllowCard(); renderSkyCard(); renderRoutineCard(); renderWorkoutCard(); renderMkEvents(); renderSubs(); renderSupplies(); renderWarranty(); renderBadgeCard(); renderConquerCard(); renderDevqCard(); renderAwardsCard(); renderSavingsCard(); renderPointsCard(); renderBenefitCard(); renderLeave(); renderTrash(); renderWeekly(); renderTimer(); renderHealth(); renderSleep(); renderMood(); renderCeremony(); renderGroupbuy(); renderFood(); renderHabits(); renderTodo(); if (!document.activeElement || document.activeElement.id !== 'diaryText') renderDiary(); renderPhrase(); renderMoney();
+      renderHello(); renderWrapCard(); renderMindCard(); renderCommuteCard(); renderWeekCard(); renderSeasonCard(); renderHeadCard(); renderApptCard(); renderClosetCard(); renderCapsuleCard(); renderRipenCard(); renderSerialCard(); renderTarotCard(); renderPetCard(); renderNewsCard(); renderMailCard(); renderWeekendCard(); renderBingoCard(); renderCountryCard(); renderDdays(); if (quoteIdx == null) renderQuote(); renderLunch(); renderGifts(); renderTrip(); renderParking(); renderGames(); renderFever(); renderSticker(); renderKidsay(); renderDaycare(); renderGoalsCard(); renderWishCard(); renderFridgeCard(); renderRenewCard(); renderParcelCard(); renderVoiceCard(); renderRecapCard(); renderBackupCard(); renderBillsCard(); renderSantaCard(); renderWorklogCard(); renderOtakuCard(); renderTicketCard(); renderLoanCard(); renderMealCard(); renderPhotodayCard(); renderAllowCard(); renderSkyCard(); renderRoutineCard(); renderWorkoutCard(); renderMkEvents(); renderSubs(); renderSupplies(); renderWarranty(); renderBadgeCard(); renderConquerCard(); renderDevqCard(); renderAwardsCard(); renderSavingsCard(); renderPointsCard(); renderBenefitCard(); renderLeave(); renderTrash(); renderWeekly(); renderTimer(); renderHealth(); renderSleep(); renderMood(); renderCeremony(); renderGroupbuy(); renderFood(); renderHabits(); renderTodo(); if (!document.activeElement || document.activeElement.id !== 'diaryText') renderDiary(); renderPhrase(); renderMoney();
       await Promise.all([loadWeather(), loadSubway(), loadMarket(), loadLotto(), loadPension()]);
       busy = false; document.getElementById('refreshBtn').style.opacity = '';
     }
