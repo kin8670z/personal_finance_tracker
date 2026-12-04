@@ -159,6 +159,7 @@
     <a href="./leave.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🏖️ <span>연차</span></a>
     <a href="./habits.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">💧 <span>습관 체크</span></a>
     <a href="./workout.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🏃 <span>운동</span></a>
+    <a href="./walk.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">👣 <span>산책 지도</span></a>
     <a href="./timer.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">⏱️ <span>타이머</span></a>
     <a href="./food.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🥗 <span>칼로리</span></a>
     <a href="./sleep.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">😴 <span>수면 기록</span></a>
@@ -261,7 +262,8 @@
           <div class="min-w-0"><h1 id="hello" onclick="window.scrollTo({ top: 0, behavior: 'smooth' }); refreshAll()" title="새로고침" class="hb-title cursor-pointer text-base sm:text-lg md:text-xl font-extrabold tracking-tight truncate">☀️ 오늘</h1>
           <p id="dateLine" class="hb-sub text-[11px] font-bold"></p></div>
         </div>
-        <button type="button" onclick="radioStart()" aria-label="든든 라디오 듣기" title="📻 오늘 소식을 라디오처럼 읽어 줘요" class="hb-btn h-9 px-2.5 flex items-center justify-center gap-1 rounded-xl text-xs font-extrabold shrink-0 ml-auto">📻 라디오</button>
+        <button type="button" id="streakChip" onclick="openStreak()" aria-label="연속 기록" class="hb-btn hidden ml-auto h-9 px-2.5 flex items-center justify-center gap-1 rounded-xl text-xs font-extrabold shrink-0"></button>
+        <button type="button" onclick="radioStart()" aria-label="든든 라디오 듣기" title="📻 오늘 소식을 라디오처럼 읽어 줘요" class="hb-btn h-9 px-2.5 flex items-center justify-center gap-1 rounded-xl text-xs font-extrabold shrink-0">📻</button>
         <button type="button" onclick="refreshAll()" aria-label="새로고침" id="refreshBtn" class="hb-btn w-9 h-9 flex items-center justify-center rounded-xl shrink-0">🔄</button>
       </div>
       <form id="quickForm" onsubmit="return quickSave(event)" class="mt-3 flex gap-1.5">
@@ -429,6 +431,7 @@
   <script src="habits-core.js"></script>
   <script src="friday.js"></script>
   <script src="dayquest.js"></script>
+  <script src="streak.js"></script>
   <script>
     function load(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }
     function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -1198,6 +1201,30 @@
       box.classList.remove('hidden');
       box.innerHTML = head('📄 서류 챙기기', './docs.html') + xs.slice(0, 3).map(p => { const dd = Math.round((new Date(p.due + 'T00:00') - new Date(t + 'T00:00')) / 864e5), left = p.items.filter(i => !i.done).length; return `<a href="./docs.html" class="flex justify-between gap-2 py-1"><span class="text-sm font-bold text-slate-800 truncate">${esc(p.title)} · ${left}개 남음</span><span class="text-xs font-extrabold ${dd <= 1 ? 'text-rose-600' : 'text-amber-600'} shrink-0">${dd > 0 ? `D-${dd}` : dd === 0 ? '오늘' : `${-dd}일 지남`}</span></a>`; }).join('');
     }
+    // 🔥 든든 스트릭 (streak.js): 헤더 칩 — 오늘 아직이면 주황 '오늘 아직', 누르면 달력·보호권 창
+    function renderStreak() {
+      const el = document.getElementById('streakChip'), S = window.DDStreak; if (!el || !S) return;
+      const x = S.state(); el.classList.remove('hidden');
+      el.innerHTML = x.n ? `🔥 <span class="num">${x.n}</span>${x.today ? '' : '<span class="text-[10px] font-bold" style="color:#fcd34d"> 오늘 아직</span>'}` : '🔥 <span class="text-[10px] font-bold">시작!</span>';
+      el.title = x.n ? `${x.n}일 연속 기록 중` : '오늘 기록 하나로 시작';
+      if (x.mile) setTimeout(() => { friConfetti(); openStreak(); }, 600);
+    }
+    function openStreak() {
+      const S = window.DDStreak, x = S.state(), T = today(), old = document.getElementById('streakSheet'); if (old) old.remove();
+      const startW = S.add(T, -((new Date().getDay() + 6) % 7) - 7 * 7), W = '월화수목금토일';
+      let cal = '<div class="grid gap-1" style="grid-template-columns:auto repeat(8,1fr)">';
+      for (let r = 0; r < 7; r++) { cal += `<span class="text-[10px] font-bold text-slate-500 pr-1">${W[r]}</span>`; for (let c = 0; c < 8; c++) { const d = S.add(startW, c * 7 + r), fut = d > T, on = x.set.has(d), fz = !!x.used[d]; cal += `<span title="${d}" class="aspect-square rounded" style="background:${fut ? 'transparent' : on ? '#f97316' : fz ? '#38bdf8' : 'rgba(148,163,184,.25)'};${d === T ? 'outline:2px solid #6366f1;outline-offset:1px' : ''}"></span>`; } }
+      cal += '</div>';
+      const w = document.createElement('div'); w.id = 'streakSheet'; w.className = 'fixed inset-0 z-[80] flex items-end sm:items-center justify-center p-2'; w.style.background = 'rgba(2,6,23,.6)';
+      w.onclick = e => { if (e.target === w) w.remove(); };
+      w.innerHTML = `<div class="card w-full max-w-md p-5"><div class="flex justify-end"><button type="button" onclick="document.getElementById('streakSheet').remove()" class="text-slate-500 text-sm font-bold">닫기</button></div>
+        <div class="text-center"><p class="text-6xl">${x.n ? '🔥' : '🪵'}</p><p class="text-3xl font-black text-slate-900 mt-1">${x.n}일 연속</p>
+        <p class="text-sm font-bold ${x.today ? 'text-emerald-600' : 'text-amber-600'} mt-1">${x.today ? '✅ 오늘도 기록했어요' : x.n ? '⏳ 오늘 기록 하나만 남기면 이어져요' : '오늘 기록 하나로 불을 붙여요'}</p>
+        <p class="text-xs font-bold text-slate-500 mt-1">최고 기록 ${x.best}일 · 🧊 보호권 ${x.frz}/${S.MAXF}${x.froze.length ? ` · 방금 ${x.froze.length}개 써서 지켰어요` : ''}</p></div>
+        <div class="mt-4">${cal}<div class="flex gap-3 justify-center mt-2 text-[10px] font-bold text-slate-500"><span><i class="inline-block w-2.5 h-2.5 rounded-sm align-middle" style="background:#f97316"></i> 기록한 날</span><span><i class="inline-block w-2.5 h-2.5 rounded-sm align-middle" style="background:#38bdf8"></i> 보호권으로 지킨 날</span></div></div>
+        <div class="mt-4 rounded-xl bg-slate-50 p-3 text-[11px] font-bold text-slate-600 leading-relaxed">💡 가계부·일기·습관·아이 어록… 앱 어디든 기록 하나면 그날은 성공이에요.<br>🧊 보호권: 7일 이어갈 때마다 1개, 🐉 보스 처치하면 1개 (최대 ${S.MAXF}개) — 하루 빠지면 저절로 써서 지켜 줘요.</div></div>`;
+      document.body.appendChild(w);
+    }
     // 🃏 요일 컨셉 (dayquest.js): 오늘의 컨셉 미션 — 금요일은 불금 카드가 대신, 월요일 처음엔 이번 주 라인업 공개
     function renderDayCard() {
       const box = document.getElementById('dayCard'), Q = window.DDDay; if (!box || !Q) return;
@@ -1889,6 +1916,7 @@
     let tileF = localStorage.getItem('today_tile_f_v1') || 'world', tileBusy = false; if (!TILE_CHIPS.some(c => c[0] === tileF)) tileF = 'world';
     function tileize() {
       const box = document.getElementById('tiles'); if (!box || tileBusy) return; tileBusy = true;
+      clearTimeout(window._stkT); window._stkT = setTimeout(() => { try { renderStreak(); } catch (e) {} }, 900);
       const kids = [...box.children].filter(el => el.id && el.tagName !== 'STYLE');
       const shown = kids.filter(el => !el.classList.contains('hidden'));
       const small = [];
@@ -1969,14 +1997,14 @@
     let busy = false;
     async function refreshAll() {
       if (busy) return; busy = true; document.getElementById('refreshBtn').style.opacity = '.5';
-      renderHello(); renderWrapCard(); renderMindCard(); renderCommuteCard(); renderWeekCard(); renderSeasonCard(); renderTrendCard(); renderTaxCard(); renderSajuCard(); renderIvCard(); renderMandalCard(); renderHeadCard(); renderApptCard(); renderClosetCard(); renderCapsuleCard(); renderRipenCard(); renderSerialCard(); renderTarotCard(); renderPetCard(); renderNewsCard(); renderMailCard(); renderReelCard(); renderDocsCard(); renderFridayCard(); renderDayCard(); renderBossCard(); renderWeekendCard(); renderBingoCard(); renderCountryCard(); renderDdays(); if (quoteIdx == null) renderQuote(); renderLunch(); renderGifts(); renderTrip(); renderParking(); renderGames(); renderFever(); renderSticker(); renderKidsay(); renderDaycare(); renderGoalsCard(); renderWishCard(); renderFridgeCard(); renderRenewCard(); renderParcelCard(); renderVoiceCard(); renderRecapCard(); renderBackupCard(); renderBillsCard(); renderSantaCard(); renderWorklogCard(); renderOtakuCard(); renderTicketCard(); renderLoanCard(); renderMealCard(); renderPhotodayCard(); renderAllowCard(); renderSkyCard(); renderRoutineCard(); renderWorkoutCard(); renderMkEvents(); renderSubs(); renderSupplies(); renderWarranty(); renderBadgeCard(); renderConquerCard(); renderDevqCard(); renderAwardsCard(); renderSavingsCard(); renderPointsCard(); renderBenefitCard(); renderLeave(); renderTrash(); renderWeekly(); renderTimer(); renderHealth(); renderSleep(); renderMood(); renderCeremony(); renderGroupbuy(); renderFood(); renderHabits(); renderTodo(); if (!document.activeElement || document.activeElement.id !== 'diaryText') renderDiary(); renderPhrase(); renderMoney();
+      renderHello(); renderStreak(); renderWrapCard(); renderMindCard(); renderCommuteCard(); renderWeekCard(); renderSeasonCard(); renderTrendCard(); renderTaxCard(); renderSajuCard(); renderIvCard(); renderMandalCard(); renderHeadCard(); renderApptCard(); renderClosetCard(); renderCapsuleCard(); renderRipenCard(); renderSerialCard(); renderTarotCard(); renderPetCard(); renderNewsCard(); renderMailCard(); renderReelCard(); renderDocsCard(); renderFridayCard(); renderDayCard(); renderBossCard(); renderWeekendCard(); renderBingoCard(); renderCountryCard(); renderDdays(); if (quoteIdx == null) renderQuote(); renderLunch(); renderGifts(); renderTrip(); renderParking(); renderGames(); renderFever(); renderSticker(); renderKidsay(); renderDaycare(); renderGoalsCard(); renderWishCard(); renderFridgeCard(); renderRenewCard(); renderParcelCard(); renderVoiceCard(); renderRecapCard(); renderBackupCard(); renderBillsCard(); renderSantaCard(); renderWorklogCard(); renderOtakuCard(); renderTicketCard(); renderLoanCard(); renderMealCard(); renderPhotodayCard(); renderAllowCard(); renderSkyCard(); renderRoutineCard(); renderWorkoutCard(); renderMkEvents(); renderSubs(); renderSupplies(); renderWarranty(); renderBadgeCard(); renderConquerCard(); renderDevqCard(); renderAwardsCard(); renderSavingsCard(); renderPointsCard(); renderBenefitCard(); renderLeave(); renderTrash(); renderWeekly(); renderTimer(); renderHealth(); renderSleep(); renderMood(); renderCeremony(); renderGroupbuy(); renderFood(); renderHabits(); renderTodo(); if (!document.activeElement || document.activeElement.id !== 'diaryText') renderDiary(); renderPhrase(); renderMoney();
       tileize();
       await Promise.all([loadWeather(), loadSubway(), loadMarket(), loadLotto(), loadPension()]);
       busy = false; tileize(); document.getElementById('refreshBtn').style.opacity = '';
     }
     setInterval(tick, 1000);
     setInterval(() => { if (document.visibilityState === 'visible') loadSubway(); }, 30000);
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { renderHello(); renderMoney(); loadSubway(); } });
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { renderHello(); renderStreak(); renderMoney(); loadSubway(); } });
 
     function openSideNav() { document.getElementById('sideNav').classList.add('open'); document.getElementById('sideNavBackdrop').classList.add('open'); }
     function closeSideNav() { document.getElementById('sideNav').classList.remove('open'); document.getElementById('sideNavBackdrop').classList.remove('open'); }
