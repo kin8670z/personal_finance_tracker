@@ -82,7 +82,7 @@
   <!-- 사이드 메뉴 (가계부와 동일) -->
   <div id="sideNavBackdrop" onclick="closeSideNav()" class="fixed inset-0 bg-slate-900/40 z-40"></div>
   <nav id="sideNav" aria-label="페이지 이동" class="fixed top-0 left-0 bottom-0 w-64 max-w-[80vw] bg-white border-r border-slate-200 z-50 p-4 flex flex-col gap-1 shadow-xl" style="padding-top: max(1rem, env(safe-area-inset-top));">
-    <div class="flex items-center justify-between mb-3"><p class="text-sm font-extrabold text-slate-900">💛 든든</p><button type="button" onclick="closeSideNav()" class="text-slate-400 text-lg font-bold px-2" aria-label="메뉴 닫기">✕</button></div>
+    <div class="flex items-center justify-between mb-3"><p class="text-sm font-extrabold text-slate-900">💛 든든</p><button type="button" onclick="closeSideNav()" class="text-slate-500 text-lg font-bold px-2" aria-label="메뉴 닫기">✕</button></div>
     <a href="./today.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">☀️ <span>오늘</span></a>
     <a href="./weather.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🌤️ <span>날씨</span></a>
     <a href="./seasons.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🍂 <span>절기·제철</span></a>
@@ -102,6 +102,7 @@
     <a href="./search.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🔎 <span>기록 검색</span></a>
     <a href="./backup.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">💾 <span>백업·복원</span></a>
     <a href="./goals.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🎯 <span>목표</span></a>
+    <a href="./mandal.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🧩 <span>만다라트 계획표</span></a>
     <a href="./trend.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🧭 <span>트렌드 나침반</span></a>
     <a href="./mood.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🙂 <span>기분</span></a>
     <a href="./todo.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">✅ <span>할 일·장보기</span></a>
@@ -175,6 +176,7 @@
     <a href="./capsule.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">💌 <span>타임캡슐 편지</span></a>
     <a href="./songs.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🎤 <span>우리집 노래방</span></a>
     <a href="./voice.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🎙️ <span>목소리 타임캡슐</span></a>
+    <a href="./interview.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🧒 <span>연말 인터뷰</span></a>
     <a href="./growth.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📸 <span>성장 사진</span></a>
     <a href="./santa.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🎅 <span>산타 리스트</span></a>
     <a href="./allowance.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🐷 <span>용돈 저금통</span></a>
@@ -223,14 +225,14 @@
         <div>
           <label for="salary" class="block text-[11px] font-bold text-slate-500 mb-1">총급여 (세전 연봉, 비과세 제외)</label>
           <div class="flex items-center gap-1.5"><input id="salary" type="number" inputmode="numeric" min="0" step="100" placeholder="예: 5000" class="w-full border border-slate-200 rounded-lg px-2.5 py-1.5 bg-white num"><span class="text-xs font-bold text-slate-500 shrink-0">만원</span></div>
-          <p class="text-[10px] text-slate-400 mt-1">원천징수영수증의 '총급여'. 실수령액이 아니에요.</p>
+          <p class="text-[10px] text-slate-500 mt-1">원천징수영수증의 '총급여'. 실수령액이 아니에요.</p>
         </div>
         <div>
           <p class="block text-[11px] font-bold text-slate-500 mb-1">기본공제 받는 자녀</p>
           <div id="kidsSeg" class="seg grid grid-cols-3 gap-1 bg-slate-100 rounded-lg p-1">
             <button type="button" data-v="0" class="py-1 rounded-md text-xs font-bold">없음</button><button type="button" data-v="1" class="py-1 rounded-md text-xs font-bold">1명</button><button type="button" data-v="2" class="py-1 rounded-md text-xs font-bold">2명 이상</button>
           </div>
-          <p class="text-[10px] text-slate-400 mt-1">자녀가 있으면 기본 한도가 늘어요 (2026년부터).</p>
+          <p class="text-[10px] text-slate-500 mt-1">자녀가 있으면 기본 한도가 늘어요 (2026년부터).</p>
         </div>
         <div>
           <p class="block text-[11px] font-bold text-slate-500 mb-1">📱 간편페이 결제는</p>
@@ -250,13 +252,22 @@
             <div class="flex items-center gap-1.5"><span class="text-[11px] font-bold text-slate-500 shrink-0">신용</span><input id="extraCredit" type="number" inputmode="numeric" min="0" step="10" placeholder="0" class="w-full border border-slate-200 rounded-lg px-2.5 py-1.5 bg-white num"><span class="text-xs font-bold text-slate-500 shrink-0">만원</span></div>
             <div class="flex items-center gap-1.5"><span class="text-[11px] font-bold text-slate-500 shrink-0">체크·현금</span><input id="extraDebit" type="number" inputmode="numeric" min="0" step="10" placeholder="0" class="w-full border border-slate-200 rounded-lg px-2.5 py-1.5 bg-white num"><span class="text-xs font-bold text-slate-500 shrink-0">만원</span></div>
           </div>
-          <p class="text-[10px] text-slate-400 mt-1">소득 100만원 이하인 배우자·부모·자녀 명의 카드도 합칠 수 있어요 (형제자매는 안 돼요).</p>
+          <p class="text-[10px] text-slate-500 mt-1">소득 100만원 이하인 배우자·부모·자녀 명의 카드도 합칠 수 있어요 (형제자매는 안 돼요).</p>
         </div>
         <div class="sm:col-span-2">
-          <p class="block text-[11px] font-bold text-slate-500 mb-1">공제에서 뺄 카테고리 <span class="font-normal text-slate-400">· 월세·관리비·통신비·보험료는 카드로 내도 공제가 안 돼요</span></p>
+          <p class="block text-[11px] font-bold text-slate-500 mb-1">공제에서 뺄 카테고리 <span class="font-normal text-slate-500">· 월세·관리비·통신비·보험료는 카드로 내도 공제가 안 돼요</span></p>
           <div id="excl" class="flex flex-wrap gap-1.5"></div>
         </div>
       </div>
+    </section>
+
+    <!-- 12월 31일 전에 챙길 것 -->
+    <section class="card p-4">
+      <div class="flex items-baseline justify-between gap-2 mb-1"><h2 class="text-sm md:text-base font-extrabold text-slate-900">✅ 12월 31일 전에 챙길 것</h2><span id="prepCount" class="text-xs font-extrabold text-indigo-600 shrink-0"></span></div>
+      <p class="text-[11px] font-bold text-slate-500 mb-2">카드 말고도 연말 안에 해야 공제되는 것들이에요. 다 하면 ✔, 나랑 상관없으면 ✏️에서 숨겨요.</p>
+      <div id="prep"></div>
+      <div class="flex flex-wrap gap-2 mt-2"><span role="button" tabindex="0" onclick="addPrep()" class="cursor-pointer px-3 py-1.5 rounded-lg bg-slate-100 text-xs font-extrabold text-slate-700">＋ 직접 넣기</span><span role="button" tabindex="0" id="hidBtn" onclick="showHidden()" class="hidden cursor-pointer px-3 py-1.5 rounded-lg bg-slate-100 text-xs font-extrabold text-slate-500"></span></div>
+      <p class="text-[10px] text-slate-500 mt-2">조건·한도는 2026년 귀속 기준을 짧게 줄인 거예요. 내 경우에 맞는지는 국세청·회사 안내로 꼭 확인하세요.</p>
     </section>
 
     <!-- 사용액 구성 -->
@@ -272,7 +283,7 @@
 
     <section class="card p-4">
       <button type="button" onclick="toggleItems()" class="w-full flex items-center justify-between text-left" aria-expanded="false" id="itemsBtn">
-        <h2 class="text-sm md:text-base font-extrabold text-slate-900">🔎 내역별로 보기</h2><span class="text-xs font-bold text-slate-400" id="itemsArrow">펼치기 ▾</span>
+        <h2 class="text-sm md:text-base font-extrabold text-slate-900">🔎 내역별로 보기</h2><span class="text-xs font-bold text-slate-500" id="itemsArrow">펼치기 ▾</span>
       </button>
       <div id="items" class="hidden mt-2"></div>
     </section>
@@ -289,6 +300,7 @@
   </div>
 
   <script src="tax-calc.js"></script>
+  <script src="tax-prep.js"></script>
   <script>
     const T = window.ArgonTax, won = T.won;
     const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -342,7 +354,7 @@
               ${e.extra > 0 ? `<p class="text-[11px] mt-1 font-bold text-emerald-600">+ 대중교통·전통시장·도서공연 추가 공제 ${won(e.extra)}</p>` : ''}</div>
           </div>
           <div class="mt-4 border rounded-xl p-3 text-sm leading-relaxed ${advColor}"><b>${icon} 남은 ${a.daysLeft}일 추천</b><br>${esc(a.advice.text)}</div>
-          <p class="text-[10px] text-slate-400 mt-2">세율 약 ${Math.round(a.rate / 1.1 * 100)}% 구간 (지방소득세 포함 ${(a.rate * 100).toFixed(1)}%)으로 대략 계산</p>`;
+          <p class="text-[10px] text-slate-500 mt-2">세율 약 ${Math.round(a.rate / 1.1 * 100)}% 구간 (지방소득세 포함 ${(a.rate * 100).toFixed(1)}%)으로 대략 계산</p>`;
       }
       renderBreakdown(a); renderMonths(a); if (itemsOpen) renderItems(a);
     }
@@ -352,14 +364,14 @@
       const total = keys.reduce((s, k) => s + a.sofar[k], 0) || 1;
       document.getElementById('breakdown').innerHTML = `<div class="flex h-3 rounded-full overflow-hidden bg-slate-100 mb-3">${keys.map(k => a.sofar[k] ? `<div style="width:${a.sofar[k] / total * 100}%;background:${COLOR[k]}"></div>` : '').join('')}</div>
         <div class="divide-y divide-slate-100">
-          <div class="grid grid-cols-[1fr_auto_auto] gap-x-3 py-1.5 text-[10px] font-bold text-slate-400"><span>구분</span><span class="text-right w-20">오늘까지</span><span class="text-right w-20">연말 예상</span></div>
+          <div class="grid grid-cols-[1fr_auto_auto] gap-x-3 py-1.5 text-[10px] font-bold text-slate-500"><span>구분</span><span class="text-right w-20">오늘까지</span><span class="text-right w-20">연말 예상</span></div>
           ${keys.map(k => `<div class="grid grid-cols-[1fr_auto_auto] gap-x-3 py-2 items-center">
-              <span class="text-xs font-bold text-slate-700 flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${COLOR[k]}"></span>${T.LABEL[k]}${T.RATE[k] ? ` <span class="text-[10px] text-slate-400">${Math.round(T.RATE[k] * 100)}%</span>` : ''}</span>
+              <span class="text-xs font-bold text-slate-700 flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${COLOR[k]}"></span>${T.LABEL[k]}${T.RATE[k] ? ` <span class="text-[10px] text-slate-500">${Math.round(T.RATE[k] * 100)}%</span>` : ''}</span>
               <span class="text-xs font-extrabold num text-right w-20 text-slate-900">${won(a.sofar[k])}</span>
               <span class="text-xs font-bold num text-right w-20 text-slate-500">${k === 'none' ? '-' : won(a.proj[k])}</span>
             </div>`).join('')}
         </div>
-        ${st.salary && st.salary > 7e7 ? `<p class="text-[10px] text-slate-400 mt-2">총급여 7천만원 초과라 도서·공연 사용분은 신용·체크로 합쳐서 계산해요.</p>` : ''}`;
+        ${st.salary && st.salary > 7e7 ? `<p class="text-[10px] text-slate-500 mt-2">총급여 7천만원 초과라 도서·공연 사용분은 신용·체크로 합쳐서 계산해요.</p>` : ''}`;
     }
 
     function renderMonths(a) {
@@ -373,8 +385,8 @@
               <div class="w-full flex flex-col-reverse rounded-t overflow-hidden" style="height:${sums[i] / max * 100}%">${keys.map(k => b[k] ? `<div style="height:${b[k] / sums[i] * 100}%;background:${COLOR[k]}"></div>` : '').join('')}</div>
             </div>`;
         }).join('')}</div>
-        <div class="flex gap-1 mt-1">${months.map((m, i) => `<span class="flex-1 text-center text-[9px] font-bold ${i === cur ? 'text-indigo-600' : 'text-slate-400'}">${i + 1}</span>`).join('')}</div>
-        <p class="text-[10px] text-slate-400 mt-1">공제 대상 사용액만 · 가계부에 안 적은 사용액은 빠져 있어요</p>`;
+        <div class="flex gap-1 mt-1">${months.map((m, i) => `<span class="flex-1 text-center text-[9px] font-bold ${i === cur ? 'text-indigo-600' : 'text-slate-500'}">${i + 1}</span>`).join('')}</div>
+        <p class="text-[10px] text-slate-500 mt-1">공제 대상 사용액만 · 가계부에 안 적은 사용액은 빠져 있어요</p>`;
     }
 
     function toggleItems() { itemsOpen = !itemsOpen; document.getElementById('items').classList.toggle('hidden', !itemsOpen); document.getElementById('itemsArrow').textContent = itemsOpen ? '접기 ▴' : '펼치기 ▾'; document.getElementById('itemsBtn').setAttribute('aria-expanded', String(itemsOpen)); if (itemsOpen) renderItems(T.analyze(st)); }
@@ -384,14 +396,14 @@
       const sec = (k, title) => {
         const list = groups[k].sort((x, y) => y.amount - x.amount), shown = list.slice(0, 30);
         if (!list.length) return '';
-        return `<div class="mt-3 first:mt-0"><p class="text-xs font-extrabold text-slate-700 mb-1">${title} <span class="text-slate-400 font-bold">${list.length}건 · ${won(list.reduce((s, i) => s + i.amount, 0))}</span></p>
+        return `<div class="mt-3 first:mt-0"><p class="text-xs font-extrabold text-slate-700 mb-1">${title} <span class="text-slate-500 font-bold">${list.length}건 · ${won(list.reduce((s, i) => s + i.amount, 0))}</span></p>
           <div class="divide-y divide-slate-100">${shown.map(i => `<div class="flex items-center justify-between gap-2 py-1.5">
-              <span class="min-w-0"><span class="block text-xs font-bold text-slate-700 truncate">${esc(i.t.merchant || i.t.memo || i.t.category)}</span><span class="block text-[10px] text-slate-400 truncate">${esc(i.t.date)} · ${esc(i.t.method || '')} · ${esc(i.t.category || '')}${i.why ? ` · ${esc(i.why)}` : ''}</span></span>
+              <span class="min-w-0"><span class="block text-xs font-bold text-slate-700 truncate">${esc(i.t.merchant || i.t.memo || i.t.category)}</span><span class="block text-[10px] text-slate-500 truncate">${esc(i.t.date)} · ${esc(i.t.method || '')} · ${esc(i.t.category || '')}${i.why ? ` · ${esc(i.why)}` : ''}</span></span>
               <span class="text-xs font-extrabold num shrink-0 text-slate-900">${i.amount.toLocaleString('ko-KR')}원</span></div>`).join('')}</div>
-          ${list.length > shown.length ? `<p class="text-[10px] text-slate-400 mt-1">큰 금액 순 30건만 보여줘요</p>` : ''}</div>`;
+          ${list.length > shown.length ? `<p class="text-[10px] text-slate-500 mt-1">큰 금액 순 30건만 보여줘요</p>` : ''}</div>`;
       };
       const html = sec('transit', '🚇 대중교통으로 잡힌 것 (40%)') + sec('culture', '📚 도서·공연·체육으로 잡힌 것 (30%)') + sec('market', '🧺 전통시장 (40%)') + sec('none', '🚫 공제 안 되는 것');
-      document.getElementById('items').innerHTML = html || `<p class="text-xs text-slate-400">올해 가계부 내역이 없어요.</p>`;
+      document.getElementById('items').innerHTML = html || `<p class="text-xs text-slate-500">올해 가계부 내역이 없어요.</p>`;
     }
 
     const num = id => Math.max(0, Number(document.getElementById(id).value) || 0) * 1e4;
@@ -409,6 +421,42 @@
       document.getElementById('darkBtn').textContent = on ? '☀️ 라이트 모드' : '🌙 다크 모드';
     }
     document.getElementById('darkBtn').textContent = isDark() ? '☀️ 라이트 모드' : '🌙 다크 모드';
+    // ---------- ✅ 12월 31일 전에 챙길 것 (tax-prep.js) ----------
+    const P = window.DDTaxPrep;
+    function renderPrep() {
+      const y = P.year(), r = P.get(y), xs = P.list(y), done = xs.filter(i => r.done[i.id]).length;
+      document.getElementById('prepCount').textContent = `${done}/${xs.length}`;
+      document.getElementById('prep').innerHTML = xs.map(i => { const d = r.done[i.id], m = r.memo[i.id];
+        return `<div class="flex gap-2 py-2 border-b border-slate-100 last:border-0">
+          <span role="button" tabindex="0" onclick="togglePrep('${i.id}')" aria-label="했어요" class="cursor-pointer w-7 h-7 shrink-0 rounded-full border-2 flex items-center justify-center text-sm font-extrabold ${d ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-slate-300'}">${d ? '✔' : ''}</span>
+          <div class="flex-1 min-w-0"><p class="text-sm font-extrabold ${d ? 'text-slate-500 line-through' : 'text-slate-900'}">${i.e} ${esc(i.t)}${i.when === 'jan' ? ' <span class="text-[10px] font-bold text-indigo-600">1월</span>' : ''}</p>
+            ${i.d ? `<p class="text-xs text-slate-600 leading-relaxed mt-0.5">${esc(i.d)}</p>` : ''}
+            ${m ? `<p class="text-xs font-bold text-amber-700 mt-0.5">📝 ${esc(m)}</p>` : ''}
+            <p class="text-[11px] font-bold mt-0.5 flex flex-wrap gap-x-3">${i.link ? `<a href="${i.link[0]}" target="_blank" rel="noopener" class="text-indigo-600">${i.link[1]} ↗</a>` : ''}${i.go ? `<a href="./${i.go[0]}" class="text-indigo-600">${i.go[1]} →</a>` : ''}${d ? `<span class="text-emerald-600">✔ ${+d.slice(5, 7)}/${+d.slice(8)}</span>` : ''}</p></div>
+          <span role="button" tabindex="0" onclick="editPrep('${i.id}')" class="cursor-pointer text-xs font-bold text-slate-500 shrink-0 self-start">✏️</span></div>`; }).join('');
+      const hb = document.getElementById('hidBtn'); hb.classList.toggle('hidden', !r.hide.length); hb.textContent = `🙈 숨긴 것 ${r.hide.length}개 다시 보기`;
+    }
+    function togglePrep(id) { const y = P.year(), r = P.get(y); if (r.done[id]) delete r.done[id]; else r.done[id] = P.ymd(new Date()); P.put(y, r); renderPrep(); }
+    function editPrep(id) {
+      const y = P.year(), r = P.get(y), c = r.custom.find(x => x.id === id), base = P.ITEMS.find(x => x.id === id);
+      const f = c ? [{ k: 't', label: '할 일', type: 'text', value: c.t }, { k: 'd', label: '설명', type: 'text', value: c.d || '' }] : [];
+      f.push({ k: 'memo', label: '메모 (얼마 넣었는지 등)', type: 'text', value: r.memo[id] || '' }, { k: 'done', label: '한 날 (비우면 안 함)', type: 'date', value: r.done[id] || '' });
+      if (base) f.push({ k: 'hide', label: '나랑 상관없어요', type: 'select', options: [['', '보여 주기'], ['1', '🙈 숨기기']], value: '' });
+      editSheet({ title: `✏️ ${base ? base.t : '직접 넣은 것'}`, fields: f, onSave: v => {
+          if (c) { if (!v.t.trim()) return '할 일을 적어 주세요'; c.t = v.t.trim(); c.d = v.d.trim(); }
+          if (v.memo.trim()) r.memo[id] = v.memo.trim(); else delete r.memo[id];
+          if (v.done) r.done[id] = v.done; else delete r.done[id];
+          if (v.hide === '1' && !r.hide.includes(id)) r.hide.push(id);
+          P.put(y, r); renderPrep(); },
+        onDelete: c ? () => { r.custom = r.custom.filter(x => x.id !== id); delete r.memo[id]; delete r.done[id]; P.put(y, r); renderPrep(); } : undefined });
+    }
+    function addPrep() {
+      editSheet({ title: '＋ 직접 넣기', fields: [{ k: 't', label: '할 일', type: 'text', value: '' }, { k: 'd', label: '설명 (선택)', type: 'text', value: '' }], onSave: v => {
+        if (!v.t.trim()) return '할 일을 적어 주세요'; const y = P.year(), r = P.get(y); r.custom.push({ id: 'c' + Date.now(), t: v.t.trim(), d: v.d.trim() }); P.put(y, r); renderPrep(); } });
+    }
+    function showHidden() { const y = P.year(), r = P.get(y); r.hide = []; P.put(y, r); renderPrep(); }
+    window.addEventListener('storage', e => { if (e.key === P.KEY) renderPrep(); });
+    renderPrep();
     fillForm(); render();
   </script>
 </body>
