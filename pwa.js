@@ -74,7 +74,7 @@
     foot.insertBefore(btn, foot.firstChild);
   }
   // 사이드 메뉴 맨 아래: 버전 · 업데이트 노트 (새 버전을 아직 안 봤으면 점 표시)
-  const VERSION = '14.48';
+  const VERSION = '14.49';
   window.ARGON_VERSION = VERSION;
   function addVersion() {
     const nav = document.getElementById('sideNav');
@@ -380,10 +380,14 @@
     const nav = document.getElementById('sideNav'), hd = document.querySelector('header'); if (!nav || !hd || document.getElementById('hubTabs')) return;
     const lab = g => { const a = [...nav.querySelectorAll('a.nav-item')].find(x => !x.dataset.hub && ((x.getAttribute('href') || '').replace(/^\.\//, '').replace(/[?#].*$/, '') || 'index.html') === g); return a ? [...a.childNodes].filter(n => !(n.classList && n.classList.contains('nav-ed'))).map(n => n.textContent).join('').replace(/\s+/g, ' ').trim() : null; };
     const tabs = h[3].map(g => [g, lab(g)]).filter(x => x[1]); if (tabs.length < 2) return;
+    if (!document.getElementById('hubHeadCss')) { const c = document.createElement('style'); c.id = 'hubHeadCss'; c.textContent = 'html.dark #hubHead .hh-btn{background:rgba(255,255,255,.06)!important;border-color:#334155!important;color:#e2e8f0!important}html.dark #hubHead .hh-title{color:#f1f5f9!important}html.dark #hubHead .hh-tab{background:rgba(255,255,255,.05)!important;border-color:#334155!important;color:#cbd5e1!important}html.dark #hubHead .hh-on{background:#4f46e5!important;color:#fff!important;border-color:#4f46e5!important}'; document.head.appendChild(c); }
     const box = document.createElement('div'); box.id = 'hubHead'; box.className = 'card p-3 md:p-4';
-    box.innerHTML = `<div class="flex items-center gap-2 min-w-0 mb-2.5"><button type="button" onclick="openSideNav()" aria-label="메뉴 열기" class="w-9 h-9 flex items-center justify-center rounded-xl bg-white/70 border border-slate-200 text-slate-700 font-bold shrink-0">☰</button><a href="./today.html" title="☀️ 오늘 화면으로" class="min-w-0 truncate text-base sm:text-lg md:text-xl font-extrabold text-slate-900 tracking-tight">${h[1]} ${h[2]}</a></div>
-      <nav id="hubTabs" aria-label="${h[2]}" class="flex gap-1.5 overflow-x-auto pb-0.5 -mx-0.5 px-0.5" style="scrollbar-width:none">${tabs.map(([g, l]) => `<a href="./${g === 'index.html' ? '' : g}" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-extrabold whitespace-nowrap ${g === f ? 'bg-indigo-600 text-white' : 'bg-white/60 text-slate-700 border border-slate-200'}" ${g === f ? 'aria-current="page"' : ''}>${l}</a>`).join('')}</nav>`;
-    hd.before(box); const bar = box.querySelector('#hubTabs'), cur = bar.querySelector('[aria-current]'); if (cur) bar.scrollLeft = Math.max(0, cur.offsetLeft - 60);
+    box.innerHTML = `<div class="flex items-center gap-2 min-w-0 mb-2.5"><button type="button" onclick="openSideNav()" aria-label="메뉴 열기" class="hh-btn w-9 h-9 flex items-center justify-center rounded-xl bg-white/70 border border-slate-200 text-slate-700 font-bold shrink-0">☰</button><a href="./today.html" title="☀️ 오늘 화면으로" class="hh-title min-w-0 truncate text-base sm:text-lg md:text-xl font-extrabold text-slate-900 tracking-tight">${h[1]} ${h[2]}</a></div>
+      <nav id="hubTabs" aria-label="${h[2]}" class="flex gap-1.5 overflow-x-auto pb-0.5 -mx-0.5 px-0.5" style="scrollbar-width:none;position:relative">${tabs.map(([g, l]) => `<a href="./${g === 'index.html' ? '' : g}" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-extrabold whitespace-nowrap ${g === f ? 'hh-on bg-indigo-600 text-white border border-indigo-600' : 'hh-tab bg-white/60 text-slate-700 border border-slate-200'}" ${g === f ? 'aria-current="page"' : ''}>${l}</a>`).join('')}</nav>`;
+    hd.before(box); const bar = box.querySelector('#hubTabs'), cur = bar.querySelector('[aria-current]');
+    // 고른 탭이 가운데 보이게 — Tailwind CDN이 늦게 스타일을 입히면 처음 계산이 무시돼서 몇 번 더 맞춤
+    const center = () => { if (cur && bar.scrollWidth > bar.clientWidth) bar.scrollLeft = Math.max(0, cur.offsetLeft - (bar.clientWidth - cur.offsetWidth) / 2); };
+    center(); requestAnimationFrame(center); setTimeout(center, 150); setTimeout(center, 600); window.addEventListener('load', center); document.fonts && document.fonts.ready.then(center);
     // 원래 머리 카드: ☰ 버튼·제목(h1)은 숨기고, 남는 게 없으면 카드째 숨김 (나중에 채워지면 다시 보임)
     hd.classList.add('hub-sub');
     hd.querySelectorAll('button[onclick*="openSideNav"]').forEach(b => { b.style.display = 'none'; });
