@@ -279,7 +279,7 @@
     const persist = () => save(KEY, st);
     const openDB = (name, store) => new Promise(res => { const r = indexedDB.open(name, 1); r.onupgradeneeded = () => r.result.createObjectStore(store, { keyPath: 'id' }); r.onsuccess = () => res(r.result); r.onerror = () => res(null); });
     const getData = async (name, store, id) => { const d = await openDB(name, store); if (!d) return null; return new Promise(r => { try { const q = d.transaction(store).objectStore(store).get(id); q.onsuccess = () => r(q.result ? q.result.data : null); q.onerror = () => r(null); } catch (e) { r(null); } }); };
-    const kidName = () => { const n = (kids()[0] || {}).name; if (!n) return '우리 아이'; const c = n.charCodeAt(n.length - 1); return c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 ? n + '이' : n; };
+    const kidName = () => { if (kids().length > 1) return '우리 아이들'; const n = (kids()[0] || {}).name; if (!n) return '우리 아이'; const c = n.charCodeAt(n.length - 1); return c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 ? n + '이' : n; };
     function collect() {
       const L = [], inM = d => d && String(d).slice(0, 7) === ym;
       const pd = load('photoday_index_v1', {}) || {}; Object.entries(pd).filter(([d]) => inM(d)).forEach(([d, v]) => L.push({ k: 'pd' + d, s: 'pd', d, cap: (v && v.memo) || '', db: ['dd_photoday', 'photos', d], th: ['dd_photoday', 'photos', 't' + d] }));
