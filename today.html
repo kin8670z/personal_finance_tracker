@@ -365,6 +365,7 @@
     <section id="sajuCard" class="hidden card p-4"></section>
     <section id="petCard" class="hidden card p-4"></section>
     <section id="newsCard" class="hidden card p-4"></section>
+    <section id="fridayCard" class="hidden card p-4"></section>
     <section id="weekendCard" class="hidden card p-4"></section>
     <section id="bingoCard" class="hidden card p-4"></section>
     <section id="workoutCard" class="hidden card p-4"></section>
@@ -557,6 +558,7 @@
       } catch (e) {}
     }
     function tick() {
+      if (++friTickN % 30 === 0) { const b = document.getElementById('fridayCard'); if (b && (b.dataset.mode === 'count' || ((friMode() || {}).k || '') !== (b.dataset.mode || ''))) renderFridayCard(); }
       document.querySelectorAll('#subway .tick').forEach(el => {
         const sec = Number(el.dataset.sec), left = sec - Math.floor((Date.now() - Number(el.dataset.at)) / 1000);
         const est = el.dataset.est === '' ? null : Number(el.dataset.est) - Math.floor((Date.now() - Number(el.dataset.at)) / 1000);
@@ -1141,6 +1143,80 @@
       if (!xs.length) { box.classList.add('hidden'); return; }
       box.classList.remove('hidden');
       box.innerHTML = head(`📬 새 쪽지 ${xs.length}개`, './mailbox.html', '우체통') + xs.slice(0, 2).map(n => `<a href="./mailbox.html" class="flex items-start gap-2 py-1"><span class="text-xl shrink-0">${n.s || '💌'}</span><span class="min-w-0"><span class="block text-sm font-bold text-slate-800 line-clamp-2">${esc(n.text)}</span><span class="block text-[11px] font-bold text-slate-500">${esc(n.from)}${n.to ? ` → ${esc(n.to)}` : ''}</span></span></a>`).join('');
+    }
+    // ---------- 🎉 불금 모드 (금요일, 사용자 요청 2026-12-04) ----------
+    // 12시~퇴근: 퇴근 카운트다운 게이지 → 퇴근 뒤(또는 퇴근 도장): 🎊 색종이 한 번 + 이번 주 하이라이트 3 + 불금 저녁 뽑기
+    const FRI_KEY = 'argon_friday_v1';
+    const FRI_DINNER = ['🍗 치킨', '🍕 피자', '🍣 초밥', '🥩 고기 구워 먹기', '🌶️ 마라탕', '🍔 버거', '🍝 파스타', '🍲 샤브샤브', '🥟 중국집', '🍜 라멘', '🥘 집에서 부대찌개', '🍛 카레 집밥', '🌮 타코', '🍱 편의점 파티'];
+    let friSpin = false, friTickN = 0;
+    const friCfg = () => Object.assign({ end: '18:00', off: false, dinner: {} }, load(FRI_KEY, {}) || {});
+    function friMode() {
+      const n = new Date(); if (n.getDay() !== 5) return null;
+      const c = friCfg(); if (c.off) return null;
+      const m = n.getHours() * 60 + n.getMinutes(), [eh, em] = c.end.split(':').map(Number), end = eh * 60 + em, t = today();
+      const work = window.ArgonTT ? ArgonTT.dayType() === '1' && !leaveToday() : true;
+      const stamped = (((load('argon_conquer_v1', null) || {}).logs) || []).some(l => l.d === t && l.k === 'back');
+      if (work && !stamped && m >= 720 && m < end) return { k: 'count', m, end };
+      if (m >= (work && !stamped ? end : 720)) return { k: 'party' };
+      return null;
+    }
+    function friHighlights() {
+      const n = new Date(), mon = new Date(n); mon.setDate(n.getDate() - (n.getDay() + 6) % 7); const ws = ymd(mon), t = today(), inW = s => s && s >= ws && s <= t;
+      const pm = new Date(mon); pm.setDate(pm.getDate() - 7); const pws = ymd(pm), pn = new Date(n); pn.setDate(pn.getDate() - 7); const pt = ymd(pn);
+      const kid = ((((load('argon_kid_v1', {}) || {}).kids) || [])[0] || {}).name || '우리 아이', H = [];
+      ((load('argon_firsts_v1', {}) || {}).items || []).filter(i => inW(i.date)).slice(0, 2).forEach(i => H.push(`🌟 ${esc(kid)}, ${i.kind === 'moment' ? '' : '처음 '}「${esc(String(i.title || '').replace(/^\p{Extended_Pictographic}️?\s*/u, ''))}」`));
+      const say = ((load('argon_kidsay_v1', {}) || {}).items || []).filter(i => inW(i.date))[0]; if (say) H.push(`💬 “${esc(String(say.text).slice(0, 30))}”`);
+      ((load('argon_media_v1', {}) || {}).items || []).filter(i => i.status === 'done' && inW(i.date)).slice(0, 1).forEach(i => H.push(`🎬 「${esc(i.title)}」 다 봤어요`));
+      const wl = Object.entries(((load('argon_worklog_v1', null) || {}).days) || {}).filter(([d]) => inW(d)), wn = wl.reduce((a, [, d]) => a + (d.items || []).filter(x => x.st !== 'todo').length, 0);
+      if (wn) H.push(`💼 이번 주 한 일 ${wn}개 기록 (${wl.length}일)`);
+      const cq = (((load('argon_conquer_v1', null) || {}).logs) || []).filter(l => inW(l.d)).length; if (cq >= 3) H.push(`🚇 출퇴근 ${cq}번 완주`);
+      const wo = (((load('argon_workout_v1', null) || {}).logs) || []).filter(l => inW(l.date)).length; if (wo) H.push(`🏃 운동 ${wo}번`);
+      try { const Hb = window.Habits, st = Hb && Hb.get(); if (st && st.habits.length) { let c = 0; for (let d = new Date(mon); ymd(d) <= t; d.setDate(d.getDate() + 1)) c += st.habits.filter(h => Hb.done(st, h, ymd(d))).length; if (c) H.push(`💧 습관 ${c}번 체크`); } } catch (e) {}
+      const tx = (load('argon_tx_v3', []) || []).filter(x => x.type === 'expense'), sum = (a, b) => tx.filter(x => x.date >= a && x.date <= b).reduce((s, x) => s + (Number(x.amount) || 0), 0), s1 = sum(ws, t), s0 = sum(pws, pt);
+      if (s0 && s1 && s1 < s0 * 0.9) H.push(`💰 지출이 지난주보다 ${Math.round((1 - s1 / s0) * 100)}% 적어요`);
+      return H.slice(0, 3);
+    }
+    function friConfetti() {
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const box = document.createElement('div'); box.setAttribute('aria-hidden', 'true'); box.style.cssText = 'position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:60';
+      box.innerHTML = '<style>@keyframes ddpop{0%{transform:translate(0,0) rotate(0);opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:0}}</style>';
+      const set = ['🎉', '🎊', '✨', '🥳', '🍻', '⭐', '🎈'];
+      for (let i = 0; i < 34; i++) { const s = document.createElement('span'); s.textContent = set[i % set.length]; s.style.cssText = `position:absolute;left:${10 + Math.random() * 80}%;top:100%;font-size:${16 + Math.random() * 16}px;--dx:${(Math.random() - .5) * 220}px;--dy:${-(45 + Math.random() * 55)}vh;--r:${(Math.random() - .5) * 720}deg;animation:ddpop ${1.6 + Math.random() * 1.4}s cubic-bezier(.2,.7,.4,1) ${Math.random() * .4}s forwards`; box.appendChild(s); }
+      document.body.appendChild(box); setTimeout(() => box.remove(), 3800);
+    }
+    function renderFridayCard() {
+      const box = document.getElementById('fridayCard'); if (!box || friSpin) return;
+      const md = friMode(); box.dataset.mode = md ? md.k : '';
+      if (!md) { box.classList.add('hidden'); return; }
+      box.classList.remove('hidden');
+      const c = friCfg(), t = today(), set = `<span role="button" tabindex="0" onclick="friSettings()" class="cursor-pointer text-[11px] font-bold text-slate-500">⚙️ 퇴근 ${c.end}</span>`;
+      if (md.k === 'count') {
+        const left = md.end - md.m, st = Math.min(540, md.end - 60), pct = Math.max(0, Math.min(100, Math.round((md.m - st) / (md.end - st) * 100)));
+        box.innerHTML = head('🎉 불금 카운트다운', './weekend.html') + `<div class="flex items-end justify-between gap-2"><p class="text-sm font-extrabold text-slate-800">불금까지 <span class="text-2xl font-black text-rose-600 num">${left >= 60 ? `${Math.floor(left / 60)}시간 ` : ''}${left % 60}분</span></p>${set}</div>
+          <div class="mt-2 h-3 rounded-full bg-slate-100 overflow-hidden"><div class="h-full rounded-full" style="width:${pct}%;background:linear-gradient(90deg,#f59e0b,#ef4444,#ec4899)"></div></div>
+          <p class="mt-1 text-[11px] font-bold text-slate-500">${pct >= 90 ? '🏃 거의 다 왔어요! 짐 챙기기' : pct >= 60 ? '☕ 조금만 더 힘내요' : '💪 이번 주 마지막 오후'} · ${pct}%</p>`;
+        return;
+      }
+      const seenK = 'friday_confetti_v1'; if (localStorage.getItem(seenK) !== t) { localStorage.setItem(seenK, t); setTimeout(friConfetti, 300); }
+      const H = friHighlights(), pick = c.dinner[t], lastD = Object.keys(c.dinner).filter(d => d < t).sort().pop();
+      box.innerHTML = head('🥳 불금이에요!', './weekend.html') + `<p class="text-sm font-extrabold text-slate-800">이번 주도 수고했어요 👏</p>
+        <div class="mt-1.5 space-y-0.5">${H.length ? H.map(x => `<p class="text-[13px] font-bold text-slate-700">${x}</p>`).join('') : '<p class="text-[13px] font-bold text-slate-700">☕ 별일 없이 지나간 평화로운 한 주</p>'}</div>
+        <div class="mt-3 flex items-center gap-2 rounded-xl bg-amber-50 px-3 py-2"><span class="text-xs font-extrabold text-amber-700 shrink-0">🍽️ 불금 저녁</span><span id="friPick" class="flex-1 min-w-0 truncate text-sm font-black text-slate-900">${pick ? esc(pick) : lastD ? `<span class="text-xs font-bold text-slate-500">지난 금요일엔 ${esc(c.dinner[lastD])}</span>` : ''}</span><span role="button" tabindex="0" onclick="friRoll()" class="cursor-pointer shrink-0 px-3 py-1.5 rounded-full bg-amber-500 text-white text-xs font-extrabold">${pick ? '🎰 다시' : '🎰 뽑기'}</span></div>
+        <div class="mt-2 flex justify-end">${set}</div>`;
+    }
+    function friRoll() {
+      if (friSpin) return; const el = document.getElementById('friPick'); if (!el) return;
+      const c = friCfg(), t = today(), lastD = Object.keys(c.dinner).filter(d => d < t).sort().pop(), last = lastD && c.dinner[lastD];
+      const fav = (((load('argon_places_v1', {}) || {}).items) || []).filter(p => p.again && !/카페|디저트|놀러|여행/.test(p.cat || '')).map(p => '📍 ' + p.name);
+      const opts = [...FRI_DINNER, ...fav].filter(x => x !== last && x !== c.dinner[t]), fin = opts[Math.floor(Math.random() * opts.length)];
+      friSpin = true; let i = 0; const N = 14;
+      const step = () => { el.textContent = i < N ? opts[Math.floor(Math.random() * opts.length)] : fin; if (i++ < N) setTimeout(step, 50 + i * 12); else { friSpin = false; const s = friCfg(); s.dinner[t] = fin; const ks = Object.keys(s.dinner).sort(); while (ks.length > 30) delete s.dinner[ks.shift()]; save(FRI_KEY, s); renderFridayCard(); } };
+      step();
+    }
+    function friSettings() {
+      const c = friCfg(), times = []; for (let m = 15 * 60; m <= 21 * 60; m += 30) times.push(`${pad(Math.floor(m / 60))}:${pad(m % 60)}`);
+      editSheet({ title: '🎉 불금 모드', fields: [{ k: 'end', label: '금요일 퇴근 시간', type: 'select', value: c.end, options: times.map(x => [x, x]) }, { k: 'off', label: '오늘 화면 불금 카드', type: 'select', value: c.off ? '1' : '', options: [['', '보이기'], ['1', '끄기']] }],
+        onSave: v => { const s = friCfg(); s.end = v.end; s.off = !!v.off; save(FRI_KEY, s); renderFridayCard(); } });
     }
     // 주말 뭐하지: 금요일 17시~ / 주말엔 그날 계획이 있거나 토요일 오전
     function renderWeekendCard() {
@@ -1737,12 +1813,12 @@
       money: ['gifts', 'subs', 'warranty', 'savingsCard', 'pointsCard', 'benefitCard', 'money', 'billsCard', 'loanCard', 'lotto', 'pension', 'taxCard', 'groupbuy', 'wishCard', 'renewCard', 'market', 'mkev'],
       kid: ['fever', 'sticker', 'kidsay', 'daycare', 'voiceCard', 'santaCard', 'allowCard', 'countryCard', 'bingoCard', 'ivCard', 'mailCard'],
       fun: ['games', 'badgeCard', 'conquerCard', 'devqCard', 'awardsCard', 'serialCard', 'tarotCard', 'sajuCard', 'petCard', 'otakuCard', 'ticketCard', 'weekendCard'],
-      world: ['lunch', 'ddays', 'headCard', 'weather', 'subway', 'newsCard', 'skyCard', 'trendCard']
+      world: ['lunch', 'fridayCard', 'ddays', 'headCard', 'weather', 'subway', 'newsCard', 'skyCard', 'trendCard']
     };
     const CAT_OF = {}; Object.entries(TILE_CAT).forEach(([c, ids]) => ids.forEach(id => { CAT_OF[id] = c; }));
     // (2026-12-04) '전체'는 빼고 탭처럼 하나씩 — 맨 앞 📰 브리핑(뉴스·날씨·D-Day·명언·점심·지하철)이 기본
     const TILE_CHIPS = [['world', '📰 브리핑'], ['life', '🏠 생활'], ['money', '💰 돈'], ['kid', '👶 아이'], ['fun', '🎮 재미']];
-    const TILE_WIDE = new Set(['routineCard', 'timer', 'lunch', 'headCard', 'ddays', 'quote', 'weather', 'subway', 'phrase', 'habits', 'todo', 'diary', 'money', 'market', 'mkev', 'commuteCard', 'weekCard', 'seasonCard', 'apptCard']);
+    const TILE_WIDE = new Set(['fridayCard', 'routineCard', 'timer', 'lunch', 'headCard', 'ddays', 'quote', 'weather', 'subway', 'phrase', 'habits', 'todo', 'diary', 'money', 'market', 'mkev', 'commuteCard', 'weekCard', 'seasonCard', 'apptCard']);
     // 중요한 순서: 1 지금 할 것 → 2 오늘 알림·마감 → 3 기록·정보 → 4 매일 같은 것·재미 (같은 단계 안에선 원래 순서)
     const TILE_P = {
       1: ['commuteCard', 'wrapCard', 'apptCard', 'timer', 'subway', 'daycare', 'trash', 'fever', 'mindCard', 'parking', 'mood', 'sleep', 'weekCard', 'worklogCard', 'mealCard', 'photodayCard', 'allowCard', 'ticketCard', 'parcelCard', 'leave', 'ceremony', 'todo'],
@@ -1757,6 +1833,7 @@
     function tileOrder(id) {
       if (id === 'lunch') return -1;
       if (id === 'ddays') return 0;
+      if (id === 'fridayCard') return 0.5; // 불금 모드: D-Day 바로 아래
       if (id === 'quote') return 1;
       if (id in TILE_PAIR_ORD) return TILE_PAIR_ORD[id];
       if (id === 'headCard') return 2;
@@ -1852,7 +1929,7 @@
     let busy = false;
     async function refreshAll() {
       if (busy) return; busy = true; document.getElementById('refreshBtn').style.opacity = '.5';
-      renderHello(); renderWrapCard(); renderMindCard(); renderCommuteCard(); renderWeekCard(); renderSeasonCard(); renderTrendCard(); renderTaxCard(); renderSajuCard(); renderIvCard(); renderMandalCard(); renderHeadCard(); renderApptCard(); renderClosetCard(); renderCapsuleCard(); renderRipenCard(); renderSerialCard(); renderTarotCard(); renderPetCard(); renderNewsCard(); renderMailCard(); renderWeekendCard(); renderBingoCard(); renderCountryCard(); renderDdays(); if (quoteIdx == null) renderQuote(); renderLunch(); renderGifts(); renderTrip(); renderParking(); renderGames(); renderFever(); renderSticker(); renderKidsay(); renderDaycare(); renderGoalsCard(); renderWishCard(); renderFridgeCard(); renderRenewCard(); renderParcelCard(); renderVoiceCard(); renderRecapCard(); renderBackupCard(); renderBillsCard(); renderSantaCard(); renderWorklogCard(); renderOtakuCard(); renderTicketCard(); renderLoanCard(); renderMealCard(); renderPhotodayCard(); renderAllowCard(); renderSkyCard(); renderRoutineCard(); renderWorkoutCard(); renderMkEvents(); renderSubs(); renderSupplies(); renderWarranty(); renderBadgeCard(); renderConquerCard(); renderDevqCard(); renderAwardsCard(); renderSavingsCard(); renderPointsCard(); renderBenefitCard(); renderLeave(); renderTrash(); renderWeekly(); renderTimer(); renderHealth(); renderSleep(); renderMood(); renderCeremony(); renderGroupbuy(); renderFood(); renderHabits(); renderTodo(); if (!document.activeElement || document.activeElement.id !== 'diaryText') renderDiary(); renderPhrase(); renderMoney();
+      renderHello(); renderWrapCard(); renderMindCard(); renderCommuteCard(); renderWeekCard(); renderSeasonCard(); renderTrendCard(); renderTaxCard(); renderSajuCard(); renderIvCard(); renderMandalCard(); renderHeadCard(); renderApptCard(); renderClosetCard(); renderCapsuleCard(); renderRipenCard(); renderSerialCard(); renderTarotCard(); renderPetCard(); renderNewsCard(); renderMailCard(); renderFridayCard(); renderWeekendCard(); renderBingoCard(); renderCountryCard(); renderDdays(); if (quoteIdx == null) renderQuote(); renderLunch(); renderGifts(); renderTrip(); renderParking(); renderGames(); renderFever(); renderSticker(); renderKidsay(); renderDaycare(); renderGoalsCard(); renderWishCard(); renderFridgeCard(); renderRenewCard(); renderParcelCard(); renderVoiceCard(); renderRecapCard(); renderBackupCard(); renderBillsCard(); renderSantaCard(); renderWorklogCard(); renderOtakuCard(); renderTicketCard(); renderLoanCard(); renderMealCard(); renderPhotodayCard(); renderAllowCard(); renderSkyCard(); renderRoutineCard(); renderWorkoutCard(); renderMkEvents(); renderSubs(); renderSupplies(); renderWarranty(); renderBadgeCard(); renderConquerCard(); renderDevqCard(); renderAwardsCard(); renderSavingsCard(); renderPointsCard(); renderBenefitCard(); renderLeave(); renderTrash(); renderWeekly(); renderTimer(); renderHealth(); renderSleep(); renderMood(); renderCeremony(); renderGroupbuy(); renderFood(); renderHabits(); renderTodo(); if (!document.activeElement || document.activeElement.id !== 'diaryText') renderDiary(); renderPhrase(); renderMoney();
       tileize();
       await Promise.all([loadWeather(), loadSubway(), loadMarket(), loadLotto(), loadPension()]);
       busy = false; tileize(); document.getElementById('refreshBtn').style.opacity = '';
