@@ -36,7 +36,7 @@
     { id: 'chef', e: '🍳', n: '집밥 셰프', d: '오늘 저녁은 집밥으로', how: 'check', go: './recipes.html' },
     { id: 'learn', e: '📖', n: '배움 한 스푼', d: '개발 퀴즈를 풀거나 오늘 배운 것 하나 적기', how: 'auto', go: './til.html',
       ok: d => cnt(((load('argon_til_v1', {}) || {}).items), x => x.date === d) > 0 || Object.keys((((load('argon_devquiz_v1', null) || {}).days || {})[d] || {}).res || {}).length > 0 },
-    { id: 'art', e: '🎨', n: '아이 작품 데이', d: '아이랑 그림·만들기 하나 완성', how: 'check', go: './drawing.html' },
+    { id: 'art', e: '🎨', n: '아이 작품 데이', d: '아이랑 그림·만들기·종이접기 하나 완성', how: 'auto', manual: 1, go: './origami.html', ok: d => cnt(((load('argon_origami_v1', {}) || {}).made), x => x.d === d) > 0 },
     { id: 'sleep', e: '😴', n: '꿀잠 데이', d: '오늘은 23시 전에 눕기', how: 'check', go: './sleep.html' },
     { id: 'water', e: '💧', n: '물 데이', d: '물 8잔 마시기', how: 'count', max: 8 },
     { id: 'kind', e: '🤝', n: '작은 친절', d: '누군가에게 작은 친절 하나', how: 'pick',
