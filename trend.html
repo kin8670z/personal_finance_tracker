@@ -212,7 +212,9 @@
         <div class="min-w-0 flex-1"><h1 class="text-base sm:text-lg md:text-xl font-extrabold text-slate-900 tracking-tight truncate"><a href="./today.html" title="☀️ 오늘 화면으로" class="hover:opacity-80">🧭 트렌드 나침반</a></h1><p id="sub" class="text-[11px] font-bold text-slate-500"></p></div>
         <div id="eds" class="flex gap-1 shrink-0"></div>
       </div>
+      <div id="ttabs" class="grid grid-cols-3 gap-1.5 mt-3"></div>
     </header>
+    <div id="tabBook" class="space-y-3 md:space-y-4">
     <section id="hero" class="card p-4"></section>
     <section class="card p-4">
       <div class="flex items-center justify-between mb-2"><h2 class="text-sm md:text-base font-extrabold text-slate-900">🎯 올해 나의 키워드</h2><span class="text-[11px] font-bold text-slate-500">3개까지 · 카드에서 ☆ 눌러 고르기</span></div>
@@ -223,7 +225,11 @@
       <div id="cards" class="space-y-2"></div>
     </section>
     <p id="src" class="text-[10px] text-slate-500 text-center"></p>
+    </div>
+    <div id="tabHome" class="hidden space-y-3"></div>
+    <div id="tabBrief" class="hidden space-y-3"></div>
   </div>
+  <script src="trend-brief.js"></script>
   <script>
     const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const isDark = () => document.documentElement.classList.contains('dark');
@@ -303,7 +309,7 @@
       document.getElementById('picks').innerHTML = pk.length ? pk.map(k => `<div class="p-3 rounded-xl bg-indigo-50 mb-2"><div class="flex items-center gap-2"><span class="text-xl">${k.e}</span><span class="flex-1 text-sm font-extrabold text-indigo-900">${k.n}</span><span role="button" tabindex="0" onclick="pledge('${k.id}')" class="cursor-pointer text-xs px-1">✏️</span></div>
           <p class="text-xs font-bold mt-1 ${m.pledge[k.id] ? 'text-slate-800' : 'text-slate-500'}">${m.pledge[k.id] ? '🤙 ' + esc(m.pledge[k.id]) : '✏️ 눌러서 실천 다짐 적기 (예: 안 보는 구독 하나씩 끊기)'}</p>
           <div class="flex gap-1.5 mt-2"><span class="text-[11px] font-bold text-slate-500 self-center">${+ym().slice(5)}월엔?</span>${[['yes', '👍 해냈다'], ['some', '🙂 조금'], ['no', '😅 못 했다']].map(([v, l]) => `<span role="button" tabindex="0" onclick="check('${k.id}','${v}')" class="cursor-pointer px-2 py-1 rounded-lg text-[11px] font-extrabold ${chk[k.id] === v ? 'bg-indigo-600 text-white' : 'bg-white text-slate-600'}">${l}</span>`).join('')}</div>
-          ${history(k.id)}</div>`).join('') : '<p class="text-xs font-bold text-slate-500">아래 카드에서 ☆을 눌러 올해 붙잡을 키워드를 골라 보세요. 다짐을 적고 매달 체크해요.</p>';
+          ${histRow(k.id)}</div>`).join('') : '<p class="text-xs font-bold text-slate-500">아래 카드에서 ☆을 눌러 올해 붙잡을 키워드를 골라 보세요. 다짐을 적고 매달 체크해요.</p>';
       document.getElementById('cards').innerHTML = sc.map(([k, s], i) => { const [bl, bc, col] = band(s && s[0]), on = open === k.id, picked = m.picks.includes(k.id);
         return `<div class="card p-3.5"><div role="button" tabindex="0" onclick="tog('${k.id}')" class="cursor-pointer flex items-center gap-2.5"><span class="text-2xl">${k.e}</span><div class="flex-1 min-w-0"><p class="text-[10px] font-extrabold text-slate-500">${i + 1}</p><p class="text-sm font-extrabold text-slate-900">${k.n}</p><div class="h-1.5 rounded-full bg-slate-100 mt-1 overflow-hidden"><div class="h-full rounded-full" style="width:${s ? s[0] : 0}%;background:${col}"></div></div></div><div class="text-right shrink-0"><p class="text-lg font-black ${bc}">${s ? s[0] : '–'}</p><p class="text-[10px] font-bold ${bc}">${bl}</p></div><span role="button" tabindex="0" onclick="event.stopPropagation();pick('${k.id}')" class="cursor-pointer text-xl px-1" title="올해 나의 키워드">${picked ? '⭐' : '☆'}</span></div>
           ${on ? `<div class="mt-3 pt-3 border-t border-slate-100"><p class="text-sm font-bold text-slate-700">${esc(k.d)}</p>${s ? `<p class="text-[11px] font-bold text-slate-500 mt-1.5">📈 ${esc(s[1])}</p>` : '<p class="text-[11px] font-bold text-slate-500 mt-1.5">📈 관련 기록이 쌓이면 점수가 생겨요</p>'}
@@ -311,7 +317,7 @@
             <div class="flex flex-wrap gap-1.5 mt-3">${k.go.map(([h, l]) => `<a href="./${h}" class="px-2.5 py-1.5 rounded-lg bg-slate-100 text-xs font-extrabold text-slate-700">${l} →</a>`).join('')}</div></div>` : ''}</div>`; }).join('');
       document.getElementById('src').textContent = `키워드 출처: 『${E.book}』 (${E.by}) · 설명은 짧게 풀어 쓴 것이에요. 자세한 내용은 책에서!`;
     }
-    function history(id) { const m = my(), ms = Object.keys(m.checks).sort(); if (!ms.length) return ''; const I = { yes: '👍', some: '🙂', no: '😅' };
+    function histRow(id) { const m = my(), ms = Object.keys(m.checks).sort(); if (!ms.length) return ''; const I = { yes: '👍', some: '🙂', no: '😅' };
       return `<div class="flex gap-1 mt-2 flex-wrap">${ms.map(k => m.checks[k][id] ? `<span class="text-[10px] font-bold text-slate-500 px-1.5 py-0.5 rounded bg-white">${+k.slice(5)}월 ${I[m.checks[k][id]]}</span>` : '').join('')}</div>`; }
     function tog(id) { open = open === id ? '' : id; draw(); }
     function setY(y) { Y = y; draw(); }
@@ -320,8 +326,55 @@
     function pledge(id) { const m = my(), k = EDITIONS[Y].kw.find(x => x.id === id);
       editSheet({ title: `${k.e} ${k.n} — 나의 실천`, fields: [{ k: 'p', label: '올해 이렇게 해 볼래요', type: 'textarea', value: m.pledge[id] || '' }], onSave: v => { if (v.p.trim()) m.pledge[id] = v.p.trim(); else delete m.pledge[id]; persist(); draw(); }, onDelete: () => { m.picks = m.picks.filter(x => x !== id); delete m.pledge[id]; Object.values(m.checks).forEach(c => delete c[id]); persist(); draw(); } }); }
     function check(id, v) { const m = my(), c = (m.checks[ym()] = m.checks[ym()] || {}); if (c[id] === v) delete c[id]; else c[id] = v; persist(); draw(); }
+    // ---------- 탭 ----------
+    let tab = ({ '#home': 'home', '#brief': 'brief' })[location.hash] || 'book';
+    function setTab(t) { tab = t; history.replaceState(null, '', t === 'book' ? location.pathname : '#' + t); drawTabs(); scrollTo({ top: 0 }); }
+    function drawTabs() {
+      document.getElementById('ttabs').innerHTML = [['book', '📕 트렌드 코리아'], ['home', '🏠 우리 집 판'], ['brief', '🗞️ 월간 브리핑']].map(([k, l]) => `<span role="button" tabindex="0" onclick="setTab('${k}')" class="cursor-pointer text-center py-1.5 rounded-xl text-[11px] font-extrabold ${tab === k ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600'}">${l}${k === 'brief' && newBrief() ? ' 🔴' : ''}</span>`).join('');
+      ['book', 'home', 'brief'].forEach(k => document.getElementById('tab' + k[0].toUpperCase() + k.slice(1)).classList.toggle('hidden', tab !== k));
+      if (tab === 'home') drawHome(); if (tab === 'brief') drawBrief();
+    }
+    // ---------- 🏠 우리 집 판: 내 기록으로 뽑는 우리 집 트렌드 (최근 90일 vs 그 전 90일, 작년 같은 달) ----------
+    const GROUPS = [['🛵', '배달', t => /배민|배달|요기요|쿠팡이츠/.test(t.merchant + ' ' + (t.memo || ''))], ['☕', '카페', t => t.category === '☕ 카페/간식'], ['🍔', '식비·외식', t => t.category === '🍔 식비'], ['🛍️', '쇼핑·생활', t => t.category === '🛍️ 쇼핑/생활'], ['🚕', '택시', t => /택시|카카오T|카카오 T/.test(t.merchant + ' ' + (t.memo || ''))], ['🏪', '편의점', t => /편의점|GS25|CU|세븐일레븐|이마트24/.test(t.merchant + ' ' + (t.memo || ''))], ['🎬', '문화·여가', t => t.category === '🎬 문화/여가'], ['🧸', '아이 용품·놀이', t => /키즈|장난감|아동|유아|기저귀|분유|어린이/.test(t.merchant + ' ' + (t.memo || ''))], ['🏥', '병원·약', t => t.category === '🏥 의료/건강'], ['✈️', '여행', t => t.category === '✈️ 여행'], ['📺', '구독', t => t.category === '📺 구독']];
+    function homeTrends() {
+      const tx = (load('argon_tx_v3', []) || []).filter(t => t.type === 'expense'), A = ago(90), B = ago(180), T0 = today();
+      const cur = tx.filter(t => t.date > A && t.date <= T0), prev = tx.filter(t => t.date > B && t.date <= A), sum = (xs, f) => xs.filter(f).reduce((s, t) => s + (+t.amount || 0), 0), cnt = (xs, f) => xs.filter(f).length;
+      const out = [];
+      if (prev.length >= 10 && cur.length >= 10) GROUPS.forEach(([e, n, f]) => { const a = sum(cur, f), b = sum(prev, f), ca = cnt(cur, f), cb = cnt(prev, f); if (a + b < 30000 || ca + cb < 4) return; const pct = b ? Math.round((a - b) / b * 100) : 100; if (Math.abs(pct) < 15) return;
+        out.push({ e, t: b ? `${n} ${pct > 0 ? '늘었다' : '줄었다'}` : `${n} 새로 생겼다`, big: b ? (pct > 0 ? '+' : '') + pct + '%' : 'NEW', up: pct > 0, sub: `최근 90일 ${won(a)} (${ca}번) · 그 전 90일 ${won(b)} (${cb}번)`, w: Math.abs(a - b) }); });
+      // 기록 생활 트렌드
+      const life = [['🍽️', '외출·맛집', () => (load('argon_places_v1', {}).items || []).flatMap(p => p.visits || [])], ['🍿', '콘텐츠 정주행', () => (load('argon_media_v1', {}).items || []).filter(x => x.status === 'done').map(x => x.date || '')], ['🏃', '운동', () => ((load('argon_workout_v1', {}).logs) || []).map(x => x.date)], ['📔', '기록하는 습관', () => ((load('argon_diary_v1', {}).entries) || []).map(x => x.date)]];
+      life.forEach(([e, n, get]) => { const ds = get() || [], a = ds.filter(d => d > A && d <= T0).length, b = ds.filter(d => d > B && d <= A).length; if (a + b < 6) return; const pct = b ? Math.round((a - b) / b * 100) : 100; if (Math.abs(pct) < 25) return;
+        out.push({ e, t: b ? `${n} ${pct > 0 ? '늘었다' : '줄었다'}` : `${n} 새로 시작`, big: b ? (pct > 0 ? '+' : '') + pct + '%' : 'NEW', up: pct > 0, sub: `최근 90일 ${a}번 · 그 전 90일 ${b}번`, w: Math.abs(a - b) * 5000, life: 1 }); });
+      // 작년 같은 달
+      const ym = T0.slice(0, 7), lym = (+ym.slice(0, 4) - 1) + ym.slice(4), m0 = tx.filter(t => t.date.startsWith(ym)), m1 = tx.filter(t => t.date.startsWith(lym));
+      const yoy = m1.length >= 5 ? { a: sum(m0, () => true), b: sum(m1, () => true), d: +T0.slice(8) } : null;
+      return { list: out.sort((x, y) => y.w - x.w).slice(0, 6), yoy, enough: cur.length >= 10 && prev.length >= 10 };
+    }
+    function drawHome() {
+      const H = homeTrends(), el = document.getElementById('tabHome');
+      el.innerHTML = `<section class="card p-4"><p class="text-[11px] font-extrabold text-indigo-600">든든 기록으로 뽑은</p><p class="text-xl font-black text-slate-900 mt-0.5">🏠 우리 집 트렌드</p><p class="text-xs font-bold text-slate-600 mt-1">최근 90일을 그 전 90일과 비교해서 크게 달라진 것만 골랐어요.</p></section>`
+        + (H.list.length ? H.list.map((x, i) => `<section class="card p-4 flex items-center gap-3"><span class="text-3xl">${x.e}</span><div class="flex-1 min-w-0"><p class="text-[10px] font-extrabold text-slate-500">우리 집 키워드 ${i + 1}</p><p class="text-base font-extrabold text-slate-900">${esc(x.t)}</p><p class="text-[11px] font-bold text-slate-500">${esc(x.sub)}</p></div><span class="text-lg font-black ${x.life ? (x.up ? 'text-emerald-600' : 'text-amber-600') : (x.up ? 'text-rose-600' : 'text-emerald-600')}">${x.big}</span></section>`).join('')
+          : `<section class="card p-4 text-sm font-bold text-slate-600">${H.enough ? '최근 90일과 그 전 90일 사이에 크게 달라진 게 없어요. 꾸준한 우리 집 👍' : '가계부·맛집·운동 같은 기록이 6개월 정도 쌓이면 우리 집 트렌드를 뽑아 줄게요 📈'}</section>`)
+        + (H.yoy ? `<section class="card p-4"><p class="text-sm font-extrabold text-slate-900">📅 작년 이맘때와 비교</p><p class="text-xs font-bold text-slate-600 mt-1">이번 달 ${H.yoy.d}일까지 ${won(H.yoy.a)} · 작년 같은 달 전체 ${won(H.yoy.b)}</p></section>` : '')
+        + `<p class="text-[10px] text-slate-500 text-center">💡 지출은 줄면 초록, 늘면 빨강 · 생활 기록은 늘면 초록이에요. 같이 일어난 변화일 뿐 좋고 나쁨은 우리 집 사정에 따라 달라요.</p>`;
+    }
+    // ---------- 🗞️ 월간 브리핑 (trend-brief.js, 매달 1일 예약 작업이 추가) ----------
+    const BR = () => window.DD_BRIEFS || [];
+    const newBrief = () => { const b = BR()[0]; return b && localStorage.getItem('trend_brief_seen_v1') !== b.ym; };
+    let brI = 0;
+    function drawBrief() {
+      const bs = BR(), el = document.getElementById('tabBrief'); if (!bs.length) { el.innerHTML = '<section class="card p-4 text-sm font-bold text-slate-600">아직 브리핑이 없어요. 매달 1일에 새로 올라와요.</section>'; return; }
+      if (bs[0]) localStorage.setItem('trend_brief_seen_v1', bs[0].ym);
+      const b = bs[brI] || bs[0];
+      el.innerHTML = `<section class="card p-4"><div class="flex items-center gap-2"><p class="flex-1 text-[11px] font-extrabold text-indigo-600">${+b.ym.slice(5)}월 브리핑 · ${b.made.replace(/-/g, '.')}</p>${bs.length > 1 ? `<select onchange="brI=+this.value;drawBrief()" class="border border-slate-200 rounded-lg px-1 py-0.5 bg-white text-xs font-bold">${bs.map((x, i) => `<option value="${i}" ${i === brI ? 'selected' : ''}>${x.ym}</option>`).join('')}</select>` : ''}</div><p class="text-xl font-black text-slate-900 mt-0.5">🗞️ ${esc(b.title)}</p><p class="text-xs font-bold text-slate-600 mt-1">요즘 흐름 ${b.items.length}가지와 "그래서 나는?"</p></section>`
+        + b.items.map(x => `<section class="card p-4"><p class="text-base font-extrabold text-slate-900">${x.e} ${esc(x.t)}</p><p class="text-sm text-slate-700 mt-1.5 leading-relaxed">${esc(x.sum)}</p><div class="mt-2 p-2.5 rounded-xl bg-indigo-50"><p class="text-[11px] font-extrabold text-indigo-700">👉 그래서 나는?</p><p class="text-sm font-bold text-slate-800 mt-0.5">${esc(x.me)}</p></div><p class="text-[11px] font-bold text-slate-500 mt-2">출처 ${x.src.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener" class="underline text-indigo-600">${esc(n)}</a>`).join(' · ')}</p></section>`).join('')
+        + `<p class="text-[10px] text-slate-500 text-center">Claude가 웹에서 찾아 정리한 거예요. 전망은 기관마다 다르고 바뀔 수 있어요 — 투자·대출 결정 전엔 원문과 전문가 확인을 꼭!</p>`;
+      drawTabs_();
+    }
+    function drawTabs_() { document.getElementById('ttabs').innerHTML = document.getElementById('ttabs').innerHTML.replace(' 🔴', ''); }
     window.addEventListener('storage', e => { if (e.key === KEY) { st = load(KEY, {}) || {}; draw(); } });
-    draw();
+    draw(); drawTabs();
     function openSideNav() { document.getElementById('sideNav').classList.add('open'); document.getElementById('sideNavBackdrop').classList.add('open'); }
     function closeSideNav() { document.getElementById('sideNav').classList.remove('open'); document.getElementById('sideNavBackdrop').classList.remove('open'); }
     document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSideNav(); });

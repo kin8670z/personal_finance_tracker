@@ -357,6 +357,7 @@
   <script src="week.js"></script>
   <script src="seasons-data.js"></script>
   <script src="season-fx.js"></script>
+  <script src="trend-brief.js"></script>
   <script src="tt.js"></script>
   <script src="commute.js"></script>
   <script src="english-deck.js"></script>
@@ -1276,6 +1277,8 @@
     // ---------- 🧭 트렌드 나침반: 달 마지막 3일, 고른 키워드 중 이번 달 체크 안 한 게 있을 때 ----------
     function renderTrendCard() {
       const box = document.getElementById('trendCard'), n = new Date(), last = new Date(n.getFullYear(), n.getMonth() + 1, 0).getDate(), all = load('argon_trend_v1', {}) || {};
+      const br = (window.DD_BRIEFS || [])[0];
+      if (br && br.ym === today().slice(0, 7) && localStorage.getItem('trend_brief_seen_v1') !== br.ym) { box.classList.remove('hidden'); box.innerHTML = `<a href="./trend.html#brief" class="flex items-center gap-3"><span class="text-3xl">🗞️</span><span class="flex-1 min-w-0"><span class="block text-sm font-extrabold text-slate-900">${+br.ym.slice(5)}월 트렌드 브리핑이 나왔어요</span><span class="block text-[11px] font-bold text-slate-500 truncate">${br.items.map(x => x.e + ' ' + x.t).slice(0, 2).map(esc).join(' · ')}</span></span><span class="text-xs font-extrabold text-indigo-600 shrink-0">읽기 →</span></a>`; return; }
       const y = Object.keys(all).filter(k => /^\d{4}$/.test(k) && (all[k].picks || []).length).sort().pop(), m = y && all[y], ym = today().slice(0, 7);
       if (!m || n.getDate() < last - 2) return box.classList.add('hidden');
       const left = m.picks.filter(id => !((m.checks || {})[ym] || {})[id]); if (!left.length) return box.classList.add('hidden');
