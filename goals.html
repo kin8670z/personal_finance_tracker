@@ -103,6 +103,7 @@
     <a href="./search.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🔎 <span>기록 검색</span></a>
     <a href="./backup.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">💾 <span>백업·복원</span></a>
     <a href="./goals.html" class="nav-item active flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold">🎯 <span>목표</span></a>
+    <a href="./mandal.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🧩 <span>만다라트 계획표</span></a>
     <a href="./trend.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🧭 <span>트렌드 나침반</span></a>
     <a href="./mood.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🙂 <span>기분</span></a>
     <a href="./todo.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">✅ <span>할 일·장보기</span></a>
@@ -176,6 +177,7 @@
     <a href="./capsule.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">💌 <span>타임캡슐 편지</span></a>
     <a href="./songs.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🎤 <span>우리집 노래방</span></a>
     <a href="./voice.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🎙️ <span>목소리 타임캡슐</span></a>
+    <a href="./interview.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🧒 <span>연말 인터뷰</span></a>
     <a href="./growth.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📸 <span>성장 사진</span></a>
     <a href="./santa.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🎅 <span>산타 리스트</span></a>
     <a href="./allowance.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🐷 <span>용돈 저금통</span></a>
@@ -334,7 +336,7 @@
       ['goal', 'review', 'bucket'].forEach(k => document.getElementById(k + 'Tab').classList.toggle('hidden', st.tab !== (k === 'goal' ? 'goals' : k)));
       const gs = Y().goals, done = gs.filter(g => prog(g) >= 1).length, avg = gs.length ? gs.reduce((a, g) => a + prog(g), 0) / gs.length : 0, now = new Date(), yp = year === now.getFullYear() ? (now - new Date(year, 0, 1)) / (new Date(year + 1, 0, 1) - new Date(year, 0, 1)) : year < now.getFullYear() ? 1 : 0;
       document.getElementById('sub').textContent = gs.length ? `${year}년 목표 ${gs.length}개 · 달성 ${done}` : `${year}년 목표 세우기`;
-      document.getElementById('overview').innerHTML = `<div class="flex items-center gap-3"><div class="flex-1"><p class="text-[11px] font-bold text-slate-500">${year}년 전체 진행률</p><p class="text-2xl font-extrabold num text-slate-900">${Math.round(avg * 100)}% <span class="text-xs font-bold text-slate-400">· 한 해는 ${Math.round(yp * 100)}% 지났어요</span></p></div><button type="button" onclick="openForm()" class="shrink-0 px-3 py-2 bg-indigo-600 text-white text-sm font-extrabold rounded-xl">+ 목표</button></div>
+      document.getElementById('overview').innerHTML = `<div class="flex items-center gap-3"><div class="flex-1"><p class="text-[11px] font-bold text-slate-500">${year}년 전체 진행률</p><p class="text-2xl font-extrabold num text-slate-900">${Math.round(avg * 100)}% <span class="text-xs font-bold text-slate-500">· 한 해는 ${Math.round(yp * 100)}% 지났어요</span></p></div><button type="button" onclick="openForm()" class="shrink-0 px-3 py-2 bg-indigo-600 text-white text-sm font-extrabold rounded-xl">+ 목표</button></div>
         <div class="h-2 rounded-full bg-slate-100 mt-2 overflow-hidden"><div class="h-full rounded-full bg-indigo-500" style="width:${(avg * 100).toFixed(0)}%"></div></div>
         ${!gs.length ? `<p class="text-xs text-slate-500 mt-3">💡 숫자로 셀 수 있게 정하면 꾸준히 보기 쉬워요. 예: "책 24권 읽기"(콘텐츠 기록과 자동 연결), "운동 100일"(운동 기록과 자동 연결), "비상금 1,000만원", "가족 여행 2번"</p>` : ''}`;
       document.getElementById('goals').innerHTML = gs.slice().sort((a, b) => (prog(a) >= 1) - (prog(b) >= 1) || dueOf(a).localeCompare(dueOf(b))).map(goalCard).join('');
@@ -352,7 +354,7 @@
     function togBucket(id) { const b = st.bucket.find(x => x.id === id); if (!b) return; b.done = !b.done; b.doneAt = b.done ? today() : null; persist(); renderBucket(); }
     function renderBucket() {
       const n = st.bucket.filter(b => b.done).length;
-      document.getElementById('bucketTab').innerHTML = `<h2 class="text-sm md:text-base font-extrabold text-slate-900">🪣 버킷리스트 <span class="text-xs font-bold text-slate-400">${n}/${st.bucket.length}</span></h2><p class="text-[11px] font-bold text-slate-500 mb-2">언젠가 꼭 해 보고 싶은 것 (연도 상관없이)</p>
+      document.getElementById('bucketTab').innerHTML = `<h2 class="text-sm md:text-base font-extrabold text-slate-900">🪣 버킷리스트 <span class="text-xs font-bold text-slate-500">${n}/${st.bucket.length}</span></h2><p class="text-[11px] font-bold text-slate-500 mb-2">언젠가 꼭 해 보고 싶은 것 (연도 상관없이)</p>
         <form onsubmit="event.preventDefault(); addBucket()" class="flex gap-1.5"><input id="bIn" maxlength="60" placeholder="예: 아이랑 제주 한 달 살기" class="flex-1 min-w-0 ${inp}"><button class="px-3 rounded-lg bg-indigo-600 text-white text-sm font-extrabold">추가</button></form>
         <div class="mt-2">${st.bucket.slice().sort((a, b) => a.done - b.done).map(b => `<div class="flex items-center gap-2 py-1.5 border-b border-slate-100"><span role="button" tabindex="0" onclick="togBucket(${b.id})" class="cursor-pointer flex items-center gap-2 flex-1 min-w-0"><span class="w-5 h-5 shrink-0 rounded-md border-2 flex items-center justify-center text-[11px] font-extrabold ${b.done ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-300'}">${b.done ? '✓' : ''}</span><span class="text-sm ${b.done ? 'text-slate-400 line-through' : 'text-slate-800 font-bold'}">${esc(b.t)}</span></span>${b.done ? `<span class="text-[10px] font-bold text-emerald-600">${md(b.doneAt)}</span>` : ''}<span role="button" tabindex="0" onclick="sure(this, '삭제?', () => { st.bucket = st.bucket.filter(x => x.id !== ${b.id}); persist(); renderBucket(); })" class="cursor-pointer text-slate-300 text-xs px-1">✕</span></div>`).join('') || '<p class="text-xs text-slate-400 py-1">하나씩 적어 봐요 ✨</p>'}</div>`;
     }

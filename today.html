@@ -102,6 +102,7 @@
     <a href="./search.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🔎 <span>기록 검색</span></a>
     <a href="./backup.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">💾 <span>백업·복원</span></a>
     <a href="./goals.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🎯 <span>목표</span></a>
+    <a href="./mandal.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🧩 <span>만다라트 계획표</span></a>
     <a href="./trend.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🧭 <span>트렌드 나침반</span></a>
     <a href="./mood.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🙂 <span>기분</span></a>
     <a href="./todo.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">✅ <span>할 일·장보기</span></a>
@@ -175,6 +176,7 @@
     <a href="./capsule.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">💌 <span>타임캡슐 편지</span></a>
     <a href="./songs.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🎤 <span>우리집 노래방</span></a>
     <a href="./voice.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🎙️ <span>목소리 타임캡슐</span></a>
+    <a href="./interview.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🧒 <span>연말 인터뷰</span></a>
     <a href="./growth.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📸 <span>성장 사진</span></a>
     <a href="./santa.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🎅 <span>산타 리스트</span></a>
     <a href="./allowance.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🐷 <span>용돈 저금통</span></a>
@@ -271,6 +273,9 @@
     <section id="weekCard" class="hidden card p-4"></section>
     <section id="seasonCard" class="hidden card p-4"></section>
     <section id="trendCard" class="hidden card p-4"></section>
+    <section id="taxCard" class="hidden card p-4"></section>
+    <section id="ivCard" class="hidden card p-4"></section>
+    <section id="mandalCard" class="hidden card p-4"></section>
     <section id="savingsCard" class="hidden card p-4"></section>
     <section id="pointsCard" class="hidden card p-4"></section>
     <section id="benefitCard" class="hidden card p-4"></section>
@@ -349,6 +354,7 @@
   </div>
 
   <script src="tax-calc.js"></script>
+  <script src="tax-prep.js"></script>
   <script src="market-events.js"></script>
   <script src="countries-data.js"></script>
   <script src="activity.js"></script>
@@ -1284,6 +1290,43 @@
       const left = m.picks.filter(id => !((m.checks || {})[ym] || {})[id]); if (!left.length) return box.classList.add('hidden');
       box.classList.remove('hidden'); box.innerHTML = `<a href="./trend.html" class="flex items-center gap-3"><span class="text-3xl">🧭</span><span class="flex-1 min-w-0"><span class="block text-sm font-extrabold text-slate-900">이번 달 트렌드 다짐, 해봤나요?</span><span class="block text-[11px] font-bold text-slate-500 truncate">${left.map(id => esc((m.labels || {})[id] || id)).join(' · ')}</span></span><span class="text-xs font-extrabold text-indigo-600 shrink-0">체크 →</span></a>`;
     }
+    // ---------- 🧾 연말정산: 12/15~31 챙길 것 남았을 때 · 1/15~25 간소화 자료 확인 안 했을 때 (tax-prep.js) ----------
+    function renderTaxCard() {
+      const box = document.getElementById('taxCard'), P = window.DDTaxPrep, n = new Date(), m = n.getMonth() + 1, d = n.getDate();
+      if (!P) return box.classList.add('hidden');
+      if (m === 12 && d >= 15) {
+        const xs = P.left(P.year(), 'dec'); if (!xs.length) return box.classList.add('hidden');
+        let adv = ''; try { const T = window.ArgonTax, s = T && T.loadSettings(); if (s && s.salary) { const a = T.analyze(s); adv = `<p class="text-xs text-slate-600 leading-relaxed mt-1">💳 ${esc(a.advice.text)}</p>`; } } catch (e) {}
+        box.classList.remove('hidden');
+        box.innerHTML = head(`🧾 연말정산 · 12월 31일까지 ${32 - d}일`, './tax.html', '챙길 것') + xs.slice(0, 3).map(i => `<a href="./tax.html" class="block text-sm font-bold text-slate-800 py-0.5 truncate">${i.e} ${esc(i.t)}</a>`).join('') + (xs.length > 3 ? `<p class="text-[11px] font-bold text-slate-500">외 ${xs.length - 3}개</p>` : '') + adv;
+        return;
+      }
+      if (m === 1 && d >= 15 && d <= 25 && P.left(P.year(), 'jan').length) {
+        box.classList.remove('hidden');
+        box.innerHTML = `<a href="./tax.html" class="flex items-center gap-3"><span class="text-3xl">🧾</span><span class="flex-1 min-w-0"><span class="block text-sm font-extrabold text-slate-900">연말정산 간소화 자료가 열렸어요</span><span class="block text-xs font-bold text-slate-500">빠진 영수증 없는지 보고 회사에 내기</span></span><span class="text-indigo-600 font-extrabold">→</span></a>`;
+        return;
+      }
+      box.classList.add('hidden');
+    }
+    // ---------- 🧒 연말 인터뷰: 12/15~1/10, 올해 인터뷰 안 끝낸 아이가 있을 때 ----------
+    function renderIvCard() {
+      const box = document.getElementById('ivCard'), n = new Date(), m = n.getMonth() + 1, d = n.getDate();
+      if (!((m === 12 && d >= 15) || (m === 1 && d <= 10))) return box.classList.add('hidden');
+      const y = m === 1 ? n.getFullYear() - 1 : n.getFullYear(), ks = (load('argon_kid_v1', {}) || {}).kids || [], iv = load('argon_interview_v1', {}) || {}, Y = (iv.years || {})[y] || {};
+      const left = (ks.length ? ks.map(k => [String(k.id), k.name]) : [['x', '아이']]).filter(([id]) => !(Y[id] || {}).d);
+      if (!left.length) return box.classList.add('hidden');
+      box.classList.remove('hidden');
+      box.innerHTML = `<a href="./interview.html" class="flex items-center gap-3"><span class="text-3xl">🧒</span><span class="flex-1 min-w-0"><span class="block text-sm font-extrabold text-slate-900">${esc(left.map(x => x[1]).join('·'))} ${y}년 연말 인터뷰</span><span class="block text-xs font-bold text-slate-500">해마다 같은 질문 12개 · 목소리도 같이 남겨요</span></span><span class="text-indigo-600 font-extrabold">→</span></a>`;
+    }
+    // ---------- 🧩 만다라트: 12/26~1/7, 새해 계획표가 아직 없을 때 ----------
+    function renderMandalCard() {
+      const box = document.getElementById('mandalCard'), n = new Date(), m = n.getMonth() + 1, d = n.getDate();
+      if (!((m === 12 && d >= 26) || (m === 1 && d <= 7))) return box.classList.add('hidden');
+      const y = m === 12 ? n.getFullYear() + 1 : n.getFullYear(), bs = (load('argon_mandal_v1', {}) || {}).boards || [];
+      if (bs.some(b => +b.year === y)) return box.classList.add('hidden');
+      box.classList.remove('hidden');
+      box.innerHTML = `<a href="./mandal.html" class="flex items-center gap-3"><span class="text-3xl">🧩</span><span class="flex-1 min-w-0"><span class="block text-sm font-extrabold text-slate-900">${y}년 만다라트 짜 볼까요?</span><span class="block text-xs font-bold text-slate-500">큰 목표 1 → 세부 목표 8 → 실천 64</span></span><span class="text-indigo-600 font-extrabold">→</span></a>`;
+    }
     // ---------- 📆 이번 주 챙길 것: 일요일 17시~·월요일 오전, 앞으로 7일 날짜 있는 것 (week.js) ----------
     function renderWeekCard() {
       const box = document.getElementById('weekCard'), n = new Date(), dw = n.getDay(), h = n.getHours();
@@ -1623,7 +1666,7 @@
     let busy = false;
     async function refreshAll() {
       if (busy) return; busy = true; document.getElementById('refreshBtn').style.opacity = '.5';
-      renderHello(); renderWrapCard(); renderMindCard(); renderCommuteCard(); renderWeekCard(); renderSeasonCard(); renderTrendCard(); renderHeadCard(); renderApptCard(); renderClosetCard(); renderCapsuleCard(); renderRipenCard(); renderSerialCard(); renderTarotCard(); renderPetCard(); renderNewsCard(); renderMailCard(); renderWeekendCard(); renderBingoCard(); renderCountryCard(); renderDdays(); if (quoteIdx == null) renderQuote(); renderLunch(); renderGifts(); renderTrip(); renderParking(); renderGames(); renderFever(); renderSticker(); renderKidsay(); renderDaycare(); renderGoalsCard(); renderWishCard(); renderFridgeCard(); renderRenewCard(); renderParcelCard(); renderVoiceCard(); renderRecapCard(); renderBackupCard(); renderBillsCard(); renderSantaCard(); renderWorklogCard(); renderOtakuCard(); renderTicketCard(); renderLoanCard(); renderMealCard(); renderPhotodayCard(); renderAllowCard(); renderSkyCard(); renderRoutineCard(); renderWorkoutCard(); renderMkEvents(); renderSubs(); renderSupplies(); renderWarranty(); renderBadgeCard(); renderConquerCard(); renderDevqCard(); renderAwardsCard(); renderSavingsCard(); renderPointsCard(); renderBenefitCard(); renderLeave(); renderTrash(); renderWeekly(); renderTimer(); renderHealth(); renderSleep(); renderMood(); renderCeremony(); renderGroupbuy(); renderFood(); renderHabits(); renderTodo(); if (!document.activeElement || document.activeElement.id !== 'diaryText') renderDiary(); renderPhrase(); renderMoney();
+      renderHello(); renderWrapCard(); renderMindCard(); renderCommuteCard(); renderWeekCard(); renderSeasonCard(); renderTrendCard(); renderTaxCard(); renderIvCard(); renderMandalCard(); renderHeadCard(); renderApptCard(); renderClosetCard(); renderCapsuleCard(); renderRipenCard(); renderSerialCard(); renderTarotCard(); renderPetCard(); renderNewsCard(); renderMailCard(); renderWeekendCard(); renderBingoCard(); renderCountryCard(); renderDdays(); if (quoteIdx == null) renderQuote(); renderLunch(); renderGifts(); renderTrip(); renderParking(); renderGames(); renderFever(); renderSticker(); renderKidsay(); renderDaycare(); renderGoalsCard(); renderWishCard(); renderFridgeCard(); renderRenewCard(); renderParcelCard(); renderVoiceCard(); renderRecapCard(); renderBackupCard(); renderBillsCard(); renderSantaCard(); renderWorklogCard(); renderOtakuCard(); renderTicketCard(); renderLoanCard(); renderMealCard(); renderPhotodayCard(); renderAllowCard(); renderSkyCard(); renderRoutineCard(); renderWorkoutCard(); renderMkEvents(); renderSubs(); renderSupplies(); renderWarranty(); renderBadgeCard(); renderConquerCard(); renderDevqCard(); renderAwardsCard(); renderSavingsCard(); renderPointsCard(); renderBenefitCard(); renderLeave(); renderTrash(); renderWeekly(); renderTimer(); renderHealth(); renderSleep(); renderMood(); renderCeremony(); renderGroupbuy(); renderFood(); renderHabits(); renderTodo(); if (!document.activeElement || document.activeElement.id !== 'diaryText') renderDiary(); renderPhrase(); renderMoney();
       await Promise.all([loadWeather(), loadSubway(), loadMarket(), loadLotto(), loadPension()]);
       busy = false; document.getElementById('refreshBtn').style.opacity = '';
     }
