@@ -1739,7 +1739,6 @@
     const P_OF = {}; Object.entries(TILE_P).forEach(([p, ids]) => ids.forEach(id => { P_OF[id] = +p; }));
     // 넓은 카드 중 반쪽으로 접어 두는 것 (톡 누르면 펼침)
     const TILE_COMPACT = new Set(['weather', 'quote', 'phrase', 'market', 'mkev', 'money']);
-    const tileOpen = new Set();
     let tileF = localStorage.getItem('today_tile_f_v1') || 'all', tileBusy = false;
     function tileize() {
       const box = document.getElementById('tiles'); if (!box || tileBusy) return; tileBusy = true;
@@ -1751,8 +1750,7 @@
         ['t-money', 't-kid', 't-fun', 't-world', 't-life'].forEach(c => { if (c !== want && el.classList.contains(c)) el.classList.remove(c); });
         if (el.classList.contains('card') && !el.classList.contains(want)) el.classList.add(want);
         const ord = String((P_OF[el.id] || 2) * 10); if (el.style.order !== ord) el.style.order = ord;
-        const isC = TILE_COMPACT.has(el.id) && !tileOpen.has(el.id); if (el.classList.contains('tile-c') !== isC) el.classList.toggle('tile-c', isC);
-        const isO = TILE_COMPACT.has(el.id) && tileOpen.has(el.id); if (el.classList.contains('tile-open') !== isO) el.classList.toggle('tile-open', isO);
+        const isC = TILE_COMPACT.has(el.id); if (el.classList.contains('tile-c') !== isC) el.classList.toggle('tile-c', isC);
         const a = el.firstElementChild, isS = isC || (!TILE_WIDE.has(el.id) && el.children.length === 1 && a && a.tagName === 'A' && a.classList.contains('flex') && el.textContent.trim().length < 90);
         if (isS && shown.includes(el) && (tileF === 'all' || cat === tileF)) small.push(el);
         if (isS) a.querySelectorAll(':scope > span').forEach(sp => { if (sp !== a.firstElementChild && /^→$|^[가-힣\s]{0,4}→$/.test(sp.textContent.trim())) sp.classList.add('tile-arrow'); });
@@ -1766,11 +1764,30 @@
       document.getElementById('tileChips').innerHTML = TILE_CHIPS.map(([c, l]) => { const n = cnt(c); return n || c === 'all' ? `<span role="button" tabindex="0" onclick="setTileF('${c}')" class="cursor-pointer shrink-0 px-3.5 py-2 rounded-full text-[13px] font-extrabold whitespace-nowrap ${tileF === c ? 'bg-indigo-600 text-white' : 'bg-white text-slate-700 border border-slate-200'}">${l} <span class="${tileF === c ? 'text-white/70' : 'text-slate-500'}">${n}</span></span>` : ''; }).join('');
       setTimeout(() => { tileBusy = false; }, 0);
     }
+    // 접힌 카드(날씨·명언 등)를 누르면 자리는 그대로 두고 아래에서 올라오는 창으로 크게 보기 — 카드 자체를 잠깐 옮겼다가 닫으면 제자리로
+    let tileSheetEl = null, tileSheetMark = null;
     document.getElementById('tiles').addEventListener('click', e => {
       if (e.target.closest('a,button,input,select,textarea,[role=button],label,summary')) return;
-      const el = e.target.closest('#tiles > section'); if (!el || !TILE_COMPACT.has(el.id)) return;
-      if (tileOpen.has(el.id)) tileOpen.delete(el.id); else tileOpen.add(el.id); tileize();
+      const el = e.target.closest('#tiles > section'); if (!el || !el.classList.contains('tile-c')) return;
+      openTileSheet(el);
     });
+    function openTileSheet(el) {
+      closeTileSheet();
+      const wrap = document.createElement('div'); wrap.id = 'tileSheet'; wrap.className = 'fixed inset-0 z-[80] flex items-end sm:items-center justify-center p-2';
+      wrap.style.background = 'rgba(2,6,23,.6)';
+      wrap.innerHTML = '<div class="w-full max-w-lg max-h-[85vh] overflow-y-auto rounded-2xl" style="overscroll-behavior:contain"><div class="flex justify-end mb-1"><button type="button" onclick="closeTileSheet()" aria-label="닫기" class="w-9 h-9 rounded-full bg-white/90 text-slate-700 font-extrabold">✕</button></div><div data-slot></div></div>';
+      wrap.addEventListener('click', ev => { if (ev.target === wrap) closeTileSheet(); });
+      tileSheetMark = document.createComment('tile'); el.replaceWith(tileSheetMark);
+      el.classList.remove('tile-c', 'tile-s'); el.style.order = '';
+      wrap.querySelector('[data-slot]').appendChild(el); document.body.appendChild(wrap); document.body.style.overflow = 'hidden';
+      tileSheetEl = el;
+    }
+    function closeTileSheet() {
+      const w = document.getElementById('tileSheet'); if (!w) return;
+      if (tileSheetEl && tileSheetMark) tileSheetMark.replaceWith(tileSheetEl);
+      tileSheetEl = tileSheetMark = null; w.remove(); document.body.style.overflow = ''; tileize();
+    }
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeTileSheet(); });
     function setTileF(c) { tileF = c; localStorage.setItem('today_tile_f_v1', c); tileize(); }
     let tileRaf = 0; new MutationObserver(() => { if (tileBusy) return; cancelAnimationFrame(tileRaf); tileRaf = requestAnimationFrame(tileize); }).observe(document.getElementById('tiles'), { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
     // ---------- ⭐ 자주 쓰는 화면 아이콘 (메뉴의 ⭐ 자주 쓰는 것 + 기본) ----------
