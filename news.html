@@ -306,7 +306,7 @@
       const k = R.kid, H = [];
       R.firsts.filter(i => (i.kind || 'first') === 'first').forEach(i => H.push([`${k}, 생애 첫 「${strip(i.title)}」 성공… 온 가족 감격`, i.memo || '가족들은 "믿을 수 없다"며 박수를 쳤다.']));
       R.firsts.filter(i => i.kind === 'did').forEach(i => H.push([`${k}, 「${strip(i.title)}」 해내… "역시 우리 집 자랑"`, i.memo || '주변에서는 칭찬이 쏟아졌다.']));
-      R.says.forEach(i => H.push([`"${String(i.text).slice(0, 26)}" — ${k} 이번 주 어록 화제`, i.ctx ? `(${i.ctx})` : '가족들 사이에서 두고두고 회자될 전망이다.']));
+      R.says.forEach(i => H.push([`"${String(i.text).slice(0, 26)}" — ${(kids().find(x => x.id === i.kid) || {}).name || k} 이번 주 어록 화제`, i.ctx ? `(${i.ctx})` : '가족들 사이에서 두고두고 회자될 전망이다.']));
       R.firsts.filter(i => i.kind === 'moment').forEach(i => H.push([`${strip(i.title)}… 따뜻했던 그 순간`, i.memo || '']));
       if (R.bingo.length) H.push([`가족 빙고 ${R.bingo.length}칸 도장 쾅!… 빙고판 '들썩'`, `${R.bingo.map(c => strip(c.t)).slice(0, 3).join(', ')} 등을 해냈다.`]);
       R.shows.forEach(i => H.push([`「${i.title}」 관람… "또 가고 싶어요"`, i.venue ? `${i.venue}에서.` : '']));
