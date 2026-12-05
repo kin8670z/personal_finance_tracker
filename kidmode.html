@@ -211,6 +211,7 @@
     <a href="./treasure.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🗝️ <span>집안 보물찾기</span></a>
     <a href="./mystery.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🕵️ <span>누가 먹었을까?</span></a>
     <a href="./origami.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🦢 <span>종이접기</span></a>
+    <a href="./paint.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🎨 <span>그림 그리기</span></a>
     <a href="./visited.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🗺️ <span>가 본 곳</span></a>
     <a href="./dict.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📕 <span>사전</span></a>
     <a href="./til.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🧑‍💻 <span>오늘 배운 것</span></a>
@@ -247,8 +248,8 @@
     const kids = () => (load('argon_kid_v1', {}).kids || []);
     const inp = 'border border-slate-200 rounded-lg px-2.5 py-1.5 bg-white text-sm';
     const KEY = 'kidmode_v1';   // 기기별 (동기화 X) — pwa.js가 잠금 중엔 여기 있는 화면만 열어 줌
-    const ALL = [['piano.html', '🎹', '꼬마 피아노'], ['storybook.html', '📖', '그림책'], ['blocks.html', '🧱', '블록 쌓기'], ['dressup.html', '👗', '옷입히기'], ['drawing.html', '🖍️', '그림 살아 움직이기'], ['songs.html', '🎤', '우리집 노래방'], ['countries.html', '🌍', '오늘의 나라'], ['bingo.html', '🎯', '가족 빙고']];
-    const DEF = ['piano.html', 'storybook.html', 'blocks.html', 'dressup.html', 'drawing.html', 'songs.html'];
+    const ALL = [['paint.html', '🎨', '그림 그리기'], ['piano.html', '🎹', '꼬마 피아노'], ['storybook.html', '📖', '그림책'], ['blocks.html', '🧱', '블록 쌓기'], ['dressup.html', '👗', '옷입히기'], ['drawing.html', '🖍️', '그림 살아 움직이기'], ['songs.html', '🎤', '우리집 노래방'], ['countries.html', '🌍', '오늘의 나라'], ['bingo.html', '🎯', '가족 빙고']];
+    const DEF = ['paint.html', 'piano.html', 'storybook.html', 'blocks.html', 'dressup.html', 'drawing.html', 'songs.html'];
     let km = Object.assign({ on: false, pages: DEF }, JSON.parse(localStorage.getItem(KEY) || '{}'));
     const persist = () => localStorage.setItem(KEY, JSON.stringify(km));
     const COLORS = ['#ffe4e6', '#fef3c7', '#d1fae5', '#e0f2fe', '#ede9fe', '#fce7f3', '#ecfccb', '#ffedd5'];
