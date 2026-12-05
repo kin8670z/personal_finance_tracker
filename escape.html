@@ -348,7 +348,21 @@
         <rect y="320" width="400" height="180" fill="#3b1d12"/>${boards(330, '#4a2414', '#422010')}<rect x="20" y="80" width="80" height="8" fill="#3b1d12"/><rect x="300" y="80" width="80" height="8" fill="#3b1d12"/>`),
       innAttic: SV(`<rect width="400" height="500" fill="#1c0f08"/><path d="M0 0 L200 0 L0 220 Z" fill="#2a170c"/><path d="M400 0 L200 0 L400 220 Z" fill="#2a170c"/>
         ${rep(6, i => `<line x1="${i * 40}" y1="0" x2="0" y2="${220 - i * 44}" stroke="#3b2414" stroke-width="5"/><line x1="${400 - i * 40}" y1="0" x2="400" y2="${220 - i * 44}" stroke="#3b2414" stroke-width="5"/>`)}
-        <polygon points="230,0 270,0 330,500 150,500" fill="#cbd5e1" opacity=".08"/><rect y="330" width="400" height="170" fill="#2a170c"/>${boards(340, '#33200f', '#2c1b0c')}`)
+        <polygon points="230,0 270,0 330,500 150,500" fill="#cbd5e1" opacity=".08"/><rect y="330" width="400" height="170" fill="#2a170c"/>${boards(340, '#33200f', '#2c1b0c')}`),
+      bombA: SV(`<defs><radialGradient id="bulb" cx="50%" cy="12%" r="55%"><stop offset="0" stop-color="#fde68a" stop-opacity=".5"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></radialGradient></defs>
+        <rect width="400" height="500" fill="#57534e"/>${rep(10, r => rep(6, c => `<rect x="${c * 70 + (r % 2 ? 35 : 0) - 35}" y="${r * 34}" width="68" height="32" fill="#6b6560" stroke="#44403c" stroke-width="2"/>`))}
+        <rect x="20" y="150" width="120" height="8" fill="#292524"/><rect x="20" y="230" width="120" height="8" fill="#292524"/><rect x="24" y="110" width="40" height="40" fill="#a16207"/><rect x="70" y="120" width="34" height="30" fill="#92400e"/><rect x="30" y="196" width="46" height="34" fill="#a16207"/>
+        <line x1="200" y1="0" x2="200" y2="48" stroke="#111" stroke-width="2"/><circle cx="200" cy="56" r="10" fill="#fef08a"/>
+        <rect y="330" width="400" height="170" fill="#3f3a36"/>${rep(8, i => `<line x1="${i * 60}" y1="330" x2="${i * 60 - 40}" y2="500" stroke="#2b2724" stroke-width="2"/>`)}
+        <rect width="400" height="500" fill="url(#bulb)"/>`),
+      bombB: SV(`<defs><linearGradient id="spot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fef3c7" stop-opacity=".35"/><stop offset="1" stop-color="#fef3c7" stop-opacity=".05"/></linearGradient></defs>
+        <rect width="400" height="500" fill="#0c0a09"/><polygon points="170,0 230,0 340,360 60,360" fill="url(#spot)"/>
+        <rect x="40" y="330" width="320" height="22" fill="#44403c"/><rect x="60" y="352" width="14" height="110" fill="#292524"/><rect x="326" y="352" width="14" height="110" fill="#292524"/>
+        <rect x="120" y="40" width="160" height="48" rx="6" fill="#111" stroke="#7f1d1d" stroke-width="4"/><text x="200" y="75" text-anchor="middle" font-family="monospace" font-size="30" font-weight="700" fill="#ef4444" class="bombclock">15:00</text>
+        <rect y="462" width="400" height="38" fill="#1c1917"/>`),
+      bombC: SV(`<rect width="400" height="500" fill="#334155"/><rect width="400" height="300" fill="#475569"/>${rep(5, i => `<rect x="${250 + (i % 2) * 70}" y="${40 + Math.floor(i / 2) * 60}" width="62" height="50" fill="#0f172a" stroke="#1e293b" stroke-width="5"/><rect x="${256 + (i % 2) * 70}" y="${46 + Math.floor(i / 2) * 60}" width="50" height="38" fill="#94a3b8" opacity=".25"/>`)}
+        ${rep(4, i => `<rect x="${10 + i * 52}" y="60" width="48" height="230" fill="#64748b" stroke="#334155" stroke-width="3"/><rect x="${18 + i * 52}" y="80" width="30" height="4" fill="#334155"/><rect x="${18 + i * 52}" y="90" width="30" height="4" fill="#334155"/>`)}
+        <rect y="300" width="400" height="200" fill="#1e293b"/><rect x="200" y="330" width="190" height="20" fill="#78350f"/><rect x="210" y="350" width="12" height="100" fill="#451a03"/><rect x="368" y="350" width="12" height="100" fill="#451a03"/>`)
     };
     // ---------- 방 ----------
     // obj: {v 공간, id, e, n, x, y, zoom 가까이 보기 글, show(F), need 아이템, lockedTxt, lock{t,a,q,opts}, gives, sets, after, exit}
@@ -356,6 +370,7 @@
       torch: ['🔦', '손전등', '어두운 곳을 비출 수 있어요.'], key1: ['🗝️', '낡은 열쇠', '문 열쇠 같아요.'],
       note: ['📝', '쪽지', '"별은 아래 줄부터 세어라."'], wrench: ['🔧', '스패너', '단단한 나사도 풀 수 있어요.'], card: ['💳', '카드키', '"탈출 포드 전용"'],
       flint: ['🔥', '부싯돌', '불을 붙일 수 있어요.'], chop: ['🥢', '긴 젓가락', '좁은 틈에서 뭔가 꺼낼 수 있을 것 같아요.'], akey: ['🗝️', '다락 열쇠', '작고 녹슨 열쇠.'],
+      driver: ['🪛', '드라이버', '작은 십자 나사를 풀 수 있어요.'],
       book: ['📖', '낡은 장부', '마지막 장:\n"뒷문 = 젓가락 짝 수 · 꺼진 등불 자리(왼쪽부터) · 빈 그릇 수.\n계산대 숫자는 믿지 마라."']
     };
     const ROOMS = [
@@ -400,6 +415,29 @@
           { done: F => F.tools, h: ['엔진실 전선함은 공구가 있어야 열려요. 공구함은 탈출 구역에.', '공구함 숫자는 엔진실 계기판에.', '압력계 3 · 7 → 37'] },
           { done: F => F.wire, h: ['스패너로 전선함을 열어요. 순서는?', '경고판: 하늘·풀·해·불은 무슨 색?', '파랑 → 초록 → 노랑 → 빨강 (보라는 함정)'] },
           { done: () => false, h: ['카드키로 포드를 열면 귀환 코드를 물어요.', '항해 일지: 별 총 개수 + 식량 팩 수', '별 3+1+4+2 = 10, 식량 6 → 106'] }
+        ] },
+      { id: 'bomb', e: '💣', name: '폭탄 해제', lv: '🤔 보통', lim: 15 * 60, hp: 60, theme: 'screen', amb: 'bomb', fx: 'bomb', win: '💥 폭탄 해제 성공!',
+        intro: '버려진 창고 지하. 테이블 위 폭탄의 타이머가 째깍째깍 돌아가요. 남은 시간 15분! 엉뚱한 전선을 자르면 시간이 확 줄어든대요…',
+        views: [{ id: 'a', n: '🏭 창고', bg: 'bombA' }, { id: 'b', n: '💣 폭탄 앞', bg: 'bombB' }, { id: 'c', n: '🧯 경비실', bg: 'bombC' }],
+        objs: [
+          { v: 'a', id: 'cal', e: '📅', n: '달력', x: 74, y: 22, zoom: '이번 달 달력. 빨간 동그라미가 세 개.\n⭕ 7일  ⭕ 1일  ⭕ 4일\n아래 낙서: "사물함은 작은 날부터!"' },
+          { v: 'a', id: 'board', e: '📋', n: '화이트보드', x: 50, y: 40, zoom: '급하게 쓴 글씨:\n"해제 코드 = 경비원 사번 뒤 두 자리\n+ 폭탄 일련번호 앞 두 자리"' },
+          { v: 'a', id: 'boxes', e: '📦', n: '상자 더미', x: 22, y: 58, zoom: '상자 옆면에 큰 숫자가 찍혀 있어요.\n9 · 3 · 6\n(그냥 물류 번호 같아요)' },
+          { v: 'a', id: 'bulb', e: '💡', n: '알전구', x: 50, y: 21, zoom: '지지직… 전구가 깜빡여요. 서둘러야 해요!' },
+          { v: 'b', id: 'bomb', e: '💣', n: '폭탄', x: 50, y: 58, need: 'driver', lockedTxt: '덮개가 십자 나사 4개로 잠겨 있어요.\n덮개에 찍힌 일련번호: 31-B7', sets: 'case', zoom: '덮개를 열었어요!\n전선 다섯 가닥: 🔴 🟡 🟢 🔵 🟣\n안쪽 화면: "해제 코드 4자리 대기 중"\n일련번호 31-B7' },
+          { v: 'b', id: 'wire', e: '✂️', n: '전선 자르기', x: 24, y: 80, show: F => F.case, lock: { t: 'color', a: 'rgbp', q: '자를 순서 (틀리면 −60초!)', opts: 'rygbp', pen: 60 }, sets: 'wires', after: '툭, 툭, 툭, 툭— 전선 네 가닥을 끊었어요.\n키패드에 불이 들어와요!' },
+          { v: 'b', id: 'pad', e: '🔢', n: '해제 키패드', x: 76, y: 80, show: F => F.wires, lock: { t: 'num', a: '5831', q: '해제 코드 4자리 (틀리면 −60초!)', pen: 60 }, exit: true },
+          { v: 'c', id: 'locker', e: '🗄️', n: '사물함', x: 22, y: 40, lock: { t: 'num', a: '147', q: '사물함 3자리' }, gives: 'driver', after: '철컥! 사물함 안에 드라이버가 있어요.' },
+          { v: 'c', id: 'badge', e: '🪪', n: '출입증', x: 54, y: 70, zoom: '경비원 출입증\n이름: 김○○\n사번: 2024-58' },
+          { v: 'c', id: 'radio', e: '📻', n: '무전기', x: 80, y: 62, zoom: '치직… "본부다. 전선은 무지개 순서로 끊어라.\n단, 노란선은 절대 건드리지 마라. 치직…"' },
+          { v: 'c', id: 'cctv', e: '📺', n: 'CCTV', x: 80, y: 28, zoom: '창고 화면이 보여요.\n화이트보드에 뭔가 잔뜩 적혀 있네요.' },
+          { v: 'c', id: 'ramen', e: '🍜', n: '컵라면', x: 34, y: 76, zoom: '다 불어 버린 컵라면… 경비원이 급하게 나갔나 봐요.' }
+        ],
+        hints: [
+          { done: F => F.locker, h: ['경비실 사물함 숫자는 창고 어딘가에.', '창고 달력의 빨간 동그라미를 작은 날부터.', '1 · 4 · 7 → 147'] },
+          { done: F => F.case, h: ['드라이버로 풀 수 있는 나사는?', '폭탄 덮개!', '💣 폭탄을 눌러요.'] },
+          { done: F => F.wires, h: ['자르는 순서는 경비실 무전기에.', '무지개 순서(빨주노초파남보)인데 노란선은 빼요.', '🔴 → 🟢 → 🔵 → 🟣'] },
+          { done: () => false, h: ['창고 화이트보드에 코드 공식이 있어요.', '출입증 사번 뒤 두 자리 + 폭탄 일련번호 앞 두 자리', '58 + 31 → 5831'] }
         ] },
       { id: 'inn', e: '🏮', name: '수상한 객잔', lv: '🔥 어려움', lim: 30 * 60, hp: 90, theme: 'hanji', amb: 'night', fx: 'flick',
         intro: '깊은 밤 객잔. 주인은 사라지고 대문은 밖에서 잠겼어요. 새벽닭이 울기 전(30분) 뒷문으로 빠져나가야 해요. 이 객잔엔 거짓 숫자도 숨어 있다는 소문이…',
@@ -454,7 +492,7 @@
     const elapsed = () => Math.floor((Date.now() - t0) / 1000) + hintN * R.hp;
     function clock() {
       if (!R) return; const e = elapsed(), el = document.getElementById('clock');
-      if (R.lim) { const left = R.lim - e; el.textContent = `⏳ ${mmss(Math.max(0, left))}`; const vt = document.querySelector('.vt'); if (vt) { vt.textContent = `⏳ ${mmss(Math.max(0, left))}`; vt.classList.toggle('ok', left > 180); } if (left <= 0 && !failed) timeUp(); }
+      if (R.lim) { const left = R.lim - e; el.textContent = `⏳ ${mmss(Math.max(0, left))}`; const bc = document.querySelector('.bombclock'); if (bc) bc.textContent = mmss(Math.max(0, left)); const vt = document.querySelector('.vt'); if (vt) { vt.textContent = `⏳ ${mmss(Math.max(0, left))}`; vt.classList.toggle('ok', left > 180); } if (left <= 0 && !failed) timeUp(); }
       else el.textContent = mmss(e);
     }
     function timeUp() { failed = true; keep(); K.beep(120, .6, 'sawtooth'); K.overlay(`<p class="text-5xl">⏰</p><p class="text-2xl font-black text-white mt-1">시간 초과!</p><p class="text-sm font-bold text-amber-300 mt-1">이번 판은 기록이 남지 않아요</p><button type="button" onclick="K.overlay(null)" class="mt-5 px-8 py-3 rounded-xl bg-indigo-500 text-white font-black">계속 풀어 보기</button><button type="button" onclick="enter('${R.id}')" class="mt-2 text-xs font-bold text-slate-300 underline">처음부터 다시</button>`); }
@@ -463,6 +501,7 @@
       const rnd = Math.random;
       if (R.fx === 'dust') return `<div class="fx fx-dust">${rep(16, () => `<i style="left:${rnd() * 100}%;top:${30 + rnd() * 70}%;animation-duration:${6 + rnd() * 6}s;animation-delay:${-rnd() * 8}s"></i>`)}</div>`;
       if (R.fx === 'star') return `${R.views[V].bg === 'shipBridge' ? '' : '<!--'}<div class="fx fx-star">${rep(26, () => `<i style="left:${rnd() * 100}%;top:${rnd() * 40}%;animation-delay:${-rnd() * 3}s"></i>`)}</div>${R.views[V].bg === 'shipBridge' ? '' : '-->'}${F.wire ? '' : '<div class="fx fx-alarm"></div>'}`;
+      if (R.fx === 'bomb') return F.wires ? '' : '<div class="fx fx-alarm"></div>';
       return '<div class="fx fx-flick"></div>';
     }
     function draw() {
@@ -508,7 +547,7 @@
     function push(k) { if (entry.length >= lockObj.lock.a.length) return; entry.push(k); K.beep(500 + entry.length * 80, .04, 'triangle'); lockUi(); if (entry.length === lockObj.lock.a.length) setTimeout(tryLock, 250); }
     function tryLock() {
       if (!lockObj) return;
-      if (entry.join('') !== lockObj.lock.a) { K.beep(140, .25, 'sawtooth'); if (lockObj.lock.t !== 'num') entry = []; lockUi(true); return; }
+      if (entry.join('') !== lockObj.lock.a) { K.beep(140, .25, 'sawtooth'); if (lockObj.lock.pen) { t0 -= lockObj.lock.pen * 1000; clock(); say(`⚠️ 삐빅! 타이머가 ${lockObj.lock.pen}초 줄었어요!`); try { navigator.vibrate?.([80, 40, 80]); } catch (e) {} } if (lockObj.lock.t !== 'num') entry = []; lockUi(true); return; }
       const o = lockObj; lockObj = null; K.overlay(null); K.tune([523, 659, 784]); unlock(o);
     }
     function closeLock() { lockObj = null; K.overlay(null); }
@@ -523,8 +562,8 @@
       const ok = !failed && (!R.lim || sec <= R.lim), first = ok && (!K.st.best[R.id] || sec < K.st.best[R.id]);
       if (ok) { if (first) K.st.best[R.id] = sec; K.add(sec, { x: R.name }); K.save(); K.celebrate('🔓'); }
       K.tune([523, 659, 784, 1047, 1319]);
-      K.overlay(`<p class="text-5xl">🎉</p><p class="text-2xl font-black text-white mt-1">탈출 성공!</p><p class="text-sm font-bold text-amber-300 mt-1">${R.e} ${R.name} · ${mmss(sec)}${hintN ? ` (힌트 ${hintN}번 포함)` : ''}</p>${!ok ? '<p class="text-xs font-extrabold text-rose-300 mt-1">제한 시간을 넘겨서 기록은 남지 않았어요</p>' : first ? '<p class="text-xs font-extrabold text-emerald-300 mt-1">🏆 이 방 최고 기록!</p>' : ''}<button type="button" onclick="quit(true)" class="mt-5 px-8 py-3 rounded-xl bg-indigo-500 text-white font-black">다른 방 고르기</button>`);
-      say('🔓 문이 열렸어요! 밖으로 나왔어요.');
+      K.overlay(`<p class="text-5xl">🎉</p><p class="text-2xl font-black text-white mt-1">${R.win || '탈출 성공!'}</p><p class="text-sm font-bold text-amber-300 mt-1">${R.e} ${R.name} · ${mmss(sec)}${hintN ? ` (힌트 ${hintN}번 포함)` : ''}</p>${!ok ? '<p class="text-xs font-extrabold mt-1" style="color:#fda4af">제한 시간을 넘겨서 기록은 남지 않았어요</p>' : first ? '<p class="text-xs font-extrabold mt-1" style="color:#6ee7b7">🏆 이 방 최고 기록!</p>' : ''}<button type="button" onclick="quit(true)" class="mt-5 px-8 py-3 rounded-xl bg-indigo-500 text-white font-black">다른 방 고르기</button>`);
+      say(R.win ? `${R.win} 휴— 살았다!` : '🔓 문이 열렸어요! 밖으로 나왔어요.');
     }
     function quit(force) {
       if (!force) keep(); if (!force && R && !confirm('방에서 나갈까요? (나중에 이어서 할 수 있어요)')) return;
@@ -539,13 +578,14 @@
     // ---------- 🔊 배경 소리 (기기에서 합성) ----------
     let AC = null, ambNodes = [], ambT = null;
     function amb(on) {
-      clearInterval(ambT); ambNodes.forEach(n => { try { if (n.stop) n.stop(); n.disconnect(); } catch (e) {} }); ambNodes = [];
+      clearInterval(ambT); clearTimeout(ambT); ambNodes.forEach(n => { try { if (n.stop) n.stop(); n.disconnect(); } catch (e) {} }); ambNodes = [];
       document.getElementById('sndBtn').textContent = K.st.amb ? '🔊' : '🔇';
       if (!on || !K.st.amb || !R) return;
       try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
       const g = AC.createGain(); g.gain.value = .05; g.connect(AC.destination); ambNodes.push(g);
       const ping = (f, vol, dur, type = 'sine') => { const o = AC.createOscillator(), v = AC.createGain(); o.type = type; o.frequency.value = f; v.gain.value = vol; o.connect(v); v.connect(AC.destination); o.start(); v.gain.exponentialRampToValueAtTime(.0001, AC.currentTime + dur); o.stop(AC.currentTime + dur + .02); };
       if (R.amb === 'tick') { let k = 0; ambT = setInterval(() => ping(k++ % 2 ? 1800 : 1400, .025, .03, 'square'), 1000); }
+      else if (R.amb === 'bomb') { const beat = () => { if (!R) return; const left = R.lim - elapsed(); ping(left < 180 ? 1320 : 990, .03, .06, 'square'); ambT = setTimeout(beat, left < 60 ? 330 : left < 180 ? 550 : 1000); }; beat(); }
       else if (R.amb === 'hum') { const o = AC.createOscillator(), o2 = AC.createOscillator(), f = AC.createBiquadFilter(); o.type = 'sawtooth'; o.frequency.value = 55; o2.frequency.value = 110.5; f.type = 'lowpass'; f.frequency.value = 220; o.connect(f); o2.connect(f); f.connect(g); o.start(); o2.start(); ambNodes.push(o, o2, f); ambT = setInterval(() => { if (!F.wire) ping(660, .02, .35); }, 3000); }
       else { const n = AC.createBufferSource(), buf = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate), d = buf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; n.buffer = buf; n.loop = true; const f = AC.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 500; f.Q.value = .6; n.connect(f); f.connect(g); g.gain.value = .025; n.start(); ambNodes.push(n, f);
         ambT = setInterval(() => { if (Math.random() < .5) return; for (let k = 0; k < 3; k++) setTimeout(() => ping(4200 + Math.random() * 300, .012, .06), k * 90); }, 1400); }
