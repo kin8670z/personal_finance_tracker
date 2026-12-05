@@ -285,6 +285,14 @@
         ['connect4.html', '🔴', '사목', '떨어뜨려 네 개', gk('game_connect4_v1')],
         ['chess.html', '♟️', '체스', '킹을 잡아라', gk('game_chess_v1')],
         ['janggi.html', '🀄', '장기', '궁을 외통으로', gk('game_janggi_v1')]]],
+      ['🎲 보드게임·방탈출', [
+        ['escape.html', '🔐', '방탈출', '단서 찾고 자물쇠 풀기', gk('game_escape_v1')],
+        ['escapekit.html', '🔑', '우리 집 방탈출', '쪽지 인쇄해 숨기기', () => { const s = R('argon_escapekit_v1'); return s && s.games && s.games.length ? { bt: `${s.games.length}개 만듦` } : null; }],
+        ['bell.html', '🔔', '과일 종치기', '딱 5개면 땡!', gk('game_bell_v1')],
+        ['tiles.html', '🟦', '땅따먹기 조각', '모서리끼리 이어 놓기', gk('game_tiles_v1')],
+        ['numtile.html', '🔢', '숫자 타일 추리', '숨은 숫자 맞히기', gk('game_numtile_v1')],
+        ['gems.html', '💎', '보석 상인', '보석 모아 15점', gk('game_gems_v1')],
+        ['liar.html', '🤥', '라이어 게임', '폰 돌려 라이어 찾기', () => { const s = R('game_liar_v1'); return s && s.rounds && s.rounds.length ? { bt: `${s.rounds.length}판 함` } : null; }]]],
       ['🃏 카드 게임', [
         ['solitaire.html', '🃏', '솔리테어', 'A부터 K까지 모으기', () => { const s = R('solitaire_v1'); return s && s.recs && s.recs[0] ? { bt: `${mmss(s.recs[0].sec)} · ${s.won}번 성공`, who: s.recs[0].who } : null; }],
         ['freecell.html', '🂡', '프리셀', '빈칸 4개로 모으기', gk('game_freecell_v1')],
