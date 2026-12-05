@@ -385,6 +385,7 @@
     <section id="workoutCard" class="hidden card p-4"></section>
     <section id="mkev" class="hidden card p-4"></section>
     <section id="market" class="card p-4"><div class="skel" style="height:70px"></div></section>
+    <section id="lottoWin" class="hidden card p-4"></section>
     <section id="lotto" class="hidden card p-4"></section>
     <section id="pension" class="hidden card p-4"></section>
 
@@ -1775,8 +1776,8 @@
         return `<div class="flex items-center gap-1 mt-1.5 flex-wrap"><span class="text-[10px] font-bold text-slate-500 w-4">${'ABCDE'[i] || i + 1}</span>${m.nums.map(n => ball(n, win ? win.has(n) : undefined)).join('')}${c != null ? `<span class="text-[11px] font-extrabold ml-1 ${rank ? 'text-rose-600' : 'text-slate-500'}">${c}개${rank ? ` · ${rank}` : ''}</span>` : ''}</div>`; }).join('');
       box.innerHTML = head(`🍀 로또 ${round}회 · 오늘 추첨`, './lotto.html', '자세히') + `<p class="text-xs font-bold text-slate-600">내 번호 ${tickets.length}게임 · 추첨 저녁 8:35</p>` + mineHTML(null);
       try {
-        const r = await fetch('./api/lotto'); if (!r.ok) throw 0;
-        const L = (await r.json()).latest;
+        const j = await lottoApi(); if (!j) throw 0;
+        const L = j.latest;
         if (L && L.no === round) {   // 추첨 끝: 당첨번호랑 맞춰보기
           const win = new Set(L.nums);
           box.innerHTML = head(`🍀 로또 ${round}회 결과`, './lotto.html', '자세히') + `<div class="flex items-center gap-1 flex-wrap">${L.nums.map(n => ball(n)).join('')}<span class="text-xs font-bold text-slate-500 mx-0.5">+</span>${ball(L.bonus)}</div><p class="text-[10px] text-slate-500 mt-1 mb-1">당첨번호 · 아래는 내 번호</p>` + mineHTML(win, L.bonus);
@@ -1784,6 +1785,36 @@
       } catch (e) {}
     }
 
+
+    // ---------- 🎉 로또 당첨 (사용자 요청 2026-12-06): 최근 4회 안에 산 번호가 당첨됐으면 브리핑 맨 위에, '확인했어요' 누르면 숨김 ----------
+    let _lottoP = null;
+    const lottoApi = () => _lottoP || (_lottoP = fetch('./api/lotto').then(r => r.ok ? r.json() : null).catch(() => null));
+    async function loadLottoWin() {
+      const box = document.getElementById('lottoWin'), mine = load('argon_lotto_v1', []), seen = load('lotto_win_seen_v1', []);
+      if (!mine.length) { box.classList.add('hidden'); return; }
+      const j = await lottoApi(); if (!j || !j.latest) { box.classList.add('hidden'); return; }
+      const last = j.latest.no, byNo = {}; (j.draws || []).forEach(d => { byNo[d[0]] = d; });
+      const PRIZE = { 2: 55000000, 3: 1500000, 4: 50000, 5: 5000 };
+      const wins = mine.filter(m => +m.target <= last && +m.target > last - 4 && !seen.includes(m.id)).map(m => {
+        const d = byNo[+m.target]; if (!d) return null; const w = d.slice(2, 8), c = m.nums.filter(n => w.includes(n)).length, b = m.nums.includes(d[8]);
+        const rank = c === 6 ? 1 : c === 5 && b ? 2 : c === 5 ? 3 : c === 4 ? 4 : c === 3 ? 5 : 0; if (!rank) return null;
+        const real = j.prizes && j.prizes[d[0]] && j.prizes[d[0]].d && j.prizes[d[0]].d[rank - 1];
+        return { m, d, rank, c, b, prize: real && real[0] != null ? real[0] : rank === 1 ? (d[9] || 0) : PRIZE[rank] };
+      }).filter(Boolean).sort((a, b) => a.rank - b.rank);
+      if (!wins.length) { box.classList.add('hidden'); return; }
+      box.classList.remove('hidden');
+      const won = n => !n ? '' : n >= 1e8 ? `${(n / 1e8).toFixed(1).replace(/\.0$/, '')}억원` : n >= 1e4 ? `${Math.round(n / 1e4).toLocaleString()}만원` : `${n.toLocaleString()}원`;
+      const RK = ['', '🥇 1등', '🥈 2등', '🥉 3등', '4등', '5등'], sum = wins.reduce((s, w) => s + (w.prize || 0), 0);
+      const ball = (n, hit) => `<span class="w-6 h-6 rounded-full inline-flex items-center justify-center text-[10px] font-extrabold text-white ${hit ? '' : 'opacity-30'}" style="background:${n <= 10 ? '#eab308' : n <= 20 ? '#3b82f6' : n <= 30 ? '#ef4444' : n <= 40 ? '#64748b' : '#22c55e'}">${n}</span>`;
+      box.innerHTML = head(`🎉 로또 당첨${wins.length > 1 ? ` ${wins.length}게임` : ''}!`, './lotto.html')
+        + `<p class="text-sm font-extrabold text-slate-800">${RK[wins[0].rank]}${wins.length > 1 ? ' 포함' : ''} · 합계 약 <span class="text-rose-600">${won(sum)}</span></p>`
+        + wins.slice(0, 5).map(w => `<div class="flex items-center gap-1 mt-1.5 flex-wrap"><span class="text-[10px] font-extrabold text-slate-500">${w.d[0]}회</span>${w.m.nums.map(n => ball(n, w.d.slice(2, 8).includes(n) || (w.rank === 2 && n === w.d[8]))).join('')}<span class="text-[11px] font-extrabold ml-1 text-rose-600">${RK[w.rank]} · ${won(w.prize)}</span></div>`).join('')
+        + `<p class="text-[10px] font-bold text-slate-500 mt-2">${wins[0].rank <= 3 ? '1~3등은 당첨금 받는 곳이 따로 있어요 — 동행복권 안내를 꼭 확인해요.' : '4·5등은 가까운 복권 판매점에서 받을 수 있어요.'} 지급 기한은 지급 개시일부터 1년이에요.</p>`
+        + `<div class="flex gap-2 mt-2"><button type="button" onclick="lottoWinSeen()" class="px-3 py-1.5 rounded-lg bg-slate-100 text-xs font-extrabold text-slate-700">✅ 확인했어요</button></div>`;
+      if (!sessionStorage.getItem('lotto_win_conf') && typeof friConfetti === 'function') { sessionStorage.setItem('lotto_win_conf', '1'); try { friConfetti(); } catch (e) {} }
+      box.dataset.ids = JSON.stringify(wins.map(w => w.m.id));
+    }
+    function lottoWinSeen() { const box = document.getElementById('lottoWin'), ids = JSON.parse(box.dataset.ids || '[]'); save('lotto_win_seen_v1', [...new Set([...load('lotto_win_seen_v1', []), ...ids])].slice(-200)); box.classList.add('hidden'); }
 
     // ---------- 연금복권 ----------
     // 연금복권: 추첨일(목요일)이고 그 회차 번호를 산 기록이 있을 때만
@@ -1881,12 +1912,12 @@
       money: ['gifts', 'subs', 'warranty', 'savingsCard', 'pointsCard', 'benefitCard', 'money', 'billsCard', 'loanCard', 'lotto', 'pension', 'taxCard', 'groupbuy', 'wishCard', 'renewCard', 'market', 'mkev'],
       kid: ['reelCard', 'fever', 'sticker', 'kidsay', 'daycare', 'voiceCard', 'santaCard', 'allowCard', 'countryCard', 'bingoCard', 'ivCard', 'mailCard'],
       fun: ['bossCard', 'games', 'badgeCard', 'conquerCard', 'devqCard', 'awardsCard', 'serialCard', 'tarotCard', 'sajuCard', 'petCard', 'otakuCard', 'ticketCard', 'weekendCard'],
-      world: ['lunch', 'fridayCard', 'dayCard', 'ddays', 'headCard', 'weather', 'subway', 'newsCard', 'skyCard', 'trendCard']
+      world: ['lottoWin', 'lunch', 'fridayCard', 'dayCard', 'ddays', 'headCard', 'weather', 'subway', 'newsCard', 'skyCard', 'trendCard']
     };
     const CAT_OF = {}; Object.entries(TILE_CAT).forEach(([c, ids]) => ids.forEach(id => { CAT_OF[id] = c; }));
     // (2026-12-04) '전체'는 빼고 탭처럼 하나씩 — 맨 앞 📰 브리핑(뉴스·날씨·D-Day·명언·점심·지하철)이 기본
     const TILE_CHIPS = [['world', '📰 브리핑'], ['life', '🏠 생활'], ['money', '💰 돈'], ['kid', '👶 아이'], ['fun', '🎮 재미']];
-    const TILE_WIDE = new Set(['fridayCard', 'dayCard', 'routineCard', 'timer', 'lunch', 'headCard', 'ddays', 'quote', 'weather', 'subway', 'phrase', 'habits', 'todo', 'diary', 'money', 'market', 'mkev', 'commuteCard', 'weekCard', 'seasonCard', 'apptCard']);
+    const TILE_WIDE = new Set(['lottoWin', 'fridayCard', 'dayCard', 'routineCard', 'timer', 'lunch', 'headCard', 'ddays', 'quote', 'weather', 'subway', 'phrase', 'habits', 'todo', 'diary', 'money', 'market', 'mkev', 'commuteCard', 'weekCard', 'seasonCard', 'apptCard']);
     // 중요한 순서: 1 지금 할 것 → 2 오늘 알림·마감 → 3 기록·정보 → 4 매일 같은 것·재미 (같은 단계 안에선 원래 순서)
     const TILE_P = {
       1: ['commuteCard', 'wrapCard', 'apptCard', 'timer', 'subway', 'daycare', 'trash', 'fever', 'mindCard', 'parking', 'mood', 'sleep', 'weekCard', 'worklogCard', 'mealCard', 'photodayCard', 'allowCard', 'ticketCard', 'parcelCard', 'leave', 'ceremony', 'todo'],
@@ -1899,6 +1930,7 @@
     const TILE_PAIRS = [['mindCard', 'health'], ['serialCard', 'otakuCard'], ['tarotCard', 'sajuCard']], TILE_HALF = new Set(TILE_PAIRS.flat());
     const TILE_PAIR_ORD = { mindCard: 11, health: 12, serialCard: 41, otakuCard: 42, tarotCard: 43, sajuCard: 44 };
     function tileOrder(id) {
+      if (id === 'lottoWin') return -3; // 로또 당첨: 브리핑 맨 위 (사용자 요청 2026-12-06)
       if (id === 'lunch') return -1;
       if (id === 'ddays') return 0;
       if (id === 'fridayCard') return 0.5; // 불금 모드: D-Day 바로 아래
@@ -2001,7 +2033,7 @@
       if (busy) return; busy = true; document.getElementById('refreshBtn').style.opacity = '.5';
       renderHello(); renderStreak(); renderWrapCard(); renderMindCard(); renderCommuteCard(); renderWeekCard(); renderSeasonCard(); renderTrendCard(); renderTaxCard(); renderSajuCard(); renderIvCard(); renderMandalCard(); renderHeadCard(); renderApptCard(); renderClosetCard(); renderCapsuleCard(); renderRipenCard(); renderSerialCard(); renderTarotCard(); renderPetCard(); renderNewsCard(); renderMailCard(); renderReelCard(); renderDocsCard(); renderFridayCard(); renderDayCard(); renderBossCard(); renderWeekendCard(); renderBingoCard(); renderCountryCard(); renderDdays(); if (quoteIdx == null) renderQuote(); renderLunch(); renderGifts(); renderTrip(); renderParking(); renderGames(); renderFever(); renderSticker(); renderKidsay(); renderDaycare(); renderGoalsCard(); renderWishCard(); renderFridgeCard(); renderRenewCard(); renderParcelCard(); renderVoiceCard(); renderRecapCard(); renderBackupCard(); renderBillsCard(); renderSantaCard(); renderWorklogCard(); renderOtakuCard(); renderTicketCard(); renderLoanCard(); renderMealCard(); renderPhotodayCard(); renderAllowCard(); renderSkyCard(); renderRoutineCard(); renderWorkoutCard(); renderMkEvents(); renderSubs(); renderSupplies(); renderWarranty(); renderBadgeCard(); renderConquerCard(); renderDevqCard(); renderAwardsCard(); renderSavingsCard(); renderPointsCard(); renderBenefitCard(); renderLeave(); renderTrash(); renderWeekly(); renderTimer(); renderHealth(); renderSleep(); renderMood(); renderCeremony(); renderGroupbuy(); renderFood(); renderHabits(); renderTodo(); if (!document.activeElement || document.activeElement.id !== 'diaryText') renderDiary(); renderPhrase(); renderMoney();
       tileize();
-      await Promise.all([loadWeather(), loadSubway(), loadMarket(), loadLotto(), loadPension()]);
+      await Promise.all([loadWeather(), loadSubway(), loadMarket(), loadLotto(), loadLottoWin(), loadPension()]);
       busy = false; tileize(); document.getElementById('refreshBtn').style.opacity = '';
     }
     setInterval(tick, 1000);
