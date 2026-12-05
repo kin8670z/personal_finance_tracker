@@ -1786,7 +1786,7 @@
     }
 
 
-    // ---------- 🎉 로또 당첨 (사용자 요청 2026-12-06): 최근 4회 안에 산 번호가 당첨됐으면 브리핑 맨 위에, '확인했어요' 누르면 숨김 ----------
+    // ---------- 🎉 로또 당첨 (사용자 요청 2026-12-06): 가장 최근 회차에 산 번호가 당첨됐으면 브리핑 맨 위에, '확인했어요' 누르면 숨김 ----------
     let _lottoP = null;
     const lottoApi = () => _lottoP || (_lottoP = fetch('./api/lotto').then(r => r.ok ? r.json() : null).catch(() => null));
     async function loadLottoWin() {
@@ -1795,7 +1795,7 @@
       const j = await lottoApi(); if (!j || !j.latest) { box.classList.add('hidden'); return; }
       const last = j.latest.no, byNo = {}; (j.draws || []).forEach(d => { byNo[d[0]] = d; });
       const PRIZE = { 2: 55000000, 3: 1500000, 4: 50000, 5: 5000 };
-      const wins = mine.filter(m => +m.target <= last && +m.target > last - 4 && !seen.includes(m.id)).map(m => {
+      const wins = mine.filter(m => +m.target === last && !seen.includes(m.id)).map(m => {
         const d = byNo[+m.target]; if (!d) return null; const w = d.slice(2, 8), c = m.nums.filter(n => w.includes(n)).length, b = m.nums.includes(d[8]);
         const rank = c === 6 ? 1 : c === 5 && b ? 2 : c === 5 ? 3 : c === 4 ? 4 : c === 3 ? 5 : 0; if (!rank) return null;
         const real = j.prizes && j.prizes[d[0]] && j.prizes[d[0]].d && j.prizes[d[0]].d[rank - 1];
