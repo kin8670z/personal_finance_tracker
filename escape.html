@@ -219,20 +219,41 @@
     <div class="mt-auto pt-3 border-t border-slate-100"><button type="button" onclick="toggleDark()" id="darkBtn" class="w-full text-left px-3 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100">🌙 다크 모드</button></div>
   </nav>
   <style>
-    #scene { position: relative; width: 100%; aspect-ratio: 4 / 5; border-radius: 18px; overflow: hidden; }
-    .obj { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 2px; background: none; border: 0; padding: 4px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-    .obj .oe { font-size: 44px; line-height: 1; filter: drop-shadow(0 3px 2px rgba(0,0,0,.35)); transition: transform .15s; }
+    #scene { position: relative; width: 100%; aspect-ratio: 4 / 5; border-radius: 18px; overflow: hidden; background: #111; user-select: none; }
+    #scene .bg, #scene .bg svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .obj { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 2px; background: none; border: 0; padding: 4px; cursor: pointer; z-index: 3; -webkit-tap-highlight-color: transparent; }
+    .obj .oe { font-size: 42px !important; line-height: 1; filter: drop-shadow(0 4px 3px rgba(0,0,0,.55)); transition: transform .15s; }
     .obj:active .oe { transform: scale(.9); }
-    .obj .on { font-size: 10px; font-weight: 800; color: #fff; background: rgba(0,0,0,.45); padding: 1px 6px; border-radius: 999px; white-space: nowrap; }
-    .obj.done .oe { opacity: .55; }
-    .obj.new .oe { animation: pop .6s ease-out; }
-    @keyframes pop { 0% { transform: scale(.2); } 70% { transform: scale(1.2); } 100% { transform: scale(1); } }
+    .obj .on { font-size: 10px; font-weight: 800; color: #fff; background: rgba(0,0,0,.5); padding: 1px 6px; border-radius: 999px; white-space: nowrap; }
+    .obj.done .oe { opacity: .6; }
+    .obj.new .oe { animation: pop .7s ease-out; }
+    @keyframes pop { 0% { transform: scale(.2); } 70% { transform: scale(1.25); } 100% { transform: scale(1); } }
+    .nav { position: absolute; top: 50%; transform: translateY(-50%); z-index: 4; width: 34px; height: 64px; border-radius: 12px; background: rgba(0,0,0,.45); color: #fff; font-size: 20px !important; display: flex; align-items: center; justify-content: center; border: 0; }
+    .nav.l { left: 4px; } .nav.r { right: 4px; }
+    .vname { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); z-index: 4; font-size: 11px; font-weight: 900; color: #fff; background: rgba(0,0,0,.5); padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
+    .vt { position: absolute; top: 8px; right: 8px; z-index: 4; font-size: 12px; font-weight: 900; color: #fff; padding: 3px 9px; border-radius: 999px; background: rgba(220,38,38,.75); }
+    .vt.ok { background: rgba(0,0,0,.5); }
+    .fx { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+    .fx i { position: absolute; border-radius: 999px; }
+    .fx-dust i { width: 3px; height: 3px; background: rgba(255,240,200,.55); animation: dust linear infinite; }
+    @keyframes dust { from { transform: translate(0, 0); opacity: 0; } 20% { opacity: 1; } to { transform: translate(30px, -120px); opacity: 0; } }
+    .fx-star i { width: 2px; height: 2px; background: #fff; animation: tw 2.4s ease-in-out infinite; }
+    @keyframes tw { 0%, 100% { opacity: .2; } 50% { opacity: 1; } }
+    .fx-flick { background: radial-gradient(circle at 50% 30%, rgba(255,170,60,.18), rgba(0,0,0,.35) 70%); animation: fl 3.2s infinite; }
+    @keyframes fl { 0%, 100% { opacity: 1; } 42% { opacity: .82; } 44% { opacity: 1; } 70% { opacity: .9; } }
+    .fx-alarm { animation: al 2s infinite; } @keyframes al { 0%, 100% { background: rgba(255,0,0,0); } 50% { background: rgba(255,0,0,.12); } }
+    .blink { animation: bl 1.1s steps(2) infinite; } @keyframes bl { 50% { opacity: .25; } }
     .shake { animation: shk .4s; } @keyframes shk { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
     .wheel { width: 52px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
     .wheel b { width: 52px; height: 60px; border-radius: 12px; background: #fff; color: #0f172a; font-size: 34px; display: flex; align-items: center; justify-content: center; box-shadow: inset 0 -4px 0 #cbd5e1; }
     .wheel span[role=button] { width: 52px; height: 30px; border-radius: 10px; background: rgba(255,255,255,.18); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 16px; cursor: pointer; }
     .seq { min-height: 48px; display: flex; gap: 6px; justify-content: center; align-items: center; flex-wrap: wrap; }
     .seq i { width: 40px; height: 40px; border-radius: 10px; background: rgba(255,255,255,.15); display: flex; align-items: center; justify-content: center; font-style: normal; font-size: 22px; color: #fff; }
+    .closeup { width: 100%; max-width: 320px; border-radius: 16px; padding: 16px; text-align: center; }
+    .closeup.paper { background: #f5ecd7; color: #3b2a1a; box-shadow: inset 0 0 30px rgba(120,80,30,.35); font-family: serif; }
+    .closeup.screen { background: #04140c; color: #4ade80; border: 2px solid #166534; font-family: ui-monospace, monospace; text-shadow: 0 0 6px rgba(74,222,128,.6); }
+    .closeup.hanji { background: #efe3c2; color: #3f1d0b; box-shadow: inset 0 0 26px rgba(127,29,29,.35); font-family: serif; }
+    .tw::after { content: '▌'; animation: bl 1s steps(2) infinite; }
   </style>
   <div class="w-full max-w-3xl mx-auto space-y-3">
     <header class="card p-4">
@@ -244,12 +265,13 @@
     <section id="pick" class="card p-4">
       <h2 class="text-sm font-extrabold text-slate-900">🚪 어느 방에 갇혀 볼까요?</h2>
       <div id="rooms" class="grid gap-2 mt-2"></div>
-      <p class="text-[11px] text-slate-500 mt-2 leading-relaxed">물건을 눌러 살펴보고, 얻은 물건은 아래 🎒 가방에 들어가요 · 막히면 💡 힌트(3단계, 한 번에 +30초) · 기록은 탈출 시간 (짧을수록 위)</p>
+      <p class="text-[11px] text-slate-500 mt-2 leading-relaxed">물건을 눌러 가까이 살펴보고 · ◀ ▶ 로 다른 쪽을 둘러봐요 · 얻은 물건은 🎒 가방에 · 막히면 💡 힌트(3단계, 볼 때마다 시간 벌칙) · 보통·어려움은 제한 시간 안에 나가야 기록이 남아요</p>
     </section>
     <section id="play" class="card p-2 hidden">
-      <div class="flex items-center gap-2 px-2 pt-1 pb-2"><span id="rName" class="text-sm font-extrabold text-slate-900 truncate flex-1"></span><span id="clock" class="num text-sm font-black text-rose-600">00:00</span><button type="button" onclick="hint()" class="px-3 py-1.5 rounded-xl bg-amber-100 text-amber-800 text-xs font-extrabold">💡 힌트</button><button type="button" onclick="quit()" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-extrabold">나가기</button></div>
+      <div class="flex items-center gap-2 px-2 pt-1 pb-2"><span id="rName" class="text-sm font-extrabold text-slate-900 truncate flex-1"></span><span id="clock" class="num text-sm font-black text-rose-600">00:00</span><span role="button" tabindex="0" onclick="toggleSnd()" id="sndBtn" aria-label="배경 소리" class="cursor-pointer px-2 py-1.5 rounded-xl bg-slate-100 text-xs font-extrabold">🔊</span><button type="button" onclick="hint()" class="px-3 py-1.5 rounded-xl bg-amber-100 text-amber-800 text-xs font-extrabold">💡 힌트</button><button type="button" onclick="quit()" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-extrabold">나가기</button></div>
       <div class="relative"><div id="scene"></div>
-        <div id="gkOv" class="hidden absolute inset-0 rounded-2xl flex flex-col items-center justify-center text-center p-5" style="background:rgba(15,23,42,.86)"></div></div>
+        <div id="gkOv" class="hidden absolute inset-0 rounded-2xl flex flex-col items-center justify-center text-center p-5 z-10" style="background:rgba(10,10,20,.86)"></div></div>
+      <div id="views" class="flex gap-1.5 px-2 pt-2 overflow-x-auto"></div>
       <div class="flex items-center gap-1.5 px-2 pt-2 pb-1 flex-wrap"><span class="text-xs font-extrabold text-slate-500">🎒 가방</span><div id="inv" class="flex gap-1.5 flex-wrap"></div></div>
       <p id="msg" class="text-xs font-bold text-slate-700 px-2 pb-2 leading-relaxed min-h-[2.5em]"></p>
     </section>
@@ -282,105 +304,195 @@
     const chip = (on, label, fn) => `<span role="button" tabindex="0" onclick="${fn}" class="cursor-pointer px-2.5 py-1 rounded-full text-xs font-bold ${on ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600'}">${label}</span>`;
     const kids = () => (load('argon_kid_v1', {}).kids || []);
     const inp = 'border border-slate-200 rounded-lg px-2.5 py-1.5 bg-white text-sm';
-    const mmss = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+    const mmss = s => `${String(Math.floor(Math.abs(s) / 60)).padStart(2, '0')}:${String(Math.abs(s) % 60).padStart(2, '0')}`;
     const K = GK({ key: 'game_escape_v1', unit: '초', asc: true, fmt: s => mmss(s) });
-    K.st.best = K.st.best || {};
+    K.st.best = K.st.best || {}; if (K.st.amb == null) K.st.amb = true;
     const CUR = 'game_escape_cur_v1', COLORS = { r: ['#ef4444', '빨강'], o: ['#f97316', '주황'], y: ['#facc15', '노랑'], g: ['#22c55e', '초록'], b: ['#3b82f6', '파랑'], p: ['#a855f7', '보라'] }, DIRS = { u: '⬆️', d: '⬇️', l: '⬅️', r: '➡️' };
-    // 방 데이터 — obj: {id, e, n, x, y, look, show(F), need 아이템, lockedTxt, lock{t:num|dir|color, a 정답, q 질문}, gives 아이템, sets 깃발, after 글, exit}
-    // 아이템: ITEMS[id] = [이모지, 이름, 설명]
+
+    // ---------- 🎨 배경 (직접 그린 SVG, 400×500) ----------
+    const SV = b => `<svg viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">${b}</svg>`;
+    const rep = (n, f) => [...Array(n)].map((_, i) => f(i)).join('');
+    const boards = (y, c1, c2) => rep(8, i => `<rect x="${i * 50}" y="${y}" width="50" height="${500 - y}" fill="${i % 2 ? c1 : c2}"/><line x1="${i * 50}" y1="${y}" x2="${i * 50}" y2="500" stroke="rgba(0,0,0,.35)"/>`);
+    const rivets = y => rep(9, i => `<circle cx="${20 + i * 45}" cy="${y}" r="3" fill="#94a3b8"/>`);
+    const BG = {
+      studyA: SV(`<defs><radialGradient id="lampA" cx="50%" cy="22%" r="60%"><stop offset="0" stop-color="#fcd34d" stop-opacity=".45"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs>
+        <rect width="400" height="500" fill="#5b3a22"/><rect width="400" height="300" fill="#6b4529"/>${rep(9, i => `<rect x="${i * 46}" y="0" width="2" height="300" fill="rgba(0,0,0,.18)"/>`)}
+        <rect y="240" width="400" height="60" fill="#4a2f1b"/>${rep(4, i => `<rect x="${10 + i * 98}" y="248" width="84" height="44" rx="4" fill="none" stroke="#3a2414" stroke-width="3"/>`)}<rect y="296" width="400" height="6" fill="#2d1b0e"/>
+        ${boards(302, '#7a5233', '#6d4a2e')}<ellipse cx="200" cy="420" rx="160" ry="48" fill="#7f1d1d" opacity=".85"/><ellipse cx="200" cy="420" rx="130" ry="36" fill="none" stroke="#fbbf24" stroke-width="3" opacity=".6"/>
+        <rect x="140" y="230" width="140" height="18" fill="#3a2414"/><rect x="150" y="248" width="10" height="50" fill="#3a2414"/><rect x="260" y="248" width="10" height="50" fill="#3a2414"/>
+        <rect width="400" height="500" fill="url(#lampA)"/>`),
+      studyB: SV(`<rect width="400" height="500" fill="#5b3a22"/><rect width="400" height="300" fill="#6b4529"/>${rep(9, i => `<rect x="${i * 46}" y="0" width="2" height="300" fill="rgba(0,0,0,.18)"/>`)}
+        <rect y="296" width="400" height="6" fill="#2d1b0e"/>${boards(302, '#7a5233', '#6d4a2e')}
+        <rect x="140" y="80" width="120" height="222" fill="#3a2414"/><rect x="150" y="90" width="100" height="212" fill="#5a3a22"/><rect x="158" y="100" width="84" height="80" rx="4" fill="none" stroke="#3a2414" stroke-width="3"/><rect x="158" y="190" width="84" height="100" rx="4" fill="none" stroke="#3a2414" stroke-width="3"/><circle cx="236" cy="200" r="5" fill="#fbbf24"/>
+        <rect x="285" y="70" width="100" height="232" fill="#0a0a0a" opacity=".85"/><rect x="285" y="70" width="100" height="232" fill="none" stroke="#2d1b0e" stroke-width="6"/>
+        <rect x="20" y="60" width="90" height="70" fill="#0b1026" stroke="#3a2414" stroke-width="7"/><circle cx="85" cy="82" r="10" fill="#fef3c7"/><line x1="65" y1="60" x2="65" y2="130" stroke="#3a2414" stroke-width="4"/>`),
+      shipBridge: SV(`<rect width="400" height="500" fill="#1e293b"/>${rep(6, i => `<rect x="0" y="${i * 84}" width="400" height="2" fill="#0f172a"/>`)}${rivets(10)}${rivets(94)}${rivets(178)}
+        <circle cx="200" cy="80" r="70" fill="#020617" stroke="#64748b" stroke-width="10"/><circle cx="200" cy="80" r="58" fill="none" stroke="#334155" stroke-width="3"/><circle cx="236" cy="62" r="10" fill="#60a5fa" opacity=".7"/>
+        <rect y="340" width="400" height="160" fill="#0f172a"/><path d="M0 340 L60 300 L340 300 L400 340 Z" fill="#334155"/>
+        ${rep(10, i => `<rect class="blink" style="animation-delay:${i * .17}s" x="${80 + i * 25}" y="312" width="12" height="7" rx="2" fill="${['#22c55e', '#ef4444', '#facc15', '#3b82f6'][i % 4]}"/>`)}
+        ${rep(7, i => `<rect x="${i * 60}" y="350" width="56" height="150" fill="none" stroke="#1e293b" stroke-width="2"/>`)}`),
+      shipEngine: SV(`<rect width="400" height="500" fill="#292524"/><rect y="0" width="400" height="28" fill="#111"/>${rep(22, i => `<polygon points="${i * 20},28 ${i * 20 + 10},28 ${i * 20 + 22},0 ${i * 20 + 12},0" fill="#facc15"/>`)}
+        <rect x="30" y="60" width="26" height="380" fill="#57534e"/><rect x="344" y="60" width="26" height="380" fill="#57534e"/><rect x="30" y="140" width="340" height="20" fill="#78716c"/><rect x="30" y="260" width="340" height="14" fill="#78716c"/>
+        ${rep(6, i => `<circle cx="${70 + i * 52}" cy="150" r="5" fill="#a8a29e"/>`)}<circle cx="200" cy="340" r="60" fill="#1c1917" stroke="#a8a29e" stroke-width="8"/><circle class="blink" cx="200" cy="340" r="18" fill="#ef4444"/>
+        <rect y="430" width="400" height="70" fill="#1c1917"/>${rep(11, i => `<line x1="${i * 40}" y1="430" x2="${i * 40 + 20}" y2="500" stroke="#44403c" stroke-width="3"/>`)}`),
+      shipPod: SV(`<rect width="400" height="500" fill="#0f172a"/>${rivets(20)}${rivets(480)}
+        <rect x="120" y="60" width="160" height="300" rx="80" fill="#1e293b" stroke="#64748b" stroke-width="10"/><rect x="150" y="100" width="100" height="120" rx="50" fill="#020617"/>
+        ${rep(9, i => `<rect x="${120 + i * 18}" y="372" width="9" height="20" fill="${i % 2 ? '#facc15' : '#111'}"/>`)}<rect x="0" y="400" width="400" height="100" fill="#111827"/>
+        ${rep(12, i => `<line x1="0" y1="${405 + i * 8}" x2="400" y2="${405 + i * 8}" stroke="#1f2937" stroke-width="2"/>`)}`),
+      innHall: SV(`<rect width="400" height="500" fill="#3b1d12"/><rect width="400" height="300" fill="#e8d9b0"/>
+        ${rep(9, i => `<rect x="${i * 50}" y="0" width="6" height="300" fill="#5c2e17"/>`)}${rep(6, i => `<rect x="0" y="${i * 55}" width="400" height="4" fill="#5c2e17"/>`)}
+        <rect x="0" y="0" width="400" height="22" fill="#3b1d12"/><rect y="300" width="400" height="200" fill="#4a2414"/>${boards(310, '#5a2e1a', '#4f2816')}
+        <rect x="60" y="350" width="280" height="22" fill="#2a1208"/><rect x="80" y="372" width="12" height="70" fill="#2a1208"/><rect x="308" y="372" width="12" height="70" fill="#2a1208"/>`),
+      innKitchen: SV(`<rect width="400" height="500" fill="#2a1208"/><rect width="400" height="320" fill="#7c4a2a"/>${rep(12, r => rep(10, c => `<rect x="${c * 46 + (r % 2 ? 23 : 0) - 23}" y="${r * 27}" width="44" height="25" fill="#8b5a36" stroke="#5c3820" stroke-width="2"/>`))}
+        <path d="M100 320 L100 230 Q200 150 300 230 L300 320 Z" fill="#1c0a04"/><path d="M130 320 L130 250 Q200 200 270 250 L270 320 Z" fill="#0a0402"/>
+        <rect y="320" width="400" height="180" fill="#3b1d12"/>${boards(330, '#4a2414', '#422010')}<rect x="20" y="80" width="80" height="8" fill="#3b1d12"/><rect x="300" y="80" width="80" height="8" fill="#3b1d12"/>`),
+      innAttic: SV(`<rect width="400" height="500" fill="#1c0f08"/><path d="M0 0 L200 0 L0 220 Z" fill="#2a170c"/><path d="M400 0 L200 0 L400 220 Z" fill="#2a170c"/>
+        ${rep(6, i => `<line x1="${i * 40}" y1="0" x2="0" y2="${220 - i * 44}" stroke="#3b2414" stroke-width="5"/><line x1="${400 - i * 40}" y1="0" x2="400" y2="${220 - i * 44}" stroke="#3b2414" stroke-width="5"/>`)}
+        <polygon points="230,0 270,0 330,500 150,500" fill="#cbd5e1" opacity=".08"/><rect y="330" width="400" height="170" fill="#2a170c"/>${boards(340, '#33200f', '#2c1b0c')}`)
+    };
+    // ---------- 방 ----------
+    // obj: {v 공간, id, e, n, x, y, zoom 가까이 보기 글, show(F), need 아이템, lockedTxt, lock{t,a,q,opts}, gives, sets, after, exit}
     const ITEMS = {
       torch: ['🔦', '손전등', '어두운 곳을 비출 수 있어요.'], key1: ['🗝️', '낡은 열쇠', '문 열쇠 같아요.'],
-      card: ['💳', '카드키', '"탈출 포드 전용"이라고 적혀 있어요.'], note: ['📝', '쪽지', '"별은 아래 줄부터 세어라."'],
-      book: ['📖', '장부', '"뒷문 암호 = 젓가락 짝 수 · 꺼진 등불 자리(왼쪽부터) · 빈 그릇 수"'],
-      lens: ['🔍', '돋보기', '작은 글씨를 크게 볼 수 있어요.'], gem: ['💎', '푸른 보석', '어딘가에 끼우면 딱 맞을 것 같아요.']
+      note: ['📝', '쪽지', '"별은 아래 줄부터 세어라."'], wrench: ['🔧', '스패너', '단단한 나사도 풀 수 있어요.'], card: ['💳', '카드키', '"탈출 포드 전용"'],
+      flint: ['🔥', '부싯돌', '불을 붙일 수 있어요.'], chop: ['🥢', '긴 젓가락', '좁은 틈에서 뭔가 꺼낼 수 있을 것 같아요.'], akey: ['🗝️', '다락 열쇠', '작고 녹슨 열쇠.'],
+      book: ['📖', '낡은 장부', '마지막 장:\n"뒷문 = 젓가락 짝 수 · 꺼진 등불 자리(왼쪽부터) · 빈 그릇 수.\n계산대 숫자는 믿지 마라."']
     };
     const ROOMS = [
-      { id: 'study', e: '📚', name: '할아버지의 서재', lv: '🙂 쉬움', min: 10, bg: 'linear-gradient(#7c5a3a, #4a3420 70%, #3a2818)',
-        intro: '문이 쾅! 할아버지 서재에 갇혔어요. 열쇠를 찾아 나가 볼까요?',
+      { id: 'study', e: '📚', name: '할아버지의 서재', lv: '🙂 쉬움', lim: 0, hp: 30, theme: 'paper', amb: 'tick', fx: 'dust',
+        intro: '쾅! 바람에 서재 문이 닫히고 잠겨 버렸어요. 할아버지는 늘 "무지개를 따라가면 길이 보인다"고 하셨죠…',
+        views: [{ id: 'a', n: '🪑 책상 쪽', bg: 'studyA' }, { id: 'b', n: '🚪 문 쪽', bg: 'studyB' }],
         objs: [
-          { id: 'shelf', e: '📚', n: '책장', x: 22, y: 26, look: '빨강·초록·파랑 책이 꽂혀 있어요. 책등마다 숫자: 📕 7 · 📗 2 · 📘 9' },
-          { id: 'frame', e: '🖼️', n: '액자', x: 72, y: 20, look: '바닷가 그림. 뒤를 보니 연필 글씨: "무지개 순서로 읽어라 — 빨주노초파남보"' },
-          { id: 'clock', e: '🕰️', n: '괘종시계', x: 50, y: 18, look: '똑딱똑딱… 시간이 흐르고 있어요. 서둘러요!' },
-          { id: 'drawer', e: '🗄️', n: '서랍', x: 26, y: 62, lock: { t: 'num', a: '729', q: '숫자 자물쇠 3자리' }, gives: 'torch', after: '찰칵! 서랍 안에 손전등이 있어요. 🔦 가방에 넣었어요.' },
-          { id: 'closet', e: '🚪', n: '어두운 벽장', x: 78, y: 52, need: 'torch', lockedTxt: '너무 깜깜해서 아무것도 안 보여요.', sets: 'arrow', look: '손전등으로 비추니 벽에 화살표가 그려져 있어요: ⬆️ ⬆️ ➡️ ⬇️' },
-          { id: 'box', e: '📦', n: '상자', x: 52, y: 78, lock: { t: 'dir', a: 'uurd', q: '방향 자물쇠 4번' }, gives: 'key1', after: '덜컥! 상자 안에 낡은 열쇠가 있어요. 🗝️' },
-          { id: 'cat', e: '🧸', n: '곰인형', x: 82, y: 84, look: '"나는 아무것도 몰라" 하는 얼굴이에요.' },
-          { id: 'door', e: '🚪', n: '나가는 문', x: 50, y: 48, need: 'key1', lockedTxt: '잠겨 있어요. 열쇠 구멍이 보여요.', exit: true }
+          { v: 'a', id: 'shelf', e: '📚', n: '책장', x: 18, y: 32, zoom: '빨강·초록·파랑 책이 나란히.\n책등에 금박 숫자:\n📕 7   📗 2   📘 9' },
+          { v: 'a', id: 'frame', e: '🖼️', n: '액자', x: 50, y: 18, zoom: '바닷가 그림. 뒷면에 연필 글씨:\n"무지개 순서로 읽어라\n— 빨 주 노 초 파 남 보"' },
+          { v: 'a', id: 'diary', e: '📔', n: '일기장', x: 52, y: 44, zoom: '"손전등은 서랍에 넣어 두었다.\n벽장은 늘 어두우니까."' },
+          { v: 'a', id: 'drawer', e: '🗄️', n: '서랍', x: 80, y: 62, lock: { t: 'num', a: '729', q: '숫자 자물쇠 3자리' }, gives: 'torch', after: '찰칵! 서랍 안에 손전등이 있어요.' },
+          { v: 'a', id: 'clock', e: '🕰️', n: '괘종시계', x: 84, y: 26, zoom: '똑딱똑딱…\n시계추가 쉬지 않고 흔들려요.' },
+          { v: 'b', id: 'closet', e: '🌑', n: '어두운 벽장', x: 84, y: 38, need: 'torch', lockedTxt: '너무 깜깜해서 아무것도 안 보여요.', sets: 'arrow', zoom: '손전등을 비추자 벽에 분필 화살표!\n⬆️ ⬆️ ➡️ ⬇️' },
+          { v: 'b', id: 'box', e: '📦', n: '상자', x: 24, y: 78, lock: { t: 'dir', a: 'uurd', q: '방향 자물쇠 4번' }, gives: 'key1', after: '덜컥! 상자 안에 낡은 열쇠.' },
+          { v: 'b', id: 'bear', e: '🧸', n: '곰인형', x: 76, y: 82, zoom: '"나는 아무것도 몰라"\n하는 얼굴이에요.' },
+          { v: 'b', id: 'door', e: '🚪', n: '나가는 문', x: 50, y: 40, need: 'key1', lockedTxt: '잠겨 있어요. 열쇠 구멍이 보여요.', exit: true }
         ],
         hints: [
-          { done: F => F.drawer, h: ['책장과 액자를 눌러 자세히 봐요.', '액자 뒤 글: 무지개 순서(빨→주→노→초→파…)로 책 숫자를 읽어요.', '빨강 7 → 초록 2 → 파랑 9. 서랍 비밀번호는 729!'] },
-          { done: F => F.arrow, h: ['손전등이 생겼어요. 깜깜한 곳은 어디였죠?', '벽장을 다시 눌러 봐요.', '벽장을 누르면 화살표가 보여요.'] },
-          { done: F => F.box, h: ['벽장 화살표를 기억했나요?', '상자 자물쇠는 방향 자물쇠예요.', '⬆️ ⬆️ ➡️ ⬇️'] },
-          { done: () => false, h: ['열쇠로 열 수 있는 게 있죠?', '나가는 문!', '문을 눌러요.'] }
+          { done: F => F.drawer, h: ['책장과 액자를 눌러 자세히 봐요.', '액자 뒤: 무지개 순서(빨→주→노→초→파…)로 책 숫자를 읽어요.', '빨강 7 → 초록 2 → 파랑 9 = 729'] },
+          { done: F => F.arrow, h: ['손전등이 생겼어요. 깜깜한 곳은?', '▶ 문 쪽 벽을 둘러봐요.', '어두운 벽장을 눌러요.'] },
+          { done: F => F.box, h: ['벽장의 화살표를 기억했나요?', '상자 자물쇠는 방향 자물쇠예요.', '⬆️ ⬆️ ➡️ ⬇️'] },
+          { done: () => false, h: ['열쇠로 열 수 있는 건?', '나가는 문!', '문을 눌러요.'] }
         ] },
-      { id: 'ship', e: '🚀', name: '고장 난 우주선', lv: '🤔 보통', min: 15, bg: 'linear-gradient(#0f172a, #1e1b4b 60%, #312e81)',
-        intro: '우주선이 고장 났어요! 탈출 포드를 타고 지구로 돌아가야 해요.',
+      { id: 'ship', e: '🚀', name: '고장 난 우주선', lv: '🤔 보통', lim: 20 * 60, hp: 60, theme: 'screen', amb: 'hum', fx: 'star',
+        intro: '경보음이 울려요! 엔진이 멈췄고 산소는 20분 남았어요. 전원을 살리고 탈출 포드로 지구에 돌아가야 해요.',
+        views: [{ id: 'a', n: '🛰️ 조종실', bg: 'shipBridge' }, { id: 'b', n: '⚙️ 엔진실', bg: 'shipEngine', show: F => F.power, lockedName: '🔒 엔진실' }, { id: 'c', n: '🛸 탈출 구역', bg: 'shipPod' }],
         objs: [
-          { id: 'window', e: '🪟', n: '창문', x: 50, y: 14, look: '창밖 별들이 네 줄로 보여요.\n1줄: ⭐⭐⭐\n2줄: ⭐\n3줄: ⭐⭐⭐⭐\n4줄: ⭐⭐' },
-          { id: 'suit', e: '🧑‍🚀', n: '우주복', x: 18, y: 34, gives: 'note', after: '우주복 주머니에서 쪽지를 찾았어요. 📝 (가방에서 눌러 읽어요)', look: '빈 주머니뿐이에요.' },
-          { id: 'pc', e: '🖥️', n: '컴퓨터', x: 76, y: 36, lock: { t: 'num', a: '2413', q: '비밀번호 4자리' }, sets: 'power', after: '삐빅! "전원 복구. 엔진실 전선함이 열렸습니다."' },
-          { id: 'sign', e: '⚠️', n: '경고판', x: 20, y: 64, look: '🚨 전선 연결 순서: 하늘 → 풀 → 해 → 불' },
-          { id: 'wire', e: '🔌', n: '전선함', x: 50, y: 58, show: F => F.power, lock: { t: 'color', a: 'bgyr', q: '전선 4개 연결 순서', opts: 'rygb' }, gives: 'card', after: '지잉— 엔진이 살아났어요! 전선함 안에 카드키가 있어요. 💳' },
-          { id: 'food', e: '🍱', n: '우주 식량', x: 80, y: 66, look: '딸기 맛 우주 아이스크림이에요. 냠!' },
-          { id: 'robot', e: '🤖', n: '로봇', x: 30, y: 86, look: '"삐— 전원이 꺼져서 엔진실이 잠겼어요. 컴퓨터를 먼저 켜세요."' },
-          { id: 'pod', e: '🛸', n: '탈출 포드', x: 72, y: 86, need: 'card', lockedTxt: '카드를 대는 곳이 있어요. 🔒', exit: true }
+          { v: 'a', id: 'window', e: '🌌', n: '둥근 창', x: 50, y: 16, zoom: '창밖 별들이 네 줄로 보여요.\n1줄 ⭐⭐⭐\n2줄 ⭐\n3줄 ⭐⭐⭐⭐\n4줄 ⭐⭐' },
+          { v: 'a', id: 'suit', e: '🧑‍🚀', n: '우주복', x: 16, y: 44, gives: 'note', after: '주머니에서 쪽지를 찾았어요. (가방에서 눌러 읽어요)', zoom: '빈 주머니뿐이에요.' },
+          { v: 'a', id: 'pc', e: '🖥️', n: '컴퓨터', x: 50, y: 54, lock: { t: 'num', a: '2413', q: '비밀번호 4자리' }, sets: 'power', after: '삐빅! "보조 전원 복구. 엔진실 문이 열렸습니다."' },
+          { v: 'a', id: 'robot', e: '🤖', n: '로봇', x: 82, y: 72, zoom: '"삐— 전원이 꺼져 엔진실이 잠겼어요.\n컴퓨터를 먼저 켜세요."' },
+          { v: 'b', id: 'gauge', e: '⏲️', n: '압력계', x: 22, y: 36, zoom: '바늘 두 개가 멈춰 있어요.\n왼쪽 바늘 ➜ 3\n오른쪽 바늘 ➜ 7' },
+          { v: 'b', id: 'sign', e: '⚠️', n: '경고판', x: 78, y: 30, zoom: '🚨 전선 연결 순서\n하늘 → 풀 → 해 → 불' },
+          { v: 'b', id: 'wire', e: '🔌', n: '전선함', x: 50, y: 84, need: 'wrench', lockedTxt: '나사가 꽉 조여 있어요. 공구가 필요해요.', lock: { t: 'color', a: 'bgyr', q: '전선 4개 연결 순서', opts: 'rygbp' }, gives: 'card', after: '지잉— 엔진이 살아났어요! 전선함 안에 카드키.' },
+          { v: 'c', id: 'tools', e: '🧰', n: '공구함', x: 20, y: 72, lock: { t: 'num', a: '37', q: '공구함 2자리' }, gives: 'wrench', after: '스패너를 꺼냈어요.' },
+          { v: 'c', id: 'food', e: '🍱', n: '우주 식량', x: 82, y: 20, zoom: '식량 팩이 6개 남았어요.\n(딸기 맛 아이스크림 냠)' },
+          { v: 'c', id: 'log', e: '📟', n: '항해 일지', x: 80, y: 72, zoom: '귀환 코드는 세 자리.\n앞 = 창밖 별의 총 개수\n뒤 = 남은 식량 팩 수' },
+          { v: 'c', id: 'pod', e: '🛸', n: '탈출 포드', x: 50, y: 34, need: 'card', lockedTxt: '카드를 대는 곳이 있어요. 🔒', lock: { t: 'num', a: '106', q: '귀환 코드 3자리' }, exit: true }
         ],
         hints: [
-          { done: F => F.pc, h: ['창밖 별을 세어 봐요. 그런데 순서는?', '우주복 주머니를 뒤져 봐요. 쪽지를 가방에서 눌러 읽어요.', '아래 줄부터: 2 · 4 · 1 · 3 → 2413'] },
-          { done: F => F.wire, h: ['전선함이 생겼어요. 순서는 어디에 있을까요?', '경고판을 봐요. 하늘·풀·해·불은 무슨 색일까요?', '파랑 → 초록 → 노랑 → 빨강'] },
-          { done: () => false, h: ['카드키를 어디에 쓸까요?', '탈출 포드!', '탈출 포드를 눌러요.'] }
+          { done: F => F.pc, h: ['창밖 별을 세어 봐요. 그런데 순서는?', '우주복 주머니 → 가방의 쪽지를 눌러 읽어요.', '아래 줄부터 2 · 4 · 1 · 3 → 2413'] },
+          { done: F => F.tools, h: ['엔진실 전선함은 공구가 있어야 열려요. 공구함은 탈출 구역에.', '공구함 숫자는 엔진실 계기판에.', '압력계 3 · 7 → 37'] },
+          { done: F => F.wire, h: ['스패너로 전선함을 열어요. 순서는?', '경고판: 하늘·풀·해·불은 무슨 색?', '파랑 → 초록 → 노랑 → 빨강 (보라는 함정)'] },
+          { done: () => false, h: ['카드키로 포드를 열면 귀환 코드를 물어요.', '항해 일지: 별 총 개수 + 식량 팩 수', '별 3+1+4+2 = 10, 식량 6 → 106'] }
         ] },
-      { id: 'inn', e: '🏮', name: '수상한 객잔', lv: '🔥 어려움', min: 20, bg: 'linear-gradient(#7f1d1d, #450a0a 70%, #2a0707)',
-        intro: '깊은 밤 객잔. 주인은 사라지고 문은 잠겼어요. 뒷문으로 빠져나가야 해요!',
+      { id: 'inn', e: '🏮', name: '수상한 객잔', lv: '🔥 어려움', lim: 30 * 60, hp: 90, theme: 'hanji', amb: 'night', fx: 'flick',
+        intro: '깊은 밤 객잔. 주인은 사라지고 대문은 밖에서 잠겼어요. 새벽닭이 울기 전(30분) 뒷문으로 빠져나가야 해요. 이 객잔엔 거짓 숫자도 숨어 있다는 소문이…',
+        views: [{ id: 'a', n: '🍶 객실 마루', bg: 'innHall' }, { id: 'b', n: '🔥 부엌', bg: 'innKitchen' }, { id: 'c', n: '🕸️ 다락', bg: 'innAttic', show: F => F.attic, lockedName: '🔒 다락' }],
         objs: [
-          { id: 'bowl', e: '🍜', n: '국수 그릇', x: 24, y: 70, look: '빈 그릇 4개가 쌓여 있어요. 맨 아래 그릇 바닥엔 "등불을 세어라"라고 쓰여 있어요.' },
-          { id: 'chop', e: '🥢', n: '젓가락통', x: 46, y: 68, look: '젓가락이 꽂혀 있어요. 세어 보니… 9짝! 한 짝은 짝꿍이 없네요.' },
-          { id: 'lamps', e: '🏮', n: '등불 셋', x: 50, y: 14, look: '등불이 셋 매달려 있어요. 🏮 ⚫ 🏮 — 왼쪽에서 두 번째만 꺼져 있어요.' },
-          { id: 'scroll', e: '📜', n: '족자', x: 18, y: 30, look: '"해 뜨는 쪽 → 해 지는 쪽 → 북극성 쪽 → 다시 해 뜨는 쪽"\n(작은 글씨: 이 객잔의 지도는 위가 북쪽)' },
-          { id: 'chest', e: '🧳', n: '궤짝', x: 78, y: 32, lock: { t: 'dir', a: 'rlur', q: '방향 자물쇠 4번' }, gives: 'book', after: '끼익— 궤짝 안에서 낡은 장부가 나왔어요. 📖 (가방에서 눌러 읽어요)' },
-          { id: 'cat', e: '🐈', n: '고양이', x: 80, y: 62, look: '야옹. 고양이가 족자를 빤히 쳐다봐요.' },
-          { id: 'tea', e: '🫖', n: '찻주전자', x: 22, y: 50, look: '아직 따뜻해요. 누군가 방금까지 있었나 봐요…' },
-          { id: 'back', e: '🚪', n: '뒷문', x: 62, y: 88, lock: { t: 'num', a: '924', q: '뒷문 암호 3자리' }, exit: true }
+          { v: 'a', id: 'lamps', e: '🏮', n: '등불 셋', x: 50, y: 12, zoom: '등불이 셋 매달려 있어요.\n🏮  ⚫  🏮\n왼쪽에서 두 번째만 꺼져 있어요.' },
+          { v: 'a', id: 'scroll', e: '📜', n: '족자', x: 16, y: 34, zoom: '"해 뜨는 쪽 → 해 지는 쪽\n→ 북극성 쪽 → 다시 해 뜨는 쪽"\n\n(작은 글씨: 이 객잔의 지도는 위가 북쪽)' },
+          { v: 'a', id: 'chest', e: '🧳', n: '궤짝', x: 84, y: 38, lock: { t: 'dir', a: 'rlur', q: '방향 자물쇠 4번' }, gives: 'flint', after: '끼익— 궤짝 안에 부싯돌이 있어요.' },
+          { v: 'a', id: 'abacus', e: '🧮', n: '계산대 주판', x: 28, y: 66, zoom: '주판알이 5 · 0 · 3 으로 놓여 있어요.\n무언가의 비밀번호일까요?' },
+          { v: 'a', id: 'menu', e: '🪧', n: '차림표', x: 72, y: 66, zoom: '소면 3전 · 칼국수 5전 · 비빔국수 7전\n(오늘은 칼국수만)' },
+          { v: 'a', id: 'adoor', e: '🪜', n: '다락 사다리', x: 50, y: 38, need: 'akey', lockedTxt: '사다리 위 뚜껑문에 작은 자물쇠가 걸려 있어요.', sets: 'attic', after: '덜컹! 뚜껑문이 열렸어요. 다락에 올라갈 수 있어요.' },
+          { v: 'b', id: 'bowl', e: '🍜', n: '국수 그릇', x: 22, y: 74, zoom: '빈 그릇 4개가 쌓여 있어요.\n바닥 그릇엔 "등불을 세어라".' },
+          { v: 'b', id: 'chopst', e: '🥢', n: '젓가락통', x: 50, y: 80, gives: 'chop', after: '긴 젓가락을 하나 챙겼어요.\n통에는 짝 없는 것까지 합쳐 젓가락 9짝이 있었어요.', zoom: '젓가락이 꽂혀 있어요. 세어 보니… 9짝!' },
+          { v: 'b', id: 'stove', e: '🪵', n: '차가운 아궁이', x: 50, y: 52, need: 'flint', lockedTxt: '불씨가 꺼져 있어 안이 안 보여요.', sets: 'soot', zoom: '부싯돌로 불을 붙이자 아궁이 안쪽에 그을음 글씨!\n"다락 열쇠는 쥐구멍 안"' },
+          { v: 'b', id: 'hole', e: '🐭', n: '쥐구멍', x: 84, y: 84, show: F => F.soot, need: 'chop', lockedTxt: '손이 안 들어가요. 길고 가는 게 있으면…', gives: 'akey', after: '긴 젓가락으로 쏙! 다락 열쇠를 꺼냈어요.' },
+          { v: 'b', id: 'back', e: '🚪', n: '뒷문', x: 84, y: 36, lock: { t: 'num', a: '924', q: '뒷문 암호 3자리' }, exit: true },
+          { v: 'c', id: 'ledger', e: '📖', n: '낡은 장부', x: 30, y: 56, gives: 'book', after: '장부를 챙겼어요. (가방에서 눌러 읽어요)', zoom: '먼지 쌓인 빈 책상이에요.' },
+          { v: 'c', id: 'safe', e: '🔒', n: '작은 금고', x: 74, y: 70, lock: { t: 'num', a: '503', q: '금고 3자리' }, sets: 'safe', after: '철컥… 금고는 텅 비었어요.\n쪽지 한 장: "속았지? — 주인장"' },
+          { v: 'c', id: 'cat', e: '🐈‍⬛', n: '검은 고양이', x: 70, y: 30, zoom: '야옹. 고양이가 장부를 앞발로 톡톡.' }
         ],
         hints: [
-          { done: F => F.chest, h: ['족자에 적힌 길을 따라가 봐요.', '해 뜨는 쪽=동(➡️), 해 지는 쪽=서(⬅️), 북극성=북(⬆️)', '➡️ ⬅️ ⬆️ ➡️'] },
-          { done: () => false, h: ['궤짝에서 나온 장부를 가방에서 눌러 읽어요.', '젓가락통·등불·국수 그릇을 다시 살펴봐요.', '젓가락 9짝 · 꺼진 등불 2번째 · 빈 그릇 4개 → 924'] }
+          { done: F => F.chest, h: ['마루의 족자를 읽어 봐요.', '해 뜨는 쪽=동(➡️), 해 지는 쪽=서(⬅️), 북극성=북(⬆️)', '궤짝: ➡️ ⬅️ ⬆️ ➡️'] },
+          { done: F => F.soot, h: ['부싯돌로 불을 붙일 곳은?', '▶ 부엌으로 가 봐요.', '차가운 아궁이를 눌러요.'] },
+          { done: F => F.hole, h: ['그을음 글씨가 말한 곳은?', '쥐구멍엔 손이 안 들어가요. 부엌에 길고 가는 게…', '젓가락통에서 긴 젓가락 → 쥐구멍'] },
+          { done: F => F.attic, h: ['다락 열쇠가 생겼어요.', '마루의 다락 사다리!', '사다리를 누른 뒤 다락으로 가요'] },
+          { done: F => F.ledger, h: ['다락을 둘러봐요. 고양이가 뭘 가리키죠?', '낡은 장부를 챙겨요.', '장부를 가방에서 눌러 읽어요.'] },
+          { done: () => false, h: ['장부 공식: 젓가락 짝 · 꺼진 등불 자리 · 빈 그릇 수 (주판·차림표 숫자는 함정!)', '젓가락 9짝 · 왼쪽에서 두 번째 등불 · 그릇 4개', '뒷문 924'] }
         ] }
     ];
-    let R = null, F = {}, inv = [], t0 = 0, hintN = 0, hintLv = {}, tick = null, lockObj = null, entry = [];
+    let R = null, F = {}, inv = [], t0 = 0, hintN = 0, hintLv = {}, tick = null, lockObj = null, entry = [], V = 0, failed = false;
+    const viewsOf = () => R.views.map((v, i) => ({ ...v, i, open: !v.show || v.show(F) }));
     function renderRooms() {
-      document.getElementById('rooms').innerHTML = ROOMS.map(r => { const b = K.st.best[r.id]; return `<button type="button" onclick="enter('${r.id}')" class="flex items-center gap-3 p-3 rounded-2xl text-left text-white" style="background:${r.bg}"><span class="text-4xl">${r.e}</span><span class="flex-1 min-w-0"><span class="block text-sm font-extrabold">${r.name}</span><span class="block text-[11px] font-bold opacity-80">${r.lv} · 약 ${r.min}분</span></span><span class="text-[11px] font-extrabold text-right">${b ? `🏆 ${mmss(b)}` : '도전!'}</span></button>`; }).join('');
+      document.getElementById('rooms').innerHTML = ROOMS.map(r => { const b = K.st.best[r.id]; return `<button type="button" onclick="enter('${r.id}')" class="relative overflow-hidden flex items-center gap-3 p-3 rounded-2xl text-left text-white" style="min-height:92px">
+        <span class="absolute inset-0 opacity-80">${BG[r.views[0].bg]}</span><span class="absolute inset-0" style="background:linear-gradient(90deg,rgba(0,0,0,.8),rgba(0,0,0,.3))"></span>
+        <span class="relative text-4xl">${r.e}</span><span class="relative flex-1 min-w-0"><span class="block text-sm font-extrabold">${r.name}</span><span class="block text-[11px] font-bold" style="opacity:.92">${r.lv} · 공간 ${r.views.length}곳 · ${r.lim ? `⏳ ${r.lim / 60}분 안에` : '시간 제한 없음'} · 힌트 +${r.hp}초</span></span><span class="relative text-[11px] font-extrabold text-right">${b ? `🏆 ${mmss(b)}` : '도전!'}</span></button>`; }).join('');
+      resumeCheck();
     }
     function enter(id, resume) {
       R = ROOMS.find(r => r.id === id); if (!R) return;
-      if (!resume) { F = {}; inv = []; t0 = Date.now(); hintN = 0; hintLv = {}; }
+      if (!resume) { F = {}; inv = []; t0 = Date.now(); hintN = 0; hintLv = {}; V = 0; failed = false; }
       document.getElementById('pick').classList.add('hidden'); document.getElementById('play').classList.remove('hidden');
-      document.getElementById('rName').textContent = `${R.e} ${R.name}`; document.getElementById('scene').style.background = R.bg;
-      K.overlay(null); draw(); say(resume ? '↩️ 하던 곳부터 이어서!' : R.intro);
-      clearInterval(tick); tick = setInterval(clock, 500); clock(); keep();
+      document.getElementById('rName').textContent = `${R.e} ${R.name}`;
+      draw(); say(resume ? '↩️ 하던 곳부터 이어서!' : R.intro);
+      clearInterval(tick); tick = setInterval(clock, 500); clock(); keep(); amb(true);
+      if (!resume) story(); else K.overlay(null);
     }
-    const elapsed = () => Math.floor((Date.now() - t0) / 1000) + hintN * 30;
-    function clock() { document.getElementById('clock').textContent = mmss(elapsed()); }
+    function story() {
+      let i = 0; const t = R.intro;
+      K.overlay(`<p class="text-4xl">${R.e}</p><p class="text-lg font-black text-white mt-1">${R.name}</p><p id="twx" class="tw text-sm font-bold mt-3 leading-relaxed text-left" style="color:#fef3c7"></p><button type="button" onclick="K.overlay(null)" class="mt-5 px-8 py-3 rounded-xl bg-amber-400 text-slate-900 font-black">시작하기</button>`);
+      const step = () => { const el = document.getElementById('twx'); if (!el) return; el.textContent = t.slice(0, ++i); if (i < t.length) setTimeout(step, 28); else el.classList.remove('tw'); }; step();
+    }
+    const elapsed = () => Math.floor((Date.now() - t0) / 1000) + hintN * R.hp;
+    function clock() {
+      if (!R) return; const e = elapsed(), el = document.getElementById('clock');
+      if (R.lim) { const left = R.lim - e; el.textContent = `⏳ ${mmss(Math.max(0, left))}`; const vt = document.querySelector('.vt'); if (vt) { vt.textContent = `⏳ ${mmss(Math.max(0, left))}`; vt.classList.toggle('ok', left > 180); } if (left <= 0 && !failed) timeUp(); }
+      else el.textContent = mmss(e);
+    }
+    function timeUp() { failed = true; keep(); K.beep(120, .6, 'sawtooth'); K.overlay(`<p class="text-5xl">⏰</p><p class="text-2xl font-black text-white mt-1">시간 초과!</p><p class="text-sm font-bold text-amber-300 mt-1">이번 판은 기록이 남지 않아요</p><button type="button" onclick="K.overlay(null)" class="mt-5 px-8 py-3 rounded-xl bg-indigo-500 text-white font-black">계속 풀어 보기</button><button type="button" onclick="enter('${R.id}')" class="mt-2 text-xs font-bold text-slate-300 underline">처음부터 다시</button>`); }
     const say = t => document.getElementById('msg').innerHTML = esc(t).replace(/\n/g, '<br>');
-    function draw() {
-      const sc = document.getElementById('scene');
-      sc.innerHTML = R.objs.filter(o => !o.show || o.show(F)).map(o => `<button type="button" class="obj${F[o.id] && !o.exit ? ' done' : ''}${o.show && !F['seen_' + o.id] ? ' new' : ''}" style="left:${o.x}%;top:${o.y}%" onclick="tap('${o.id}')" aria-label="${o.n}"><span class="oe">${o.e}</span><span class="on">${o.n}${o.lock && !F[o.id] ? ' 🔒' : ''}</span></button>`).join('');
-      R.objs.forEach(o => { if (o.show && o.show(F)) F['seen_' + o.id] = 1; });
-      document.getElementById('inv').innerHTML = inv.length ? inv.map(i => `<button type="button" onclick="item('${i}')" class="px-2 py-1 rounded-lg bg-slate-100 text-xs font-extrabold text-slate-700">${ITEMS[i][0]} ${ITEMS[i][1]}</button>`).join('') : '<span class="text-[11px] text-slate-500">아직 비었어요</span>';
+    function fxHtml() {
+      const rnd = Math.random;
+      if (R.fx === 'dust') return `<div class="fx fx-dust">${rep(16, () => `<i style="left:${rnd() * 100}%;top:${30 + rnd() * 70}%;animation-duration:${6 + rnd() * 6}s;animation-delay:${-rnd() * 8}s"></i>`)}</div>`;
+      if (R.fx === 'star') return `${R.views[V].bg === 'shipBridge' ? '' : '<!--'}<div class="fx fx-star">${rep(26, () => `<i style="left:${rnd() * 100}%;top:${rnd() * 40}%;animation-delay:${-rnd() * 3}s"></i>`)}</div>${R.views[V].bg === 'shipBridge' ? '' : '-->'}${F.wire ? '' : '<div class="fx fx-alarm"></div>'}`;
+      return '<div class="fx fx-flick"></div>';
     }
-    function item(i) { say(`${ITEMS[i][0]} ${ITEMS[i][1]}: ${ITEMS[i][2]}`); K.beep(700, .04, 'triangle'); }
+    function draw() {
+      const vs = viewsOf(), v = vs[V] && vs[V].open ? vs[V] : vs[0]; V = v.i;
+      document.getElementById('scene').innerHTML = `<div class="bg">${BG[v.bg]}</div>${fxHtml()}<span class="vname">${v.n}</span>${R.lim ? '<span class="vt"></span>' : ''}`
+        + R.objs.filter(o => o.v === v.id && (!o.show || o.show(F))).map(o => `<button type="button" class="obj${F[o.id] && !o.exit ? ' done' : ''}${o.show && !F['seen_' + o.id] ? ' new' : ''}" style="left:${o.x}%;top:${o.y}%" onclick="tap('${o.id}')" aria-label="${o.n}"><span class="oe">${o.e}</span><span class="on">${o.n}${o.lock && !F[o.id] ? ' 🔒' : ''}</span></button>`).join('')
+        + (vs.length > 1 ? `<button type="button" class="nav l" onclick="go(-1)" aria-label="왼쪽">◀</button><button type="button" class="nav r" onclick="go(1)" aria-label="오른쪽">▶</button>` : '');
+      R.objs.forEach(o => { if (o.v === v.id && o.show && o.show(F)) F['seen_' + o.id] = 1; });
+      document.getElementById('views').innerHTML = vs.map(x => `<button type="button" onclick="goTo(${x.i})" ${x.open ? '' : 'disabled'} class="shrink-0 px-3 py-1.5 rounded-full text-xs font-extrabold ${x.i === V ? 'bg-slate-900 text-white' : x.open ? 'bg-slate-100 text-slate-700' : 'bg-slate-100 text-slate-500'}">${x.open ? x.n : (x.lockedName || '🔒')}</button>`).join('');
+      document.getElementById('inv').innerHTML = inv.length ? inv.map(i => `<button type="button" onclick="item('${i}')" class="px-2 py-1 rounded-lg bg-slate-100 text-xs font-extrabold text-slate-700">${ITEMS[i][0]} ${ITEMS[i][1]}</button>`).join('') : '<span class="text-[11px] text-slate-500">아직 비었어요</span>';
+      clock();
+    }
+    function go(d) { const vs = viewsOf().filter(x => x.open); let k = vs.findIndex(x => x.i === V); k = (k + d + vs.length) % vs.length; V = vs[k].i; K.beep(300, .03, 'triangle'); draw(); }
+    function goTo(i) { V = i; draw(); }
+    function closeup(e, txt) { say(`${e} ${txt}`); K.overlay(`<div class="closeup ${R.theme}"><p class="text-4xl">${e}</p><p class="text-sm font-bold mt-2 leading-relaxed">${esc(txt).replace(/\n/g, '<br>')}</p></div><button type="button" onclick="K.overlay(null)" class="mt-4 px-6 py-2.5 rounded-xl bg-white/20 text-white font-extrabold">돌아가기</button>`); }
+    function item(i) { closeup(ITEMS[i][0], `${ITEMS[i][1]}\n\n${ITEMS[i][2]}`); }
     function tap(id) {
       const o = R.objs.find(x => x.id === id); if (!o) return; K.beep(500, .03, 'triangle');
+      if (o.need && !inv.includes(o.need)) return closeup(o.e, o.lockedTxt || '아직은 어떻게 할 수 없어요.');
       if (o.lock && !F[o.id]) return openLock(o);
-      if (o.need && !inv.includes(o.need)) return say(`${o.e} ${o.lockedTxt || '아직은 어떻게 할 수 없어요.'}`);
       if (o.exit) return escape();
       if (!F[o.id] && (o.gives || o.sets)) return unlock(o);
-      say(`${o.e} ${o.look || (o.gives ? '이제 아무것도 없어요.' : '')}`);
+      if (o.zoom) return closeup(o.e, o.zoom);
+      say(`${o.e} 이제 아무것도 없어요.`);
     }
     function unlock(o) {
       F[o.id] = 1; if (o.sets) F[o.sets] = 1; if (o.gives && !inv.includes(o.gives)) inv.push(o.gives);
       if (o.exit) return escape();
-      say(`${o.e} ${o.after || o.look || ''}`); K.tune([660, 880]); draw(); keep();
+      K.tune([660, 880]); draw(); keep();
+      const t = o.after || o.zoom || ''; if (t) closeup(o.e, t + (o.gives ? `\n\n🎒 ${ITEMS[o.gives][0]} ${ITEMS[o.gives][1]} 획득!` : ''));
     }
     // ---------- 자물쇠 ----------
     function openLock(o) { lockObj = o; entry = o.lock.t === 'num' ? Array(o.lock.a.length).fill(0) : []; lockUi(); }
@@ -388,43 +500,58 @@
       const L = lockObj.lock; let body;
       if (L.t === 'num') body = `<div class="flex gap-2 justify-center">${entry.map((v, i) => `<div class="wheel"><span role="button" onclick="wheel(${i},1)">▲</span><b>${v}</b><span role="button" onclick="wheel(${i},-1)">▼</span></div>`).join('')}</div>`;
       else { const opts = L.t === 'dir' ? 'udlr' : (L.opts || 'rygb'); body = `<div class="seq">${[...Array(L.a.length)].map((_, i) => `<i>${entry[i] ? (L.t === 'dir' ? DIRS[entry[i]] : `<span style="width:26px;height:26px;border-radius:999px;background:${COLORS[entry[i]][0]}"></span>`) : ''}</i>`).join('')}</div>
-        <div class="flex gap-2 justify-center mt-3">${[...opts].map(k => `<button type="button" onclick="push('${k}')" class="w-14 h-14 rounded-2xl text-2xl font-black" style="background:${L.t === 'dir' ? '#fff' : COLORS[k][0]}" aria-label="${L.t === 'dir' ? k : COLORS[k][1]}">${L.t === 'dir' ? DIRS[k] : ''}</button>`).join('')}</div>`; }
+        <div class="flex gap-2 justify-center mt-3 flex-wrap">${[...opts].map(k => `<button type="button" onclick="push('${k}')" class="w-12 h-12 rounded-2xl text-2xl font-black" style="background:${L.t === 'dir' ? '#fff' : COLORS[k][0]}" aria-label="${L.t === 'dir' ? k : COLORS[k][1]}">${L.t === 'dir' ? DIRS[k] : ''}</button>`).join('')}</div>`; }
       K.overlay(`<div class="${shake ? 'shake' : ''} w-full"><p class="text-3xl">${lockObj.e}🔒</p><p class="text-sm font-extrabold text-white mt-1">${lockObj.n} · ${L.q}</p><div class="mt-4">${body}</div>
         <div class="flex gap-2 justify-center mt-4">${L.t === 'num' ? `<button type="button" onclick="tryLock()" class="px-6 py-2.5 rounded-xl bg-amber-400 text-slate-900 font-black">열어 보기</button>` : `<button type="button" onclick="entry=[];lockUi()" class="px-4 py-2.5 rounded-xl bg-white/20 text-white font-extrabold">다시</button>`}<button type="button" onclick="closeLock()" class="px-4 py-2.5 rounded-xl bg-white/20 text-white font-extrabold">닫기</button></div></div>`);
     }
     function wheel(i, d) { entry[i] = (entry[i] + d + 10) % 10; K.beep(420 + entry[i] * 30, .02, 'square', .03); lockUi(); }
-    function push(k) { if (entry.length >= lockObj.lock.a.length) return; entry.push(k); K.beep(500 + entry.length * 80, .04, 'triangle'); if (entry.length === lockObj.lock.a.length) { lockUi(); setTimeout(tryLock, 250); } else lockUi(); }
+    function push(k) { if (entry.length >= lockObj.lock.a.length) return; entry.push(k); K.beep(500 + entry.length * 80, .04, 'triangle'); lockUi(); if (entry.length === lockObj.lock.a.length) setTimeout(tryLock, 250); }
     function tryLock() {
-      const ok = entry.join('') === lockObj.lock.a;
-      if (!ok) { K.beep(140, .25, 'sawtooth'); if (lockObj.lock.t !== 'num') entry = []; lockUi(true); return; }
+      if (!lockObj) return;
+      if (entry.join('') !== lockObj.lock.a) { K.beep(140, .25, 'sawtooth'); if (lockObj.lock.t !== 'num') entry = []; lockUi(true); return; }
       const o = lockObj; lockObj = null; K.overlay(null); K.tune([523, 659, 784]); unlock(o);
     }
     function closeLock() { lockObj = null; K.overlay(null); }
     // ---------- 힌트 · 탈출 ----------
     function hint() {
-      const k = R.hints.findIndex(h => !h.done(F)), step = R.hints[k < 0 ? R.hints.length - 1 : k], key = k < 0 ? R.hints.length - 1 : k;
-      const lv = Math.min(2, hintLv[key] == null ? 0 : hintLv[key] + 1); if (hintLv[key] !== lv) hintN++; hintLv[key] = lv;
-      say(`💡 힌트 ${lv + 1}/3: ${step.h[lv]}  (+30초)`); clock(); keep();
+      const k0 = R.hints.findIndex(h => !h.done(F)), key = k0 < 0 ? R.hints.length - 1 : k0, step = R.hints[key];
+      const lv = hintLv[key] == null ? 0 : Math.min(2, hintLv[key] + 1); if (hintLv[key] !== lv) hintN++; hintLv[key] = lv;
+      closeup('💡', `힌트 ${lv + 1}/3\n\n${step.h[lv]}\n\n(+${R.hp}초)`); clock(); keep();
     }
     function escape() {
-      clearInterval(tick); const sec = elapsed(); localStorage.removeItem(CUR);
-      const first = !K.st.best[R.id] || sec < K.st.best[R.id]; if (first) K.st.best[R.id] = sec;
-      const rank = K.add(sec, { x: R.name }); K.save(); K.celebrate('🔓'); K.tune([523, 659, 784, 1047, 1319]);
-      K.overlay(`<p class="text-5xl">🎉</p><p class="text-2xl font-black text-white mt-1">탈출 성공!</p><p class="text-sm font-bold text-amber-300 mt-1">${R.e} ${R.name} · ${mmss(sec)}${hintN ? ` (힌트 ${hintN}번 포함)` : ''}</p>${first ? '<p class="text-xs font-extrabold text-emerald-300 mt-1">🏆 이 방 최고 기록!</p>' : ''}<button type="button" onclick="quit(true)" class="mt-5 px-8 py-3 rounded-xl bg-indigo-500 text-white font-black">다른 방 고르기</button>`);
+      clearInterval(tick); amb(false); const sec = elapsed(); localStorage.removeItem(CUR); draw();
+      const ok = !failed && (!R.lim || sec <= R.lim), first = ok && (!K.st.best[R.id] || sec < K.st.best[R.id]);
+      if (ok) { if (first) K.st.best[R.id] = sec; K.add(sec, { x: R.name }); K.save(); K.celebrate('🔓'); }
+      K.tune([523, 659, 784, 1047, 1319]);
+      K.overlay(`<p class="text-5xl">🎉</p><p class="text-2xl font-black text-white mt-1">탈출 성공!</p><p class="text-sm font-bold text-amber-300 mt-1">${R.e} ${R.name} · ${mmss(sec)}${hintN ? ` (힌트 ${hintN}번 포함)` : ''}</p>${!ok ? '<p class="text-xs font-extrabold text-rose-300 mt-1">제한 시간을 넘겨서 기록은 남지 않았어요</p>' : first ? '<p class="text-xs font-extrabold text-emerald-300 mt-1">🏆 이 방 최고 기록!</p>' : ''}<button type="button" onclick="quit(true)" class="mt-5 px-8 py-3 rounded-xl bg-indigo-500 text-white font-black">다른 방 고르기</button>`);
       say('🔓 문이 열렸어요! 밖으로 나왔어요.');
     }
-    function quit(force) { if (!force) keep();
-      if (!force && R && !confirm('방에서 나갈까요? (나중에 이어서 할 수 있어요)')) return;
-      clearInterval(tick); K.overlay(null); R = null; document.getElementById('play').classList.add('hidden'); document.getElementById('pick').classList.remove('hidden'); renderRooms();
+    function quit(force) {
+      if (!force) keep(); if (!force && R && !confirm('방에서 나갈까요? (나중에 이어서 할 수 있어요)')) return;
+      clearInterval(tick); amb(false); K.overlay(null); R = null; document.getElementById('play').classList.add('hidden'); document.getElementById('pick').classList.remove('hidden'); renderRooms();
     }
-    function keep() { if (R) localStorage.setItem(CUR, JSON.stringify({ id: R.id, F, inv, el: Date.now() - t0, hintN, hintLv })); }
+    function keep() { if (R) localStorage.setItem(CUR, JSON.stringify({ id: R.id, F, inv, el: Date.now() - t0, hintN, hintLv, V, failed })); }
     function resumeCheck() {
       try { const c = JSON.parse(localStorage.getItem(CUR) || 'null'); if (!c || !ROOMS.some(r => r.id === c.id)) return; const r = ROOMS.find(x => x.id === c.id);
-        const box = document.getElementById('rooms'); box.insertAdjacentHTML('afterbegin', `<div class="flex items-center gap-2 p-3 rounded-2xl bg-amber-50 border border-amber-200"><span class="text-sm font-extrabold text-amber-900 flex-1">↩️ ${r.e} ${r.name} 하던 중 (${mmss(Math.floor(c.el / 1000) + c.hintN * 30)})</span><button type="button" onclick="resumeRun()" class="px-3 py-1.5 rounded-xl bg-amber-500 text-white text-xs font-extrabold">이어 하기</button><button type="button" onclick="localStorage.removeItem('${CUR}');renderRooms()" class="px-2 py-1.5 rounded-xl bg-white text-amber-800 text-xs font-extrabold">버리기</button></div>`); } catch (e) {}
+        document.getElementById('rooms').insertAdjacentHTML('afterbegin', `<div class="flex items-center gap-2 p-3 rounded-2xl bg-amber-50 border border-amber-200"><span class="text-sm font-extrabold text-amber-900 flex-1">↩️ ${r.e} ${r.name} 하던 중</span><button type="button" onclick="resumeRun()" class="px-3 py-1.5 rounded-xl bg-amber-500 text-white text-xs font-extrabold">이어 하기</button><button type="button" onclick="localStorage.removeItem('${CUR}');renderRooms()" class="px-2 py-1.5 rounded-xl bg-white text-amber-800 text-xs font-extrabold">버리기</button></div>`); } catch (e) {}
     }
-    function resumeRun() { const c = JSON.parse(localStorage.getItem(CUR) || 'null'); if (!c) return; F = c.F || {}; inv = c.inv || []; t0 = Date.now() - (c.el || 0); hintN = c.hintN || 0; hintLv = c.hintLv || {}; enter(c.id, true); }
-    const _rr = renderRooms; renderRooms = function () { _rr(); resumeCheck(); };
-    document.addEventListener('visibilitychange', () => { if (document.hidden) keep(); });
+    function resumeRun() { const c = JSON.parse(localStorage.getItem(CUR) || 'null'); if (!c) return; F = c.F || {}; inv = c.inv || []; t0 = Date.now() - (c.el || 0); hintN = c.hintN || 0; hintLv = c.hintLv || {}; V = c.V || 0; failed = !!c.failed; enter(c.id, true); }
+    // ---------- 🔊 배경 소리 (기기에서 합성) ----------
+    let AC = null, ambNodes = [], ambT = null;
+    function amb(on) {
+      clearInterval(ambT); ambNodes.forEach(n => { try { if (n.stop) n.stop(); n.disconnect(); } catch (e) {} }); ambNodes = [];
+      document.getElementById('sndBtn').textContent = K.st.amb ? '🔊' : '🔇';
+      if (!on || !K.st.amb || !R) return;
+      try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
+      const g = AC.createGain(); g.gain.value = .05; g.connect(AC.destination); ambNodes.push(g);
+      const ping = (f, vol, dur, type = 'sine') => { const o = AC.createOscillator(), v = AC.createGain(); o.type = type; o.frequency.value = f; v.gain.value = vol; o.connect(v); v.connect(AC.destination); o.start(); v.gain.exponentialRampToValueAtTime(.0001, AC.currentTime + dur); o.stop(AC.currentTime + dur + .02); };
+      if (R.amb === 'tick') { let k = 0; ambT = setInterval(() => ping(k++ % 2 ? 1800 : 1400, .025, .03, 'square'), 1000); }
+      else if (R.amb === 'hum') { const o = AC.createOscillator(), o2 = AC.createOscillator(), f = AC.createBiquadFilter(); o.type = 'sawtooth'; o.frequency.value = 55; o2.frequency.value = 110.5; f.type = 'lowpass'; f.frequency.value = 220; o.connect(f); o2.connect(f); f.connect(g); o.start(); o2.start(); ambNodes.push(o, o2, f); ambT = setInterval(() => { if (!F.wire) ping(660, .02, .35); }, 3000); }
+      else { const n = AC.createBufferSource(), buf = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate), d = buf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; n.buffer = buf; n.loop = true; const f = AC.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 500; f.Q.value = .6; n.connect(f); f.connect(g); g.gain.value = .025; n.start(); ambNodes.push(n, f);
+        ambT = setInterval(() => { if (Math.random() < .5) return; for (let k = 0; k < 3; k++) setTimeout(() => ping(4200 + Math.random() * 300, .012, .06), k * 90); }, 1400); }
+    }
+    function toggleSnd() { K.st.amb = !K.st.amb; K.save(); amb(!!R); }
+    document.addEventListener('visibilitychange', () => { if (document.hidden) { keep(); amb(false); } else if (R) amb(true); });
     function openSideNav() { document.getElementById('sideNav').classList.add('open'); document.getElementById('sideNavBackdrop').classList.add('open'); }
     function closeSideNav() { document.getElementById('sideNav').classList.remove('open'); document.getElementById('sideNavBackdrop').classList.remove('open'); }
     document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSideNav(); });
