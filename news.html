@@ -308,15 +308,30 @@
       R.drawings = (load('drawing_index_v1', []) || []).filter(d => inWeek(d.date, w));
       return R;
     }
+    // 같은 호 안에서 같은 문구가 두 번 나오지 않게: 종류마다 문구 모음에서 안 쓴 것을 차례로 (사용자 요청 2026-12-06)
+    const POOL = {
+      first: [n => `${n}, 생애 첫 「#」 성공… 온 가족 감격`, n => `[단독] ${n}, 드디어 「#」 첫 도전 성공`, n => `${n}의 첫 「#」… 역사적인 순간 포착`, n => `「#」 첫 기록 세운 ${n}… 가족들 "눈물 날 뻔"`, n => `속보) ${n}, 「#」 처음 해내`],
+      firstSub: ['가족들은 "믿을 수 없다"며 박수를 쳤다.', '이 장면은 가족 앨범에 길이 남을 예정이다.', '현장에 있던 가족 전원이 환호했다.', '관계자는 "다음 도전도 기대된다"고 전했다.'],
+      did: [n => `${n}, 「#」 해내… "역시 우리 집 자랑"`, n => `「#」 척척… ${n} 실력 일취월장`, n => `${n}의 「#」 소식에 집안 '들썩'`, n => `오늘의 주인공 ${n}… 「#」 성공`, n => `${n}, 「#」 완벽 수행… 칭찬 스티커 예약`],
+      didSub: ['주변에서는 칭찬이 쏟아졌다.', '"하나씩 해내는 모습이 대견하다"는 평이다.', '가족들은 엄지를 치켜세웠다.', '꾸준히 연습한 결과라는 분석이 나온다.'],
+      say: [n => `"%" — ${n} 이번 주 어록 화제`, n => `${n} 명언 "%"… 가족들 '빵'`, n => `[오늘의 한마디] ${n} "%"`, n => `"%"… ${n}의 말에 웃음꽃`, n => `${n} 어록 추가요 — "%"`],
+      saySub: ['가족들 사이에서 두고두고 회자될 전망이다.', '이 말은 곧바로 어록장에 기록됐다.', '듣던 가족들은 한동안 웃음을 멈추지 못했다.', '전문가들은 "말이 부쩍 늘었다"고 평가했다.'],
+      moment: [n => `${n}#… 따뜻했던 그 순간`, n => `[포토] ${n}#`, n => `마음이 몽글… ${n}#`, n => `${n}#… 오래 기억하고 싶은 장면`, n => `이번 주 가장 따뜻했던 일 — ${n}#`],
+      show: [`「#」 관람… "또 가고 싶어요"`, `가족 문화생활 — 「#」 다녀와`, `「#」 현장 후기… 만족도 '최고'`, `[문화] 「#」 보고 왔어요`],
+      visit: [`# 나들이… 추억 한 장 추가`, `발길 닿은 곳 — #`, `#에서 보낸 하루`, `[여행] # 다녀와… "또 오자"`]
+    };
     function headlines(R) {
-      const k = R.kid, H = [], kn = i => kidNames(i) || '우리 아이';
-      R.firsts.filter(i => (i.kind || 'first') === 'first').forEach(i => H.push([`${kn(i)}, 생애 첫 「${strip(i.title)}」 성공… 온 가족 감격`, i.memo || '가족들은 "믿을 수 없다"며 박수를 쳤다.']));
-      R.firsts.filter(i => i.kind === 'did').forEach(i => H.push([`${kn(i)}, 「${strip(i.title)}」 해내… "역시 우리 집 자랑"`, i.memo || '주변에서는 칭찬이 쏟아졌다.']));
-      R.says.forEach(i => H.push([`"${String(i.text).slice(0, 26)}" — ${kn(i)} 이번 주 어록 화제`, i.ctx ? `(${i.ctx})` : '가족들 사이에서 두고두고 회자될 전망이다.']));
-      R.firsts.filter(i => i.kind === 'moment').forEach(i => H.push([`${knTag(i)}${strip(i.title)}… 따뜻했던 그 순간`, i.memo || '']));
+      const H = [], kn = i => kidNames(i).replace(/ (둘 다|모두)$/, '') || '우리 아이', used = {};
+      let sd = 0; for (const c of String(week)) sd = (sd * 31 + c.charCodeAt(0)) >>> 0;
+      const pick = key => { const L = POOL[key], u = used[key] = used[key] || 0; used[key] = u + 1; return L[(sd + u) % L.length]; };
+      const fill = (f, n, x) => (typeof f === 'function' ? f(n) : f).replace(/[#%]/, () => x);
+      R.firsts.filter(i => (i.kind || 'first') === 'first').forEach(i => H.push([fill(pick('first'), kn(i), strip(i.title)), i.memo || pick('firstSub')]));
+      R.firsts.filter(i => i.kind === 'did').forEach(i => H.push([fill(pick('did'), kn(i), strip(i.title)), i.memo || pick('didSub')]));
+      R.says.forEach(i => H.push([fill(pick('say'), kn(i), String(i.text).slice(0, 26)), i.ctx ? `(${i.ctx})` : pick('saySub')]));
+      R.firsts.filter(i => i.kind === 'moment').forEach(i => H.push([fill(pick('moment'), kids().length > 1 && kidNames(i) ? kn(i) + ', ' : '', strip(i.title)), i.memo || '']));
       if (R.bingo.length) H.push([`가족 빙고 ${R.bingo.length}칸 도장 쾅!… 빙고판 '들썩'`, `${R.bingo.map(c => strip(c.t)).slice(0, 3).join(', ')} 등을 해냈다.`]);
-      R.shows.forEach(i => H.push([`「${i.title}」 관람… "또 가고 싶어요"`, i.venue ? `${i.venue}에서.` : '']));
-      R.visits.forEach(v => H.push([`${v.place} 나들이… 추억 한 장 추가`, v.memo || '']));
+      R.shows.forEach(i => H.push([fill(pick('show'), '', i.title), i.venue ? `${i.venue}에서.` : '']));
+      R.visits.forEach(v => H.push([fill(pick('visit'), '', v.place), v.memo || '']));
       if (R.prev && R.spend) { const p = Math.round((R.spend - R.prev) / R.prev * 100); if (p <= -15) H.push([`이번 주 지출 ${-p}% 줄어… 알뜰 가족 등극`, `총 ${won2(R.spend)}을 썼다.`]); else if (p >= 25) H.push([`지출 ${p}% 늘어… 지갑에 '비상등'`, `총 ${won2(R.spend)}. ${R.big ? `가장 큰 지출은 ${R.big.merchant}(${won2(R.big.amount)}).` : ''}`]); }
       if (R.workout.length >= 3) H.push([`운동 ${R.workout.length}번… "건강이 최고"`, '꾸준함이 빛났다.']);
       if (!H.length) H.push(['평화로운 한 주… "별일 없어 다행"', '가족 모두 무사히 한 주를 보냈다.']);
