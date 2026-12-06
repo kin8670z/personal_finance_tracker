@@ -76,6 +76,14 @@
     .dark .nav-item:not(.active) { color: #cbd5e1; }
     @media (prefers-reduced-motion: reduce) { #sideNav, #sideNavBackdrop, .tile, .skel, .live-dot, .flash-up, .flash-down { transition: none; animation: none; } }
     .tick { font-variant-numeric: tabular-nums; }
+    /* 🌏 오늘의 절기 카드 — 한눈에 띄게 (사용자 요청 2026-12-07) */
+    .term-hero { color: #fff; } .term-name { font-size: 34px; line-height: 1.05; font-weight: 900; letter-spacing: -.02em; color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,.18); }
+    .term-sub { color: rgba(255,255,255,.85); } .term-txt { color: rgba(255,255,255,.95); }
+    .term-winter { background: linear-gradient(135deg, #1e3a8a, #3b82f6 60%, #7dd3fc); }
+    .term-spring { background: linear-gradient(135deg, #be185d, #ec4899 60%, #f9a8d4); }
+    .term-summer { background: linear-gradient(135deg, #065f46, #10b981 60%, #6ee7b7); }
+    .term-autumn { background: linear-gradient(135deg, #9a3412, #f97316 60%, #fcd34d); }
+    .dark .term-hero { filter: brightness(.9) saturate(1.05); }
   </style>
   <style>
     /* ☀️ 오늘 화면: 위 = 포털형 머리(띠 + 빠른 기록 + 자주 쓰는 화면), 아래 = 타일 보드 (2026-12-04) */
@@ -1495,9 +1503,9 @@
       const dn = next ? Math.round((new Date(next[1] + 'T12:00') - new Date(t + 'T12:00')) / 864e5) : 0;
       const foods = (S.FOOD[m] || []).slice(0, 3);
       box.classList.remove('hidden');
-      box.innerHTML = head(`${se.emoji} 오늘은 ${term}`, './seasons.html')
-        + `<a href="./seasons.html" class="block"><p class="text-sm font-bold text-slate-800 leading-relaxed">${esc(S.INFO[term] || '')}</p></a>`
-        + ((S.DO || {})[term] ? `<p class="text-xs font-bold text-slate-600 mt-1">✅ 오늘 해 볼 것: ${esc(S.DO[term])}</p>` : '')
+      box.innerHTML = head('🌏 오늘의 절기', './seasons.html')
+        + `<a href="./seasons.html" class="term-hero term-${se.id} block rounded-2xl px-4 py-3 mt-1"><div class="flex items-center gap-3"><span class="text-5xl leading-none">${se.emoji}</span><div class="min-w-0"><p class="text-[11px] font-extrabold term-sub">오늘은 24절기</p><p class="term-name">${esc(term)}</p></div></div><p class="text-sm font-bold term-txt leading-relaxed mt-2">${esc(S.INFO[term] || '')}</p></a>`
+        + ((S.DO || {})[term] ? `<p class="text-sm font-bold text-slate-800 mt-2.5">✅ 오늘 해 볼 것 · ${esc(S.DO[term])}</p>` : '')
         + (foods.length ? `<div class="flex flex-wrap items-center gap-1.5 mt-2"><span class="text-[11px] font-extrabold text-slate-500">이맘때 제철</span>${foods.map(f => `<a href="./recipes.html?q=${encodeURIComponent(f)}" class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-extrabold">${esc(f)}</a>`).join('')}</div>` : '')
         + (next ? `<p class="text-[11px] font-bold text-slate-500 mt-2">다음 절기 ${esc(next[0])} · ${+next[1].slice(5, 7)}월 ${+next[1].slice(8)}일 (${dn}일 뒤)</p>` : '');
     }
@@ -1954,7 +1962,7 @@
       if (id in TILE_PAIR_ORD) return TILE_PAIR_ORD[id];
       if (id === 'headCard') return 2;
       if (id === 'weather') return 3;
-      if (id === 'termCard') return 3.5; // 절기: 날씨 바로 아래
+      if (id === 'termCard') return 1.5; // 절기: 명언 아래·뉴스·날씨 위 — 눈에 띄게 (사용자 요청 2026-12-07)
       if (id === 'subway') return subwayHot() ? 5 : 35;
       if (id === 'subs') return 31;
       if (id === 'routineCard') return -2; // 생활 탭 맨 위 (사용자 요청 2026-12-04)
