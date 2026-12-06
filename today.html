@@ -323,6 +323,7 @@
     <section id="mindCard" class="hidden card p-4"></section>
     <section id="commuteCard" class="hidden card p-4"></section>
     <section id="weekCard" class="hidden card p-4"></section>
+    <section id="termCard" class="hidden card p-4"></section>
     <section id="seasonCard" class="hidden card p-4"></section>
     <section id="trendCard" class="hidden card p-4"></section>
     <section id="taxCard" class="hidden card p-4"></section>
@@ -1478,7 +1479,6 @@
     function renderSeasonCard() {
       const box = document.getElementById('seasonCard'); if (!window.DDSeason) return box.classList.add('hidden');
       const S = DDSeason, t = today(), n = new Date(), m = n.getMonth() + 1, d = n.getDate(), se = S.seasonOf(t), rows = [], R = (href, l, r) => rows.push(`<a href="${href}" class="flex items-center gap-2 py-1"><span class="flex-1 min-w-0 text-sm font-bold text-slate-800">${l}</span><span class="text-xs font-extrabold text-indigo-600 shrink-0">${menuName(href) || r} →</span></a>`);
-      const term = S.termOn(t); if (term) R('./seasons.html', `🍂 오늘은 <b>${term}</b> <span class="block text-[11px] font-bold text-slate-500">${esc(S.INFO[term])} · 제철 ${S.FOOD[m].slice(0, 3).join('·')}</span>`, '절기');
       if (m === 12 && d <= 24) { const a = ((load('argon_advent_v1', {}) || {})[n.getFullYear()] || {}); if (!(a.open || {})[d]) R('./advent.html', `🧦 어드벤트 ${d}일 칸이 기다려요`, '열기'); else if (!(a.done || {})[d]) R('./advent.html', `🧦 오늘 ${d}일 미션 했나요?`, '보기'); }
       const since = Math.round((new Date(t + 'T12:00') - new Date(se.start + 'T12:00')) / 864e5);
       if (since < 21) { const p = load('argon_seasonprep_v1', {}) || {}, done = Object.keys((p.done || {})[se.key] || {}).length, PREN = { winter: 10, spring: 8, summer: 8, autumn: 8 }[se.id] - (p.hidden || []).filter(h => h[0] === { winter: 'w', spring: 'p', summer: 's', autumn: 'a' }[se.id]).length + (p.custom || []).filter(c => c.s === se.id).length;
@@ -1486,6 +1486,20 @@
       const dw = n.getDay(); if ((dw === 6 || dw === 0) && n.getHours() < 13) { const b = ((load('argon_bucket_v1', {}) || {}).items || []).filter(x => x.s === se.key && !x.done); if (b.length) { const x = b[(n.getDate() + dw) % b.length]; R('./bucket.html', `⛄ 이번 주말엔? ${esc(x.t)}`, '버킷'); } }
       if (!rows.length) return box.classList.add('hidden');
       box.classList.remove('hidden'); box.innerHTML = head(`${se.emoji} ${se.name}`, './seasons.html', '계절') + rows.join('');
+    }
+    // ---------- 🌏 오늘의 절기: 절기 당일에만, 브리핑 탭 날씨 아래 (사용자 요청 2026-12-07) ----------
+    function renderTermCard() {
+      const box = document.getElementById('termCard'), S = window.DDSeason, t = today();
+      const term = S && S.termOn(t); if (!term) return box.classList.add('hidden');
+      const m = +t.slice(5, 7), se = S.seasonOf(t), nx = S.termNow(t), next = nx && nx.next;
+      const dn = next ? Math.round((new Date(next[1] + 'T12:00') - new Date(t + 'T12:00')) / 864e5) : 0;
+      const foods = (S.FOOD[m] || []).slice(0, 3);
+      box.classList.remove('hidden');
+      box.innerHTML = head(`${se.emoji} 오늘은 ${term}`, './seasons.html')
+        + `<a href="./seasons.html" class="block"><p class="text-sm font-bold text-slate-800 leading-relaxed">${esc(S.INFO[term] || '')}</p></a>`
+        + ((S.DO || {})[term] ? `<p class="text-xs font-bold text-slate-600 mt-1">✅ 오늘 해 볼 것: ${esc(S.DO[term])}</p>` : '')
+        + (foods.length ? `<div class="flex flex-wrap items-center gap-1.5 mt-2"><span class="text-[11px] font-extrabold text-slate-500">이맘때 제철</span>${foods.map(f => `<a href="./recipes.html?q=${encodeURIComponent(f)}" class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-extrabold">${esc(f)}</a>`).join('')}</div>` : '')
+        + (next ? `<p class="text-[11px] font-bold text-slate-500 mt-2">다음 절기 ${esc(next[0])} · ${+next[1].slice(5, 7)}월 ${+next[1].slice(8)}일 (${dn}일 뒤)</p>` : '');
     }
     // ---------- 🧭 트렌드 나침반: 달 마지막 3일, 고른 키워드 중 이번 달 체크 안 한 게 있을 때 ----------
     function renderTrendCard() {
@@ -1913,12 +1927,12 @@
       money: ['gifts', 'subs', 'warranty', 'savingsCard', 'pointsCard', 'benefitCard', 'money', 'billsCard', 'loanCard', 'lotto', 'pension', 'taxCard', 'groupbuy', 'wishCard', 'renewCard', 'market', 'mkev'],
       kid: ['reelCard', 'fever', 'sticker', 'kidsay', 'daycare', 'voiceCard', 'santaCard', 'allowCard', 'countryCard', 'bingoCard', 'ivCard', 'mailCard'],
       fun: ['bossCard', 'games', 'badgeCard', 'conquerCard', 'devqCard', 'awardsCard', 'serialCard', 'tarotCard', 'sajuCard', 'petCard', 'otakuCard', 'ticketCard', 'weekendCard'],
-      world: ['lottoWin', 'lunch', 'fridayCard', 'dayCard', 'ddays', 'headCard', 'weather', 'subway', 'newsCard', 'skyCard', 'trendCard']
+      world: ['lottoWin', 'lunch', 'fridayCard', 'dayCard', 'ddays', 'headCard', 'weather', 'subway', 'newsCard', 'skyCard', 'trendCard', 'termCard']
     };
     const CAT_OF = {}; Object.entries(TILE_CAT).forEach(([c, ids]) => ids.forEach(id => { CAT_OF[id] = c; }));
     // (2026-12-04) '전체'는 빼고 탭처럼 하나씩 — 맨 앞 📰 브리핑(뉴스·날씨·D-Day·명언·점심·지하철)이 기본
     const TILE_CHIPS = [['world', '📰 브리핑'], ['life', '🏠 생활'], ['money', '💰 돈'], ['kid', '👶 아이'], ['fun', '🎮 재미']];
-    const TILE_WIDE = new Set(['lottoWin', 'fridayCard', 'dayCard', 'routineCard', 'timer', 'lunch', 'headCard', 'ddays', 'quote', 'weather', 'subway', 'phrase', 'habits', 'todo', 'diary', 'money', 'market', 'mkev', 'commuteCard', 'weekCard', 'seasonCard', 'apptCard']);
+    const TILE_WIDE = new Set(['lottoWin', 'fridayCard', 'dayCard', 'routineCard', 'timer', 'lunch', 'headCard', 'ddays', 'quote', 'weather', 'subway', 'phrase', 'habits', 'todo', 'diary', 'money', 'market', 'mkev', 'commuteCard', 'weekCard', 'seasonCard', 'apptCard', 'termCard']);
     // 중요한 순서: 1 지금 할 것 → 2 오늘 알림·마감 → 3 기록·정보 → 4 매일 같은 것·재미 (같은 단계 안에선 원래 순서)
     const TILE_P = {
       1: ['commuteCard', 'wrapCard', 'apptCard', 'timer', 'subway', 'daycare', 'trash', 'fever', 'mindCard', 'parking', 'mood', 'sleep', 'weekCard', 'worklogCard', 'mealCard', 'photodayCard', 'allowCard', 'ticketCard', 'parcelCard', 'leave', 'ceremony', 'todo'],
@@ -1940,6 +1954,7 @@
       if (id in TILE_PAIR_ORD) return TILE_PAIR_ORD[id];
       if (id === 'headCard') return 2;
       if (id === 'weather') return 3;
+      if (id === 'termCard') return 3.5; // 절기: 날씨 바로 아래
       if (id === 'subway') return subwayHot() ? 5 : 35;
       if (id === 'subs') return 31;
       if (id === 'routineCard') return -2; // 생활 탭 맨 위 (사용자 요청 2026-12-04)
@@ -2032,7 +2047,7 @@
     let busy = false;
     async function refreshAll() {
       if (busy) return; busy = true; document.getElementById('refreshBtn').style.opacity = '.5';
-      renderHello(); renderStreak(); renderWrapCard(); renderMindCard(); renderCommuteCard(); renderWeekCard(); renderSeasonCard(); renderTrendCard(); renderTaxCard(); renderSajuCard(); renderIvCard(); renderMandalCard(); renderHeadCard(); renderApptCard(); renderClosetCard(); renderCapsuleCard(); renderRipenCard(); renderSerialCard(); renderTarotCard(); renderPetCard(); renderNewsCard(); renderMailCard(); renderReelCard(); renderDocsCard(); renderFridayCard(); renderDayCard(); renderBossCard(); renderWeekendCard(); renderBingoCard(); renderCountryCard(); renderDdays(); if (quoteIdx == null) renderQuote(); renderLunch(); renderGifts(); renderTrip(); renderParking(); renderGames(); renderFever(); renderSticker(); renderKidsay(); renderDaycare(); renderGoalsCard(); renderWishCard(); renderFridgeCard(); renderRenewCard(); renderParcelCard(); renderVoiceCard(); renderRecapCard(); renderBackupCard(); renderBillsCard(); renderSantaCard(); renderWorklogCard(); renderOtakuCard(); renderTicketCard(); renderLoanCard(); renderMealCard(); renderPhotodayCard(); renderAllowCard(); renderSkyCard(); renderRoutineCard(); renderWorkoutCard(); renderMkEvents(); renderSubs(); renderSupplies(); renderWarranty(); renderBadgeCard(); renderConquerCard(); renderDevqCard(); renderAwardsCard(); renderSavingsCard(); renderPointsCard(); renderBenefitCard(); renderLeave(); renderTrash(); renderWeekly(); renderTimer(); renderHealth(); renderSleep(); renderMood(); renderCeremony(); renderGroupbuy(); renderFood(); renderHabits(); renderTodo(); if (!document.activeElement || document.activeElement.id !== 'diaryText') renderDiary(); renderPhrase(); renderMoney();
+      renderHello(); renderStreak(); renderWrapCard(); renderMindCard(); renderCommuteCard(); renderWeekCard(); renderSeasonCard(); renderTermCard(); renderTrendCard(); renderTaxCard(); renderSajuCard(); renderIvCard(); renderMandalCard(); renderHeadCard(); renderApptCard(); renderClosetCard(); renderCapsuleCard(); renderRipenCard(); renderSerialCard(); renderTarotCard(); renderPetCard(); renderNewsCard(); renderMailCard(); renderReelCard(); renderDocsCard(); renderFridayCard(); renderDayCard(); renderBossCard(); renderWeekendCard(); renderBingoCard(); renderCountryCard(); renderDdays(); if (quoteIdx == null) renderQuote(); renderLunch(); renderGifts(); renderTrip(); renderParking(); renderGames(); renderFever(); renderSticker(); renderKidsay(); renderDaycare(); renderGoalsCard(); renderWishCard(); renderFridgeCard(); renderRenewCard(); renderParcelCard(); renderVoiceCard(); renderRecapCard(); renderBackupCard(); renderBillsCard(); renderSantaCard(); renderWorklogCard(); renderOtakuCard(); renderTicketCard(); renderLoanCard(); renderMealCard(); renderPhotodayCard(); renderAllowCard(); renderSkyCard(); renderRoutineCard(); renderWorkoutCard(); renderMkEvents(); renderSubs(); renderSupplies(); renderWarranty(); renderBadgeCard(); renderConquerCard(); renderDevqCard(); renderAwardsCard(); renderSavingsCard(); renderPointsCard(); renderBenefitCard(); renderLeave(); renderTrash(); renderWeekly(); renderTimer(); renderHealth(); renderSleep(); renderMood(); renderCeremony(); renderGroupbuy(); renderFood(); renderHabits(); renderTodo(); if (!document.activeElement || document.activeElement.id !== 'diaryText') renderDiary(); renderPhrase(); renderMoney();
       tileize();
       await Promise.all([loadWeather(), loadSubway(), loadMarket(), loadLotto(), loadLottoWin(), loadPension()]);
       busy = false; tileize(); document.getElementById('refreshBtn').style.opacity = '';

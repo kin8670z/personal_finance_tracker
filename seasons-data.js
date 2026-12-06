@@ -18,5 +18,6 @@
   const termOn = s => (all().find(t => t[1] === s) || [])[0] || '';
   function termNow(s) { s = s || ymd(new Date()); const a = all(); const i = a.findIndex(t => t[1] > s); if (i < 0) return null; return { cur: a[i - 1] || null, next: a[i] }; }
   const keyLabel = k => { const [y, id] = k.split('-'); return id === 'winter' ? `${y}~${String(+y + 1).slice(2)} 겨울` : `${y} ${SEASONS[id][0]}`; };
-  window.DDSeason = { TERMS, INFO, FOOD, NOTE, SEASONS, seasonOf, termOn, termNow, keyLabel, ymd };
+  const DO = {"입춘": "대문이나 현관에 입춘 글귀 붙여 보기", "우수": "봄옷 꺼내 바람 쐬어 두기", "경칩": "겨울 이불 빨래하고 대청소 시작", "춘분": "낮이 길어져요 — 저녁 산책 시작하기", "청명": "화분·텃밭에 씨앗 심기 좋은 때", "곡우": "봄비 오기 전 우산·장화 챙겨 두기", "입하": "에어컨 필터 청소하기", "소만": "아이랑 들판·공원 초록 산책", "망종": "모기장·방충망 점검하기", "하지": "일 년 중 낮이 가장 긴 날 — 해 지는 시간 재 보기", "소서": "제습기·장마 대비 점검", "대서": "더위 쉼터·물놀이 계획 세우기", "입추": "여름옷 정리 시작, 아침저녁 얇은 겉옷", "처서": "모기 입이 비뚤어진다는 날 — 여름 이불 빨래", "백로": "환절기 감기 조심, 아이 겉옷 챙기기", "추분": "밤이 길어져요 — 집안 조명·전구 점검", "한로": "단풍 나들이 계획 세우기", "상강": "첫서리 — 화분 안으로 들이기", "입동": "김장 준비·보일러 점검", "소설": "창문 틈막이·문풍지 붙이기", "대설": "눈 오면 아이랑 눈사람 만들기, 신발 미끄럼 조심", "동지": "팥죽 먹는 날 — 일 년 중 밤이 가장 길어요", "소한": "수도관 얼지 않게 보온하기", "대한": "겨울 마지막 고비 — 봄 계획 세워 보기"}; // 절기에 해 볼 만한 것 한 줄 (사용자 요청 2026-12-07)
+  window.DDSeason = { TERMS, INFO, DO, FOOD, NOTE, SEASONS, seasonOf, termOn, termNow, keyLabel, ymd };
 })();
