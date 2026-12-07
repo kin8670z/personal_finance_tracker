@@ -363,7 +363,7 @@
         const onlyCho = /^[ㄱ-ㅎ]+$/.test(q);
         const score = x => { const n = nrm(x.name);
           if (onlyCho) { const c = cho(n); return c === q ? 5 : c.startsWith(q) ? 4 : c.includes(q) ? 3 : x.kws.some(k => cho(k).startsWith(q)) ? 1 : 0; }
-          return n === q ? 9 : n.startsWith(q) ? 8 : n.includes(q) ? 7 : x.kws.some(k => nrm(k) === q) ? 6 : x.kws.some(k => nrm(k).startsWith(q)) ? 5 : nrm(x.hub).includes(q) ? 3 : x.kws.some(k => nrm(k).includes(q)) && q.length > 1 ? 2 : 0; };
+          return n === q ? 9 : n.startsWith(q) ? 8 : x.kws.some(k => nrm(k) === q) ? 7.5 : n.includes(q) ? 7 : x.kws.some(k => nrm(k).startsWith(q)) ? 5 : nrm(x.hub).includes(q) ? 3 : x.kws.some(k => nrm(k).includes(q)) && q.length > 1 ? 2 : 0; };
         list = all.map(x => [x, score(x)]).filter(x => x[1]).sort((a, b) => b[1] - a[1]).slice(0, 8).map(x => x[0]);
         title = '📱 이 화면으로 가기';
       }
