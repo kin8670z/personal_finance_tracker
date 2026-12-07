@@ -74,7 +74,7 @@
     foot.insertBefore(btn, foot.firstChild);
   }
   // 사이드 메뉴 맨 아래: 버전 · 업데이트 노트 (새 버전을 아직 안 봤으면 점 표시)
-  const VERSION = '14.93';
+  const VERSION = '14.94';
   window.ARGON_VERSION = VERSION;
   function addVersion() {
     const nav = document.getElementById('sideNav');
@@ -112,7 +112,7 @@
         news: (h => h && Date.now() - h.at < 14 * 3600e3 && (L('argon_headlines_v1') || {}).today !== false ? { at: h.at, t: (h.top5 || []).slice(0, 2).map(i => i.t) } : null)(L('headlines_cache_v1')),
         ripen: ((L('argon_ripen_v1') || {}).items || []).filter(a => a.status === 'aging').map(a => ({ d: a.openAt, t: a.text.slice(0, 30) })).slice(0, 20),
         capsule: ((L('argon_capsule_v1') || {}).letters || []).filter(a => !a.openedAt).map(a => ({ d: a.openAt, t: a.title.slice(0, 24), to: a.to })).slice(0, 30),
-        sched: ((L('argon_schedule_v1') || {}).items || []).filter(a => !a.done && a.date).map(a => ({ n: a.title, d: a.date, t: a.time || '' })).slice(-60),
+        sched: (window.DDSched ? DDSched.upcoming(((L('argon_schedule_v1') || {}).items || []), 60) : ((L('argon_schedule_v1') || {}).items || []).filter(a => !a.done && a.date)).map(a => ({ n: a.title, d: a.date, t: a.time || '' })).slice(-60),
         ceremony: ((L('argon_ceremony_v1') || {}).items || []).filter(x => x.dir === 'plan').map(x => ({ p: x.person, k: x.kind, d: x.date })),
         health: ((L('argon_health_v1') || {}).eps || []).filter(x => !x.end).map(x => ({ p: String(x.part).replace(/^\S+\s/, ''), s: x.start, w: x.who })),
         trash: ((L('argon_trash_v1') || {}).items || []).map(x => ({ n: String(x.name).replace(/^\S+\s/, ''), e: String(x.name).split(' ')[0], d: x.days || [] })),
