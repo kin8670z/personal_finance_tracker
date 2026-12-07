@@ -297,7 +297,7 @@
     const REPS = [['', '반복 안 함'], ['w', '🔁 매주'], ['2w', '🔁 격주 (2주마다)'], ['m', '🔁 매달 같은 날'], ['y', '🔁 매년'], ...(window.DDLunar && DDLunar.ok ? [['ly', '🌙 매년 음력 (처음 날짜의 음력으로)']] : [])];
     const lunarOfDate = ds => window.DDLunar && DDLunar.ok && ds ? DDLunar.of(new Date(+ds.slice(0, 4), +ds.slice(5, 7) - 1, +ds.slice(8, 10), 12)) : null;
     let st = Object.assign({ items: [] }, load(KEY, {})), ui = Object.assign({ view: 'cal', kind: '', ym: '', wk: '' }, load('schedule_ui_v1', {})), sel = today();
-    if (!['cal', 'week', 'list'].includes(ui.view)) ui.view = 'cal';
+    if (!['cal', 'week', 'list'].includes(ui.view)) ui.view = 'cal'; ui.kind = '';
     const persist = () => save(KEY, st), uiSave = () => save('schedule_ui_v1', ui);
     const WHO = () => ['우리 가족', '나', ...kids().map(k => k.name).filter(Boolean), '배우자', '부모님'];
     const tm = t => { if (!t) return '하루 종일'; const [h, m] = t.split(':').map(Number); return `${h < 12 ? '오전' : '오후'} ${((h + 11) % 12) + 1}:${pad(m)}`; };
@@ -411,7 +411,7 @@
 
     // ---------- 보기 ----------
     function setView(v) { ui.view = v; uiSave(); render(); }
-    function setKind(k) { ui.kind = ui.kind === k ? '' : k; uiSave(); render(); }
+    function setKind(k) { ui.kind = ui.kind === k ? '' : k; render(); } // 종류 고르기는 목록에서만·저장 안 함 (사용자 요청 2026-12-07: 달력·이번 주엔 늘 전부)
     const curYM = () => (ui.ym || today().slice(0, 7)).split('-').map(Number);
     function moveMonth(n) { const [y, m] = curYM(); const d = new Date(y, m - 1 + n, 1); ui.ym = `${d.getFullYear()}-${pad(d.getMonth() + 1)}`; uiSave(); render(); }
     function goToday() { ui.ym = ''; ui.wk = ''; sel = today(); uiSave(); render(); }
@@ -437,7 +437,7 @@
 
     function renderCal() {
       const [y, m] = curYM(), first = new Date(y, m - 1, 1), n = new Date(y, m, 0).getDate(), f = `${y}-${pad(m)}-01`, t = `${y}-${pad(m)}-${pad(n)}`;
-      const xs = range(f, t).filter(a => !ui.kind || (a.kind || 'etc') === ui.kind), by = {}; xs.forEach(a => (by[a.date] = by[a.date] || []).push(a));
+      const xs = range(f, t), by = {}; xs.forEach(a => (by[a.date] = by[a.date] || []).push(a));
       const dd = {}; ddaysIn(f, t).forEach(x => (dd[x.d] = dd[x.d] || []).push(x));
       const lunOn = ui.lunar !== false && LUN();
       let cells = ''; for (let i = 0; i < first.getDay(); i++) cells += '<span></span>';
@@ -455,13 +455,13 @@
       renderDay();
     }
     function renderDay() {
-      const ds = sel || today(), its = range(ds, ds).filter(a => !ui.kind || (a.kind || 'etc') === ui.kind), dd = ddaysIn(ds, ds), lun = LUN() ? lunarTag(ds) : null, k = dday(ds);
+      const ds = sel || today(), its = range(ds, ds), dd = ddaysIn(ds, ds), lun = LUN() ? lunarTag(ds) : null, k = dday(ds);
       const rel = k === 0 ? '오늘' : k === 1 ? '내일' : k === -1 ? '어제' : k > 0 ? `${k}일 뒤` : `${-k}일 전`;
       document.getElementById('dayBox').innerHTML = `<div class="flex items-center justify-between gap-2"><div class="min-w-0"><p class="text-base font-black text-slate-900">${md(ds)} <span class="text-xs font-extrabold text-indigo-600">${rel}</span></p>${lun || isHoli(ds) ? `<p class="text-[11px] font-bold text-slate-500">${lun ? '🌙 ' + esc(lun.full) : ''}${isHoli(ds) ? ' · 🎌 공휴일' : ''}</p>` : ''}</div><span role="button" tabindex="0" onclick="addItem('${ds}')" class="cursor-pointer shrink-0 px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-extrabold">＋ 이 날</span></div>
         <div class="mt-1 divide-y divide-slate-100">${dd.map(ddRow).join('')}${its.map(a => row(a, true)).join('')}</div>${!its.length && !dd.length ? '<p class="text-xs font-bold text-slate-500 py-3 text-center">비어 있는 날이에요</p>' : ''}`;
     }
     function renderWeek() {
-      const ws = ui.wk || monday(today()), we = addD(ws, 6), xs = range(ws, we).filter(a => !ui.kind || (a.kind || 'etc') === ui.kind), dd = ddaysIn(ws, we), isThis = ws === monday(today());
+      const ws = ui.wk || monday(today()), we = addD(ws, 6), xs = range(ws, we), dd = ddaysIn(ws, we), isThis = ws === monday(today());
       const a0 = D(ws), a1 = D(we);
       let h = `<div class="card p-3 flex items-center justify-between"><span role="button" tabindex="0" onclick="moveWeek(-1)" class="cursor-pointer w-9 h-9 flex items-center justify-center rounded-xl bg-slate-100 font-black text-slate-700">‹</span><div class="text-center"><p class="text-sm font-black text-slate-900">${isThis ? '이번 주' : ws > monday(today()) ? '다가오는 주' : '지난 주'} · ${a0.getMonth() + 1}/${a0.getDate()} ~ ${a1.getMonth() + 1}/${a1.getDate()}</p><p class="text-[10px] font-bold text-slate-500">일정 ${xs.length}개${dd.length ? ` · D-Day ${dd.length}` : ''}</p></div><span role="button" tabindex="0" onclick="moveWeek(1)" class="cursor-pointer w-9 h-9 flex items-center justify-center rounded-xl bg-slate-100 font-black text-slate-700">›</span></div>`;
       if (!isThis) h += `<div class="text-center"><span role="button" tabindex="0" onclick="goToday()" class="cursor-pointer px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-[11px] font-extrabold">이번 주로</span></div>`;
@@ -474,7 +474,7 @@
     }
     function renderList() {
       const t = today(), all = st.items;
-      document.getElementById('kinds').innerHTML = KINDS.filter(([k]) => all.some(a => (a.kind || 'etc') === k)).map(([k, e, n]) => chip(ui.kind === k, `${e} ${n}`, `setKind('${k}')`)).join('');
+      document.getElementById('kinds').innerHTML = chip(!ui.kind, '전체', "setKind('')") + KINDS.filter(([k]) => all.some(a => (a.kind || 'etc') === k)).map(([k, e, n]) => chip(ui.kind === k, `${e} ${n}`, `setKind('${k}')`)).join('');
       const f = a => !ui.kind || (a.kind || 'etc') === ui.kind;
       const seenRep = new Set(), up = range(t, addD(t, 90)).filter(a => !a.done && !isPast(a)).filter(f).filter(a => !a.rep || (!seenRep.has(a.id) && seenRep.add(a.id)));
       const past = [...st.items.filter(a => !a.rep && (a.done || isPast(a))), ].filter(f).sort((a, b) => b.date.localeCompare(a.date));
