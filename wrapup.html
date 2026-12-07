@@ -199,6 +199,15 @@
     <a href="./lend.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🤲 <span>빌려준·빌린</span></a>
     <a href="./books.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📑 <span>독서 노트</span></a>
     <a href="./memes.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">😎 <span>요즘 밈</span></a>
+    <a href="./shredder.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">✂️ <span>스트레스 분쇄기</span></a>
+    <a href="./rpg.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">⚔️ <span>인생 RPG</span></a>
+    <a href="./court.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">⚖️ <span>우리 집 법정</span></a>
+    <a href="./dayreceipt.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🖨️ <span>하루 영수증</span></a>
+    <a href="./memoradio.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📼 <span>추억 주파수</span></a>
+    <a href="./multiverse.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🌀 <span>평행우주 호외</span></a>
+    <a href="./museum.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🏛️ <span>사소 박물관</span></a>
+    <a href="./credits.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🎥 <span>엔딩 크레딧</span></a>
+    <a href="./hourworth.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">⌛ <span>시급 환산기</span></a>
     <a href="./sizes.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📏 <span>아이 사이즈</span></a>
     <a href="./english.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🗣️ <span>여행 외국어</span></a>
     <a href="./devquiz.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">💻 <span>개발 퀴즈</span></a>
@@ -310,7 +319,7 @@
         + `<span role="button" tabindex="0" onclick="setW({plan:${!w.plan}})" class="cursor-pointer inline-block px-3 py-1.5 rounded-xl text-xs font-extrabold ${w.plan ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-600'}">👀 내일 확인했어요</span>`;
       // 끝
       const days = WR().days, streak = (() => { let k = 0; const d = new Date(day() + 'T12:00:00'); while ((days[ymd(d)] || {}).done) { k++; d.setDate(d.getDate() - 1); } return k; })();
-      document.getElementById('fin').innerHTML = w.done ? `<p class="text-center text-3xl">🌙</p><p class="text-center text-base font-extrabold text-slate-900 mt-1">오늘도 수고했어요. 잘 자요!</p><p class="text-center text-xs font-bold text-indigo-600 mt-1">${streak}일 연속 마감 ✨</p><p class="text-center mt-2"><span role="button" tabindex="0" onclick="setW({done:false})" class="cursor-pointer text-[11px] font-bold text-slate-500 underline">마감 취소</span></p>`
+      document.getElementById('fin').innerHTML = w.done ? `<p class="text-center text-3xl">🌙</p><p class="text-center text-base font-extrabold text-slate-900 mt-1">오늘도 수고했어요. 잘 자요!</p><p class="text-center text-xs font-bold text-indigo-600 mt-1">${streak}일 연속 마감 ✨</p><p class="text-center mt-3"><a href="./dayreceipt.html?d=${day()}" class="inline-block px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-extrabold">🖨️ 오늘 하루 영수증 뽑기</a></p><p class="text-center mt-2"><span role="button" tabindex="0" onclick="setW({done:false})" class="cursor-pointer text-[11px] font-bold text-slate-500 underline">마감 취소</span></p>`
         : `<button type="button" onclick="finish()" class="w-full py-3 ${n >= 3 ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600'} font-extrabold rounded-xl">🌙 오늘 마감하기 ${n < 5 ? `(${5 - n}개 남았지만 괜찮아요)` : ''}</button>`;
     }
     function setMood(v) { const st = load('argon_mood_v1', { days: {} }) || { days: {} }; st.days = st.days || {}; st.days[day()] = Object.assign({ tags: [], note: '' }, st.days[day()], { s: v, t: Date.now() }); save('argon_mood_v1', st); draw(); }
