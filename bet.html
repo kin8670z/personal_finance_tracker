@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#f1f5f9">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="든든">
+  <script src="pwa.js" defer></script>
+  <script src="sync.js" defer></script>
+  <title>내 인생 예측 시장 · 든든</title>
+  <script>
+    try { if (localStorage.getItem('argon_dark_mode') === 'true') document.documentElement.classList.add('dark'); } catch (e) {}
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+  <link rel="stylesheet" href="theme.css">
+  <style>
+    html, body { width: 100%; max-width: 100vw; min-height: 100dvh; overflow-x: hidden; font-family: 'Pretendard', sans-serif; background-color: #f1f5f9; -webkit-tap-highlight-color: transparent; }
+    body { padding: max(0.5rem, env(safe-area-inset-top)) max(0.5rem, env(safe-area-inset-right)) max(2rem, env(safe-area-inset-bottom)) max(0.5rem, env(safe-area-inset-left)); }
+    @media (min-width: 768px) { body { padding: 1.25rem 2rem 2rem 2rem; } }
+    .card { background: white; border-radius: 1rem; box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.05), 0 2px 4px -2px rgb(0 0 0 / 0.05); max-width: 100%; overflow: hidden; }
+    input, select, button { font-size: 16px !important; }
+    @media (min-width: 768px) { input, select, button { font-size: 0.875rem !important; } }
+    .num { font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+    .dark body { background-color: #0f172a !important; color: #f1f5f9 !important; }
+    .dark .card { background-color: #1e293b !important; color: #f8fafc !important; border-color: #334155 !important; box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.3) !important; }
+    .dark input, .dark select { background-color: #0f172a !important; color: #f8fafc !important; border-color: #334155 !important; }
+    .dark .bg-white { background-color: #1e293b !important; }
+    .dark .bg-white\/70 { background-color: rgba(51,65,85,.7) !important; color: #e2e8f0 !important; border-color: #475569 !important; }
+    .dark .bg-slate-50 { background-color: #0f172a !important; border-color: #334155 !important; color: #cbd5e1 !important; }
+    .dark .bg-slate-100 { background-color: #334155 !important; color: #cbd5e1 !important; }
+    .dark .text-slate-800, .dark .text-slate-900 { color: #f8fafc !important; }
+    .dark .text-slate-500, .dark .text-slate-600, .dark .text-slate-700 { color: #94a3b8 !important; }
+    .dark .border-slate-200, .dark .border-slate-100 { border-color: #334155 !important; }
+    #sideNav { transform: translateX(-100%); transition: transform .22s ease; }
+    #sideNav.open { transform: translateX(0); }
+    #sideNavBackdrop { opacity: 0; pointer-events: none; transition: opacity .2s ease; }
+    #sideNavBackdrop.open { opacity: 1; pointer-events: auto; }
+    .dark #sideNav { background-color: #1e293b !important; border-color: #334155 !important; }
+    .nav-item.active { background-color: #eef2ff; color: #4338ca; }
+    .dark .nav-item.active { background-color: #312e81; color: #e0e7ff; }
+    .dark .nav-item:not(.active) { color: #cbd5e1; }
+    @media (prefers-reduced-motion: reduce) { #sideNav, #sideNavBackdrop { transition: none; } }
+  </style>
+</head>
+<body class="text-slate-800">
+  <div id="sideNavBackdrop" onclick="closeSideNav()" class="fixed inset-0 bg-slate-900/40 z-40"></div>
+  <nav id="sideNav" aria-label="페이지 이동" class="fixed top-0 left-0 bottom-0 w-64 max-w-[80vw] bg-white border-r border-slate-200 z-50 p-4 flex flex-col gap-1 shadow-xl" style="padding-top: max(1rem, env(safe-area-inset-top));">
+    <div class="flex items-center justify-between mb-3"><p class="text-sm font-extrabold text-slate-900">💛 든든</p><button type="button" onclick="closeSideNav()" class="text-slate-400 text-lg font-bold px-2" aria-label="메뉴 닫기">✕</button></div>
+    <a href="./today.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">☀️ <span>오늘</span></a>
+    <a href="./weather.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🌤️ <span>날씨</span></a>
+    <a href="./seasons.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🍂 <span>절기·제철</span></a>
+    <a href="./firstseason.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🌨️ <span>계절의 처음</span></a>
+    <a href="./advent.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🧦 <span>어드벤트 캘린더</span></a>
+    <a href="./bucket.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">⛄ <span>계절 버킷리스트</span></a>
+    <a href="./seasonprep.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🧤 <span>계절 준비</span></a>
+    <a href="./closet.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">👔 <span>내 옷장</span></a>
+    <a href="./headlines.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📰 <span>오늘의 뉴스</span></a>
+    <a href="./tarot.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🔮 <span>오늘의 타로</span></a>
+    <a href="./saju.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🀄 <span>사주·오늘의 운세</span></a>
+    <a href="./serial.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📖 <span>연재 소설</span></a>
+    <a href="./diary.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📔 <span>한줄 일기</span></a>
+    <a href="./wrapup.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🌙 <span>하루 마감</span></a>
+    <a href="./timemachine.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🕰️ <span>든든 타임머신</span></a>
+    <a href="./photoday.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📷 <span>하루 한 장</span></a>
+    <a href="./recap.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🎆 <span>연말 결산</span></a>
+    <a href="./awards.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🏅 <span>우리 집 시상식</span></a>
+    <a href="./search.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🔎 <span>기록 검색</span></a>
+    <a href="./backup.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">💾 <span>백업·복원</span></a>
+    <a href="./goals.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🎯 <span>목표</span></a>
+    <a href="./mandal.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🧩 <span>만다라트 계획표</span></a>
+    <a href="./trend.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🧭 <span>트렌드 나침반</span></a>
+    <a href="./mood.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🙂 <span>기분</span></a>
+    <a href="./todo.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">✅ <span>할 일·장보기</span></a>
+    <a href="./schedule.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📅 <span>일정·예약</span></a>
+    <a href="./ripen.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">⏳ <span>숙성 상자</span></a>
+    <a href="./breathe.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🌬️ <span>숨 고르기</span></a>
+    <a href="./mind.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🌿 <span>마음 돌봄</span></a>
+    <a href="./worklog.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">💼 <span>업무일지</span></a>
+    <a href="./routine.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🗓️ <span>하루 일과</span></a>
+    <a href="./gift.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🧧 <span>기프티콘</span></a>
+    <a href="./groupbuy.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🤝 <span>공동구매</span></a>
+    <a href="./parcel.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📦 <span>택배</span></a>
+    <a href="./parking.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🅿️ <span>주차 위치</span></a>
+    <a href="./docs.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📄 <span>서류 지갑</span></a>
+    <a href="./stash.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🗃️ <span>물건 둔 곳</span></a>
+    <a href="./trash.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🗑️ <span>분리수거</span></a>
+    <a href="./supplies.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🔧 <span>교체 주기</span></a>
+    <a href="./warranty.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🔖 <span>보증서</span></a>
+    <a href="./renew.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">⏰ <span>만료·갱신</span></a>
+    <a href="./car.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🚗 <span>차계부</span></a>
+    <a href="./leave.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🏖️ <span>연차</span></a>
+    <a href="./habits.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">💧 <span>습관 체크</span></a>
+    <a href="./workout.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🏃 <span>운동</span></a>
+    <a href="./walk.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">👣 <span>산책 지도</span></a>
+    <a href="./timer.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">⏱️ <span>타이머</span></a>
+    <a href="./food.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🥗 <span>칼로리</span></a>
+    <a href="./sleep.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">😴 <span>수면 기록</span></a>
+    <a href="./health.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🩹 <span>아플 때</span></a>
+    <a href="./medical.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🏥 <span>문 연 병원·약국</span></a>
+    <a href="./" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📒 <span>가계부</span></a>
+    <a href="./receipt.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📃 <span>영수증 찍기</span></a>
+    <a href="./tax.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🧾 <span>연말정산</span></a>
+    <a href="./report.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📊 <span>소비 리포트</span></a>
+    <a href="./ceremony.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">💐 <span>경조사 장부</span></a>
+    <a href="./subs.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🔁 <span>구독</span></a>
+    <a href="./bills.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🏢 <span>관리비</span></a>
+    <a href="./savings.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🏦 <span>예적금 만기</span></a>
+    <a href="./whatif.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🧮 <span>만약에 계산기</span></a>
+    <a href="./points.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🪙 <span>포인트 지갑</span></a>
+    <a href="./prices.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🛒 <span>장바구니 물가</span></a>
+    <a href="./benefits.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🍼 <span>육아 지원금</span></a>
+    <a href="./wish.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🎁 <span>위시리스트</span></a>
+    <a href="./stocks.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📈 <span>주식 현황</span></a>
+    <a href="./assets.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">💎 <span>내 자산</span></a>
+    <a href="./lotto.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🎟️ <span>복권</span></a>
+    <a href="./subway.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🚇 <span>지하철</span></a>
+    <a href="./conquer.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🚉 <span>출퇴근 정복기</span></a>
+    <a href="./lunch.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🍱 <span>점심 룰렛</span></a>
+    <a href="./recipes.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🍳 <span>레시피</span></a>
+    <a href="./meal.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🍽️ <span>식단표</span></a>
+    <a href="./fridge.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🥛 <span>냉장고 유통기한</span></a>
+    <a href="./places.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🍜 <span>맛집·장소</span></a>
+    <a href="./games.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📢 <span>게임 출시</span></a>
+    <a href="./mygames.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🕹️ <span>내 게임</span></a>
+    <a href="./arcade.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🎮 <span>게임방</span></a>
+    <a href="./tomica.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🏎️ <span>토미카</span></a>
+    <a href="./media.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🍿 <span>콘텐츠 기록</span></a>
+    <a href="./tickets.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🎫 <span>공연·전시·팝업</span></a>
+    <a href="./anime.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📺 <span>애니 방영표</span></a>
+    <a href="./dday.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🎄 <span>D-Day</span></a>
+    <a href="./week.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📆 <span>이번 주 챙길 것</span></a>
+    <a href="./kid.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">👶 <span>성장 기록</span></a>
+    <a href="./kidmode.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🧸 <span>아이 모드</span></a>
+    <a href="./outgrow.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">👕 <span>작아진 물건 정리함</span></a>
+    <a href="./layout.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🛋️ <span>우리 집 배치</span></a>
+    <a href="./fever.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🌡️ <span>체온 기록</span></a>
+    <a href="./sticker.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">⭐ <span>칭찬 스티커</span></a>
+    <a href="./kidsay.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">💬 <span>아이 어록</span></a>
+    <a href="./words.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🔤 <span>우리 아이 단어장</span></a>
+    <a href="./kidbooks.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📚 <span>아이 책</span></a>
+    <a href="./firsts.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🌟 <span>우리 아이 순간들</span></a>
+    <a href="./timeline.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📜 <span>우리 가족 연표</span></a>
+    <a href="./capsule.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">💌 <span>타임캡슐 편지</span></a>
+    <a href="./songs.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🎤 <span>우리집 노래방</span></a>
+    <a href="./voice.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🎙️ <span>목소리 타임캡슐</span></a>
+    <a href="./interview.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🧒 <span>연말 인터뷰</span></a>
+    <a href="./growth.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📸 <span>성장 사진</span></a>
+    <a href="./reel.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🎬 <span>한 달 영상</span></a>
+    <a href="./santa.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🎅 <span>산타 리스트</span></a>
+    <a href="./allowance.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🐷 <span>용돈 저금통</span></a>
+    <a href="./daycare.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🎒 <span>어린이집</span></a>
+    <a href="./sos.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🆘 <span>아이 응급 카드</span></a>
+    <a href="./meds.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">💊 <span>복약·영양제</span></a>
+    <a href="./hydration.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🥤 <span>물·카페인</span></a>
+    <a href="./packing.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">👜 <span>짐 싸기</span></a>
+    <a href="./split.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">➗ <span>N빵 정산</span></a>
+    <a href="./calc.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🔢 <span>만능 계산기</span></a>
+    <a href="./nospend.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🙅 <span>참은 돈·무지출</span></a>
+    <a href="./checkup.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">💉 <span>검진·접종</span></a>
+    <a href="./codes.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📶 <span>생활 코드</span></a>
+    <a href="./lend.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🤲 <span>빌려준·빌린</span></a>
+    <a href="./books.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📑 <span>독서 노트</span></a>
+    <a href="./memes.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">😎 <span>요즘 밈</span></a>
+    <a href="./shredder.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">✂️ <span>스트레스 분쇄기</span></a>
+    <a href="./rpg.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">⚔️ <span>인생 RPG</span></a>
+    <a href="./court.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">⚖️ <span>우리 집 법정</span></a>
+    <a href="./dayreceipt.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🖨️ <span>하루 영수증</span></a>
+    <a href="./memoradio.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📼 <span>추억 주파수</span></a>
+    <a href="./multiverse.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🌀 <span>평행우주 호외</span></a>
+    <a href="./museum.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🏛️ <span>사소 박물관</span></a>
+    <a href="./credits.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🎥 <span>엔딩 크레딧</span></a>
+    <a href="./hourworth.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">⌛ <span>시급 환산기</span></a>
+    <a href="./decibel.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🐱 <span>고양이 소음등</span></a>
+    <a href="./tapestry.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🧶 <span>1년 색실 직조</span></a>
+    <a href="./bet.html" class="nav-item active flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold">🗳️ <span>인생 예측 시장</span></a>
+    <a href="./alien.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🛸 <span>외계인 관찰 보고서</span></a>
+    <a href="./projector.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🌠 <span>반딧불이 무드등</span></a>
+    <a href="./sizes.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📏 <span>아이 사이즈</span></a>
+    <a href="./english.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🗣️ <span>여행 외국어</span></a>
+    <a href="./devquiz.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">💻 <span>개발 퀴즈</span></a>
+    <a href="./trip.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🧳 <span>여행·숙소</span></a>
+    <a href="./sky.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🌌 <span>오늘 밤 하늘</span></a>
+    <a href="./weekend.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🧺 <span>주말 뭐하지</span></a>
+    <a href="./mailbox.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📮 <span>가족 우체통</span></a>
+    <a href="./pet.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🐣 <span>든든이 키우기</span></a>
+    <a href="./badges.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🏆 <span>업적</span></a>
+    <a href="./quiz.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🙋 <span>우리 집 퀴즈쇼</span></a>
+    <a href="./news.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🗞️ <span>우리 집 주간 신문</span></a>
+    <a href="./weekly.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🪞 <span>이번 주 나</span></a>
+    <a href="./mirror.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🔍 <span>든든이가 본 나</span></a>
+    <a href="./dayquest.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🃏 <span>요일 컨셉</span></a>
+    <a href="./boss.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🐉 <span>주간 보스전</span></a>
+    <a href="./wrapped.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🎞️ <span>위클리 랩드</span></a>
+    <a href="./gacha.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🎰 <span>금요 가챠</span></a>
+    <a href="./countries.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🌍 <span>오늘의 나라</span></a>
+    <a href="./drawing.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🖍️ <span>그림 살아 움직이기</span></a>
+    <a href="./piano.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🎹 <span>꼬마 피아노</span></a>
+    <a href="./storybook.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📘 <span>우리 아이 그림책</span></a>
+    <a href="./bingo.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🎲 <span>가족 빙고</span></a>
+    <a href="./treasure.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🗝️ <span>집안 보물찾기</span></a>
+    <a href="./mystery.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🕵️ <span>누가 먹었을까?</span></a>
+    <a href="./origami.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🦢 <span>종이접기</span></a>
+    <a href="./paint.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🎨 <span>그림 그리기</span></a>
+    <a href="./visited.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🗺️ <span>가 본 곳</span></a>
+    <a href="./hood.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🏘️ <span>동네 탐험 도감</span></a>
+    <a href="./stations.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🚏 <span>지하철역 도감</span></a>
+    <a href="./tier.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🎖️ <span>티어표 메이커</span></a>
+    <a href="./coffee.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">☕ <span>커피 도감</span></a>
+    <a href="./mystock.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">💹 <span>내 주식 차트</span></a>
+    <a href="./dict.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📕 <span>사전</span></a>
+    <a href="./til.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🧑‍💻 <span>오늘 배운 것</span></a>
+    <a href="./fx.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">💱 <span>환율 계산기</span></a>
+    <div class="mt-auto pt-3 border-t border-slate-100"><button type="button" onclick="toggleDark()" id="darkBtn" class="w-full text-left px-3 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100">🌙 다크 모드</button></div>
+  </nav>
+
+  <div class="w-full max-w-3xl mx-auto space-y-3 md:space-y-4">
+    <header class="card p-4">
+      <div class="flex items-center gap-2 min-w-0">
+        <button type="button" onclick="openSideNav()" aria-label="메뉴 열기" class="w-9 h-9 flex items-center justify-center rounded-xl bg-white/70 border border-slate-200 text-slate-700 font-bold shrink-0">☰</button>
+        <div class="min-w-0 flex-1">
+          <h1 class="text-base sm:text-lg md:text-xl font-extrabold text-slate-900 tracking-tight truncate"><a href="./today.html" title="☀️ 오늘 화면으로" class="hover:opacity-80">🗳️ 내 인생 예측 시장</a></h1>
+          <p class="text-[11px] font-bold text-slate-500">일상·목표·가족 이벤트에 가상 든든코인을 걸어 보는 예측 놀이</p>
+        </div>
+        <span role="button" tabindex="0" onclick="openCreateMarket()" class="cursor-pointer shrink-0 px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-extrabold">+ 마켓 열기</span>
+      </div>
+    </header>
+
+    <!-- 상단 통계 (보유 코인 · 내 촉 점수 · 최고 수익 마켓) -->
+    <section id="statsBox" class="card p-4 space-y-3"></section>
+
+    <!-- 빠른 아이디어 예시 -->
+    <section class="card p-4 space-y-2">
+      <p class="text-xs font-extrabold text-slate-700">💡 빠른 마켓 아이디어 (누르면 바로 만들기)</p>
+      <div id="ideaChips" class="flex flex-wrap gap-1.5"></div>
+    </section>
+
+    <!-- 탭 (진행 중 / 정산 완료) -->
+    <div class="flex gap-2">
+      <span role="button" tabindex="0" id="tabOpen" onclick="setTab('open')" class="cursor-pointer flex-1 text-center py-2.5 rounded-xl text-sm font-extrabold">🔥 진행 중</span>
+      <span role="button" tabindex="0" id="tabSettled" onclick="setTab('settled')" class="cursor-pointer flex-1 text-center py-2.5 rounded-xl text-sm font-extrabold">🏁 정산 완료</span>
+    </div>
+
+    <!-- 마켓 목록 -->
+    <div id="marketList" class="space-y-3"></div>
+
+    <p class="text-[10px] font-bold text-slate-500 text-center">🪙 실제 금전과 무관한 가상 '든든코인' 놀이 화면이에요. 초기 자본 1,000코인이 기본 지급됩니다.</p>
+  </div>
+
+  <script>
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const load = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : (JSON.parse(v) ?? d); } catch (e) { return d; } };
+    const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
+    const pad = n => String(n).padStart(2, '0');
+    const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    const today = () => ymd(new Date());
+    const D = s => { const [y, m, d] = String(s).slice(0, 10).split('-').map(Number); return new Date(y, m - 1, d); };
+    const addD = (s, n) => { const d = D(s); d.setDate(d.getDate() + n); return ymd(d); };
+    const diffDays = s => Math.round((D(s) - D(today())) / 864e5);
+    const fmtC = n => Math.round(n || 0).toLocaleString('ko-KR') + ' 코인';
+    function toast(t) { const el = document.createElement('div'); el.textContent = t; el.className = 'fixed left-1/2 -translate-x-1/2 bottom-8 z-[95] bg-slate-900 text-white text-sm font-bold px-4 py-2 rounded-xl shadow-lg'; document.body.appendChild(el); setTimeout(() => el.remove(), 2000); }
+    function sure(el, fn, label) {
+      if (el.dataset.sure !== '1') {
+        const orig = el.textContent;
+        el.dataset.sure = '1';
+        el.textContent = label || '한 번 더 누르면 확정';
+        setTimeout(() => { if (el.isConnected) { el.dataset.sure = ''; el.textContent = orig; } }, 2600);
+        return;
+      }
+      fn();
+    }
+
+    const KEY = 'argon_bet_v1';
+    const IDEAS = [
+      ['이번 주 무지출 3일 성공할까?', 1.8, 2.0, 100, 7],
+      ['아이가 여름 전에 보조바퀴 뗄까?', 2.4, 1.5, 150, 30],
+      ['이번 주 야식 안 먹고 버틸까?', 2.1, 1.7, 100, 7],
+      ['주말에 비 안 오고 나들이 갈까?', 1.6, 2.2, 80, 5]
+    ];
+
+    let st = Object.assign({ balance: 1000, markets: [] }, load(KEY, {}));
+    if (typeof st.balance !== 'number' || Number.isNaN(st.balance)) st.balance = 1000;
+    if (!Array.isArray(st.markets)) st.markets = [];
+    let curTab = 'open';
+    const persist = () => save(KEY, st);
+
+    function openCreateMarket(preset) {
+      if (!window.editSheet) return;
+      const p = preset || ['', 1.8, 2.0, Math.min(100, Math.max(10, st.balance)), 7];
+      editSheet({
+        title: '새 예측 마켓 열기',
+        fields: [
+          { k: 'q', label: '예측 질문', type: 'text', placeholder: '예: 이번 주 무지출 3일 성공할까?', value: p[0] },
+          { k: 'due', label: '마감일', type: 'date', value: addD(today(), p[4] || 7) },
+          { k: 'side', label: '내가 베팅할 쪽', type: 'select', value: 'YES', options: [['YES', '✅ YES (성공·일어남)'], ['NO', '❌ NO (실패·안 일어남)']] },
+          { k: 'yesOdds', label: 'YES 배당률 (예: 1.8)', type: 'number', min: 1.05, max: 20, step: 0.1, value: p[1] },
+          { k: 'noOdds', label: 'NO 배당률 (예: 2.0)', type: 'number', min: 1.05, max: 20, step: 0.1, value: p[2] },
+          { k: 'stake', label: `베팅 코인 (보유: ${Math.round(st.balance).toLocaleString()} 코인)`, type: 'number', min: 1, max: 999999, step: 10, value: Math.min(p[3], Math.max(10, st.balance)) }
+        ],
+        onSave(v) {
+          if (!v.q) return '예측 질문을 입력해 주세요';
+          if (!v.due) return '마감일을 선택해 주세요';
+          const yo = Number(v.yesOdds), no = Number(v.noOdds), stake = Math.round(Number(v.stake) || 0);
+          if (!yo || yo < 1.05 || !no || no < 1.05) return '배당률은 1.05 이상으로 입력해 주세요';
+          if (stake < 1) return '베팅 코인은 1 이상이어야 해요';
+          if (stake > st.balance) return `보유 코인(${Math.round(st.balance).toLocaleString()})보다 많이 걸 수 없어요`;
+          st.balance -= stake;
+          st.markets.unshift({
+            id: Date.now(),
+            createdAt: Date.now(),
+            q: v.q,
+            due: v.due,
+            side: v.side === 'NO' ? 'NO' : 'YES',
+            yesOdds: Math.round(yo * 100) / 100,
+            noOdds: Math.round(no * 100) / 100,
+            stake,
+            status: 'open',
+            outcome: null,
+            payout: 0,
+            profit: 0,
+            settledAt: ''
+          });
+          persist();
+          curTab = 'open';
+          render();
+          toast(`🗳️ 마켓 오픈! ${fmtC(stake)} 베팅 완료`);
+        }
+      });
+    }
+
+    function openEditMarket(id) {
+      const m = st.markets.find(x => x.id === id);
+      if (!m || !window.editSheet) return;
+      const isOpen = m.status === 'open';
+      const maxStake = st.balance + m.stake;
+      const fields = [
+        { k: 'q', label: '예측 질문', type: 'text', value: m.q },
+        { k: 'due', label: '마감일', type: 'date', value: m.due }
+      ];
+      if (isOpen) {
+        fields.push(
+          { k: 'side', label: '베팅 방향', type: 'select', value: m.side, options: [['YES', '✅ YES'], ['NO', '❌ NO']] },
+          { k: 'yesOdds', label: 'YES 배당률', type: 'number', min: 1.05, max: 20, step: 0.1, value: m.yesOdds },
+          { k: 'noOdds', label: 'NO 배당률', type: 'number', min: 1.05, max: 20, step: 0.1, value: m.noOdds },
+          { k: 'stake', label: `베팅 코인 (최대 ${Math.round(maxStake).toLocaleString()} 코인)`, type: 'number', min: 1, max: 999999, step: 10, value: m.stake }
+        );
+      }
+      editSheet({
+        title: isOpen ? '진행 중 마켓 수정' : '정산 완료 마켓 수정',
+        fields,
+        onSave(v) {
+          if (!v.q) return '예측 질문을 입력해 주세요';
+          if (!v.due) return '마감일을 입력해 주세요';
+          if (isOpen) {
+            const yo = Number(v.yesOdds), no = Number(v.noOdds), stake = Math.round(Number(v.stake) || 0);
+            if (!yo || yo < 1.05 || !no || no < 1.05) return '배당률은 1.05 이상이어야 해요';
+            if (stake < 1) return '베팅 코인은 1 이상이어야 해요';
+            if (stake > maxStake) return `최대 ${Math.round(maxStake).toLocaleString()} 코인까지 걸 수 있어요`;
+            st.balance = st.balance + m.stake - stake;
+            m.side = v.side === 'NO' ? 'NO' : 'YES';
+            m.yesOdds = Math.round(yo * 100) / 100;
+            m.noOdds = Math.round(no * 100) / 100;
+            m.stake = stake;
+          }
+          m.q = v.q;
+          m.due = v.due;
+          persist();
+          render();
+          toast('마켓을 수정했어요');
+        },
+        onDelete() {
+          if (isOpen) st.balance += m.stake;
+          st.markets = st.markets.filter(x => x.id !== id);
+          persist();
+          render();
+          toast(isOpen ? `삭제하고 ${fmtC(m.stake)}을 돌려받았어요` : '정산 기록을 삭제했어요');
+        }
+      });
+    }
+
+    function settle(id, outcome) {
+      const m = st.markets.find(x => x.id === id);
+      if (!m || m.status !== 'open') return;
+      const win = m.side === outcome;
+      const odds = m.side === 'YES' ? m.yesOdds : m.noOdds;
+      const payout = win ? Math.round(m.stake * odds) : 0;
+      m.status = 'settled';
+      m.outcome = outcome;
+      m.payout = payout;
+      m.profit = payout - m.stake;
+      m.settledAt = today();
+      if (payout > 0) st.balance += payout;
+      persist();
+      render();
+      toast(win ? `🎉 적중! +${fmtC(payout)} 정산 완료` : `😅 아쉽지만 다음 촉을 노려봐요! (-${fmtC(m.stake)})`);
+    }
+
+    function claimRelief() {
+      st.balance += 500;
+      persist();
+      render();
+      toast('🎁 긴급 든든코인 500코인을 받았어요!');
+    }
+
+    function setTab(t) {
+      curTab = t;
+      render();
+    }
+
+    function render() {
+      const openList = st.markets.filter(m => m.status === 'open');
+      const settledList = st.markets.filter(m => m.status === 'settled');
+      const wins = settledList.filter(m => m.side === m.outcome);
+      const hitRate = settledList.length ? Math.round((wins.length / settledList.length) * 100) : null;
+      const bestWin = [...settledList].filter(m => m.profit > 0).sort((a, b) => b.profit - a.profit)[0];
+      const lockedStake = openList.reduce((s, m) => s + (m.stake || 0), 0);
+
+      document.getElementById('statsBox').innerHTML = `
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="rounded-xl bg-amber-50 border border-amber-200 p-3">
+            <p class="text-[11px] font-extrabold text-amber-700">🪙 현재 보유 코인</p>
+            <p class="text-2xl font-black text-slate-900 num mt-0.5">${Math.round(st.balance).toLocaleString()}</p>
+            <p class="text-[10px] font-bold text-slate-500 mt-0.5">베팅 중 ${lockedStake.toLocaleString()} 코인</p>
+          </div>
+          <div class="rounded-xl bg-indigo-50 border border-indigo-200 p-3">
+            <p class="text-[11px] font-extrabold text-indigo-700">🎯 내 '촉' 점수 (적중률)</p>
+            <p class="text-2xl font-black text-indigo-700 num mt-0.5">${hitRate === null ? '-' : hitRate + '%'}</p>
+            <p class="text-[10px] font-bold text-slate-500 mt-0.5">${settledList.length ? `${wins.length}승 / ${settledList.length}전` : '아직 정산 기록 없음'}</p>
+          </div>
+        </div>
+        <div class="rounded-xl bg-slate-50 border border-slate-200/80 px-3 py-2.5 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <p class="text-[10px] font-extrabold text-slate-500">🏆 최고 수익 마켓</p>
+            <p class="text-xs font-extrabold text-slate-800 truncate mt-0.5">${bestWin ? `${esc(bestWin.q)} (+${bestWin.profit.toLocaleString()} 코인)` : '첫 예측을 적중시켜 최고 기록을 세워 보세요!'}</p>
+          </div>
+          ${st.balance <= 0 && openList.length === 0 ? `<button type="button" onclick="claimRelief()" class="shrink-0 px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-extrabold">🎁 500코인 받기</button>` : ''}
+        </div>`;
+
+      document.getElementById('ideaChips').innerHTML = IDEAS.map((it, idx) =>
+        `<span role="button" tabindex="0" onclick="openCreateMarket(IDEAS[${idx}])" class="cursor-pointer px-2.5 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold hover:bg-indigo-50">+ ${esc(it[0])}</span>`
+      ).join('');
+
+      document.getElementById('tabOpen').className = 'cursor-pointer flex-1 text-center py-2.5 rounded-xl text-sm font-extrabold ' + (curTab === 'open' ? 'bg-indigo-600 text-white shadow-sm' : 'card text-slate-600');
+      document.getElementById('tabSettled').className = 'cursor-pointer flex-1 text-center py-2.5 rounded-xl text-sm font-extrabold ' + (curTab === 'settled' ? 'bg-indigo-600 text-white shadow-sm' : 'card text-slate-600');
+      document.getElementById('tabOpen').textContent = `🔥 진행 중 (${openList.length})`;
+      document.getElementById('tabSettled').textContent = `🏁 정산 완료 (${settledList.length})`;
+
+      const list = curTab === 'open' ? openList : settledList;
+      const box = document.getElementById('marketList');
+      if (!list.length) {
+        box.innerHTML = `<section class="card p-6 text-center space-y-2"><p class="text-sm font-extrabold text-slate-700">${curTab === 'open' ? '진행 중인 예측 마켓이 없어요' : '아직 정산 완료된 마켓이 없어요'}</p><p class="text-xs font-bold text-slate-400">${curTab === 'open' ? '위 아이디어나 [+ 마켓 열기]로 첫 예측을 시작해 보세요!' : '진행 중인 마켓이 마감되면 YES/NO 결과를 정산해 보세요.'}</p></section>`;
+        return;
+      }
+
+      box.innerHTML = list.map(m => {
+        const dd = diffDays(m.due);
+        const ddBadge = m.status === 'settled'
+          ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${m.side === m.outcome ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">${m.side === m.outcome ? '🎉 적중' : '😅 빗나감'}</span>`
+          : dd < 0
+            ? `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-extrabold">마감 지남 · 정산 필요</span>`
+            : dd === 0
+              ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 text-[10px] font-extrabold">오늘 마감</span>`
+              : `<span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[10px] font-extrabold">D-${dd}</span>`;
+
+        const myOdds = m.side === 'YES' ? m.yesOdds : m.noOdds;
+        const estPayout = Math.round(m.stake * myOdds);
+
+        return `<section class="card p-4 space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5 flex-wrap mb-1">
+                ${ddBadge}
+                <span class="text-[11px] font-bold text-slate-400 num">마감 ${esc(m.due)}</span>
+              </div>
+              <h3 class="text-sm sm:text-base font-extrabold text-slate-900 leading-snug">${esc(m.q)}</h3>
+            </div>
+            <span role="button" tabindex="0" onclick="openEditMarket(${m.id})" class="cursor-pointer shrink-0 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 text-xs font-extrabold">✏️</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <div class="rounded-xl p-2.5 border ${m.side === 'YES' ? 'bg-emerald-50 border-emerald-200' : 'bg-slate-50 border-slate-200'}">
+              <div class="flex justify-between font-extrabold"><span class="text-emerald-700">YES</span><span class="num text-slate-800">×${m.yesOdds}</span></div>
+              ${m.side === 'YES' ? `<p class="text-[10px] font-bold text-emerald-700 mt-0.5 num">내 베팅: ${m.stake.toLocaleString()} → 예상 ${estPayout.toLocaleString()}</p>` : '<p class="text-[10px] font-bold text-slate-400 mt-0.5">반대 포지션</p>'}
+            </div>
+            <div class="rounded-xl p-2.5 border ${m.side === 'NO' ? 'bg-rose-50 border-rose-200' : 'bg-slate-50 border-slate-200'}">
+              <div class="flex justify-between font-extrabold"><span class="text-rose-600">NO</span><span class="num text-slate-800">×${m.noOdds}</span></div>
+              ${m.side === 'NO' ? `<p class="text-[10px] font-bold text-rose-600 mt-0.5 num">내 베팅: ${m.stake.toLocaleString()} → 예상 ${estPayout.toLocaleString()}</p>` : '<p class="text-[10px] font-bold text-slate-400 mt-0.5">반대 포지션</p>'}
+            </div>
+          </div>
+
+          ${m.status === 'open'
+            ? `<div class="flex gap-2 pt-1">
+                <button type="button" onclick="sure(this, () => settle(${m.id}, 'YES'), 'YES로 정산 확정?')" class="flex-1 py-2 rounded-xl bg-emerald-600 text-white text-xs font-extrabold">✅ YES 적중 정산</button>
+                <button type="button" onclick="sure(this, () => settle(${m.id}, 'NO'), 'NO로 정산 확정?')" class="flex-1 py-2 rounded-xl bg-rose-600 text-white text-xs font-extrabold">❌ NO 적중 정산</button>
+              </div>`
+            : `<div class="flex items-center justify-between text-xs font-extrabold pt-1 border-t border-slate-100">
+                <span class="text-slate-500">최종 결과: <b class="text-slate-800">${m.outcome}</b> · 정산일 ${esc(m.settledAt)}</span>
+                <span class="num ${m.profit >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${m.profit >= 0 ? '+' : ''}${m.profit.toLocaleString()} 코인</span>
+              </div>`
+          }
+        </section>`;
+      }).join('');
+    }
+
+    render();
+    window.addEventListener('storage', e => {
+      if (e.key === KEY) { st = Object.assign({ balance: 1000, markets: [] }, load(KEY, {})); render(); }
+    });
+    function openSideNav() { document.getElementById('sideNav').classList.add('open'); document.getElementById('sideNavBackdrop').classList.add('open'); }
+    function closeSideNav() { document.getElementById('sideNav').classList.remove('open'); document.getElementById('sideNavBackdrop').classList.remove('open'); }
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSideNav(); });
+    const isDarkM = () => document.documentElement.classList.contains('dark');
+    function toggleDark() { const on = !isDarkM(); document.documentElement.classList.toggle('dark', on); try { localStorage.setItem('argon_dark_mode', String(on)); } catch (e) {} document.getElementById('darkBtn').textContent = on ? '☀️ 라이트 모드' : '🌙 다크 모드'; }
+    document.getElementById('darkBtn').textContent = isDarkM() ? '☀️ 라이트 모드' : '🌙 다크 모드';
+  </script>
+</body>
+</html>
