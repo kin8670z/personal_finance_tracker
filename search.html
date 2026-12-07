@@ -187,6 +187,7 @@
     <a href="./santa.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🎅 <span>산타 리스트</span></a>
     <a href="./allowance.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🐷 <span>용돈 저금통</span></a>
     <a href="./daycare.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🎒 <span>어린이집</span></a>
+    <a href="./sos.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🆘 <span>아이 응급 카드</span></a>
     <a href="./sizes.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📏 <span>아이 사이즈</span></a>
     <a href="./english.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🗣️ <span>여행 외국어</span></a>
     <a href="./devquiz.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">💻 <span>개발 퀴즈</span></a>
@@ -233,6 +234,7 @@
       <form id="f" class="mt-3" autocomplete="off"><input id="q" type="search" enterkeyhint="search" placeholder="🔍 예: 레고, 스타벅스, 강릉, 열" class="w-full border border-slate-200 rounded-xl px-3 py-2.5 bg-white text-base font-bold"></form>
       <div id="chips" class="flex flex-wrap gap-1.5 mt-2"></div>
     </header>
+    <section id="jump" class="card p-4 hidden"></section>
     <div id="out" class="space-y-3"></div>
   </div>
   <style>mark { background: #fde68a; color: inherit; border-radius: 3px; padding: 0 1px; } .dark mark { background: #854d0e; color: #fef3c7; }</style>
@@ -330,7 +332,42 @@
       }).join('') || `<section class="card p-4 text-sm font-bold text-slate-500">😶 '${esc(qs)}'(이)가 들어간 기록이 없어요. 메뉴를 찾는 거라면 ☰ 메뉴의 검색을 써 보세요.</section>`;
     }
     let t = null;
-    document.getElementById('q').addEventListener('input', () => { open = {}; clearTimeout(t); t = setTimeout(() => run(), 200); });
+    // 📱 화면 바로가기 (사용자 요청 2026-12-07): 메뉴 이름·관련 단어·초성(ㄱㄱㅂ → 가계부)으로 화면을 찾아 위에 칩으로 (최대 8개), 빈 검색창이면 📌 고정·최근 본 화면
+    const CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+    const cho = s => [...String(s)].map(c => { const k = c.charCodeAt(0) - 0xac00; return k >= 0 && k < 11172 ? CHO[Math.floor(k / 588)] : c; }).join('').replace(/\s/g, '');
+    const nrm = s => String(s || '').toLowerCase().replace(/\s/g, '');
+    function screens() {
+      const N = window.DDNav || {}, kw = N.NAV_KW || {}, hubs = N.HUBS || [], hubOf = N.HUB_OF || {};
+      return [...document.querySelectorAll('#sideNav a.nav-item')].filter(a => !a.dataset.hub).map(a => {
+        const f = (a.getAttribute('href') || '').replace('./', '') || 'index.html', sp = a.querySelector('span'), name = sp ? sp.textContent.trim() : a.textContent.trim(), e = a.textContent.trim().split(/\s/)[0];
+        const h = hubs.find(x => x[0] === hubOf[f]);
+        return { f, name, e, hub: h ? h[2] : '', kws: String(kw[f] || '').split(/\s+/).filter(Boolean) };
+      }).filter(x => x.f !== 'search.html');
+    }
+    function jumpChip(x) { return `<a href="./${x.f}" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-800 text-xs font-extrabold">${x.e} ${esc(x.name)}${x.hub ? `<span class="text-[10px] font-bold text-indigo-400">${esc(x.hub)}</span>` : ''}</a>`; }
+    function renderJump() {
+      const box = document.getElementById('jump'), q = nrm(document.getElementById('q').value), all = screens();
+      if (!all.length) { box.classList.add('hidden'); return; }
+      let list = [], title = '';
+      if (!q) {
+        let pins = [], rec = []; try { pins = (JSON.parse(localStorage.getItem('argon_nav_v1') || '{}').pins || []); rec = JSON.parse(localStorage.getItem('nav_recent') || '[]'); } catch (e) {}
+        let last = {}; try { last = JSON.parse(localStorage.getItem('hub_last_v1') || '{}'); } catch (e) {}
+        const hubs = (window.DDNav || {}).HUBS || [], toF = k => { if (!String(k).startsWith('hub:')) return k; const h = hubs.find(x => x[0] === k.slice(4)); return h ? (last[h[0]] || h[3][0]) : ''; };
+        const seen = new Set(); list = [...pins, ...rec].map(toF).map(f => all.find(x => x.f === f)).filter(x => x && !seen.has(x.f) && seen.add(x.f)).slice(0, 8);
+        title = '📌 고정 · 🕘 최근 본 화면';
+      } else {
+        const onlyCho = /^[ㄱ-ㅎ]+$/.test(q);
+        const score = x => { const n = nrm(x.name);
+          if (onlyCho) { const c = cho(n); return c === q ? 5 : c.startsWith(q) ? 4 : c.includes(q) ? 3 : x.kws.some(k => cho(k).startsWith(q)) ? 1 : 0; }
+          return n === q ? 9 : n.startsWith(q) ? 8 : n.includes(q) ? 7 : x.kws.some(k => nrm(k) === q) ? 6 : x.kws.some(k => nrm(k).startsWith(q)) ? 5 : nrm(x.hub).includes(q) ? 3 : x.kws.some(k => nrm(k).includes(q)) && q.length > 1 ? 2 : 0; };
+        list = all.map(x => [x, score(x)]).filter(x => x[1]).sort((a, b) => b[1] - a[1]).slice(0, 8).map(x => x[0]);
+        title = '📱 이 화면으로 가기';
+      }
+      if (!list.length) { box.classList.add('hidden'); return; }
+      box.innerHTML = `<p class="text-[11px] font-extrabold text-slate-500 mb-2">${title}</p><div class="flex flex-wrap gap-1.5">${list.map(jumpChip).join('')}</div>`;
+      box.classList.remove('hidden');
+    }
+    document.getElementById('q').addEventListener('input', () => { renderJump(); open = {}; clearTimeout(t); t = setTimeout(() => run(), 200); });
     document.getElementById('f').addEventListener('submit', e => { e.preventDefault(); document.getElementById('q').blur(); run(true); });
     document.getElementById('out').addEventListener('click', e => { if (e.target.closest('a')) run(true); });
     function openSideNav() { document.getElementById('sideNav').classList.add('open'); document.getElementById('sideNavBackdrop').classList.add('open'); }
@@ -344,6 +381,7 @@
     document.getElementById('darkBtn').textContent = isDark() ? '☀️ 라이트 모드' : '🌙 다크 모드';
     const q0 = new URLSearchParams(location.search).get('q'); if (q0) document.getElementById('q').value = q0;
     run(!!q0); if (!q0) document.getElementById('q').focus();
+    renderJump(); window.addEventListener('load', renderJump);
   </script>
 </body>
 </html>

@@ -187,6 +187,7 @@
     <a href="./santa.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🎅 <span>산타 리스트</span></a>
     <a href="./allowance.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🐷 <span>용돈 저금통</span></a>
     <a href="./daycare.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🎒 <span>어린이집</span></a>
+    <a href="./sos.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🆘 <span>아이 응급 카드</span></a>
     <a href="./sizes.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📏 <span>아이 사이즈</span></a>
     <a href="./english.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🗣️ <span>여행 외국어</span></a>
     <a href="./devquiz.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">💻 <span>개발 퀴즈</span></a>
@@ -234,7 +235,10 @@
     .paper .col p, .paper .col li { font-size: .8rem; line-height: 1.5; }
     .paper img.lead { filter: grayscale(.35) contrast(1.05) sepia(.25); }
     .dark .paper { background: #f5efe0; color: #1c1917; }
-    @media print { body { background: #fff !important; } header, .noprint, #sideNav, nav { display: none !important; } .paper { box-shadow: none; } }
+    @media print { @page { size: A4; margin: 10mm; } body { background: #fff !important; padding: 0 !important; } header, .noprint, #sideNav, nav, #hubHead, #sideNavBackdrop { display: none !important; } .paper { box-shadow: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; } .paper.month { page-break-inside: avoid; } .paper.month .mthumbs img { max-height: 32mm; } }
+    .paper .stat b { display: block; font-size: 1.05rem; white-space: nowrap; font-weight: 800; line-height: 1.1; }
+    .paper .stat span { font-size: .65rem; letter-spacing: .05em; }
+    .paper .mthumbs img { width: 100%; aspect-ratio: 1; object-fit: cover; filter: grayscale(.2) sepia(.15); }
   </style>
   <div class="w-full max-w-3xl mx-auto space-y-3 md:space-y-4">
     <header class="card p-4 noprint">
@@ -242,7 +246,8 @@
         <button type="button" onclick="openSideNav()" aria-label="메뉴 열기" class="w-9 h-9 flex items-center justify-center rounded-xl bg-white/70 border border-slate-200 text-slate-700 font-bold shrink-0">☰</button>
         <div class="min-w-0 flex-1"><h1 class="text-base sm:text-lg md:text-xl font-extrabold text-slate-900 tracking-tight truncate"><a href="./today.html" title="☀️ 오늘 화면으로" class="hover:opacity-80">🗞️ 우리 집 주간 신문</a></h1><p id="sub" class="text-[11px] font-bold text-slate-500">한 주의 기록으로 만드는 신문 1면</p></div>
       </div>
-      <div class="flex items-center justify-between gap-2 mt-3">
+      <div class="flex gap-1.5 mt-3" id="modeTabs"></div>
+      <div class="flex items-center justify-between gap-2 mt-2">
         <button type="button" onclick="moveWeek(-1)" class="px-3 py-1.5 rounded-lg bg-slate-100 text-sm font-bold text-slate-700">‹ 지난 호</button>
         <span id="weekTxt" class="text-xs font-bold text-slate-600"></span>
         <button type="button" id="nextBtn" onclick="moveWeek(1)" class="px-3 py-1.5 rounded-lg bg-slate-100 text-sm font-bold text-slate-700">다음 호 ›</button>
@@ -252,7 +257,7 @@
     <article id="paper" class="paper rounded-sm p-4 sm:p-6"></article>
 
     <div class="grid grid-cols-2 gap-2 noprint">
-      <button type="button" onclick="editIssue()" class="py-2.5 rounded-xl bg-white border border-slate-200 text-sm font-extrabold text-slate-700">✏️ 기사 고치기</button>
+      <button type="button" id="editBtn" onclick="editIssue()" class="py-2.5 rounded-xl bg-white border border-slate-200 text-sm font-extrabold text-slate-700">✏️ 기사 고치기</button>
       <button type="button" onclick="window.print()" class="py-2.5 rounded-xl bg-slate-800 text-white text-sm font-extrabold">🖨️ 인쇄·PDF</button>
     </div>
     <p class="text-[10px] text-slate-500 text-center px-3 noprint">가계부·아이 기록·운동·수면·콘텐츠·공연·빙고·우체통·위시리스트에서 그 주 기록을 모아 기기에서 만들어요 · 날씨: Open-Meteo</p>
@@ -354,6 +359,8 @@
     }
     const WMO = c => c == null ? '' : c === 0 ? '☀️' : c <= 2 ? '🌤️' : c === 3 ? '☁️' : c <= 48 ? '🌫️' : c <= 67 ? '🌧️' : c <= 77 ? '❄️' : c <= 82 ? '🌦️' : c <= 86 ? '🌨️' : '⛈️';
     async function render() {
+      if (mode === 'm') return renderMonth();
+      document.getElementById('paper').className = 'paper rounded-sm p-4 sm:p-6'; renderTabs();
       const R = gather(week), H = headlines(R), iss = st.issues[week] || {}, no = Math.max(1, Math.round((D(week) - D('2026-01-05')) / (7 * 864e5)) + 1);
       const [h1, lead1] = iss.headline ? [iss.headline, iss.lead || ''] : H[0], subs = H.slice(iss.headline ? 0 : 1, iss.headline ? 3 : 4);
       document.getElementById('weekTxt').textContent = `${md(week)} ~ ${md(add(week, 6))}`;
@@ -385,7 +392,60 @@
       const ph = await leadPhoto(R, iss);
       if (ph) { document.getElementById('leadImg').src = ph[0]; document.getElementById('cap').textContent = `▲ ${ph[1]}`; document.getElementById('fig').classList.remove('hidden'); }
     }
-    function moveWeek(d) { const n = add(week, d * 7); if (n > latestWeek()) return; week = n; render(); loadWx(); }
+    function moveWeek(d) {
+      if (mode === 'm') { const [y, m] = month.split('-').map(Number), x = new Date(y, m - 1 + d, 1), n = `${x.getFullYear()}-${pad(x.getMonth() + 1)}`; if (n > ymd(new Date()).slice(0, 7)) return; month = n; return renderMonth(); }
+      const n = add(week, d * 7); if (n > latestWeek()) return; week = n; render(); loadWx();
+    }
+    // 📅 월간 모드 (사용자 요청 2026-12-07): 한 달 기록을 A4 한 장으로 — 숫자·어록·순간·하루 한 장·한 줄 일기·지출
+    let mode = new URLSearchParams(location.search).get('m') ? 'm' : 'w';
+    let month = new URLSearchParams(location.search).get('m') || (new Date().getDate() <= 3 ? (() => { const x = new Date(); x.setDate(0); return ymd(x).slice(0, 7); })() : ymd(new Date()).slice(0, 7));
+    function renderTabs() {
+      document.getElementById('modeTabs').innerHTML = chip(mode === 'w', '📰 주간', "setMode('w')") + chip(mode === 'm', '📅 월간', "setMode('m')");
+      document.getElementById('editBtn').classList.toggle('hidden', mode === 'm');
+      document.querySelectorAll('#modeTabs + div button')[0].textContent = mode === 'm' ? '‹ 지난달' : '‹ 지난 호';
+      document.getElementById('nextBtn').textContent = mode === 'm' ? '다음 달 ›' : '다음 호 ›';
+    }
+    function setMode(m) { mode = m; history.replaceState(null, '', m === 'm' ? '?m=' + month : location.pathname); renderTabs(); m === 'm' ? renderMonth() : render(); }
+    const inMonth = s => s && String(s).slice(0, 7) === month;
+    async function renderMonth() {
+      renderTabs();
+      const [y, mo] = month.split('-').map(Number), prevM = (() => { const x = new Date(y, mo - 2, 1); return `${x.getFullYear()}-${pad(x.getMonth() + 1)}`; })();
+      document.getElementById('weekTxt').textContent = `${y}년 ${mo}월호`;
+      const isLast = month >= ymd(new Date()).slice(0, 7); document.getElementById('nextBtn').disabled = isLast; document.getElementById('nextBtn').classList.toggle('opacity-40', isLast);
+      const fi = mergeSame(((load('argon_firsts_v1', {}) || {}).items || []).filter(i => inMonth(i.date)).sort((a, b) => a.date.localeCompare(b.date)), i => i.title);
+      const says = mergeSame(((load('argon_kidsay_v1', {}) || {}).items || []).filter(i => inMonth(i.date)).sort((a, b) => String(a.date).localeCompare(String(b.date))), i => i.text);
+      const diary = (((load('argon_diary_v1', {}) || {}).entries) || []).filter(e => inMonth(e.date)).sort((a, b) => a.date.localeCompare(b.date));
+      const pidx = load('photoday_index_v1', {}) || {}, pdays = Object.keys(pidx).filter(inMonth).sort();
+      const tx = (load('argon_tx_v3', []) || []).filter(t => t.type === 'expense'), mt = tx.filter(t => inMonth(t.date)), sp = mt.reduce((a, t) => a + (Number(t.amount) || 0), 0), pv = tx.filter(t => String(t.date).slice(0, 7) === prevM).reduce((a, t) => a + (Number(t.amount) || 0), 0);
+      const cat = {}; mt.forEach(t => cat[t.category] = (cat[t.category] || 0) + (Number(t.amount) || 0)); const cats = Object.entries(cat).sort((a, b) => b[1] - a[1]).slice(0, 3);
+      const wo = ((load('argon_workout_v1', {}) || {}).logs || []).filter(l => inMonth(l.date)).length;
+      const media = ((load('argon_media_v1', {}) || {}).items || []).filter(i => i.status === 'done' && inMonth(i.date));
+      const fam = st.title || (kids().length ? `${kids().slice(0, 2).map(k => k.name).join('·')}네` : '우리 집');
+      const stat = (n, l) => `<div class="stat text-center border rule py-1.5"><b>${n}</b><span>${l}</span></div>`;
+      const col = (t, body) => body ? `<div class="col"><h3>${t}</h3>${body}</div>` : '';
+      const pick = (xs, n) => xs.length <= n ? xs : [...Array(n)].map((_, i) => xs[Math.round(i * (xs.length - 1) / (n - 1))]);
+      const thumbs = pick(pdays, 8);
+      const top = fi[0] ? `${kidNames(fi[0]).replace(/ (둘 다|모두)$/, '') || '우리 아이'}, 「${strip(fi[0].title)}」` : says[0] ? `"${String(says[0].text).slice(0, 30)}"` : diary[0] ? strip(diary[0].text).slice(0, 34) : '조용하고 평화로운 한 달';
+      document.getElementById('paper').className = 'paper month rounded-sm p-4 sm:p-6';
+      document.getElementById('paper').innerHTML = `
+        <div class="flex items-end justify-between text-[10px] font-bold muted"><span>월간 ${y}.${pad(mo)}</span><span>${y}년 ${mo}월 1일 ~ ${mo}월 ${new Date(y, mo, 0).getDate()}일</span><span>값 사랑 한 달 치</span></div>
+        <h2 class="mast text-center text-4xl sm:text-5xl font-extrabold mt-1">${esc(fam)} 월보</h2>
+        <div class="border-t-4 border-b rule my-2 py-0.5 text-center text-[10px] font-bold tracking-[.3em]">${mo}월, 우리 집에 있었던 일</div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold leading-snug">이달의 이야기 — ${esc(top)}</h1>
+        <div class="grid grid-cols-4 gap-1.5 mt-3">${stat(sp ? won2(sp) : '—', '이달 지출' + (pv && sp ? ` ${sp >= pv ? '▲' : '▼'}${Math.abs(Math.round((sp - pv) / pv * 100))}%` : ''))}${stat(says.length, '아이 어록')}${stat(fi.length, '우리 아이 순간')}${stat(pdays.length, '하루 한 장')}</div>
+        ${thumbs.length ? `<div class="mthumbs grid grid-cols-4 gap-1.5 mt-3">${thumbs.map(d => `<figure><img data-pd="${d}" alt=""><figcaption class="text-[9px] muted text-center">${+d.slice(5, 7)}.${+d.slice(8)}${pidx[d] && pidx[d].memo ? ' ' + esc(String(pidx[d].memo).slice(0, 12)) : ''}</figcaption></figure>`).join('')}</div>` : ''}
+        <div class="grid grid-cols-2 gap-x-4 gap-y-3 border-t-2 rule mt-3 pt-3">
+          ${col('아이 어록', says.length ? `<ul>${says.slice(0, 6).map(i => `<li>· ${esc(knTag(i))}"${esc(String(i.text).slice(0, 40))}" <span class="muted">(${+String(i.date).slice(8)}일)</span></li>`).join('')}</ul>` : '')}
+          ${col('우리 아이 순간', fi.length ? `<ul>${fi.slice(0, 6).map(i => `<li>· ${esc(knTag(i))}${esc(strip(i.title))} <span class="muted">(${+i.date.slice(8)}일)</span></li>`).join('')}</ul>` : '')}
+          ${col('한 줄 일기', diary.length ? `<ul>${pick(diary, 5).map(e => `<li>· <span class="muted">${+e.date.slice(8)}일</span> ${esc(String(e.text).slice(0, 40))}</li>`).join('')}</ul>` : '')}
+          ${col('가계', sp ? `<p>이달 지출 <b>${won2(sp)}</b>${pv ? ` (지난달 ${won2(pv)})` : ''}.</p>${cats.length ? `<p>많이 쓴 곳: ${cats.map(([c, v]) => `${esc(c)} ${won2(v)}`).join(', ')}</p>` : ''}` : '')}
+          ${col('건강·문화', wo || media.length ? `<p>${wo ? `운동 ${wo}번. ` : ''}${media.length ? `다 본 것 ${media.length}개${media[0] ? ` — 「${esc(media[0].title)}」 등` : ''}.` : ''}</p>` : '')}
+        </div>
+        <p class="text-center text-[10px] muted mt-4">— ${esc(fam)} 월보는 매달 첫날 지난달 이야기를 모아 냅니다 —</p>`;
+      document.getElementById('sub').textContent = `${fam} 월보 ${y}년 ${mo}월호`;
+      const idb = id => new Promise(res => { try { const r = indexedDB.open('dd_photoday', 1); r.onupgradeneeded = () => r.result.createObjectStore('photos', { keyPath: 'id' }); r.onsuccess = () => { try { const q = r.result.transaction('photos').objectStore('photos').get(id); q.onsuccess = () => res(q.result && q.result.data || null); q.onerror = () => res(null); } catch (e) { res(null); } }; r.onerror = () => res(null); } catch (e) { res(null); } });
+      for (const im of document.querySelectorAll('img[data-pd]')) { const s = await idb('t' + im.dataset.pd); if (s) im.src = s; else im.closest('figure').classList.add('hidden'); }
+    }
     function editIssue() {
       const R = gather(week), H = headlines(R), iss = st.issues[week] || {};
       editSheet({ title: `제목·기사 고치기 (${md(week)} 주)`, fields: [
