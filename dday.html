@@ -11,6 +11,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="든든">
+  <script src="lunar.js"></script>
   <script src="pwa.js" defer></script>
   <script src="sync.js" defer></script>
   <title>D-Day · 든든</title>
@@ -253,6 +254,15 @@
           <input id="fDate" type="date" required class="flex-1 min-w-0 border border-slate-200 rounded-lg px-2.5 py-1.5 bg-white">
           <label class="flex items-center gap-1 text-xs font-bold text-slate-600 shrink-0"><input id="fYearly" type="checkbox" class="w-4 h-4"> 매년 반복</label>
         </div>
+        <div id="lunarRow" class="hidden flex flex-wrap gap-2 items-center">
+          <label class="flex items-center gap-1 text-xs font-bold text-slate-600 shrink-0"><input id="fLunar" type="checkbox" class="w-4 h-4" onchange="lunarUI()"> 🌙 음력 날짜</label>
+          <span id="lunarPick" class="hidden flex items-center gap-1.5">
+            <select id="fLm" class="border border-slate-200 rounded-lg px-2 py-1.5 bg-white text-sm" onchange="lunarPreview()"></select>
+            <select id="fLd" class="border border-slate-200 rounded-lg px-2 py-1.5 bg-white text-sm" onchange="lunarPreview()"></select>
+            <label class="flex items-center gap-1 text-xs font-bold text-slate-600"><input id="fLeap" type="checkbox" class="w-4 h-4" onchange="lunarPreview()"> 윤달</label>
+          </span>
+          <span id="lunarHint" class="w-full text-[11px] font-bold text-indigo-600"></span>
+        </div>
         <textarea id="fMemo" rows="2" maxlength="300" placeholder="메모 (선택) 예: 선물 = 레고 소방차 🚒 / 케이크 예약하기" class="w-full border border-slate-200 rounded-lg px-2.5 py-1.5 bg-white text-sm resize-none"></textarea>
         <div class="flex gap-2">
           <span role="button" tabindex="0" id="fCancel" onclick="resetForm()" class="hidden cursor-pointer flex-1 py-2 text-center bg-slate-100 text-slate-600 font-bold text-sm rounded-xl">취소</span>
@@ -307,6 +317,20 @@
     // 받침 있으면 '이에요', 없으면 '예요' (설날이에요 / 크리스마스예요)
     const iyeyo = w => { const c = String(w).charCodeAt(String(w).length - 1); return c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 ? '이에요' : '예요'; };
     const fmtDate = d => `${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()} (${W[d.getDay()]})`;
+    // 🌙 음력 D-Day (사용자 요청 2026-12-07): it.lunar = {m, d, leap, rep} — rep(매년)이면 날짜는 늘 다음 음력 날(pwa.js DDLunar가 맞춰 둠)
+    const LU = () => window.DDLunar && DDLunar.ok ? DDLunar : null;
+    function lunarUI() {
+      const on = document.getElementById('fLunar').checked;
+      document.getElementById('lunarPick').classList.toggle('hidden', !on);
+      document.getElementById('fDate').classList.toggle('hidden', on); document.getElementById('fDate').required = !on;
+      if (on && LU()) { const d = document.getElementById('fDate').value, l = d ? LU().of(new Date(d + 'T12:00')) : LU().of(new Date()); document.getElementById('fLm').value = l.m; document.getElementById('fLd').value = l.d; document.getElementById('fLeap').checked = l.leap; }
+      lunarPreview();
+    }
+    function lunarPreview() {
+      const h = document.getElementById('lunarHint'); if (!document.getElementById('fLunar').checked || !LU()) { h.textContent = ''; return; }
+      const m = +document.getElementById('fLm').value, d = +document.getElementById('fLd').value, lp = document.getElementById('fLeap').checked, n = LU().next(m, d, lp, today0());
+      h.textContent = n ? `→ 다음 ${LU().label({ m, d, leap: lp })} = 양력 ${fmtDate(n)}${document.getElementById('fYearly').checked ? ' · 해마다 음력으로 다시 계산' : ''}` : '이 날짜를 찾지 못했어요';
+    }
 
     let st = load(KEY, null) || { items: DEFAULT, sel: 1 };
     let editId = null;
@@ -315,6 +339,7 @@
     // 매년 반복이면 오늘 이후(오늘 포함) 가장 가까운 날짜로
     function nextDate(it) {
       const d = dateOf(it.date), t = today0();
+      if (it.lunar && it.lunar.rep && LU()) { const n = LU().next(it.lunar.m, it.lunar.d, it.lunar.leap, today0()); if (n) return new Date(n.getFullYear(), n.getMonth(), n.getDate()); }
       if (!it.yearly) return d;
       let n = new Date(t.getFullYear(), d.getMonth(), d.getDate());
       if (n < t) n = new Date(t.getFullYear() + 1, d.getMonth(), d.getDate());
@@ -346,9 +371,10 @@
           <p class="text-white font-extrabold leading-none mt-1" style="font-size:clamp(3.5rem,18vw,6rem)">${f.n}<span class="text-2xl ml-1">${xmas || f.n <= 60 ? '밤' : '일'}</span></p>
           <p class="text-white text-base font-extrabold mt-2">${xmas || f.n <= 60 ? `${f.n}밤 자면 ${esc(it.name)}${iyeyo(it.name)}! ` : `남았어요 `}<span class="bounce">${esc(it.emoji)}</span></p>`;
         sub = `${fmtDate(f.d)} · ${f.n >= 7 ? `${Math.floor(f.n / 7)}주 ${f.n % 7}일` : '이번 주'}`;
+        if (it.lunar) sub += ` · 🌙 ${LU() ? LU().label(it.lunar) : ''}`;
       } else if (f.kind === 'today') {
         main = `<p class="text-white font-extrabold leading-tight mt-2" style="font-size:clamp(2.2rem,10vw,3.5rem)">오늘이 ${esc(it.name)}! <span class="bounce">${esc(it.emoji)}</span></p>`;
-        sub = fmtDate(f.d);
+        sub = fmtDate(f.d); if (it.lunar) sub += ` · 🌙 ${LU() ? LU().label(it.lunar) : ''}`;
       } else {
         main = `<p class="text-white/80 text-sm font-bold">${esc(it.name)}부터</p>
           <p class="text-white font-extrabold leading-none mt-1" style="font-size:clamp(3.2rem,16vw,5.5rem)">${f.since.toLocaleString()}<span class="text-2xl ml-1">일째</span></p>
@@ -372,7 +398,7 @@
       document.getElementById('list').innerHTML = rows.length ? rows.map(({ it, f }) => `<div class="flex items-center gap-2 rounded-xl px-3 py-2 ${it.id === st.sel ? 'bg-indigo-50 ring-1 ring-indigo-200' : 'bg-slate-50'}">
           <span role="button" tabindex="0" onclick="pick(${it.id})" class="cursor-pointer flex-1 min-w-0 flex items-center gap-2">
             <span class="text-2xl shrink-0">${esc(it.emoji)}</span>
-            <span class="min-w-0"><span class="block text-sm font-extrabold text-slate-800 truncate">${esc(it.name)}</span><span class="block text-[10px] text-slate-400 truncate">${fmtDate(f.kind === 'past' ? dateOf(it.date) : f.d)}${it.yearly ? ' · 매년' : ''}${f.kind === 'past' && f.nextM ? ` · ${f.nextM}일까지 ${f.nextMIn}일` : ''}</span>${it.memo ? `<span class="block text-[11px] text-slate-600 truncate">📝 ${esc(it.memo.split('\n')[0])}</span>` : ''}</span>
+            <span class="min-w-0"><span class="block text-sm font-extrabold text-slate-800 truncate">${esc(it.name)}</span><span class="block text-[10px] text-slate-400 truncate">${fmtDate(f.kind === 'past' ? dateOf(it.date) : f.d)}${it.lunar ? ` · 🌙 ${it.lunar.leap ? '윤' : ''}${it.lunar.m}.${it.lunar.d}` : ''}${it.yearly || (it.lunar && it.lunar.rep) ? ' · 매년' : ''}${f.kind === 'past' && f.nextM ? ` · ${f.nextM}일까지 ${f.nextMIn}일` : ''}</span>${it.memo ? `<span class="block text-[11px] text-slate-600 truncate">📝 ${esc(it.memo.split('\n')[0])}</span>` : ''}</span>
           </span>
           <span class="text-base font-extrabold num shrink-0 ${f.kind === 'today' ? 'text-rose-600' : f.kind === 'past' ? 'text-emerald-600' : 'text-indigo-600'}">${f.text}</span>
           <span role="button" tabindex="0" onclick="togglePin(${it.id})" aria-label="오늘 화면에 고정" title="오늘 화면에 고정" class="cursor-pointer text-base shrink-0 ${it.pin ? '' : 'opacity-25'}">⭐</span>
@@ -383,27 +409,32 @@
     function togglePin(id) { const it = st.items.find(x => x.id === id); if (it) { it.pin = !it.pin; persist(); renderList(); } }
     function editItem(id) {
       const it = st.items.find(x => x.id === id); if (!it) return;
-      editId = id; document.getElementById('fEmoji').value = it.emoji; document.getElementById('fName').value = it.name; document.getElementById('fDate').value = it.date; document.getElementById('fYearly').checked = !!it.yearly; document.getElementById('fMemo').value = it.memo || '';
+      editId = id; document.getElementById('fEmoji').value = it.emoji; document.getElementById('fName').value = it.name; document.getElementById('fDate').value = it.date; document.getElementById('fYearly').checked = !!(it.yearly || (it.lunar && it.lunar.rep)); document.getElementById('fMemo').value = it.memo || ''; document.getElementById('fLunar').checked = !!it.lunar; lunarUI(); if (it.lunar) { document.getElementById('fLm').value = it.lunar.m; document.getElementById('fLd').value = it.lunar.d; document.getElementById('fLeap').checked = !!it.lunar.leap; lunarPreview(); }
       document.getElementById('formTitle').textContent = '✏️ D-Day 수정'; document.getElementById('fSubmit').textContent = '저장';
       document.getElementById('fCancel').classList.remove('hidden');
       document.getElementById('fCancel').textContent = '삭제'; document.getElementById('fCancel').onclick = () => { st.items = st.items.filter(x => x.id !== id); if (st.sel === id) st.sel = st.items[0] && st.items[0].id; persist(); resetForm(); renderAll(); };
       document.getElementById('form').scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
     function resetForm() {
-      editId = null; document.getElementById('form').reset(); document.getElementById('fEmoji').value = '🎉';
+      editId = null; document.getElementById('form').reset(); document.getElementById('fEmoji').value = '🎉'; lunarUI();
       document.getElementById('formTitle').textContent = '➕ D-Day 추가'; document.getElementById('fSubmit').textContent = '추가';
       document.getElementById('fCancel').classList.add('hidden');
     }
     document.getElementById('form').addEventListener('submit', e => {
       e.preventDefault();
-      const name = document.getElementById('fName').value.trim(), date = document.getElementById('fDate').value;
+      const name = document.getElementById('fName').value.trim(); let date = document.getElementById('fDate').value;
+      const isL = document.getElementById('fLunar').checked && LU(), rep = document.getElementById('fYearly').checked;
+      let lunar = null;
+      if (isL) { lunar = { m: +document.getElementById('fLm').value, d: +document.getElementById('fLd').value, leap: document.getElementById('fLeap').checked, rep }; const n = LU().next(lunar.m, lunar.d, lunar.leap, today0()); if (!n) return; date = LU().ymd(n); }
       if (!name || !date) return;
-      const data = { name, date, emoji: document.getElementById('fEmoji').value.trim() || '🎉', yearly: document.getElementById('fYearly').checked, memo: document.getElementById('fMemo').value.trim() };
+      // 음력은 양력 '매년' 계산을 쓰지 않음(yearly false) — 날짜는 다음 음력 날, 매년은 lunar.rep
+      const data = { name, date, emoji: document.getElementById('fEmoji').value.trim() || '🎉', yearly: isL ? false : rep, lunar: lunar || undefined, memo: document.getElementById('fMemo').value.trim() };
       if (editId) Object.assign(st.items.find(x => x.id === editId), data);
       else { const id = Math.max(Date.now(), ...st.items.map(x => x.id + 1)); st.items.push({ id, ...data }); st.sel = id; }
       persist(); resetForm(); renderAll(); window.scrollTo({ top: 0, behavior: 'smooth' });
     });
 
+    (function initLunar() { if (!LU()) return; document.getElementById('lunarRow').classList.remove('hidden'); document.getElementById('fLm').innerHTML = Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}">${i + 1}월</option>`).join(''); document.getElementById('fLd').innerHTML = Array.from({ length: 30 }, (_, i) => `<option value="${i + 1}">${i + 1}일</option>`).join(''); document.getElementById('fYearly').addEventListener('change', lunarPreview); })();
     // ---------- 계산기 ----------
     function calc() {
       const a = document.getElementById('cA').value, b = document.getElementById('cB').value;

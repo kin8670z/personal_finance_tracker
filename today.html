@@ -11,6 +11,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="든든">
+  <script src="lunar.js"></script>
   <script src="pwa.js" defer></script>
   <script src="sync.js" defer></script>
   <title>오늘 · 든든</title>
@@ -664,7 +665,7 @@
       // D-Day 화면을 아직 안 열었으면 그쪽 기본 목록과 같게
       const items = st ? (st.items || []) : [{ name: '크리스마스', emoji: '🎄', date: '2026-12-25', yearly: true, pin: true }, { name: '새해', emoji: '🎆', date: '2027-01-01', yearly: true }, { name: '설날', emoji: '🧧', date: '2027-02-07' }, { name: '어린이날', emoji: '🎈', date: '2027-05-05', yearly: true }];
       const t = new Date(); t.setHours(0, 0, 0, 0);
-      const days = it => { const [y, m, d] = it.date.split('-').map(Number); let n = new Date(y, m - 1, d); if (it.yearly) { n = new Date(t.getFullYear(), m - 1, d); if (n < t) n = new Date(t.getFullYear() + 1, m - 1, d); } return Math.round((n - t) / 864e5); };
+      const days = it => { if (it.lunar && it.lunar.rep && window.DDLunar && DDLunar.ok) { const ln = DDLunar.next(it.lunar.m, it.lunar.d, it.lunar.leap, t); if (ln) return Math.round((new Date(ln.getFullYear(), ln.getMonth(), ln.getDate()) - t) / 864e5); } const [y, m, d] = it.date.split('-').map(Number); let n = new Date(y, m - 1, d); if (it.yearly) { n = new Date(t.getFullYear(), m - 1, d); if (n < t) n = new Date(t.getFullYear() + 1, m - 1, d); } return Math.round((n - t) / 864e5); };
       const tag = k => k > 0 ? `D-${k}` : k === 0 ? 'D-DAY' : `D+${1 - k}`;
       const pins = items.filter(x => x.pin);
       const pool = pins.length >= 2 ? pins : [...pins, ...items.filter(x => !x.pin).sort((a, b) => (days(a) < 0) - (days(b) < 0) || days(a) - days(b))];
