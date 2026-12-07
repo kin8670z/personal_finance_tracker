@@ -188,6 +188,10 @@
     <a href="./allowance.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🐷 <span>용돈 저금통</span></a>
     <a href="./daycare.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🎒 <span>어린이집</span></a>
     <a href="./sos.html" class="nav-item active flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold">🆘 <span>아이 응급 카드</span></a>
+    <a href="./meds.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">💊 <span>복약·영양제</span></a>
+    <a href="./hydration.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🥤 <span>물·카페인</span></a>
+    <a href="./packing.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">👜 <span>짐 싸기</span></a>
+    <a href="./split.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">➗ <span>N빵 정산</span></a>
     <a href="./sizes.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📏 <span>아이 사이즈</span></a>
     <a href="./english.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🗣️ <span>여행 외국어</span></a>
     <a href="./devquiz.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">💻 <span>개발 퀴즈</span></a>
@@ -370,6 +374,12 @@
     cur = (kd.kids || [])[0] && kd.cur ? kd.cur : null;
     render();
     window.addEventListener('storage', render);
+    function openSideNav() { document.getElementById('sideNav').classList.add('open'); document.getElementById('sideNavBackdrop').classList.add('open'); }
+    function closeSideNav() { document.getElementById('sideNav').classList.remove('open'); document.getElementById('sideNavBackdrop').classList.remove('open'); }
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSideNav(); });
+    const isDarkM = () => document.documentElement.classList.contains('dark');
+    function toggleDark() { const on = !isDarkM(); document.documentElement.classList.toggle('dark', on); try { localStorage.setItem('argon_dark_mode', String(on)); } catch (e) {} document.getElementById('darkBtn').textContent = on ? '☀️ 라이트 모드' : '🌙 다크 모드'; }
+    document.getElementById('darkBtn').textContent = isDarkM() ? '☀️ 라이트 모드' : '🌙 다크 모드';
   </script>
 </body>
 </html>
