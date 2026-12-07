@@ -198,6 +198,16 @@
     <a href="./codes.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📶 <span>생활 코드</span></a>
     <a href="./lend.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🤲 <span>빌려준·빌린</span></a>
     <a href="./books.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📑 <span>독서 노트</span></a>
+    <a href="./memes.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">😎 <span>요즘 밈</span></a>
+    <a href="./shredder.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">✂️ <span>스트레스 분쇄기</span></a>
+    <a href="./rpg.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">⚔️ <span>인생 RPG</span></a>
+    <a href="./court.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">⚖️ <span>우리 집 법정</span></a>
+    <a href="./dayreceipt.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🖨️ <span>하루 영수증</span></a>
+    <a href="./memoradio.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📼 <span>추억 주파수</span></a>
+    <a href="./multiverse.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🌀 <span>평행우주 호외</span></a>
+    <a href="./museum.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🏛️ <span>사소 박물관</span></a>
+    <a href="./credits.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🎥 <span>엔딩 크레딧</span></a>
+    <a href="./hourworth.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">⌛ <span>시급 환산기</span></a>
     <a href="./sizes.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📏 <span>아이 사이즈</span></a>
     <a href="./english.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🗣️ <span>여행 외국어</span></a>
     <a href="./devquiz.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">💻 <span>개발 퀴즈</span></a>
@@ -283,6 +293,8 @@
     const persist = () => save(KEY, st);
     const addD = (s, n) => { const d = D(s); d.setDate(d.getDate() + n); return ymd(d); };
     const decide = i => addD(i.added, i.wait || 30);
+    // ⌛ 시급 환산기(hourworth.html)에서 내 시급을 정했으면 '= 내 노동 N시간' 붙임
+    const labor = p => { const h = load('argon_hourworth_v1', {}) || {}, w = h.how === 'hour' ? +h.wage : (+h.net && +h.hours ? h.net / h.hours : 0); if (!(w > 0)) return ''; const m = Math.round(p / w * 60); return ` <a href="./hourworth.html?p=${p}" class="text-amber-600">⌛ ${m >= 60 ? Math.floor(m / 60) + '시간 ' : ''}${m % 60 ? m % 60 + '분' : ''}</a>`; };
     const lastPrice = i => (i.prices || []).length ? i.prices[i.prices.length - 1].p : i.price;
     function openForm(id) {
       const e = id ? st.items.find(x => x.id === id) : null; editId = e ? e.id : null; cat = e ? e.cat : CATS[0]; wait = e ? e.wait : 30;
@@ -333,7 +345,7 @@
       document.getElementById('sum').innerHTML = `<div class="grid grid-cols-3 gap-2 text-center"><div class="rounded-xl bg-emerald-50 py-2"><p class="text-[10px] font-bold text-slate-500">안 사서 아낀 돈</p><p class="text-base font-extrabold num text-emerald-700">${won(savedY)}</p><p class="text-[10px] font-bold text-slate-400">올해 · ${dropped.length}개</p></div><div class="rounded-xl bg-slate-50 py-2"><p class="text-[10px] font-bold text-slate-500">고민 중 합계</p><p class="text-base font-extrabold num text-slate-800">${won(live.reduce((a, i) => a + (lastPrice(i) || 0), 0))}</p></div><div class="rounded-xl bg-slate-50 py-2"><p class="text-[10px] font-bold text-slate-500">결국 산 것</p><p class="text-base font-extrabold num text-slate-800">${bought.length}개</p><p class="text-[10px] font-bold text-slate-400">${bought.filter(i => i.early).length ? `못 참은 것 ${bought.filter(i => i.early).length}` : '다 기다렸어요 👏'}</p></div></div>
         <p class="text-[11px] text-slate-500 mt-2">💡 사고 싶은 게 생기면 바로 사지 말고 여기 적어 두세요. 정한 기간이 지나도 여전히 갖고 싶으면 그때 사요. 충동구매가 꽤 줄어들어요.</p>`;
       document.getElementById('live').innerHTML = live.map(i => { const k = dday(decide(i)), tot = i.wait || 30, p = Math.min(1, Math.max(0, 1 - k / tot)), lp = lastPrice(i), first = (i.prices || [])[0], ch = first && lp ? lp - first.p : 0, sv = i.saved || 0;
-        return `<div class="py-3 border-b border-slate-100"><div class="flex items-start gap-2"><span class="text-2xl">${i.cat.split(' ')[0]}</span><div class="flex-1 min-w-0"><p class="text-sm font-extrabold text-slate-900">${esc(i.name)}</p><p class="text-[11px] font-bold text-slate-500">${lp ? `<span class="num text-slate-700">${won(lp)}</span>` : '가격 미정'}${ch ? ` <span class="${ch < 0 ? 'text-emerald-600' : 'text-rose-500'}">(${ch < 0 ? '' : '+'}${won(ch)})</span>` : ''} · ${md(i.added)}부터</p>${i.why ? `<p class="text-[11px] text-slate-500 mt-0.5">💭 ${esc(i.why)}</p>` : ''}</div>
+        return `<div class="py-3 border-b border-slate-100"><div class="flex items-start gap-2"><span class="text-2xl">${i.cat.split(' ')[0]}</span><div class="flex-1 min-w-0"><p class="text-sm font-extrabold text-slate-900">${esc(i.name)}</p><p class="text-[11px] font-bold text-slate-500">${lp ? `<span class="num text-slate-700">${won(lp)}</span>` : '가격 미정'}${lp ? labor(lp) : ''}${ch ? ` <span class="${ch < 0 ? 'text-emerald-600' : 'text-rose-500'}">(${ch < 0 ? '' : '+'}${won(ch)})</span>` : ''} · ${md(i.added)}부터</p>${i.why ? `<p class="text-[11px] text-slate-500 mt-0.5">💭 ${esc(i.why)}</p>` : ''}</div>
           <span class="text-right shrink-0">${k > 0 ? `<span class="block text-sm font-extrabold text-indigo-600">${k}일 남음</span><span class="block text-[10px] font-bold text-slate-400">${md(decide(i))} 결정</span>` : '<span class="block text-sm font-extrabold text-amber-600">결정할 때!</span>'}</span></div>
           <div class="h-1.5 rounded-full bg-slate-100 mt-2 overflow-hidden"><div class="h-full rounded-full" style="width:${(p * 100).toFixed(0)}%;background:${k > 0 ? '#818cf8' : '#f59e0b'}"></div></div>
           ${sv && lp ? `<p class="text-[11px] font-bold text-pink-600 mt-1">🐷 ${won(sv)} 모음 · ${Math.min(100, Math.round(sv / lp * 100))}%</p>` : ''}
