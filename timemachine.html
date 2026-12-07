@@ -11,6 +11,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="든든">
+  <script src="sched-core.js"></script>
   <script src="pwa.js" defer></script>
   <script src="sync.js" defer></script>
   <title>든든 타임머신 · 든든</title>
@@ -330,7 +331,7 @@
       safe(() => (load('argon_stations_v1', {}).items || []).forEach(p => (p.visits || []).forEach(v => add(v.d, 'fun', '🚏', (p.name === '서울' ? '서울' : p.name) + '역 하차', './stations.html', { sub: v.memo || '' }))));
       safe(() => { const by = {}; (load('argon_coffee_v1', {}).cups || []).forEach(c => (by[c.d] = by[c.d] || []).push(c)); Object.entries(by).forEach(([d, xs]) => add(d, 'fun', '☕', `커피 ${xs.length}잔`, './coffee.html', { sub: xs.map(c => [c.menu, c.shop].filter(Boolean).join(' · ')).join(' / '), n: 0 })); });
       // 일정·할 일
-      safe(() => (load('argon_schedule_v1', {}).items || []).forEach(i => add(i.date, 'plan', '📅', `${i.time ? i.time + ' ' : ''}${i.title}`, './schedule.html', { sub: i.place || '', n: 0 })));
+      safe(() => (window.DDSched ? DDSched.expand(load('argon_schedule_v1', {}).items || [], '2000-01-01', DDSched.ymd(new Date(Date.now() + 400 * 864e5))) : (load('argon_schedule_v1', {}).items || [])).forEach(i => add(i.date, 'plan', '📅', `${i.time ? i.time + ' ' : ''}${i.title}`, './schedule.html', { sub: i.place || '', n: 0 })));
       safe(() => (load('argon_med_appt_v1', {}).items || []).forEach(i => add(i.date, 'plan', '🏥', `${i.time ? i.time + ' ' : ''}${i.title || i.hosp || '진료'}`, './schedule.html', { n: 0 })));
       safe(() => (load('argon_todo_v1', {}).todos || []).filter(t => t.done && t.doneAt).forEach(t => add(tsDay(t.doneAt), 'plan', '✅', t.text, './todo.html', { sub: '끝냄' })));
       IDX = idx;
