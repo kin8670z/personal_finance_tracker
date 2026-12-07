@@ -1,12 +1,12 @@
 // 든든: 일정·예약 공통 (사용자 요청 2026-12-07 일정 리모델링) — 반복 일정 펼치기
 // 일정 항목 argon_schedule_v1.items[]: { id, title, kind, date(첫날), time, place, who, ref, memo, done,
-//   rep: '' | 'w' 매주 | '2w' 격주 | 'm' 매달(같은 날) | 'y' 매년, until: 'YYYY-MM-DD'|'', skip: [날짜], doneOn: [날짜] }
+//   rep: '' | 'w' 매주 | '2w' 격주 | 'm' 매달(같은 날) | 'y' 매년 | 'ly' 매년 음력(lunar {m,d,leap}, 없으면 첫날의 음력 — lunar.js 먼저 불러야 함), until: 'YYYY-MM-DD'|'', skip: [날짜], doneOn: [날짜] }
 // 반복이 아니면 그대로 date 하루. 반복이면 from~to 사이 날짜마다 하나씩 (skip 빼고), 그날 끝냈는지는 doneOn.
 (function () {
   const pad = n => String(n).padStart(2, '0');
   const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
   const D = s => { const [y, m, d] = String(s).slice(0, 10).split('-').map(Number); return new Date(y, m - 1, d); };
-  const REP = { '': '', w: '매주', '2w': '격주', m: '매달', y: '매년' };
+  const REP = { '': '', w: '매주', '2w': '격주', m: '매달', y: '매년', ly: '매년 음력' };
   function dates(a, from, to) {
     if (!a || !a.date) return [];
     if (!a.rep) return a.date >= from && a.date <= to ? [a.date] : [];
@@ -22,6 +22,11 @@
       for (let i = 0; i < 400; i++) { const last = new Date(y, m + 1, 0).getDate(), d = new Date(y, m, Math.min(day, last)); if (ymd(d) > end) break; push(d); m++; if (m > 11) { m = 0; y++; } }
     } else if (a.rep === 'y') {
       for (let y = Math.max(start.getFullYear(), D(from).getFullYear()); y <= D(end).getFullYear(); y++) { const last = new Date(y, start.getMonth() + 1, 0).getDate(); push(new Date(y, start.getMonth(), Math.min(start.getDate(), last))); }
+    } else if (a.rep === 'ly') {
+      const L = window.DDLunar; if (!L || !L.ok) return a.date >= from && a.date <= end ? [a.date] : [];
+      const l = a.lunar || L.of(new Date(start.getFullYear(), start.getMonth(), start.getDate(), 12)); if (!l) return out;
+      let cur = D(from) > start ? D(from) : start;
+      for (let i = 0; i < 120; i++) { const n = L.next(l.m, l.d, l.leap, cur); if (!n || ymd(n) > end) break; push(n); cur = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1); }
     }
     return out;
   }

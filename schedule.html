@@ -289,7 +289,8 @@
     const KEY = 'argon_schedule_v1', MKEY = 'argon_med_appt_v1';
     const KINDS = [['food', '🍽️', '식당'], ['hair', '💇', '미용'], ['car', '🚗', '차'], ['edu', '📚', '학원·상담'], ['home', '🏠', '집 일'], ['meet', '🤝', '약속'], ['etc', '📌', '기타']];
     const KE = k => (KINDS.find(x => x[0] === k) || KINDS.at(-1));
-    const REPS = [['', '반복 안 함'], ['w', '🔁 매주'], ['2w', '🔁 격주 (2주마다)'], ['m', '🔁 매달 같은 날'], ['y', '🔁 매년']];
+    const REPS = [['', '반복 안 함'], ['w', '🔁 매주'], ['2w', '🔁 격주 (2주마다)'], ['m', '🔁 매달 같은 날'], ['y', '🔁 매년'], ...(window.DDLunar && DDLunar.ok ? [['ly', '🌙 매년 음력 (처음 날짜의 음력으로)']] : [])];
+    const lunarOfDate = ds => window.DDLunar && DDLunar.ok && ds ? DDLunar.of(new Date(+ds.slice(0, 4), +ds.slice(5, 7) - 1, +ds.slice(8, 10), 12)) : null;
     let st = Object.assign({ items: [] }, load(KEY, {})), ui = Object.assign({ view: 'cal', kind: '', ym: '', wk: '' }, load('schedule_ui_v1', {})), sel = today();
     if (!['cal', 'week', 'list'].includes(ui.view)) ui.view = 'cal';
     const persist = () => save(KEY, st), uiSave = () => save('schedule_ui_v1', ui);
@@ -322,11 +323,11 @@
         { k: 'ref', label: '예약번호·연락처', value: a.ref || '', placeholder: '예: 예약번호 1234, 010-…' },
         { k: 'memo', label: '메모', type: 'textarea', value: a.memo || '', placeholder: '준비물, 주차, 물어볼 것…' }];
     }
-    const clean = v => ({ title: (v.title || '').trim(), kind: v.kind, date: v.date, time: v.time || '', rep: v.rep || '', until: v.rep ? (v.until || '') : '', place: (v.place || '').trim(), who: v.who, ref: (v.ref || '').trim(), memo: (v.memo || '').trim() });
+    const clean = (v, old) => ({ title: (v.title || '').trim(), kind: v.kind, date: v.date, time: v.time || '', rep: v.rep || '', lunar: v.rep === 'ly' ? (old && old.lunar && old.date === v.date ? old.lunar : lunarOfDate(v.date)) : null, until: v.rep ? (v.until || '') : '', place: (v.place || '').trim(), who: v.who, ref: (v.ref || '').trim(), memo: (v.memo || '').trim() });
     function addItem(date, pre) {
       editSheet({ title: '📅 일정 적기', fields: fields(Object.assign({ date: date || addD(today(), 1) }, pre || {})), onSave: v => {
         if (!v.title.trim()) return '뭐 하는 날인지 적어 주세요'; if (!v.date) return '날짜를 골라 주세요';
-        st.items.push({ id: 'sc' + Date.now(), createdAt: Date.now(), ...clean(v), done: false }); persist(); sel = v.date; jumpTo(v.date); render(); toast('📅 넣었어요'); } });
+        st.items.push({ id: 'sc' + Date.now(), createdAt: Date.now(), ...clean(v, pre), done: false }); persist(); sel = v.date; jumpTo(v.date); render(); toast('📅 넣었어요'); } });
     }
     function editItem(id, occ) {
       const a = st.items.find(x => x.id === id); if (!a) return;
@@ -334,7 +335,7 @@
       editSheet({ title: a.rep ? '✏️ 반복 일정 고치기 (전체)' : '✏️ 일정 고치기', fields: [...fields(a), ...(occ || !a.rep ? extra : [])], onSave: v => {
         if (!v.title.trim()) return '뭐 하는 날인지 적어 주세요'; if (!v.date) return '날짜를 골라 주세요';
         if (v.skipThis === 'skip' && occ) { a.skip = [...new Set([...(a.skip || []), occ])]; persist(); render(); toast('이 날만 건너뛰었어요'); return; }
-        Object.assign(a, clean(v)); if (!a.rep) { a.done = v.done === '1'; delete a.skip; delete a.doneOn; } persist(); render(); },
+        Object.assign(a, clean(v, a)); if (!a.rep) { a.done = v.done === '1'; delete a.skip; delete a.doneOn; } persist(); render(); },
         onDelete: () => { st.items = st.items.filter(x => x.id !== id); persist(); render(); } });
     }
     function toggleDone(id, occ) {
@@ -343,10 +344,10 @@
       persist(); render();
     }
     function ics(id, occ) {
-      const a = [...st.items, ...medItems()].find(x => x.id === id); if (!a) return; const date = a.rep ? a.date : (occ || a.date), d = date.replace(/-/g, ''), e = s => String(s || '').replace(/[\\,;]/g, m => '\\' + m).replace(/\n/g, '\\n');
+      const a = [...st.items, ...medItems()].find(x => x.id === id); if (!a) return; const date = a.rep && a.rep !== 'ly' ? a.date : (occ || a.date), d = date.replace(/-/g, ''), e = s => String(s || '').replace(/[\\,;]/g, m => '\\' + m).replace(/\n/g, '\\n');
       let start, end; if (a.time) { const s = new Date(`${date}T${a.time}`), en = new Date(s.getTime() + 3600e3), f = x => `${x.getFullYear()}${pad(x.getMonth() + 1)}${pad(x.getDate())}T${pad(x.getHours())}${pad(x.getMinutes())}00`; start = `DTSTART;TZID=Asia/Seoul:${f(s)}`; end = `DTEND;TZID=Asia/Seoul:${f(en)}`; }
       else { start = `DTSTART;VALUE=DATE:${d}`; end = `DTEND;VALUE=DATE:${addD(date, 1).replace(/-/g, '')}`; }
-      const rr = a.rep ? `RRULE:FREQ=${{ w: 'WEEKLY', '2w': 'WEEKLY;INTERVAL=2', m: 'MONTHLY', y: 'YEARLY' }[a.rep]}${a.until ? ';UNTIL=' + a.until.replace(/-/g, '') + 'T235959' : ''}` : '';
+      const rr = a.rep && a.rep !== 'ly' ? `RRULE:FREQ=${{ w: 'WEEKLY', '2w': 'WEEKLY;INTERVAL=2', m: 'MONTHLY', y: 'YEARLY' }[a.rep]}${a.until ? ';UNTIL=' + a.until.replace(/-/g, '') + 'T235959' : ''}` : '';
       const body = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//dd//schedule//KO', 'BEGIN:VEVENT', `UID:${a.id}@dd`, `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, '').slice(0, 15)}Z`, start, end, rr, `SUMMARY:${e(a.title)}`, a.place ? `LOCATION:${e(a.place)}` : '', `DESCRIPTION:${e([a.who, a.ref, a.memo].filter(Boolean).join('\n'))}`, 'BEGIN:VALARM', 'TRIGGER:-PT1H', 'ACTION:DISPLAY', `DESCRIPTION:${e(a.title)}`, 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].filter(Boolean).join('\r\n');
       const url = URL.createObjectURL(new Blob([body], { type: 'text/calendar' })), l = document.createElement('a'); l.href = url; l.download = `${a.title.replace(/[\\/:*?"<>|]/g, '').slice(0, 30) || '일정'}.ics`; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000);
     }
@@ -355,7 +356,7 @@
     const WD = { 일: 0, 월: 1, 화: 2, 수: 3, 목: 4, 금: 5, 토: 6 };
     function qaParse(t) {
       t = String(t || '').trim(); if (!t) return null;
-      let s = ' ' + t + ' ', date = '', time = '', rep = '', place = '', notes = [];
+      let s = ' ' + t + ' ', date = '', time = '', rep = '', place = '', notes = [], lunar = null;
       const cut = re => { const m = s.match(re); if (m) s = s.replace(m[0], ' '); return m; };
       // 반복
       let m;
@@ -363,6 +364,11 @@
       else if ((m = cut(/\s격주\s*([일월화수목금토])요?일?\s/))) { rep = '2w'; const w = WD[m[1]]; const x = D(today()); x.setDate(x.getDate() + ((w - x.getDay() + 7) % 7)); date = ymd(x); }
       else if ((m = cut(/\s매달\s*(\d{1,2})일\s/))) { rep = 'm'; const n = +m[1], x = D(today()); let c = new Date(x.getFullYear(), x.getMonth(), n); if (c < x) c = new Date(x.getFullYear(), x.getMonth() + 1, n); date = ymd(c); }
       else if ((m = cut(/\s매년\s*(\d{1,2})[\/.월]\s*(\d{1,2})일?\s/))) { rep = 'y'; const x = D(today()); let c = new Date(x.getFullYear(), +m[1] - 1, +m[2]); if (c < x) c = new Date(x.getFullYear() + 1, +m[1] - 1, +m[2]); date = ymd(c); }
+      // 🌙 음력 (매년 음력 반복) — "음력 3월 5일 할머니 제사", "매년 음력 윤4.1"
+      if (!date && window.DDLunar && DDLunar.ok && (m = cut(/\s(?:매년\s*)?음력\s*(윤)?\s*(\d{1,2})[\/.월]\s*(\d{1,2})일?\s/))) {
+        const lm = +m[2], ld = +m[3];
+        if (lm >= 1 && lm <= 12 && ld >= 1 && ld <= 30) { const n = DDLunar.next(lm, ld, !!m[1], D(today())); if (n) { rep = 'ly'; date = ymd(n); lunar = { m: lm, d: ld, leap: !!m[1] }; } }
+      }
       // 날짜
       if (!date) {
         if ((m = cut(/\s(오늘|내일|모레|글피)\s/))) date = addD(today(), { 오늘: 0, 내일: 1, 모레: 2, 글피: 3 }[m[1]]);
@@ -381,18 +387,18 @@
       else if ((m = s.match(/\s(\S+(?:역|점|센터|병원|의원|치과|학원|공원|카페|헤어|미용실|마트|백화점|아울렛|도서관|키즈카페))\s/))) { place = m[1]; }
       let title = s.replace(/\s+/g, ' ').trim().replace(/^(에|에는)\s*/, '') || '일정';
       const kind = /미용|머리|헤어|커트|펌/.test(t) ? 'hair' : /식당|고깃집|저녁|점심|밥|횟집|맛집|예약/.test(t) ? 'food' : /정비|세차|엔진|타이어|차\s/.test(t + ' ') ? 'car' : /학원|상담|수업|레슨/.test(t) ? 'edu' : /약속|만나|모임|회식/.test(t) ? 'meet' : /청소|수리|설치|배송|이사/.test(t) ? 'home' : 'etc';
-      return { title, date: date || today(), dateGuess: !date, time, rep, place, kind, memo: notes.join(' · ') };
+      return { title, date: date || today(), dateGuess: !date, time, rep, lunar, place, kind, memo: notes.join(' · ') };
     }
     function qaPreview() {
       const p = qaParse(document.getElementById('qa').value), box = document.getElementById('qaPrev');
       if (!p) { box.classList.add('hidden'); return; }
       const c = (t, cls) => `<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold ${cls || 'qa-chip'}">${t}</span>`;
-      box.innerHTML = c(`${KE(p.kind)[1]} ${esc(p.title)}`) + c(`📆 ${md(p.date)}${p.dateGuess ? ' (날짜 못 찾음 → 오늘)' : ''}`, p.dateGuess ? 'qa-warn' : 'qa-chip') + (p.time ? c(`🕐 ${tm(p.time)}`) : '') + (p.rep ? c(REPS.find(r => r[0] === p.rep)[1]) : '') + (p.place ? c(`📍 ${esc(p.place)}`) : '') + (p.memo ? c(`📝 ${esc(p.memo)}`) : '') + `<span role="button" tabindex="0" onclick="qaMore()" class="cursor-pointer text-[11px] font-extrabold text-indigo-600 ml-1">자세히 ›</span>`;
+      box.innerHTML = c(`${KE(p.kind)[1]} ${esc(p.title)}`) + c(`📆 ${md(p.date)}${p.dateGuess ? ' (날짜 못 찾음 → 오늘)' : ''}`, p.dateGuess ? 'qa-warn' : 'qa-chip') + (p.time ? c(`🕐 ${tm(p.time)}`) : '') + (p.rep ? c(p.rep === 'ly' && p.lunar ? `🌙 매년 ${DDLunar.label(p.lunar)}` : REPS.find(r => r[0] === p.rep)[1]) : '') + (p.place ? c(`📍 ${esc(p.place)}`) : '') + (p.memo ? c(`📝 ${esc(p.memo)}`) : '') + `<span role="button" tabindex="0" onclick="qaMore()" class="cursor-pointer text-[11px] font-extrabold text-indigo-600 ml-1">자세히 ›</span>`;
       box.classList.remove('hidden');
     }
     function qaAdd() {
       const p = qaParse(document.getElementById('qa').value); if (!p) return document.getElementById('qa').focus();
-      st.items.push({ id: 'sc' + Date.now(), createdAt: Date.now(), title: p.title, kind: p.kind, date: p.date, time: p.time, rep: p.rep, until: '', place: p.place, who: '우리 가족', ref: '', memo: p.memo, done: false });
+      st.items.push({ id: 'sc' + Date.now(), createdAt: Date.now(), title: p.title, kind: p.kind, date: p.date, time: p.time, rep: p.rep, lunar: p.lunar || null, until: '', place: p.place, who: '우리 가족', ref: '', memo: p.memo, done: false });
       persist(); document.getElementById('qa').value = ''; qaPreview(); sel = p.date; jumpTo(p.date); render(); toast(`📅 ${md(p.date)}${p.time ? ' ' + tm(p.time) : ''}에 넣었어요`);
     }
     function qaMore() { const p = qaParse(document.getElementById('qa').value); if (!p) return; document.getElementById('qa').value = ''; qaPreview(); addItem(p.date, p); }
@@ -468,7 +474,7 @@
       const past = [...st.items.filter(a => !a.rep && (a.done || isPast(a))), ...medItems().filter(a => a.done || isPast(a))].filter(f).sort((a, b) => b.date.localeCompare(a.date));
       const reps = st.items.filter(a => a.rep).filter(f);
       document.getElementById('list').innerHTML = (up.length ? `<p class="text-[11px] font-extrabold text-slate-500 mt-2">다가오는 일정 (90일 · 반복은 다음 한 번만)</p><div class="divide-y divide-slate-100">${up.map(a => row(a)).join('')}</div>` : `<p class="text-xs text-slate-500 py-2">다가오는 일정이 없어요. 위에 한 줄로 적어 보세요 — 예: "토 오전 10시 미용실 커트"</p>`)
-        + (reps.length ? `<p class="text-[11px] font-extrabold text-slate-500 mt-3">🔁 반복 일정 ${reps.length}개</p>${reps.map(a => `<div role="button" tabindex="0" onclick="editItem('${a.id}')" class="cursor-pointer flex items-center gap-2 py-1.5"><span>${KE(a.kind)[1]}</span><span class="flex-1 text-sm font-bold text-slate-800">${esc(a.title)}</span><span class="text-[11px] font-bold text-violet-600">${DDSched.REP[a.rep]}${a.rep === 'w' || a.rep === '2w' ? ' ' + W[D(a.date).getDay()] : a.rep === 'm' ? ' ' + D(a.date).getDate() + '일' : ''} ${tmS(a.time)}</span></div>`).join('')}` : '')
+        + (reps.length ? `<p class="text-[11px] font-extrabold text-slate-500 mt-3">🔁 반복 일정 ${reps.length}개</p>${reps.map(a => `<div role="button" tabindex="0" onclick="editItem('${a.id}')" class="cursor-pointer flex items-center gap-2 py-1.5"><span>${KE(a.kind)[1]}</span><span class="flex-1 text-sm font-bold text-slate-800">${esc(a.title)}</span><span class="text-[11px] font-bold text-violet-600">${a.rep === 'ly' ? '🌙 매년 ' + (window.DDLunar ? DDLunar.label(a.lunar || lunarOfDate(a.date)) : '음력') : DDSched.REP[a.rep]}${a.rep === 'w' || a.rep === '2w' ? ' ' + W[D(a.date).getDay()] : a.rep === 'm' ? ' ' + D(a.date).getDate() + '일' : ''} ${tmS(a.time)}</span></div>`).join('')}` : '')
         + (past.length ? `<span role="button" tabindex="0" onclick="document.getElementById('past').classList.toggle('hidden')" class="cursor-pointer inline-block mt-3 text-[11px] font-bold text-slate-500 underline">지난 일정 ${past.length}개 보기</span><div id="past" class="hidden mt-1 divide-y divide-slate-100">${past.slice(0, 40).map(a => row(a)).join('')}</div>` : '');
     }
     function render() {
