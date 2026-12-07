@@ -292,8 +292,9 @@
       const m = document.getElementById('main');
       if (tab === 'quotes') {
         const qs = st.quotes.filter(x => !q || [x.text, (x.tags || []).join(' '), (bs.find(b => b.id === x.b) || {}).title].join(' ').toLowerCase().includes(q.toLowerCase())).sort((a, b) => b.id - a.id);
-        m.innerHTML = `<input id="qq" type="search" value="${esc(q)}" placeholder="🔎 문장·태그·책 제목으로 찾기" oninput="render();this.focus();this.setSelectionRange(this.value.length,this.value.length)" class="w-full border border-slate-200 rounded-xl px-3 py-2 bg-white text-sm">`
-          + `<section class="card p-4">${qs.length ? qs.map(quoteRow).join('') : '<p class="text-xs text-slate-500">아직 모은 문장이 없어요. 책을 열고 ✍️ 문장을 눌러 보세요.</p>'}</section>`;
+        const qbody = `<section class="card p-4">${qs.length ? qs.map(quoteRow).join('') : '<p class="text-xs text-slate-500">아직 모은 문장이 없어요. 책을 열고 ✍️ 문장을 눌러 보세요.</p>'}</section>`;
+        if (document.getElementById('qq') && document.getElementById('qBody')) { document.getElementById('qBody').innerHTML = qbody; return; }   // 한글 입력 조합이 안 끊기게 입력창은 그대로
+        m.innerHTML = `<input id="qq" type="search" value="${esc(q)}" placeholder="🔎 문장·태그·책 제목으로 찾기" oninput="render()" class="w-full border border-slate-200 rounded-xl px-3 py-2 bg-white text-sm"><div id="qBody">${qbody}</div>`;
         return;
       }
       const xs = bs.filter(b => b.status === tab).sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
