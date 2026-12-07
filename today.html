@@ -253,6 +253,11 @@
     <a href="./origami.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🦢 <span>종이접기</span></a>
     <a href="./paint.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🎨 <span>그림 그리기</span></a>
     <a href="./visited.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🗺️ <span>가 본 곳</span></a>
+    <a href="./hood.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🏘️ <span>동네 탐험 도감</span></a>
+    <a href="./stations.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🚏 <span>지하철역 도감</span></a>
+    <a href="./tier.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🎖️ <span>티어표 메이커</span></a>
+    <a href="./coffee.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">☕ <span>커피 도감</span></a>
+    <a href="./mystock.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">💹 <span>내 주식 차트</span></a>
     <a href="./dict.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📕 <span>사전</span></a>
     <a href="./til.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🧑‍💻 <span>오늘 배운 것</span></a>
     <a href="./fx.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">💱 <span>환율 계산기</span></a>
@@ -332,6 +337,7 @@
     <section id="commuteCard" class="hidden card p-4"></section>
     <section id="weekCard" class="hidden card p-4"></section>
     <section id="termCard" class="hidden card p-4"></section>
+    <section id="exploreCard" class="hidden card p-4"></section>
     <section id="seasonCard" class="hidden card p-4"></section>
     <section id="trendCard" class="hidden card p-4"></section>
     <section id="taxCard" class="hidden card p-4"></section>
@@ -1509,6 +1515,22 @@
         + (foods.length ? `<div class="flex flex-wrap items-center gap-1.5 mt-2"><span class="text-[11px] font-extrabold text-slate-500">이맘때 제철</span>${foods.map(f => `<a href="./recipes.html?q=${encodeURIComponent(f)}" class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-extrabold">${esc(f)}</a>`).join('')}</div>` : '')
         + (next ? `<p class="text-[11px] font-bold text-slate-500 mt-2">다음 절기 ${esc(next[0])} · ${+next[1].slice(5, 7)}월 ${+next[1].slice(8)}일 (${dn}일 뒤)</p>` : '');
     }
+    // ---------- 🧭 주말 탐험: 토·일 8~14시, 동네 도감의 가 보고 싶은 곳·오래 안 간 곳 / 지하철역 뽑기에 나온 역 (사용자 요청 2026-12-07) ----------
+    function renderExploreCard() {
+      const box = document.getElementById('exploreCard'), now = new Date(), h = now.getHours(), wd = now.getDay();
+      if (!((wd === 0 || wd === 6) && h >= 8 && h < 14)) return box.classList.add('hidden');
+      const hood = ((load('argon_hood_v1', {}) || {}).spots || []), sta = load('argon_stations_v1', {}) || {}, t = today(), lines = [];
+      const last = s => (s.visits || []).reduce((a, v) => v.d > a ? v.d : a, '');
+      const wish = hood.filter(s => !(s.visits || []).length), old = hood.filter(s => (s.visits || []).length && last(s) <= ymd(new Date(Date.now() - 30 * 864e5))).sort((a, b) => last(a).localeCompare(last(b)));
+      const seed = +t.replace(/-/g, '') % 97;
+      if (wish.length) { const s = wish[seed % wish.length]; lines.push(`🔍 가 보고 싶던 곳: <b>${esc(s.name)}</b>`); }
+      else if (old.length) { const s = old[0]; lines.push(`🏘️ 오래 못 간 곳: <b>${esc(s.name)}</b> <span class="text-[11px] text-slate-500">(${Math.round((Date.now() - new Date(last(s) + 'T12:00')) / 864e5)}일 전)</span>`); }
+      const pk = sta.pick, it = pk && (sta.items || []).find(x => x.name === pk.name), done = it && (it.visits || []).some(v => v.d >= pk.d);
+      if (pk && !done) lines.push(`🚏 뽑아 둔 역: <b>${esc(pk.name === '서울' ? '서울역' : pk.name + '역')}</b>`);
+      if (!lines.length) return box.classList.add('hidden');
+      box.classList.remove('hidden');
+      box.innerHTML = card1('🧭 주말 탐험', './hood.html', '', `<span class="block text-sm font-bold text-slate-800 leading-relaxed">${lines.join('<br>')}</span>`, wish.length || old.length ? './hood.html' : './stations.html');
+    }
     // ---------- 🧭 트렌드 나침반: 달 마지막 3일, 고른 키워드 중 이번 달 체크 안 한 게 있을 때 ----------
     function renderTrendCard() {
       const box = document.getElementById('trendCard'), n = new Date(), last = new Date(n.getFullYear(), n.getMonth() + 1, 0).getDate(), all = load('argon_trend_v1', {}) || {};
@@ -1934,7 +1956,7 @@
     const TILE_CAT = {
       money: ['gifts', 'subs', 'warranty', 'savingsCard', 'pointsCard', 'benefitCard', 'money', 'billsCard', 'loanCard', 'lotto', 'pension', 'taxCard', 'groupbuy', 'wishCard', 'renewCard', 'market', 'mkev'],
       kid: ['reelCard', 'fever', 'sticker', 'kidsay', 'daycare', 'voiceCard', 'santaCard', 'allowCard', 'countryCard', 'bingoCard', 'ivCard', 'mailCard'],
-      fun: ['bossCard', 'games', 'badgeCard', 'conquerCard', 'devqCard', 'awardsCard', 'serialCard', 'tarotCard', 'sajuCard', 'petCard', 'otakuCard', 'ticketCard', 'weekendCard'],
+      fun: ['bossCard', 'games', 'badgeCard', 'conquerCard', 'devqCard', 'awardsCard', 'serialCard', 'tarotCard', 'sajuCard', 'petCard', 'otakuCard', 'ticketCard', 'weekendCard', 'exploreCard'],
       world: ['lottoWin', 'lunch', 'fridayCard', 'dayCard', 'ddays', 'headCard', 'weather', 'subway', 'newsCard', 'skyCard', 'trendCard', 'termCard']
     };
     const CAT_OF = {}; Object.entries(TILE_CAT).forEach(([c, ids]) => ids.forEach(id => { CAT_OF[id] = c; }));
@@ -2056,7 +2078,7 @@
     let busy = false;
     async function refreshAll() {
       if (busy) return; busy = true; document.getElementById('refreshBtn').style.opacity = '.5';
-      renderHello(); renderStreak(); renderWrapCard(); renderMindCard(); renderCommuteCard(); renderWeekCard(); renderSeasonCard(); renderTermCard(); renderTrendCard(); renderTaxCard(); renderSajuCard(); renderIvCard(); renderMandalCard(); renderHeadCard(); renderApptCard(); renderClosetCard(); renderCapsuleCard(); renderRipenCard(); renderSerialCard(); renderTarotCard(); renderPetCard(); renderNewsCard(); renderMailCard(); renderReelCard(); renderDocsCard(); renderFridayCard(); renderDayCard(); renderBossCard(); renderWeekendCard(); renderBingoCard(); renderCountryCard(); renderDdays(); if (quoteIdx == null) renderQuote(); renderLunch(); renderGifts(); renderTrip(); renderParking(); renderGames(); renderFever(); renderSticker(); renderKidsay(); renderDaycare(); renderGoalsCard(); renderWishCard(); renderFridgeCard(); renderRenewCard(); renderParcelCard(); renderVoiceCard(); renderRecapCard(); renderBackupCard(); renderBillsCard(); renderSantaCard(); renderWorklogCard(); renderOtakuCard(); renderTicketCard(); renderLoanCard(); renderMealCard(); renderPhotodayCard(); renderAllowCard(); renderSkyCard(); renderRoutineCard(); renderWorkoutCard(); renderMkEvents(); renderSubs(); renderSupplies(); renderWarranty(); renderBadgeCard(); renderConquerCard(); renderDevqCard(); renderAwardsCard(); renderSavingsCard(); renderPointsCard(); renderBenefitCard(); renderLeave(); renderTrash(); renderWeekly(); renderTimer(); renderHealth(); renderSleep(); renderMood(); renderCeremony(); renderGroupbuy(); renderFood(); renderHabits(); renderTodo(); if (!document.activeElement || document.activeElement.id !== 'diaryText') renderDiary(); renderPhrase(); renderMoney();
+      renderHello(); renderStreak(); renderWrapCard(); renderMindCard(); renderCommuteCard(); renderWeekCard(); renderSeasonCard(); renderTermCard(); renderExploreCard(); renderTrendCard(); renderTaxCard(); renderSajuCard(); renderIvCard(); renderMandalCard(); renderHeadCard(); renderApptCard(); renderClosetCard(); renderCapsuleCard(); renderRipenCard(); renderSerialCard(); renderTarotCard(); renderPetCard(); renderNewsCard(); renderMailCard(); renderReelCard(); renderDocsCard(); renderFridayCard(); renderDayCard(); renderBossCard(); renderWeekendCard(); renderBingoCard(); renderCountryCard(); renderDdays(); if (quoteIdx == null) renderQuote(); renderLunch(); renderGifts(); renderTrip(); renderParking(); renderGames(); renderFever(); renderSticker(); renderKidsay(); renderDaycare(); renderGoalsCard(); renderWishCard(); renderFridgeCard(); renderRenewCard(); renderParcelCard(); renderVoiceCard(); renderRecapCard(); renderBackupCard(); renderBillsCard(); renderSantaCard(); renderWorklogCard(); renderOtakuCard(); renderTicketCard(); renderLoanCard(); renderMealCard(); renderPhotodayCard(); renderAllowCard(); renderSkyCard(); renderRoutineCard(); renderWorkoutCard(); renderMkEvents(); renderSubs(); renderSupplies(); renderWarranty(); renderBadgeCard(); renderConquerCard(); renderDevqCard(); renderAwardsCard(); renderSavingsCard(); renderPointsCard(); renderBenefitCard(); renderLeave(); renderTrash(); renderWeekly(); renderTimer(); renderHealth(); renderSleep(); renderMood(); renderCeremony(); renderGroupbuy(); renderFood(); renderHabits(); renderTodo(); if (!document.activeElement || document.activeElement.id !== 'diaryText') renderDiary(); renderPhrase(); renderMoney();
       tileize();
       await Promise.all([loadWeather(), loadSubway(), loadMarket(), loadLotto(), loadLottoWin(), loadPension()]);
       busy = false; tileize(); document.getElementById('refreshBtn').style.opacity = '';

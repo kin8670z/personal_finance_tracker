@@ -74,7 +74,7 @@
     foot.insertBefore(btn, foot.firstChild);
   }
   // 사이드 메뉴 맨 아래: 버전 · 업데이트 노트 (새 버전을 아직 안 봤으면 점 표시)
-  const VERSION = '14.89';
+  const VERSION = '14.90';
   window.ARGON_VERSION = VERSION;
   function addVersion() {
     const nav = document.getElementById('sideNav');
@@ -162,7 +162,7 @@
     ['out', '🧾', '나가는 돈', ['subs.html', 'bills.html', 'ceremony.html', 'tax.html']],
     ['save', '🏦', '모으는 돈', ['assets.html', 'savings.html', 'points.html', 'benefits.html', 'whatif.html']],
     ['buy', '🛒', '살 것', ['prices.html', 'wish.html', 'groupbuy.html']],
-    ['commute', '🚇', '출퇴근', ['subway.html', 'conquer.html', 'leave.html', 'worklog.html']],
+    ['commute', '🚇', '출퇴근', ['subway.html', 'conquer.html', 'stations.html', 'leave.html', 'worklog.html']],
     ['food', '🍚', '먹거리', ['lunch.html', 'recipes.html', 'meal.html', 'fridge.html']],
     ['house', '📦', '집안 관리', ['parcel.html', 'gift.html', 'warranty.html', 'renew.html', 'supplies.html', 'trash.html', 'stash.html', 'parking.html', 'car.html', 'docs.html']],
     ['home', '🏠', '우리 집', ['layout.html', 'closet.html', 'mailbox.html', 'news.html', 'awards.html', 'quiz.html']],
@@ -171,7 +171,8 @@
     ['dd', '🐣', '든든이', ['pet.html', 'badges.html', 'mirror.html']],
     ['friday', '🎉', '한 주 이벤트', ['dayquest.html', 'boss.html', 'wrapped.html', 'gacha.html']],
     ['hobby', '🎮', '취미', ['arcade.html', 'mygames.html', 'games.html', 'anime.html', 'tomica.html', 'media.html', 'tickets.html']],
-    ['trip', '✈️', '여행·나들이', ['trip.html', 'weekend.html', 'places.html', 'visited.html', 'fx.html']],
+    ['taste', '🎖️', '나의 취향', ['tier.html', 'coffee.html', 'mystock.html']],
+    ['trip', '✈️', '여행·나들이', ['trip.html', 'weekend.html', 'places.html', 'visited.html', 'hood.html', 'fx.html']],
     ['study', '📚', '공부', ['english.html', 'devquiz.html', 'dict.html', 'til.html']]
   ];
   const HUB_OF = {}; HUBS.forEach(h => h[3].forEach(f => { HUB_OF[f] = h[0]; }));
@@ -180,13 +181,14 @@
     ['kid', '👶', '아이', ['hub:kidrec', 'hub:kidcare', 'hub:kidplay']],
     ['money', '💰', '돈', ['hub:ledger', 'hub:out', 'hub:save', 'stocks.html', 'hub:buy', 'lotto.html']],
     ['life', '🏠', '생활', ['weather.html', 'hub:season', 'hub:commute', 'hub:food', 'hub:house', 'hub:home', 'headlines.html', 'sky.html']],
-    ['fun', '🎮', '취미·재미', ['serial.html', 'hub:friday', 'hub:fortune', 'hub:hobby', 'hub:dd']],
+    ['fun', '🎮', '취미·재미', ['serial.html', 'hub:taste', 'hub:friday', 'hub:fortune', 'hub:hobby', 'hub:dd']],
     ['trip', '✈️', '여행·공부', ['hub:trip', 'hub:study']]
   ];
   // 메뉴 검색용 다른 이름들 (메뉴 이름에 없는 말로 찾을 때)
   const NAV_KW = {
     'today.html': '오늘 홈 메인 브리핑', '': '가계부 지출 수입 돈 소비 카드 결제', 'index.html': '가계부 지출 수입 돈 소비 카드 결제', 'report.html': '리포트 소비 분석 통계 줄일 인사이트 예측 이번 달 속도 고정비 매달 나가는 돈 절약',
     'ceremony.html': '축의금 조의금 결혼 장례 부조 돌잔치', 'subs.html': '구독 넷플릭스 유튜브 정기결제 OTT 티빙 쿠팡', 'stocks.html': '주식 증권 코스피 코스닥 토스 관심종목 실적 공시 CPI FOMC 금리 이벤트 랭킹 인기검색 상승 하락 외국인 기관 업종 시장흐름 투자원칙', 'assets.html': '자산 순자산 계좌 예금',
+    'hood.html': '동네 탐험 도감 놀이터 공원 도서관 빵집 카페 산책길 장소 도장 발견 지도 배지', 'stations.html': '지하철역 역 도감 정복 도장 노선 환승 하차 출퇴근 역 뽑기', 'tier.html': '티어표 티어 랭킹 순위 S A B C 점심 야식 메뉴 비교', 'coffee.html': '커피 카페 원두 아메리카노 라떼 드립 취향 커피값 맛 산미 바디', 'mystock.html': '내 주식 차트 주가 캔들 기분 수면 운동 지출 지수 시황 놀이',
     'paint.html': '그림 그리기 미술 색칠 색칠놀이 크레용 물감 도장 스케치 아이 그림 미술관', 'walk.html': '산책 걷기 GPS 지도 경로 트래킹 걸음 거리 동네 러닝 달리기 기록', 'reel.html': '영상 동영상 슬라이드쇼 사진 한 달 아이 음악 숏폼 공유', 'docs.html': '서류 등본 초본 가족관계증명서 정부24 발급 증명서 대출 이사 어린이집 원천징수 재직증명서 건강보험 자격득실 소득금액증명원 서류 지갑', 'origami.html': '종이접기 색종이 접기 학 비행기 강아지 고양이 컵 모자 딱지 만들기 아이 놀이', 'dayquest.html': '요일 컨셉 요일 미션 랜덤 이번 주 라인업 월요일 무지출 해봄 가족', 'boss.html': '보스 주간 보스전 게임 데미지 HP 최종 일격 칭호 금요일 불금', 'wrapped.html': '랩드 wrapped 결산 이번 주 한 주 스토리 통계 금요일', 'gacha.html': '가챠 뽑기 캡슐 도감 수집 금요일 불금 뽑기권', 'saju.html': '사주 팔자 운세 오늘의 운세 띠 오행 궁합 신년운세 토정비결 재물운', 'tax.html': '연말정산 세금 공제 13월의 월급 연금저축 IRP 고향사랑기부 의료비 영수증 홈택스 간소화', 'interview.html': '아이 인터뷰 연말 질문 대답 해마다 비교 녹음 목소리', 'mandal.html': '만다라트 신년 계획 목표 81칸 실천 새해 다짐', 'lotto.html': '복권 로또 연금복권 720 당첨 번호', 'weather.html': '날씨 기온 일출 일몰 미세먼지 비 눈 주간', 'subway.html': '지하철 출근 퇴근 열차 도착 막차',
     'lunch.html': '점심 메뉴 룰렛 밥 뭐먹지', 'recipes.html': '레시피 요리 반찬 국 찌개 냉장고 재료 집밥 만들기 저녁 뭐먹지', 'places.html': '맛집 장소 카페 식당', 'gift.html': '기프티콘 쿠폰 선물 바코드', 'groupbuy.html': '공구 공동구매 오픈 마감', 'parking.html': '주차 몇층',
     'stash.html': '물건 위치 어디뒀 보관', 'trash.html': '쓰레기 재활용 분리배출 음식물 페트', 'supplies.html': '필터 칫솔 교체 소모품 청소 주기', 'warranty.html': '보증 영수증 AS 가전 시리얼',
