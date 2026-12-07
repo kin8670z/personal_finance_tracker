@@ -259,7 +259,7 @@
     const kids = () => (load('argon_kid_v1', {}).kids || []);
     const inp = 'border border-slate-200 rounded-lg px-2.5 py-1.5 bg-white text-sm';
     const KEY = 'argon_schedule_v1', MKEY = 'argon_med_appt_v1';
-    const KINDS = [['food', '🍽️', '식당'], ['hair', '💇', '미용'], ['car', '🚗', '차'], ['edu', '📚', '학원·상담'], ['home', '🏠', '집 일'], ['meet', '🤝', '약속'], ['etc', '📌', '기타']];
+    const KINDS = [['food', '🍽️', '식당'], ['hair', '💇', '미용'], ['car', '🚗', '차'], ['edu', '📚', '학원·상담'], ['home', '🏠', '집 일'], ['meet', '🤝', '약속'], ['cafe', '☕', '카페·음료'], ['etc', '📌', '기타']];
     const KE = k => (KINDS.find(x => x[0] === k) || KINDS.at(-1));
     let st = Object.assign({ items: [] }, load(KEY, {})), ui = Object.assign({ view: 'list', kind: '', ym: '' }, load('schedule_ui_v1', {})), sel = null;
     const persist = () => save(KEY, st), uiSave = () => save('schedule_ui_v1', ui);
@@ -278,10 +278,11 @@
         { k: 'time', label: '시간 (비우면 하루 종일)', type: 'time', value: a.time || '' },
         { k: 'place', label: '장소', value: a.place || '', placeholder: '예: 미사역 ○○헤어' },
         { k: 'who', label: '누구', type: 'select', value: a.who || '우리 가족', options: WHO().map(w => [w, w]) },
+        { k: 'drink', label: '🥤 음료 (주문·선결제·사 갈 것)', value: a.drink || '', placeholder: '예: 아아 2, 딸기라떼 1 (아이 것 덜 달게)' },
         { k: 'ref', label: '예약번호·연락처', value: a.ref || '', placeholder: '예: 예약번호 1234, 010-…' },
         { k: 'memo', label: '메모', type: 'textarea', value: a.memo || '', placeholder: '준비물, 주차, 물어볼 것…' }];
     }
-    const clean = v => ({ title: v.title.trim(), kind: v.kind, date: v.date, time: v.time || '', place: v.place.trim(), who: v.who, ref: v.ref.trim(), memo: v.memo.trim() });
+    const clean = v => ({ title: v.title.trim(), kind: v.kind, date: v.date, time: v.time || '', place: v.place.trim(), who: v.who, drink: (v.drink || '').trim(), ref: v.ref.trim(), memo: v.memo.trim() });
     function addItem(date) {
       const f = fields(date ? { date } : {}); editSheet({ title: '📅 일정 적기', fields: f, onSave: v => { if (!v.title.trim()) return '뭐 하는 날인지 적어 주세요'; if (!v.date) return '날짜를 골라 주세요';
         st.items.push({ id: 'sc' + Date.now(), createdAt: Date.now(), ...clean(v), done: false }); persist(); render(); } });
@@ -297,7 +298,7 @@
       const a = all().find(x => x.id === id); if (!a) return; const d = a.date.replace(/-/g, ''), t = (a.time || '').replace(':', ''), e = s => String(s || '').replace(/[\\,;]/g, m => '\\' + m).replace(/\n/g, '\\n');
       let start, end; if (a.time) { const s = new Date(`${a.date}T${a.time}`), en = new Date(s.getTime() + 3600e3), f = x => `${x.getFullYear()}${pad(x.getMonth() + 1)}${pad(x.getDate())}T${pad(x.getHours())}${pad(x.getMinutes())}00`; start = `DTSTART;TZID=Asia/Seoul:${f(s)}`; end = `DTEND;TZID=Asia/Seoul:${f(en)}`; }
       else { const n = new Date(D(a.date).getTime() + 864e5); start = `DTSTART;VALUE=DATE:${d}`; end = `DTEND;VALUE=DATE:${ymd(n).replace(/-/g, '')}`; }
-      const body = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//dd//schedule//KO', 'BEGIN:VEVENT', `UID:${a.id}@dd`, `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, '').slice(0, 15)}Z`, start, end, `SUMMARY:${e(a.title)}`, a.place ? `LOCATION:${e(a.place)}` : '', `DESCRIPTION:${e([a.who, a.ref, a.memo].filter(Boolean).join('\n'))}`, 'BEGIN:VALARM', 'TRIGGER:-PT1H', 'ACTION:DISPLAY', `DESCRIPTION:${e(a.title)}`, 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].filter(Boolean).join('\r\n');
+      const body = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//dd//schedule//KO', 'BEGIN:VEVENT', `UID:${a.id}@dd`, `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, '').slice(0, 15)}Z`, start, end, `SUMMARY:${e(a.title)}`, a.place ? `LOCATION:${e(a.place)}` : '', `DESCRIPTION:${e([a.who, a.drink && '음료: ' + a.drink, a.ref, a.memo].filter(Boolean).join('\n'))}`, 'BEGIN:VALARM', 'TRIGGER:-PT1H', 'ACTION:DISPLAY', `DESCRIPTION:${e(a.title)}`, 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].filter(Boolean).join('\r\n');
       const url = URL.createObjectURL(new Blob([body], { type: 'text/calendar' })), l = document.createElement('a'); l.href = url; l.download = `${a.title.replace(/[\\/:*?"<>|]/g, '').slice(0, 30) || '일정'}.ics`; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000);
     }
     function setView(v) { ui.view = v; uiSave(); render(); }
@@ -306,13 +307,13 @@
     const curYM = () => (ui.ym || today().slice(0, 7)).split('-').map(Number);
     function pickDay(d) { sel = sel === d ? null : d; render(); }
     function row(a, old) {
-      const k = dday(a.date), tag = k === 0 ? '오늘' : k === 1 ? '내일' : k > 0 ? `D-${k}` : '', [ke, , kn] = a.med ? ['🏥', '', '진료'] : KE(a.kind);
+      const k = dday(a.date), tag = k === 0 ? '오늘' : k === 1 ? '내일' : k > 0 ? `D-${k}` : '', [, ke, kn] = a.med ? ['med', '🏥', '진료'] : KE(a.kind);
       return `<div class="flex items-start gap-2 py-2.5 border-b border-slate-100 last:border-0 ${old ? 'opacity-70' : ''}">
         <span class="text-2xl leading-none mt-0.5">${ke}</span>
         <div class="min-w-0 flex-1"><p class="text-sm font-extrabold text-slate-900">${tag ? `<span class="mr-1 px-1.5 py-0.5 rounded-full text-[10px] font-extrabold ${k <= 1 ? 'bg-amber-100 text-amber-800' : 'bg-indigo-50 text-indigo-700'}">${tag}</span>` : ''}${esc(a.title)}${a.done ? ' ✅' : ''}</p>
           <p class="text-[11px] font-bold text-slate-600 mt-0.5">🕐 ${md(a.date)} ${tm(a.time)}${a.who ? ` · 👤 ${esc(a.who)}` : ''}</p>
           ${a.place ? `<p class="text-[11px] text-slate-600">📍 ${esc(a.place)} <a href="https://map.naver.com/p/search/${encodeURIComponent(a.place)}" target="_blank" rel="noopener" class="font-extrabold text-indigo-700">길찾기</a></p>` : ''}
-          ${a.ref ? `<p class="text-[11px] text-slate-600">🔖 ${esc(a.ref).replace(/(01[0-9][-\s]?\d{3,4}[-\s]?\d{4}|0\d{1,2}-\d{3,4}-\d{4})/g, n => `<a href="tel:${n.replace(/\D/g, '')}" class="underline">${n}</a>`)}</p>` : ''}${a.memo ? `<p class="text-[11px] text-slate-500 whitespace-pre-line">📝 ${esc(a.memo)}</p>` : ''}</div>
+          ${a.drink ? `<p class="text-[11px] font-bold text-amber-700">🥤 ${esc(a.drink)}</p>` : ''}${a.ref ? `<p class="text-[11px] text-slate-600">🔖 ${esc(a.ref).replace(/(01[0-9][-\s]?\d{3,4}[-\s]?\d{4}|0\d{1,2}-\d{3,4}-\d{4})/g, n => `<a href="tel:${n.replace(/\D/g, '')}" class="underline">${n}</a>`)}</p>` : ''}${a.memo ? `<p class="text-[11px] text-slate-500 whitespace-pre-line">📝 ${esc(a.memo)}</p>` : ''}</div>
         <div class="flex flex-col gap-1 shrink-0">${a.med ? `<a href="./medical.html" class="cursor-pointer px-2 py-1 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-extrabold text-center">🏥 병원 화면</a>` : `${old ? '' : `<span role="button" tabindex="0" onclick="toggleDone('${a.id}')" class="cursor-pointer px-2 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-[11px] font-extrabold">✅ ${a.kind === 'meet' || a.kind === 'home' ? '끝남' : '다녀옴'}</span>`}<span role="button" tabindex="0" onclick="editItem('${a.id}')" class="cursor-pointer px-2 py-1 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-extrabold">✏️ 수정</span>`}${old ? '' : `<span role="button" tabindex="0" onclick="ics('${a.id}')" class="cursor-pointer px-2 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-[11px] font-extrabold">📲 캘린더</span>`}</div></div>`;
     }
     function render() {
