@@ -404,9 +404,19 @@
           <span class="text-base font-extrabold num shrink-0 ${f.kind === 'today' ? 'text-rose-600' : f.kind === 'past' ? 'text-emerald-600' : 'text-indigo-600'}">${f.text}</span>
           <span role="button" tabindex="0" onclick="togglePin(${it.id})" aria-label="오늘 화면에 고정" title="오늘 화면에 고정" class="cursor-pointer text-base shrink-0 ${it.pin ? '' : 'opacity-25'}">⭐</span>
           <span role="button" tabindex="0" onclick="editItem(${it.id})" aria-label="수정" class="cursor-pointer text-xs font-bold text-slate-400 shrink-0">수정</span>
+          <span role="button" tabindex="0" onclick="delItem(${it.id}, this)" aria-label="삭제" class="cursor-pointer text-xs font-bold text-rose-400 shrink-0">🗑️</span>
         </div>`).join('') : `<p class="text-xs text-slate-400">아래에서 추가해 보세요.</p>`;
     }
     function pick(id) { st.sel = id; persist(); renderAll(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    let delSure = null, delT = 0;
+    function delItem(id, el) {
+      if (delSure !== id) { delSure = id; el.textContent = '삭제?'; clearTimeout(delT); delT = setTimeout(() => { delSure = null; renderList(); }, 2500); return; }
+      delSure = null; clearTimeout(delT);
+      st.items = st.items.filter(x => x.id !== id);
+      if (st.sel === id) st.sel = st.items[0] && st.items[0].id;
+      persist(); resetForm(); renderAll();
+      if (window.toast) toast('🗑️ 지웠어요');
+    }
     function togglePin(id) { const it = st.items.find(x => x.id === id); if (it) { it.pin = !it.pin; persist(); renderList(); } }
     function editItem(id) {
       const it = st.items.find(x => x.id === id); if (!it) return;
