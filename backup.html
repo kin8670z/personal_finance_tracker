@@ -187,6 +187,7 @@
     <a href="./santa.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🎅 <span>산타 리스트</span></a>
     <a href="./allowance.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🐷 <span>용돈 저금통</span></a>
     <a href="./daycare.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🎒 <span>어린이집</span></a>
+    <a href="./sos.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🆘 <span>아이 응급 카드</span></a>
     <a href="./sizes.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📏 <span>아이 사이즈</span></a>
     <a href="./english.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🗣️ <span>여행 외국어</span></a>
     <a href="./devquiz.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">💻 <span>개발 퀴즈</span></a>
@@ -234,6 +235,10 @@
     <section class="card p-4">
       <h2 class="text-sm md:text-base font-extrabold text-slate-900">📦 이 기기에 있는 것</h2>
       <div id="inv" class="mt-2 text-sm"></div>
+    </section>
+    <section class="card p-4">
+      <h2 class="text-sm md:text-base font-extrabold text-slate-900">💽 저장 공간</h2>
+      <div id="usage" class="mt-2"></div>
     </section>
     <section class="card p-4">
       <h2 class="text-sm md:text-base font-extrabold text-slate-900">📤 백업 파일 만들기</h2>
@@ -376,7 +381,7 @@
       if ((p.photoday || []).length) { const d = await pdDB(); if (d) for (const g of p.photoday) { try { await new Promise((res, rej) => { const t = d.transaction('photos', 'readwrite'); t.objectStore('photos').put({ id: g.id, data: g.data }); t.oncomplete = res; t.onerror = () => rej(t.error); }); if (!String(g.id).startsWith('t')) gok++; } catch (e) { fail++; } } }
       if ((p.drawing || []).length) { const d = await drDB(); if (d) for (const g of p.drawing) { try { await new Promise((res, rej) => { const t = d.transaction('pics', 'readwrite'); t.objectStore('pics').put({ id: g.id, data: g.data }); t.oncomplete = res; t.onerror = () => rej(t.error); }); if (!String(g.id).startsWith('o')) gok++; } catch (e) { fail++; } } }
       document.getElementById('restore').innerHTML = `<p class="text-sm font-extrabold text-emerald-700">✅ ${ok}개 항목${vok ? ` · 녹음 ${vok}개` : ''}${gok ? ` · 사진 ${gok}장` : ''} 되살렸어요${fail ? ` (${fail}개는 저장 공간이 부족해 실패)` : ''}</p><button type="button" onclick="location.href='./today.html'" class="w-full mt-2 py-2.5 bg-indigo-600 text-white font-extrabold rounded-xl">☀️ 오늘 화면으로</button>`;
-      pending = null; document.getElementById('file').value = ''; renderInv();
+      pending = null; document.getElementById('file').value = ''; renderInv(); renderUsage();
     }
     function openSideNav() { document.getElementById('sideNav').classList.add('open'); document.getElementById('sideNavBackdrop').classList.add('open'); }
     function closeSideNav() { document.getElementById('sideNav').classList.remove('open'); document.getElementById('sideNavBackdrop').classList.remove('open'); }
@@ -387,6 +392,28 @@
       document.getElementById('darkBtn').textContent = on ? '☀️ 라이트 모드' : '🌙 다크 모드';
     }
     document.getElementById('darkBtn').textContent = isDark() ? '☀️ 라이트 모드' : '🌙 다크 모드';
+    // 💽 저장 공간 (사용자 요청 2026-12-07): 기록(localStorage)은 폰 브라우저가 보통 5MB 안팎까지만 → 얼마나 썼는지·큰 것 TOP 5
+    function keyName(k) {
+      const a = [...document.querySelectorAll('#sideNav a.nav-item')], M = { tx: 'index.html', kid: 'kid.html', serial: 'serial.html', todo: 'todo.html', diary: 'diary.html', mood: 'mood.html', schedule: 'schedule.html', dday: 'dday.html', fever: 'fever.html', places: 'places.html', media: 'media.html', recipes: 'recipes.html', stocks: 'stocks.html', assets: 'assets.html', workout: 'workout.html', walk: 'walk.html', habits: 'habits.html', sleep: 'sleep.html' };
+      const base = String(k).replace(/^argon_/, '').replace(/_v\d+.*$/, ''), f = M[base] || base + '.html', link = a.filter(x => !x.dataset.hub).find(x => ((x.getAttribute('href') || '').replace('./', '') || 'index.html') === f);
+      if (!link) return k; const sp = link.querySelector('span'), e = link.textContent.trim().split(/\s/)[0]; return sp ? `${e} ${sp.textContent.trim()}` : link.textContent.trim();
+    }
+    async function renderUsage() {
+      const box = document.getElementById('usage'); if (!box) return;
+      let tot = 0; const rows = [];
+      try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i), v = localStorage.getItem(k) || '', b = (k.length + v.length) * 2; tot += b; rows.push([k, b]); } } catch (e) {}
+      rows.sort((a, b) => b[1] - a[1]);
+      const LIM = 5 * 1024 * 1024, pct = Math.min(100, tot / LIM * 100), kb = b => b >= 1073741824 ? (b / 1073741824).toFixed(1) + 'GB' : b >= 1048576 ? (b / 1048576).toFixed(2) + 'MB' : Math.max(1, Math.round(b / 1024)) + 'KB';
+      const col = pct >= 80 ? 'bg-rose-500' : pct >= 50 ? 'bg-amber-500' : 'bg-emerald-500', top = rows.slice(0, 5), mx = top[0] ? top[0][1] : 1;
+      let idb = '';
+      try { if (navigator.storage && navigator.storage.estimate) { const e = await navigator.storage.estimate(); if (e && e.usage != null) idb = `<p class="text-[11px] font-bold text-slate-500 mt-2">📷 사진·녹음까지 합친 앱 전체 사용량: <b class="text-slate-800">${kb(e.usage)}</b>${e.quota ? ` (쓸 수 있는 공간 약 ${kb(e.quota)})` : ''}</p>`; } } catch (e) {}
+      box.innerHTML = `<div class="flex items-end justify-between"><p class="text-xs font-bold text-slate-600">기록 데이터 <b class="text-slate-900 text-base">${kb(tot)}</b> / 약 5MB</p><p class="text-sm font-black ${pct >= 80 ? 'text-rose-600' : 'text-slate-800'}">${pct.toFixed(1)}%</p></div>
+        <div class="h-2.5 rounded-full bg-slate-100 overflow-hidden mt-1"><div class="h-full ${col}" style="width:${Math.max(1, pct)}%"></div></div>
+        ${pct >= 80 ? '<p class="text-[11px] font-bold text-rose-600 mt-1">거의 찼어요 — 백업 받고 안 쓰는 기록을 정리해 주세요.</p>' : ''}
+        <p class="text-[11px] font-extrabold text-slate-500 mt-3 mb-1">큰 것 TOP 5</p>
+        ${top.map(([k, b]) => `<div class="flex items-center gap-2 py-1"><span class="w-28 shrink-0 text-xs font-bold text-slate-700 truncate" title="${esc(k)}">${esc(keyName(k))}</span><span class="flex-1 h-2 rounded-full bg-slate-100 overflow-hidden"><span class="block h-full bg-indigo-500" style="width:${Math.max(2, b / mx * 100)}%"></span></span><span class="w-14 text-right text-[11px] font-bold text-slate-600 num">${kb(b)}</span></div>`).join('')}${idb}`;
+    }
+    renderUsage();
     renderInv();
   </script>
 </body>
