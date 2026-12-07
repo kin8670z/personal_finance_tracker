@@ -295,11 +295,11 @@
       </div>
       <div class="px-4 pb-3">
       <div id="qPrev" class="hidden mt-1"></div>
-      <form id="dictForm" onsubmit="return goDict(event)" class="mt-2.5 flex gap-1.5" role="search">
-        <input id="dictQ" type="search" enterkeyhint="search" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="📖 사전 찾기 (영어·국어·일본어)" class="flex-1 min-w-0 border border-slate-200 rounded-xl px-3 py-2 bg-white text-sm">
-        <button type="submit" class="shrink-0 px-3 rounded-xl bg-indigo-600 text-white text-sm font-extrabold">찾기</button><button type="button" onclick="goSearch()" title="내 기록에서 찾기" aria-label="내 기록에서 찾기" class="shrink-0 px-2.5 rounded-xl bg-slate-100 text-sm font-extrabold">🔎</button>
+      <form id="menuForm" onsubmit="return goMenu(event)" class="mt-2.5 flex gap-1.5" role="search">
+        <input id="menuQ" type="search" enterkeyhint="go" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="🔎 메뉴 찾기 (예: 가계부, 약, ㄱㄱㅂ)" class="flex-1 min-w-0 border border-slate-200 rounded-xl px-3 py-2 bg-white text-sm">
+        <button type="button" onclick="goSearch()" title="내 기록에서 찾기" class="shrink-0 px-3 rounded-xl bg-slate-100 text-xs font-extrabold text-slate-700">기록 검색</button>
       </form>
-      <div id="dictRecent" class="hidden flex flex-wrap gap-1.5 mt-2"></div>
+      <div id="menuJump" class="hidden flex flex-wrap gap-1.5 mt-2"></div>
       <nav id="quickIcons" aria-label="자주 쓰는 화면" class="flex gap-1 mt-2.5 overflow-x-auto -mx-1 px-1" style="scrollbar-width:none"></nav>
       </div>
     </header>
@@ -979,18 +979,36 @@
       qRec.start();
     }
     if (new URLSearchParams(location.search).get('quick')) setTimeout(() => { const i = document.getElementById('qIn'); i.focus(); i.scrollIntoView({ block: 'center' }); }, 300);
-    // ---------- 📖 사전 찾기 → 사전 화면에서 결과 ----------
-    const dictSrc = q => /[\u3040-\u30ff\u4e00-\u9faf]/.test(q) && !/[가-힣]/.test(q) ? 'ja' : /[가-힣]/.test(q) ? 'ko' : 'en';
-    function goSearch() { const q = document.getElementById('dictQ').value.trim(); location.href = './search.html' + (q ? '?q=' + encodeURIComponent(q) : ''); }
-    function goDict(e) { if (e) e.preventDefault(); const q = document.getElementById('dictQ').value.trim(); if (!q) { document.getElementById('dictQ').focus(); return false; } location.href = `./dict.html?src=${dictSrc(q)}&q=${encodeURIComponent(q)}`; return false; }
-    function showDictRecent(on) {
-      const box = document.getElementById('dictRecent'), rs = ((load('argon_dict_v1', {}) || {}).recent || []).slice(0, 6);
-      if (!on || !rs.length) { box.classList.add('hidden'); return; }
-      box.classList.remove('hidden');
-      box.innerHTML = '<span class="text-[10px] font-bold text-slate-500 py-1">최근</span>' + rs.map(r => `<a href="./dict.html?src=${r.tab}&q=${encodeURIComponent(r.q)}" class="px-2 py-1 rounded-full bg-slate-100 text-[11px] font-bold text-slate-600">${esc(r.q)}</a>`).join('');
+    // ---------- 🔎 메뉴 찾기 (사용자 요청 2026-12-07: 사전 찾기 대신) — 치는 대로 '이 화면으로 가기' 칩(이름·관련 단어·초성), Enter = 첫 번째 화면 ----------
+    const MCHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+    const mcho = x => [...String(x)].map(c => { const k = c.charCodeAt(0) - 0xac00; return k >= 0 && k < 11172 ? MCHO[Math.floor(k / 588)] : c; }).join('').replace(/\s/g, '');
+    const mnrm = x => String(x || '').toLowerCase().replace(/\s/g, '');
+    function menuScreens() {
+      const N = window.DDNav || {}, kw = N.NAV_KW || {}, hubs = N.HUBS || [], hubOf = N.HUB_OF || {};
+      return [...document.querySelectorAll('#sideNav a.nav-item')].filter(a => !a.dataset.hub).map(a => {
+        const f = (a.getAttribute('href') || '').replace('./', '') || 'index.html', sp = a.querySelector('span'), name = sp ? sp.textContent.trim() : a.textContent.trim(), e = a.textContent.trim().split(/\s/)[0], h = hubs.find(x => x[0] === hubOf[f]);
+        return { f, name, e, hub: h ? h[2] : '', kws: String(kw[f] || '').split(/\s+/).filter(Boolean) };
+      }).filter(x => x.f !== 'today.html');
     }
-    document.getElementById('dictQ').addEventListener('focus', () => showDictRecent(true));
-    document.getElementById('dictQ').addEventListener('blur', () => setTimeout(() => showDictRecent(false), 200));
+    function menuHits(q) {
+      q = mnrm(q); if (!q) return [];
+      const only = /^[ㄱ-ㅎ]+$/.test(q), seen = new Set();
+      const sc = x => { const n = mnrm(x.name); if (only) { const c = mcho(n); return c === q ? 5 : c.startsWith(q) ? 4 : c.includes(q) ? 3 : x.kws.some(k => mcho(k).startsWith(q)) ? 1 : 0; }
+        return n === q ? 9 : n.startsWith(q) ? 8 : x.kws.some(k => mnrm(k) === q) ? 7.5 : n.includes(q) ? 7 : x.kws.some(k => mnrm(k).startsWith(q)) ? 5 : mnrm(x.hub).includes(q) ? 3 : q.length > 1 && x.kws.some(k => mnrm(k).includes(q)) ? 2 : 0; };
+      return menuScreens().map(x => [x, sc(x)]).filter(x => x[1] && !seen.has(x[0].f) && seen.add(x[0].f)).sort((a, b) => b[1] - a[1]).slice(0, 8).map(x => x[0]);
+    }
+    function renderMenuJump() {
+      const box = document.getElementById('menuJump'), raw = document.getElementById('menuQ').value.trim();
+      if (!raw) { box.classList.add('hidden'); return; }
+      const hs = menuHits(raw), qs = encodeURIComponent(raw), only = /^[ㄱ-ㅎ]+$/.test(raw);
+      box.innerHTML = (hs.length ? hs.map(x => `<a href="./${x.f}" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-800 text-xs font-extrabold">${x.e} ${esc(x.name)}${x.hub ? `<span class="text-[10px] font-bold text-indigo-400">${esc(x.hub)}</span>` : ''}</a>`).join('') : '<span class="text-[11px] font-bold text-slate-500 py-1">맞는 메뉴가 없어요</span>')
+        + `<a href="./search.html?q=${qs}" class="inline-flex items-center px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">🔎 기록에서 '${esc(raw)}'</a>`
+        + (only ? '' : `<a href="./dict.html?src=${/[぀-ヿ一-龯]/.test(raw) && !/[가-힣]/.test(raw) ? 'ja' : /[가-힣]/.test(raw) ? 'ko' : 'en'}&q=${qs}" class="inline-flex items-center px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">📕 사전에서</a>`);
+      box.classList.remove('hidden');
+    }
+    function goSearch() { const q = document.getElementById('menuQ').value.trim(); location.href = './search.html' + (q ? '?q=' + encodeURIComponent(q) : ''); }
+    function goMenu(e) { if (e) e.preventDefault(); const q = document.getElementById('menuQ').value.trim(); if (!q) { document.getElementById('menuQ').focus(); return false; } const h = menuHits(q)[0]; location.href = h ? './' + h.f : './search.html?q=' + encodeURIComponent(q); return false; }
+    document.getElementById('menuQ').addEventListener('input', renderMenuJump);
 
     // ---------- 🎯 목표: 마감 7일 안, 월말 이틀은 회고, 1월 첫 주엔 목표 세우기 ----------
     function renderGoalsCard() {
