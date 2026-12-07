@@ -7,6 +7,21 @@
   const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
   const D = s => { const [y, m, d] = String(s).slice(0, 10).split('-').map(Number); return new Date(y, m - 1, d); };
   const REP = { '': '', w: '매주', '2w': '격주', m: '매달', y: '매년', ly: '매년 음력' };
+  // 종류 이모지 (오늘·이번 주·알림이 같이 씀) — 🏥 hosp = 병원 진료 (사용자 요청 2026-12-07: 진료 예약도 일정 하나로)
+  const KE = { food: '🍽️', hair: '💇', car: '🚗', edu: '📚', hosp: '🏥', home: '🏠', meet: '🤝', etc: '📌' };
+  // 옛 진료 예약(argon_med_appt_v1 {items[{id,hosp,at,who,dept,prep,memo,done}]}) → 일정(kind 'hosp')으로 한 번 옮김. 옮긴 건 from=옛 id라 두 번 안 들어감
+  function migrateMed() {
+    try {
+      const M = JSON.parse(localStorage.getItem('argon_med_appt_v1') || 'null'); if (!M || !Array.isArray(M.items) || !M.items.length) return;
+      const S = JSON.parse(localStorage.getItem('argon_schedule_v1') || 'null') || { items: [] }; S.items = S.items || [];
+      const have = new Set(S.items.map(x => x.from).filter(Boolean)); let n = 0;
+      M.items.forEach(a => { if (!a.at || have.has(a.id)) return; n++;
+        S.items.push({ id: 'sc' + (a.createdAt || Date.now()) + 'm' + n, from: a.id, createdAt: a.createdAt || Date.now(), kind: 'hosp', title: a.dept ? `${a.hosp} · ${a.dept}` : `${a.hosp} 진료`, hosp: a.hosp, dept: a.dept || '', date: String(a.at).slice(0, 10), time: String(a.at).slice(11, 16), rep: '', until: '', place: a.hosp || '', who: a.who || '나', ref: '', prep: a.prep || '', memo: a.memo || '', done: !!a.done }); });
+      localStorage.setItem('argon_schedule_v1', JSON.stringify(S));
+      localStorage.setItem('argon_med_appt_v1', JSON.stringify({ items: [], moved: ymd(new Date()), n: M.items.length }));
+    } catch (e) {}
+  }
+  migrateMed();
   function dates(a, from, to) {
     if (!a || !a.date) return [];
     if (!a.rep) return a.date >= from && a.date <= to ? [a.date] : [];
@@ -39,5 +54,5 @@
   // 앞으로(오늘부터 n일) 안 끝난 것
   function upcoming(items, n) { const t = new Date(), f = ymd(t), e = new Date(t); e.setDate(e.getDate() + (n || 60)); return expand(items, f, ymd(e)).filter(a => !a.done); }
   const load = () => { try { return (JSON.parse(localStorage.getItem('argon_schedule_v1') || 'null') || {}).items || []; } catch (e) { return []; } };
-  window.DDSched = { dates, expand, upcoming, load, REP, ymd };
+  window.DDSched = { KE, migrateMed, dates, expand, upcoming, load, REP, ymd };
 })();

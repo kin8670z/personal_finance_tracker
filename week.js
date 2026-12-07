@@ -14,8 +14,8 @@
     const A = ymd(t0), B = ymd(end), inR = d => d && d >= A && d <= B, out = [];
     const add = (d, icon, text, href, o = {}) => { if (inR(d)) out.push(Object.assign({ d, time: '', icon, text, sub: '', href, kind: '' }, o)); };
     const safe = f => { try { f(); } catch (e) {} };
-    safe(() => { const K = { food: '🍽️', hair: '💇', car: '🚗', edu: '📚', home: '🏠', meet: '🤝', etc: '📌' };
-      (window.DDSched ? DDSched.upcoming(L('argon_schedule_v1', {}).items || [], 45) : (L('argon_schedule_v1', {}).items || []).filter(a => !a.done)).forEach(a => add(a.date, K[a.kind] || '📌', a.title, './schedule.html', { time: a.time || '', sub: [a.who && !['나', '우리 가족'].includes(a.who) ? a.who : '', a.place].filter(Boolean).join(' · '), kind: '일정' })); });
+    safe(() => { const K = (window.DDSched && DDSched.KE) || { food: '🍽️', hair: '💇', car: '🚗', edu: '📚', hosp: '🏥', home: '🏠', meet: '🤝', etc: '📌' };
+      (window.DDSched ? DDSched.upcoming(L('argon_schedule_v1', {}).items || [], 45) : (L('argon_schedule_v1', {}).items || []).filter(a => !a.done)).forEach(a => add(a.date, K[a.kind] || '📌', a.title, './schedule.html', { time: a.time || '', sub: [a.who && !['나', '우리 가족'].includes(a.who) ? a.who : '', a.place && !String(a.title).startsWith(a.place) ? a.place : '', a.prep && '🎒 ' + a.prep].filter(Boolean).join(' · '), kind: a.kind === 'hosp' ? '진료' : '일정' })); });
     safe(() => (L('argon_med_appt_v1', {}).items || []).filter(a => !a.done && a.at).forEach(a => add(a.at.slice(0, 10), '🏥', a.hosp + (a.dept ? ' ' + a.dept : ''), './medical.html', { time: a.at.slice(11, 16), sub: [a.who, a.prep && '🎒 ' + a.prep].filter(Boolean).join(' · '), kind: '진료' })));
     safe(() => (L('argon_todo_v1', {}).todos || []).filter(x => !x.done && x.due).forEach(x => add(x.due, '✅', x.text, './todo.html', { kind: '할 일' })));
     safe(() => (L('argon_subs_v1', {}).items || []).filter(i => !i.off).forEach(i => { if (i.amt > 0) add(subNext(i, t0), i.emoji || '🧾', i.name + ' 결제', './subs.html', { sub: won(i.amt), kind: '구독' }); if (i.trial) add(i.trial, '⏳', i.name + ' 무료체험 끝', './subs.html', { sub: '안 쓰면 해지!', kind: '구독' }); }));

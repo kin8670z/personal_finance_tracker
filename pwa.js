@@ -74,7 +74,7 @@
     foot.insertBefore(btn, foot.firstChild);
   }
   // 사이드 메뉴 맨 아래: 버전 · 업데이트 노트 (새 버전을 아직 안 봤으면 점 표시)
-  const VERSION = '15.2';
+  const VERSION = '15.3';
   window.ARGON_VERSION = VERSION;
   function addVersion() {
     const nav = document.getElementById('sideNav');
@@ -108,11 +108,11 @@
         trip: (() => { const tr = L('argon_trip_v1'); return tr ? { trips: (tr.trips || []).map(x => ({ n: x.name, e: x.emoji, s: x.start, en: x.end, id: x.id })), stays: (tr.stays || []).map(x => ({ t: x.trip, n: x.name, in: x.in, inT: x.inT, out: x.out, outT: x.outT })) } : null; })(),
         games: ((L('argon_games_v1') || {}).fav || []).filter(f => f.d).map(f => ({ t: f.t, d: f.d })),
         tomica: Object.keys((L('argon_tomica_v1') || {}).own || {}).length,
-        appt: ((L('argon_med_appt_v1') || {}).items || []).filter(a => !a.done && a.at).map(a => ({ h: a.hosp, at: a.at, w: a.who || '' })).slice(-40),
+        appt: [...((L('argon_med_appt_v1') || {}).items || []).filter(a => !a.done && a.at).map(a => ({ h: a.hosp, at: a.at, w: a.who || '' })), ...(window.DDSched ? DDSched.upcoming(((L('argon_schedule_v1') || {}).items || []).filter(a => a.kind === 'hosp'), 60) : ((L('argon_schedule_v1') || {}).items || []).filter(a => a.kind === 'hosp' && !a.done && a.date)).map(a => ({ h: a.hosp || a.place || a.title, at: `${a.date}T${a.time || '09:00'}`, w: a.who || '' }))].slice(-40),
         news: (h => h && Date.now() - h.at < 14 * 3600e3 && (L('argon_headlines_v1') || {}).today !== false ? { at: h.at, t: (h.top5 || []).slice(0, 2).map(i => i.t) } : null)(L('headlines_cache_v1')),
         ripen: ((L('argon_ripen_v1') || {}).items || []).filter(a => a.status === 'aging').map(a => ({ d: a.openAt, t: a.text.slice(0, 30) })).slice(0, 20),
         capsule: ((L('argon_capsule_v1') || {}).letters || []).filter(a => !a.openedAt).map(a => ({ d: a.openAt, t: a.title.slice(0, 24), to: a.to })).slice(0, 30),
-        sched: (window.DDSched ? DDSched.upcoming(((L('argon_schedule_v1') || {}).items || []), 60) : ((L('argon_schedule_v1') || {}).items || []).filter(a => !a.done && a.date)).map(a => ({ n: a.title, d: a.date, t: a.time || '' })).slice(-60),
+        sched: (window.DDSched ? DDSched.upcoming(((L('argon_schedule_v1') || {}).items || []).filter(a => a.kind !== 'hosp'), 60) : ((L('argon_schedule_v1') || {}).items || []).filter(a => a.kind !== 'hosp' && !a.done && a.date)).map(a => ({ n: a.title, d: a.date, t: a.time || '' })).slice(-60),
         ceremony: ((L('argon_ceremony_v1') || {}).items || []).filter(x => x.dir === 'plan').map(x => ({ p: x.person, k: x.kind, d: x.date })),
         health: ((L('argon_health_v1') || {}).eps || []).filter(x => !x.end).map(x => ({ p: String(x.part).replace(/^\S+\s/, ''), s: x.start, w: x.who })),
         trash: ((L('argon_trash_v1') || {}).items || []).map(x => ({ n: String(x.name).replace(/^\S+\s/, ''), e: String(x.name).split(' ')[0], d: x.days || [] })),
@@ -412,7 +412,7 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
   window.installApp = install;
   // ---------- ✏️ 기록 고치기 공통 창 ----------
-  // editSheet({ title, fields: [{ k, label, type: text|textarea|number|date|datetime|select|photo, value, options: [[값, 글자]], step, min, max, placeholder }], onSave(v) → false면 안 닫음, onDelete? })
+  // editSheet({ title, fields: [{ k, label, type: text|textarea|number|date|datetime|select|photo, value, options: [[값, 글자]], step, min, max, placeholder, showIf: {k, v} }], onSave(v) → false면 안 닫음, onDelete? })
   // photo: value = 지금 사진 주소(미리보기용) → 저장 시 v[k] = 새 dataURL · '' = 뺌 · 안 바꾸면 처음 value 그대로 (required: 빼기 버튼 없음)
   window.editSheet = function (o) {
     const e2 = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -431,7 +431,7 @@
     };
     wrap.innerHTML = `<div class="card bg-white w-full max-w-md p-4 max-h-[90vh] overflow-y-auto rounded-2xl" role="dialog" aria-modal="true" aria-label="${e2(o.title || '고치기')}">
       <div class="flex items-center justify-between mb-3"><p class="text-base font-extrabold text-slate-900">✏️ ${e2(o.title || '고치기')}</p><button type="button" data-x class="text-slate-500 text-sm font-bold px-1">닫기</button></div>
-      <div class="space-y-3">${o.fields.map(field).join('')}</div>
+      <div class="space-y-3">${o.fields.map((f, i) => `<div data-fi="${i}">${field(f, i)}</div>`).join('')}</div>
       <p data-err class="hidden text-xs font-bold text-rose-500 mt-2"></p>
       <div class="flex gap-2 mt-4">${o.onDelete ? '<button type="button" data-del class="px-4 py-2.5 rounded-xl bg-slate-100 text-sm font-bold text-rose-500">삭제</button>' : ''}<button type="button" data-save class="flex-1 py-2.5 rounded-xl bg-indigo-600 text-white font-extrabold">저장</button></div></div>`;
     document.body.appendChild(wrap);
@@ -447,6 +447,9 @@
       x.onclick = () => { photos[f.k] = ''; pv.classList.add('hidden'); x.classList.add('hidden'); };
       if (f.value) pv.src = f.value;
     });
+    // showIf: { k: 다른 칸, v: 값|[값들] } — 그 칸이 그 값일 때만 보임 (예: 종류가 병원일 때만 '챙길 것')
+    o.fields.forEach((f, i) => { if (!f.showIf) return; const ci = o.fields.findIndex(x => x.k === f.showIf.k), ctl = ci >= 0 && document.getElementById('ddf' + ci), box = wrap.querySelector(`[data-fi="${i}"]`); if (!ctl || !box) return;
+      const vs = [].concat(f.showIf.v).map(String), upd = () => box.classList.toggle('hidden', !vs.includes(String(ctl.value))); ctl.addEventListener('change', upd); upd(); });
     if (o.onDelete) { const d = wrap.querySelector('[data-del]'); d.onclick = () => { if (d.dataset.sure !== '1') { d.dataset.sure = '1'; d.textContent = '정말 삭제?'; return; } o.onDelete(); close(); }; }
     wrap.querySelector('[data-save]').onclick = () => {
       const v = {}; o.fields.forEach((f, i) => { if (f.type === 'photo') { v[f.k] = photos[f.k]; return; } const raw = document.getElementById('ddf' + i).value; v[f.k] = f.type === 'number' ? (raw === '' ? null : Number(raw)) : f.type === 'text' || f.type === 'textarea' || !f.type ? raw.trim() : raw; });
