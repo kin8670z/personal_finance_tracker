@@ -371,7 +371,7 @@
       const COL = ['#fbbf24', '#f472b6', '#60a5fa', '#34d399', '#a78bfa', '#f87171', '#fde68a'], P = [], t0 = performance.now(), T = 4200;
       for (let i = 0; i < 140; i++) P.push({ k: 'c', x: Math.random() * W0, y: -20 - Math.random() * H0 * 0.6, vx: (Math.random() - .5) * 1.5, vy: 1.5 + Math.random() * 2.5, r: Math.random() * 6.28, vr: (Math.random() - .5) * .3, w: 6 + Math.random() * 6, h: 3 + Math.random() * 4, c: COL[i % COL.length] });
       const bursts = [0, 500, 900, 1400, 1900, 2500].map((at, i) => ({ at, x: W0 * (0.2 + 0.6 * ((i * 37) % 10) / 10), y: H0 * (0.18 + 0.25 * ((i * 53) % 10) / 10), c: COL[i % COL.length], done: false }));
-      if (navigator.vibrate) navigator.vibrate([30, 60, 30]);
+      if (manual && navigator.vibrate) navigator.vibrate([30, 60, 30]);
       (function fr(now) {
         const el = now - t0; g.clearRect(0, 0, W0, H0);
         bursts.forEach(b => { if (!b.done && el >= b.at) { b.done = true; for (let i = 0; i < 46; i++) { const a = i / 46 * 6.283, s = 2 + Math.random() * 3.2; P.push({ k: 's', x: b.x, y: b.y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1, c: Math.random() < .3 ? '#fff' : b.c }); } } });
