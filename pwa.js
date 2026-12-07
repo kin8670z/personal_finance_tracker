@@ -74,7 +74,7 @@
     foot.insertBefore(btn, foot.firstChild);
   }
   // 사이드 메뉴 맨 아래: 버전 · 업데이트 노트 (새 버전을 아직 안 봤으면 점 표시)
-  const VERSION = '14.95';
+  const VERSION = '15.0';
   window.ARGON_VERSION = VERSION;
   function addVersion() {
     const nav = document.getElementById('sideNav');
@@ -149,27 +149,33 @@
   // 사이드 메뉴를 카테고리로 묶기 (오늘은 맨 위 그대로, 나머지는 접었다 펴는 그룹)
   // 🧺 메뉴 묶음 (사용자 요청 2026-12-04 '메뉴 다이어트'): 묶음은 메뉴에 한 줄, 들어가면 위쪽 탭 줄로 서로 오감 (화면·기록은 그대로)
   const HUBS = [
-    ['day', '📔', '하루 기록', ['diary.html', 'mood.html', 'photoday.html', 'wrapup.html', 'timemachine.html']],
+    ['day', '📔', '하루 기록', ['diary.html', 'mood.html', 'photoday.html', 'wrapup.html']],
+    ['review', '🔄', '돌아보기', ['weekly.html', 'wrapped.html', 'recap.html', 'timemachine.html']],
     ['goal', '🎯', '목표', ['goals.html', 'mandal.html']],
     ['plan', '✅', '할 일·일정', ['todo.html', 'schedule.html', 'week.html', 'dday.html']],
     ['habit', '⏰', '하루 습관', ['routine.html', 'habits.html', 'timer.html']],
     ['mind', '🌿', '마음 돌봄', ['mind.html', 'ripen.html', 'breathe.html']],
     ['health', '💪', '건강', ['health.html', 'medical.html', 'sleep.html', 'workout.html', 'walk.html', 'food.html']],
-    ['kidrec', '👶', '아이 기록', ['kid.html', 'firsts.html', 'kidsay.html', 'words.html', 'voice.html', 'interview.html', 'growth.html', 'reel.html', 'timeline.html', 'capsule.html']],
-    ['kidcare', '🩺', '아이 돌봄', ['daycare.html', 'fever.html', 'sizes.html', 'outgrow.html', 'kidbooks.html', 'allowance.html', 'sticker.html', 'santa.html']],
-    ['kidplay', '🧸', '아이 놀이', ['kidmode.html', 'piano.html', 'storybook.html', 'drawing.html', 'songs.html', 'countries.html', 'bingo.html', 'treasure.html', 'mystery.html', 'origami.html', 'paint.html']],
+    ['kidrec', '👶', '성장·앨범', ['kid.html', 'firsts.html', 'growth.html', 'reel.html', 'timeline.html']],
+    ['kidtalk', '💭', '말·타임캡슐', ['kidsay.html', 'words.html', 'voice.html', 'interview.html', 'capsule.html']],
+    ['kidcare', '🩺', '어린이집·건강', ['daycare.html', 'fever.html', 'sos.html', 'sizes.html', 'outgrow.html']],
+    ['kidlife', '🎈', '책·생활습관', ['kidbooks.html', 'allowance.html', 'sticker.html', 'santa.html']],
+    ['kidplay', '🧸', '아이 놀이', ['kidmode.html', 'piano.html', 'songs.html', 'paint.html', 'drawing.html', 'storybook.html']],
+    ['kidgame', '🪁', '가족 놀이', ['bingo.html', 'treasure.html', 'mystery.html', 'countries.html', 'origami.html']],
     ['ledger', '📒', '가계부', ['index.html', 'receipt.html', 'report.html']],
     ['out', '🧾', '나가는 돈', ['subs.html', 'bills.html', 'ceremony.html', 'tax.html']],
-    ['save', '🏦', '모으는 돈', ['assets.html', 'savings.html', 'points.html', 'benefits.html', 'whatif.html']],
+    ['save', '🏦', '모으는 돈', ['assets.html', 'savings.html', 'stocks.html', 'points.html', 'benefits.html', 'whatif.html']],
     ['buy', '🛒', '살 것', ['prices.html', 'wish.html', 'groupbuy.html']],
+    ['brief', '📡', '오늘 브리핑', ['weather.html', 'headlines.html', 'trend.html', 'sky.html']],
     ['commute', '🚇', '출퇴근', ['subway.html', 'conquer.html', 'stations.html', 'leave.html', 'worklog.html']],
     ['food', '🍚', '먹거리', ['lunch.html', 'recipes.html', 'meal.html', 'fridge.html']],
-    ['house', '📦', '집안 관리', ['parcel.html', 'gift.html', 'warranty.html', 'renew.html', 'supplies.html', 'trash.html', 'stash.html', 'parking.html', 'car.html', 'docs.html']],
+    ['house', '🔔', '기한·알림', ['parcel.html', 'gift.html', 'warranty.html', 'renew.html', 'supplies.html']],
+    ['homerec', '🧰', '집·차 기록', ['trash.html', 'stash.html', 'parking.html', 'car.html', 'docs.html']],
     ['home', '🏠', '우리 집', ['layout.html', 'closet.html', 'mailbox.html', 'news.html', 'awards.html', 'quiz.html']],
     ['season', '🍂', '계절', ['seasons.html', 'advent.html', 'bucket.html', 'firstseason.html', 'seasonprep.html']],
-    ['fortune', '🔮', '운세', ['tarot.html', 'saju.html']],
+    ['fortune', '🔮', '운세·복권', ['tarot.html', 'saju.html', 'lotto.html']],
     ['dd', '🐣', '든든이', ['pet.html', 'badges.html', 'mirror.html']],
-    ['friday', '🎉', '한 주 이벤트', ['dayquest.html', 'boss.html', 'wrapped.html', 'gacha.html']],
+    ['friday', '🎉', '한 주 이벤트', ['dayquest.html', 'boss.html', 'gacha.html']],
     ['hobby', '🎮', '취미', ['arcade.html', 'mygames.html', 'games.html', 'anime.html', 'tomica.html', 'media.html', 'tickets.html']],
     ['taste', '🎖️', '나의 취향', ['tier.html', 'coffee.html', 'mystock.html']],
     ['trip', '✈️', '여행·나들이', ['trip.html', 'weekend.html', 'places.html', 'visited.html', 'hood.html', 'fx.html']],
@@ -177,10 +183,10 @@
   ];
   const HUB_OF = {}; HUBS.forEach(h => h[3].forEach(f => { HUB_OF[f] = h[0]; }));
   const NAV_GROUPS = [
-    ['daily', '☀️', '매일', ['hub:day', 'weekly.html', 'hub:plan', 'hub:habit', 'hub:mind', 'hub:health', 'hub:goal', 'trend.html', 'recap.html', 'search.html', 'backup.html']],
-    ['kid', '👶', '아이', ['hub:kidrec', 'hub:kidcare', 'hub:kidplay']],
-    ['money', '💰', '돈', ['hub:ledger', 'hub:out', 'hub:save', 'stocks.html', 'hub:buy', 'lotto.html']],
-    ['life', '🏠', '생활', ['weather.html', 'hub:season', 'hub:commute', 'hub:food', 'hub:house', 'hub:home', 'headlines.html', 'sky.html']],
+    ['daily', '☀️', '매일', ['hub:day', 'hub:review', 'hub:plan', 'hub:habit', 'hub:mind', 'hub:health', 'hub:goal', 'search.html', 'backup.html']],
+    ['kid', '👶', '아이', ['hub:kidrec', 'hub:kidtalk', 'hub:kidcare', 'hub:kidlife', 'hub:kidplay', 'hub:kidgame']],
+    ['money', '💰', '돈', ['hub:ledger', 'hub:out', 'hub:save', 'hub:buy']],
+    ['life', '🏠', '생활', ['hub:brief', 'hub:season', 'hub:commute', 'hub:food', 'hub:house', 'hub:homerec', 'hub:home']],
     ['fun', '🎮', '취미·재미', ['serial.html', 'hub:taste', 'hub:friday', 'hub:fortune', 'hub:hobby', 'hub:dd']],
     ['trip', '✈️', '여행·공부', ['hub:trip', 'hub:study']]
   ];
@@ -196,9 +202,10 @@
     'habits.html': '습관 물 운동 영양제 루틴', 'food.html': '칼로리 음식 식단 다이어트 식약처', 'timer.html': '타이머 뽀모도로 집중 휴식 스톱워치', 'sleep.html': '잠 수면 낮잠 기상',
     'timemachine.html': '타임머신 그날 과거 날짜 추억 회상 그때 몇년전 오늘 하루 돌아보기 기록 모아보기',
     'health.html': '아플때 통증 병원 약 허리 증상 몸', 'dday.html': '디데이 기념일 생일 카운트', 'trend.html': '트렌드 코리아 키워드 소비 트렌드 전망 알파쉽 김난도 나침반 방향', 'seasons.html': '절기 24절기 제철 음식 입춘 동지 계절', 'advent.html': '어드벤트 크리스마스 달력 12월 미션 아이', 'bucket.html': '버킷리스트 계절 할일 겨울 여름 놀거리 앨범', 'firstseason.html': '첫눈 첫 벚꽃 계절 처음 기록 비교', 'seasonprep.html': '계절 준비 체크리스트 보일러 가습기 에어컨 옷장 환절기', 'layout.html': '가구 배치 평면도 인테리어 이사 집 방 도면 소파 침대 놓기 치수', 'mind.html': '마음 정신건강 감정 감사 걱정 불안 우울 스트레스 응급 SOS 상담 자기돌봄 셀프케어 힐링 번아웃', 'words.html': '단어 말 언어 발달 첫마디 어휘 옹알이', 'outgrow.html': '작아진 옷 중고 당근 팔기 나눔 물려주기 정리 장난감', 'timeline.html': '연표 타임라인 추억 연대기 가족 역사 돌아보기', 'kidmode.html': '아이 모드 잠금 키즈 폰 넘겨주기 유아', 'whatif.html': '만약 절약 줄이기 커피 배달 시뮬레이션 계산기 아끼기 복리', 'wrapup.html': '하루 마감 정리 저녁 회고 무지출 일기 기분 내일 준비', 'week.html': '이번주 일주일 다가오는 챙길것 한눈에 캘린더 달력 주간 일정', 'receipt.html': '영수증 사진 찍기 OCR 글자 인식 가계부 자동', 'share.html': '공유 받기 링크 저장', 'weekly.html': '주간 리포트 이번주 정리 요약', 'wish.html': '위시리스트 사고싶은 충동구매 고민 30일 갖고싶은', 'workout.html': '운동 헬스 러닝 걷기 스트레칭 허리 홈트 만보', 'goals.html': '목표 버킷리스트 다짐 신년 회고 올해 계획', 'kid.html': '아이 성장 키 몸무게 예방접종',
-    'fever.html': '열 체온 해열제 열나요', 'sticker.html': '칭찬 스티커 보상', 'kidsay.html': '어록 아이 말 대화', 'firsts.html': '아이 처음 첫 걸음마 순간 기록 해냈어요 칭찬 추억 특별한 일', 'daycare.html': '어린이집 유치원 준비물 알림장',
+    'fever.html': '열 체온 해열제 열나요', 'sos.html': '응급 비상 119 혈액형 알레르기 연락처 응급실 병원 아이 정보 카드', 'sticker.html': '칭찬 스티커 보상', 'kidsay.html': '어록 아이 말 대화', 'firsts.html': '아이 처음 첫 걸음마 순간 기록 해냈어요 칭찬 추억 특별한 일', 'daycare.html': '어린이집 유치원 준비물 알림장',
     'sizes.html': '사이즈 옷 신발 기저귀 치수', 'games.html': '게임 출시 발매 캘린더', 'ripen.html': '숙성 상자 고민 결정 보류 기다림 관점 바꾸기 카드 생각 정리', 'breathe.html': '숨 고르기 호흡 명상 심호흡 박스호흡 478 마음 진정 멈춤', 'songs.html': '노래방 노래 작곡 작사 가사 반주 동요 카라오케 부르기 내레이션 녹음 퇴사할게여 낮잠', 'capsule.html': '타임캡슐 편지 미래의 나 아이에게 편지 봉인', 'savings.html': '예금 적금 만기 이자 금리 저축 은행 갈아타기 파킹', 'points.html': '포인트 마일리지 소멸 지역화폐 상품권 멤버십 잔액 카드포인트', 'prices.html': '물가 장보기 가격 비교 단가 마트 쿠팡 최저가 우유 기저귀 장바구니', 'benefits.html': '육아 지원금 부모급여 아동수당 첫만남이용권 양육수당 보육료 바우처 복지로 정부24 혜택', 'badges.html': '업적 배지 뱃지 도전 기록 연속 달성 트로피', 'treasure.html': '보물찾기 보물 찾기 쪽지 힌트 수수께끼 아이 놀이 인쇄', 'quiz.html': '퀴즈 퀴즈쇼 가족 문제 맞히기 추억 게임', 'awards.html': '시상식 연말 상 트로피 수상 소감 올해의', 'conquer.html': '출퇴근 출근 퇴근 도장 지하철 통근 칭호 정복', 'devquiz.html': '개발 퀴즈 코딩 Vue PostgreSQL 오라클 Spring MyBatis 자바스크립트 공부', 'mystery.html': '추리 탐정 범인 쿠키 누가 먹었을까 단서 아이 게임', 'serial.html': '연재 소설 무협 면객 법정 추리 등대 회사원 판타지 이세계 차세대 SF 우주 식당 학원물 분실물 중세 판타지 기사 탑 등반 짐꾼 탁구 스포츠 불꽃 드라이브 조선 수사 사극 먹물과 발자국 먼치킨 삼류 무사 왕도 용사 모험 녹슨 검 초능력 능력자 5초 복수 사이다 레시피 역사 판타지 서라벌 별지기 신화 심리전 서스펜스 생존게임 이월 백화점 웹소설 웹툰 이야기 읽기 다음 화', 'tarot.html': '타로 타로카드 운세 오늘의 카드 점 메이저 아르카나', 'closet.html': '옷장 코디 옷 입혀보기 마네킹 스타일링 오늘 뭐 입지 패션 옷입히기', 'headlines.html': '뉴스 오늘의 뉴스 헤드라인 속보 TOP5 경제 IT 사회 국제', 'schedule.html': '일정 예약 약속 캘린더 달력 미용실 식당 정비 상담 스케줄', 'arcade.html': '게임방 오락실 고전게임 미니게임 테트리스 블록 벽돌깨기 뱀 점프 달리기 날갯짓 길건너기 먹보 미로 외계인 우주 슈팅 탁구 퐁 핀볼 스도쿠 2048 짝맞추기 지뢰찾기 숫자퍼즐 15퍼즐 하노이 숫자야구 직소 퍼즐 오목 오셀로 사목 커넥트포 체스 장기 강호 객잔 무협 RPG 옷입히기 인형 꾸미기 드레스업 솔리테어 프리셀 스파이더 카드 보드게임 방탈출 라이어 종치기 할리갈리 보석 숫자 타일 땅따먹기', 'tomica.html': '토미카 장난감 미니카 신차', 'media.html': '책 영화 드라마 애니 공연 콘텐츠 독서', 'mirror.html': '통계 습관 분석 리포트 칭호 나 사용 패턴', 'news.html': '신문 주간 뉴스 가족 소식 한 주 정리 인쇄 이번 주 나 주간 리포트 요약', 'pet.html': '펫 다마고치 키우기 든든이 캐릭터 병아리', 'mailbox.html': '쪽지 메모 우체통 편지 가족 메시지 칭찬', 'weekend.html': '주말 나들이 추천 계획 날씨 놀러 가기 갈만한 곳', 'bingo.html': '빙고 가족 미션 놀이 이번 달 할 일 도장', 'storybook.html': '그림책 동화 책 만들기 읽어주기 아이 그림 순간', 'piano.html': '피아노 실로폰 건반 동요 노래 악기 음악 아이', 'drawing.html': '그림 애니메이션 움직이기 아이 미술 스티커 영상', 'countries.html': '세계 나라 국기 지도 여행 여권 도장 인사 아이 공부', 'trip.html': '여행 숙소 일정 체크인', 'fx.html': '환율 달러 엔 유로 환전', 'english.html': '영어 회화 문장', 'japanese.html': '일본어 회화', 'dict.html': '사전 단어 뜻 국어', 'insight.html': '인사이트 분석 예측 월말 예산 초과 이상 지출 절약 시뮬레이션 할부 고정비 오른', 'routine.html': '하루 일과 타임라인 생활계획표 계획표 시간표 방학 루틴 24시간', 'sky.html': '밤하늘 별 별자리 달 행성 천체 유성우 월식 보름달 관측', 'meal.html': '식단 식단표 메뉴 저녁 뭐먹지 장보기 주간', 'photoday.html': '하루 한장 사진 일기 1일1사진 포토', 'allowance.html': '용돈 저금통 아이 돈 저축 목표 기입장', 'kidbooks.html': '아이 책 그림책 독서 100권 챌린지 읽어주기 도서관 반납 대출', 'tickets.html': '영화 예매 CGV 롯데시네마 메가박스 극장 공연 전시 팝업 팝업스토어 행사 축제 예매 티켓 뮤지컬 콘서트 연극 티켓팅 인터파크 예스24 좌석', 'anime.html': '애니 애니메이션 방영 신작 분기 방영표 요일 라프텔 넷플릭스 티빙 OTT', 'worklog.html': '업무일지 주간보고 회사 업무 일일보고 실적 계획 이슈 출근', 'growth.html': '성장 사진 아이 사진 매달 비교 키 컸다', 'santa.html': '산타 크리스마스 선물 생일 어린이날 장난감 갖고싶은', 'bills.html': '관리비 아파트 난방비 전기 수도 가스 고지서 공과금', 'search.html': '검색 찾기 전체 기록 어디 적었 언제', 'recap.html': '연말 결산 올해 1년 정리 회고 랩 wrapped 돌아보기', 'backup.html': '백업 복원 내보내기 폰 교체 기기 변경 저장 파일', 'fridge.html': '냉장고 유통기한 소비기한 식재료 우유 상함 버림', 'renew.html': '만료 갱신 여권 운전면허 적성검사 자동차보험 자동차검사 약정 휴대폰 인터넷', 'parcel.html': '택배 배송 운송장 도착 쿠팡 주문 조회', 'medical.html': '병원 약국 소아과 소아청소년과 진료시간 야간 휴일 달빛 이비인후과 응급', 'voice.html': '목소리 녹음 아이 타임캡슐 음성', 'til.html': 'TIL 오늘배운것 공부 개발 메모 잔디 기술', 'visited.html': '가본곳 지도 여행 시도 전국 지역 다녀온', 'mygames.html': '내게임 백로그 플레이 엔딩 게임기록 쌓아둔'
   };
+  window.DDNav = { HUBS, HUB_OF, NAV_KW }; // search.html 화면 바로가기에서 씀
   const CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
   const cho = s => [...s].map(c => { const n = c.charCodeAt(0) - 0xAC00; return n >= 0 && n < 11172 ? CHO[Math.floor(n / 588)] : c; }).join('');
   const norm = s => String(s || '').toLowerCase().replace(/\s+/g, '');
