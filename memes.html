@@ -280,7 +280,7 @@
     let tab = location.hash.slice(1) || 'dict', q = '', tagF = '', onlyBm = false;
     const D0 = window.DD_MEMES || [], TAGS = [...new Set(D0.map(m => m.tag))];
     const TABS = [['dict', '📖 밈 사전'], ['quiz', '🧠 오늘의 퀴즈'], ['mine', '📝 우리 밈'], ['tone', '💬 말투 만들기']];
-    function setTab(t) { tab = t; history.replaceState(null, '', '#' + t); render(); }
+    function setTab(t) { if (t !== tab) q = ''; tab = t; history.replaceState(null, '', '#' + t); render(); }
     function render() {
       document.getElementById('tabs').innerHTML = TABS.map(([k, l]) => chip(tab === k, l, `setTab('${k}')`)).join('');
       const qd = st.quiz.days[today()];
@@ -294,9 +294,13 @@
     function rDict() {
       const kw = q.trim().toLowerCase();
       const xs = D0.filter(m => (!tagF || m.tag === tagF) && (!onlyBm || st.bm.includes(m.id)) && (!kw || [m.w, m.mean, m.ex, m.from].join(' ').toLowerCase().includes(kw)));
-      document.getElementById('main').innerHTML = `<input id="dq" type="search" value="${esc(q)}" placeholder="🔎 밈·뜻으로 찾기" oninput="q=this.value;rDict();const e=document.getElementById('dq');e.focus();e.setSelectionRange(e.value.length,e.value.length)" class="w-full border border-slate-200 rounded-xl px-3 py-2 bg-white text-sm">
-        <div class="flex flex-wrap gap-1.5">${chip(!tagF && !onlyBm, '전체', "tagF='';onlyBm=false;rDict()")}${chip(onlyBm, `⭐ 북마크 ${st.bm.length}`, 'onlyBm=!onlyBm;rDict()')}${TAGS.map(t => chip(tagF === t, esc(t), `tagF=tagF==='${t}'?'':'${t}';rDict()`)).join('')}</div>
-        <section class="card p-4">${xs.length ? xs.map(mcard).join('') : '<p class="text-xs text-slate-500">찾는 밈이 없어요. 📝 우리 밈에 직접 적어 두세요.</p>'}</section>
+      // 한글 입력(IME) 조합이 끊기지 않게 검색창은 그대로 두고 아래만 다시 그림
+      const body = `<div class="flex flex-wrap gap-1.5">${chip(!tagF && !onlyBm, '전체', "tagF='';onlyBm=false;rDict()")}${chip(onlyBm, `⭐ 북마크 ${st.bm.length}`, 'onlyBm=!onlyBm;rDict()')}${TAGS.map(t => chip(tagF === t, esc(t), `tagF=tagF==='${t}'?'':'${t}';rDict()`)).join('')}</div>
+        <section class="card p-4">${xs.length ? xs.map(mcard).join('') : '<p class="text-xs text-slate-500">찾는 밈이 없어요. 📝 우리 밈에 직접 적어 두세요.</p>'}</section>`;
+      const keep = document.getElementById('dq'), box = document.getElementById('dictBody');
+      if (keep && box) { box.innerHTML = body; return; }
+      document.getElementById('main').innerHTML = `<input id="dq" type="search" value="${esc(q)}" placeholder="🔎 밈·뜻으로 찾기" oninput="q=this.value;rDict()" class="w-full border border-slate-200 rounded-xl px-3 py-2 bg-white text-sm">
+        <div id="dictBody" class="space-y-3">${body}</div>
         <section id="news" class="card p-4"><p class="text-xs text-slate-500">📰 요즘 밈 기사 불러오는 중…</p></section>`;
       loadNews();
     }
@@ -355,8 +359,11 @@
     const WHERE = ['회사', '가족·우리 집', '아이', '친구', '커뮤니티·SNS', '기타'];
     function rMine() {
       const kw = q.trim().toLowerCase(), xs = st.notes.filter(n => !kw || [n.w, n.mean, n.ex, (n.tags || []).join(' '), n.where].join(' ').toLowerCase().includes(kw)).sort((a, b) => b.id - a.id);
-      document.getElementById('main').innerHTML = `<div class="flex gap-2"><input id="mq" type="search" value="${esc(q)}" placeholder="🔎 말·태그로 찾기" oninput="q=this.value;rMine();const e=document.getElementById('mq');e.focus();e.setSelectionRange(e.value.length,e.value.length)" class="flex-1 min-w-0 border border-slate-200 rounded-xl px-3 py-2 bg-white text-sm"><span role="button" tabindex="0" onclick="editNote()" class="cursor-pointer shrink-0 px-3 py-2 rounded-xl bg-indigo-600 text-white text-xs font-extrabold">+ 적기</span></div>
-        <section class="card p-4">${xs.length ? xs.map(n => `<div role="button" tabindex="0" onclick="editNote(${n.id})" class="cursor-pointer py-2.5 border-b border-slate-100 last:border-0"><p class="text-base font-black text-slate-900">${esc(n.w)} <span class="text-[10px] font-bold text-slate-500">${esc(n.where || '')} · ${md(n.d)}</span></p>${n.mean ? `<p class="text-sm font-bold text-slate-700">${esc(n.mean)}</p>` : ''}${n.ex ? `<p class="text-xs text-slate-600">💬 ${esc(n.ex)}</p>` : ''}${(n.tags || []).length ? `<p class="text-[11px] font-bold text-indigo-600 mt-0.5">${n.tags.map(t => '#' + esc(t)).join(' ')}</p>` : ''}</div>`).join('') : `<p class="text-xs text-slate-500">${kw ? '찾는 게 없어요' : '회사·가족·아이한테서 새로 들은 말이나 우리 집에서만 통하는 말을 적어 두세요. 뜻까지 적으면 퀴즈에도 나와요!'}</p>`}</section>`;
+      const body = `<section class="card p-4">${xs.length ? xs.map(n => `<div role="button" tabindex="0" onclick="editNote(${n.id})" class="cursor-pointer py-2.5 border-b border-slate-100 last:border-0"><p class="text-base font-black text-slate-900">${esc(n.w)} <span class="text-[10px] font-bold text-slate-500">${esc(n.where || '')} · ${md(n.d)}</span></p>${n.mean ? `<p class="text-sm font-bold text-slate-700">${esc(n.mean)}</p>` : ''}${n.ex ? `<p class="text-xs text-slate-600">💬 ${esc(n.ex)}</p>` : ''}${(n.tags || []).length ? `<p class="text-[11px] font-bold text-indigo-600 mt-0.5">${n.tags.map(t => '#' + esc(t)).join(' ')}</p>` : ''}</div>`).join('') : `<p class="text-xs text-slate-500">${kw ? '찾는 게 없어요' : '회사·가족·아이한테서 새로 들은 말이나 우리 집에서만 통하는 말을 적어 두세요. 뜻까지 적으면 퀴즈에도 나와요!'}</p>`}</section>`;
+      const keep = document.getElementById('mq'), box = document.getElementById('mineBody');
+      if (keep && box) { box.innerHTML = body; return; }
+      document.getElementById('main').innerHTML = `<div class="flex gap-2"><input id="mq" type="search" value="${esc(q)}" placeholder="🔎 말·태그로 찾기" oninput="q=this.value;rMine()" class="flex-1 min-w-0 border border-slate-200 rounded-xl px-3 py-2 bg-white text-sm"><span role="button" tabindex="0" onclick="editNote()" class="cursor-pointer shrink-0 px-3 py-2 rounded-xl bg-indigo-600 text-white text-xs font-extrabold">+ 적기</span></div>
+        <div id="mineBody" class="space-y-3">${body}</div>`;
     }
     function editNote(id) {
       const n = st.notes.find(x => x.id === id) || {};
