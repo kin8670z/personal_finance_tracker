@@ -12,6 +12,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="든든">
   <script src="lunar.js"></script>
+  <script src="sched-core.js"></script>
   <script src="pwa.js" defer></script>
   <script src="sync.js" defer></script>
   <title>오늘 · 든든</title>
@@ -916,7 +917,7 @@
       const box = document.getElementById('apptCard'), t0 = new Date(new Date().toDateString()), now = Date.now(), eve = new Date().getHours() >= 17;
       const K = { food: '🍽️', hair: '💇', car: '🚗', edu: '📚', home: '🏠', meet: '🤝', etc: '📌' };
       const med = ((load('argon_med_appt_v1', {}) || {}).items || []).filter(a => !a.done && a.at).map(a => ({ e: '🏥', n: a.hosp, who: a.who, date: a.at.slice(0, 10), time: a.at.slice(11, 16), sub: [a.dept, a.prep && '🎒 ' + a.prep].filter(Boolean).join(' · '), href: './medical.html', med: 1 }));
-      const sc = ((load('argon_schedule_v1', {}) || {}).items || []).filter(a => !a.done && a.date).map(a => ({ e: K[a.kind] || '📌', n: a.title, who: a.who, date: a.date, time: a.time || '', sub: a.place || '', href: './schedule.html' }));
+      const sc = (window.DDSched ? DDSched.upcoming(((load('argon_schedule_v1', {}) || {}).items || []), 3) : ((load('argon_schedule_v1', {}) || {}).items || []).filter(a => !a.done && a.date)).map(a => ({ e: K[a.kind] || '📌', n: a.title, who: a.who, date: a.date, time: a.time || '', sub: a.place || '', href: './schedule.html' }));
       const xs = [...med, ...sc].map(a => ({ ...a, k: Math.round((new Date(a.date + 'T00:00') - t0) / 864e5) }))
         .filter(a => (a.k === 0 && (!a.time || new Date(`${a.date}T${a.time}`).getTime() > now - 3 * 3600e3)) || (a.k === 1 && (eve || a.med)))
         .sort((a, b) => (a.date + (a.time || '00:00')).localeCompare(b.date + (b.time || '00:00')));

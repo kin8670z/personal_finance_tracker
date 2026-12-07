@@ -12,6 +12,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="든든">
   <script src="lunar.js"></script>
+  <script src="sched-core.js"></script>
   <script src="pwa.js" defer></script>
   <script src="sync.js" defer></script>
   <title>D-Day · 든든</title>
@@ -451,7 +452,7 @@
     // 📅 일정·예약(schedule.html)·진료 예약에서 30일 안 일정 — 따로 D-Day로 또 적지 않아도 보이게 (읽기만)
     function renderSched() {
       const box = document.getElementById('fromSched'), t0 = new Date(new Date().toDateString()), dd = s => Math.round((new Date(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10)) - t0) / 864e5);
-      const sc = (((JSON.parse(localStorage.getItem('argon_schedule_v1') || 'null') || {}).items) || []).filter(i => !i.done && i.date).map(i => ({ t: i.title, d: i.date }));
+      const sc = (window.DDSched ? DDSched.upcoming(DDSched.load(), 31) : (((JSON.parse(localStorage.getItem('argon_schedule_v1') || 'null') || {}).items) || []).filter(i => !i.done && i.date)).map(i => ({ t: i.title, d: i.date }));
       const md = (((JSON.parse(localStorage.getItem('argon_med_appt_v1') || 'null') || {}).items) || []).filter(a => a.at).map(a => ({ t: `🏥 ${a.hosp} 진료`, d: a.at.slice(0, 10) }));
       const xs = sc.concat(md).map(x => ({ ...x, k: dd(x.d) })).filter(x => x.k >= 0 && x.k <= 30).sort((a, b) => a.k - b.k).slice(0, 8);
       box.classList.toggle('hidden', !xs.length); if (!xs.length) return;
