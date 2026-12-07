@@ -205,6 +205,12 @@
     <a href="./hydration.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🥤 <span>물·카페인</span></a>
     <a href="./packing.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">👜 <span>짐 싸기</span></a>
     <a href="./split.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">➗ <span>N빵 정산</span></a>
+    <a href="./calc.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🔢 <span>만능 계산기</span></a>
+    <a href="./nospend.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🙅 <span>참은 돈·무지출</span></a>
+    <a href="./checkup.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">💉 <span>검진·접종</span></a>
+    <a href="./codes.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📶 <span>생활 코드</span></a>
+    <a href="./lend.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🤲 <span>빌려준·빌린</span></a>
+    <a href="./books.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📑 <span>독서 노트</span></a>
     <a href="./sizes.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📏 <span>아이 사이즈</span></a>
     <a href="./english.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🗣️ <span>여행 외국어</span></a>
     <a href="./devquiz.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">💻 <span>개발 퀴즈</span></a>
@@ -339,6 +345,9 @@
       // 일정·할 일
       safe(() => (window.DDSched ? DDSched.expand(load('argon_schedule_v1', {}).items || [], '2000-01-01', DDSched.ymd(new Date(Date.now() + 400 * 864e5))) : (load('argon_schedule_v1', {}).items || [])).forEach(i => add(i.date, 'plan', (window.DDSched && DDSched.KE && i.kind === 'hosp') ? '🏥' : '📅', `${i.time ? i.time + ' ' : ''}${i.title}`, './schedule.html', { sub: i.place || '', n: 0 })));
       safe(() => (load('argon_med_appt_v1', {}).items || []).filter(i => i.at).forEach(i => add(String(i.at).slice(0, 10), 'plan', '🏥', `${String(i.at).slice(11, 16)} ${i.hosp || '진료'}${i.dept ? ' · ' + i.dept : ''}`, './medical.html', { n: 1 })));
+      safe(() => (load('argon_lend_v1', {}).items || []).forEach(i => { add(i.d, 'money', '🤲', `${i.who}${i.dir === 'out' ? '에게 빌려줌' : '에게 빌림'}: ${i.kind === 'money' ? (+i.amt || 0).toLocaleString() + '원' : i.what}`, './lend.html', {}); if (i.done) add(i.done, 'money', '✅', `${i.who} ${i.dir === 'out' ? '돌려받음' : '돌려줌'}`, './lend.html', {}); }));
+      safe(() => (load('argon_nospend_v1', {}).logs || []).forEach(l => add(l.d, 'money', '🙅', `${l.n} ${(+l.amt || 0).toLocaleString()}원 참음`, './nospend.html', {})));
+      safe(() => { const bt = {}; (load('argon_media_v1', {}).items || []).forEach(b => bt[b.id] = b.title); (load('argon_books_v1', {}).logs || []).forEach(l => add(l.d, 'fun', '📑', `${bt[l.b] || '책'} ${l.to ? l.to + '쪽까지' : ''}${l.min ? ' ' + l.min + '분' : ''}`, './books.html', {})); (load('argon_books_v1', {}).quotes || []).forEach(q => add(q.d, 'fun', '✍️', `“${String(q.text).slice(0, 40)}”`, './books.html', {})); });
       safe(() => (load('argon_todo_v1', {}).todos || []).filter(t => t.done && t.doneAt).forEach(t => add(tsDay(t.doneAt), 'plan', '✅', t.text, './todo.html', { sub: '끝냄' })));
       IDX = idx;
     }
