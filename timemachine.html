@@ -212,6 +212,15 @@
     <a href="./lend.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🤲 <span>빌려준·빌린</span></a>
     <a href="./books.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📑 <span>독서 노트</span></a>
     <a href="./memes.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">😎 <span>요즘 밈</span></a>
+    <a href="./shredder.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">✂️ <span>스트레스 분쇄기</span></a>
+    <a href="./rpg.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">⚔️ <span>인생 RPG</span></a>
+    <a href="./court.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">⚖️ <span>우리 집 법정</span></a>
+    <a href="./dayreceipt.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🖨️ <span>하루 영수증</span></a>
+    <a href="./memoradio.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📼 <span>추억 주파수</span></a>
+    <a href="./multiverse.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🌀 <span>평행우주 호외</span></a>
+    <a href="./museum.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🏛️ <span>사소 박물관</span></a>
+    <a href="./credits.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🎥 <span>엔딩 크레딧</span></a>
+    <a href="./hourworth.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">⌛ <span>시급 환산기</span></a>
     <a href="./sizes.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📏 <span>아이 사이즈</span></a>
     <a href="./english.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🗣️ <span>여행 외국어</span></a>
     <a href="./devquiz.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">💻 <span>개발 퀴즈</span></a>
@@ -350,6 +359,9 @@
       safe(() => (load('argon_nospend_v1', {}).logs || []).forEach(l => add(l.d, 'money', '🙅', `${l.n} ${(+l.amt || 0).toLocaleString()}원 참음`, './nospend.html', {})));
       safe(() => { const bt = {}; (load('argon_media_v1', {}).items || []).forEach(b => bt[b.id] = b.title); (load('argon_books_v1', {}).logs || []).forEach(l => add(l.d, 'fun', '📑', `${bt[l.b] || '책'} ${l.to ? l.to + '쪽까지' : ''}${l.min ? ' ' + l.min + '분' : ''}`, './books.html', {})); (load('argon_books_v1', {}).quotes || []).forEach(q => add(q.d, 'fun', '✍️', `“${String(q.text).slice(0, 40)}”`, './books.html', {})); });
       safe(() => (load('argon_todo_v1', {}).todos || []).filter(t => t.done && t.doneAt).forEach(t => add(tsDay(t.doneAt), 'plan', '✅', t.text, './todo.html', { sub: '끝냄' })));
+      safe(() => (load('argon_museum_v1', {}).items || []).forEach(i => add(i.d, 'fun', i.e || '🏛️', `국보 제${String(i.no).padStart(3, '0')}호 ${i.name}`, './museum.html', { sub: i.hall || '', big: 1 })));
+      safe(() => (load('argon_court_v1', {}).cases || []).filter(c => c.verdict).forEach(c => add(c.done || c.d, 'fun', '⚖️', `${c.title} — ${({ p: '원고 승', d: '피고 승', c: '화해' })[c.verdict]}`, './court.html', { sub: `${c.pl.n} vs ${c.df.n}` })));
+      safe(() => (load('argon_memoradio_v1', {}).ch || []).forEach(c => c.id && add(tsDay(c.id), 'fun', '📼', `${(+c.f).toFixed(1)}MHz ${c.name}`, './memoradio.html', { n: 0 })));
       IDX = idx;
     }
     const score = d => (IDX[d] || []).reduce((a, x) => a + (x.n || 0), 0) + (MONEY[d] ? 0 : 0);

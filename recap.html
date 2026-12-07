@@ -199,6 +199,15 @@
     <a href="./lend.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🤲 <span>빌려준·빌린</span></a>
     <a href="./books.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📑 <span>독서 노트</span></a>
     <a href="./memes.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">😎 <span>요즘 밈</span></a>
+    <a href="./shredder.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">✂️ <span>스트레스 분쇄기</span></a>
+    <a href="./rpg.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">⚔️ <span>인생 RPG</span></a>
+    <a href="./court.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">⚖️ <span>우리 집 법정</span></a>
+    <a href="./dayreceipt.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🖨️ <span>하루 영수증</span></a>
+    <a href="./memoradio.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📼 <span>추억 주파수</span></a>
+    <a href="./multiverse.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🌀 <span>평행우주 호외</span></a>
+    <a href="./museum.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🏛️ <span>사소 박물관</span></a>
+    <a href="./credits.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🎥 <span>엔딩 크레딧</span></a>
+    <a href="./hourworth.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">⌛ <span>시급 환산기</span></a>
     <a href="./sizes.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📏 <span>아이 사이즈</span></a>
     <a href="./english.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🗣️ <span>여행 외국어</span></a>
     <a href="./devquiz.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">💻 <span>개발 퀴즈</span></a>
@@ -376,7 +385,7 @@
       // 마지막
       const total = S.length;
       S.unshift(slide('end', '🎆', `<p class="lab">든든 ${Y}</p><p class="big mt-2">${Y}년,<br>수고 많았어요 💛</p><p class="text-sm font-bold mt-3 opacity-90 leading-relaxed">${total ? `한 해 동안 적은 기록으로<br>${total}장의 결산을 만들었어요.<br>옆으로 넘겨 보세요 →` : '아직 결산할 기록이 부족해요.<br>내년엔 조금씩 적어 볼까요?'}</p>${counts.tx ? `<p class="mt-auto text-xs font-bold opacity-80">가계부 ${counts.tx.toLocaleString()}건${counts.media ? ` · 콘텐츠 ${counts.media}개` : ''} …</p>` : ''}`));
-      if (total) S.push(slide('end', '✨', `<p class="lab">그리고</p><p class="big mt-2">${Y + 1}년엔<br>뭐 해 볼까요?</p><p class="text-sm font-bold mt-3 opacity-90">올해를 돌아봤으니 내년 목표를 하나 적어 봐요.</p><div class="mt-auto flex gap-2"><a href="./goals.html" class="flex-1 text-center py-3 rounded-2xl font-extrabold" style="background:#fff;color:#4c1d95">🎯 ${Y + 1} 목표 세우기</a><a href="./goals.html?tab=review" class="px-4 py-3 rounded-2xl font-extrabold" style="background:rgba(255,255,255,.2)">회고</a></div>`));
+      if (total) S.push(slide('end', '✨', `<p class="lab">그리고</p><p class="big mt-2">${Y + 1}년엔<br>뭐 해 볼까요?</p><p class="text-sm font-bold mt-3 opacity-90">올해를 돌아봤으니 내년 목표를 하나 적어 봐요.</p><div class="mt-auto flex gap-2"><a href="./goals.html" class="flex-1 text-center py-3 rounded-2xl font-extrabold" style="background:#fff;color:#4c1d95">🎯 ${Y + 1} 목표 세우기</a><a href="./goals.html?tab=review" class="px-4 py-3 rounded-2xl font-extrabold" style="background:rgba(255,255,255,.2)">회고</a></div><a href="./credits.html" class="mt-2 block text-center py-3 rounded-2xl font-extrabold" style="background:rgba(255,255,255,.2)">🎥 엔딩 크레딧으로 마무리</a>`));
       return S;
     }
     function setY(y) { Y = y; render(); }

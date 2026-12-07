@@ -240,6 +240,15 @@
     <a href="./lend.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🤲 <span>빌려준·빌린</span></a>
     <a href="./books.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📑 <span>독서 노트</span></a>
     <a href="./memes.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">😎 <span>요즘 밈</span></a>
+    <a href="./shredder.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">✂️ <span>스트레스 분쇄기</span></a>
+    <a href="./rpg.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">⚔️ <span>인생 RPG</span></a>
+    <a href="./court.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">⚖️ <span>우리 집 법정</span></a>
+    <a href="./dayreceipt.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🖨️ <span>하루 영수증</span></a>
+    <a href="./memoradio.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📼 <span>추억 주파수</span></a>
+    <a href="./multiverse.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🌀 <span>평행우주 호외</span></a>
+    <a href="./museum.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🏛️ <span>사소 박물관</span></a>
+    <a href="./credits.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🎥 <span>엔딩 크레딧</span></a>
+    <a href="./hourworth.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">⌛ <span>시급 환산기</span></a>
     <a href="./sizes.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📏 <span>아이 사이즈</span></a>
     <a href="./english.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🗣️ <span>여행 외국어</span></a>
     <a href="./devquiz.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">💻 <span>개발 퀴즈</span></a>
@@ -831,6 +840,7 @@
       (load('argon_kidsay_v1', {}).items || []).filter(old).slice(0, 2).forEach(x => lines.push(`<a href="./kidsay.html" class="block text-sm font-extrabold text-slate-800 py-1">${x.e || '💬'} ${knY(x)}“${esc(x.text)}” <span class="text-[10px] font-bold text-slate-500">${ago(x.date)}</span></a>`));
       (load('argon_firsts_v1', {}).items || []).filter(old).slice(0, 2).forEach(x => lines.push(`<a href="./firsts.html" class="block text-sm font-extrabold text-slate-800 py-1">${({ did: '🏆', moment: '💛' })[x.kind] || '🌟 처음'} ${knY(x)}${esc(x.title)} <span class="text-[10px] font-bold text-slate-500">${ago(x.date)}</span></a>`));
       (load('argon_media_v1', {}).items || []).filter(x => x.status === 'done' && old(x)).slice(0, 2).forEach(x => lines.push(`<a href="./media.html" class="block text-sm font-bold text-slate-700 py-1">📚 ${esc(x.title)} ${x.star ? '⭐'.repeat(x.star) : ''} <span class="text-[10px] font-bold text-slate-500">${ago(x.date)} ${x.type === 'book' ? '읽었어요' : x.type === 'game' ? '했어요' : '봤어요'}</span></a>`));
+      (load('argon_museum_v1', {}).items || []).filter(x => x.d && x.d.slice(5) === mdk && x.d.slice(0, 4) < y).slice(0, 1).forEach(x => lines.push(`<a href="./museum.html" class="block text-sm font-bold text-slate-700 py-1">🏛️ 국보 제${String(x.no).padStart(3, '0')}호 ${esc(x.name)} <span class="text-[10px] font-bold text-slate-500">${t.getFullYear() - +x.d.slice(0, 4)}년 전</span></a>`));
       if (!lines.length) { box.classList.add('hidden'); return; }
       box.classList.remove('hidden');
       box.innerHTML = head('📅 몇 년 전 오늘', './kidsay.html', '추억') + lines.join('');
