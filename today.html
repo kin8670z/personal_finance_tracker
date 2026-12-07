@@ -233,6 +233,12 @@
     <a href="./hydration.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🥤 <span>물·카페인</span></a>
     <a href="./packing.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">👜 <span>짐 싸기</span></a>
     <a href="./split.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">➗ <span>N빵 정산</span></a>
+    <a href="./calc.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🔢 <span>만능 계산기</span></a>
+    <a href="./nospend.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🙅 <span>참은 돈·무지출</span></a>
+    <a href="./checkup.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">💉 <span>검진·접종</span></a>
+    <a href="./codes.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📶 <span>생활 코드</span></a>
+    <a href="./lend.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🤲 <span>빌려준·빌린</span></a>
+    <a href="./books.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📑 <span>독서 노트</span></a>
     <a href="./sizes.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">📏 <span>아이 사이즈</span></a>
     <a href="./english.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🗣️ <span>여행 외국어</span></a>
     <a href="./devquiz.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">💻 <span>개발 퀴즈</span></a>
@@ -405,6 +411,8 @@
     <section id="reelCard" class="hidden card p-4"></section>
     <section id="docsCard" class="hidden card p-4"></section>
     <section id="medsCard" class="hidden card p-4"></section>
+    <section id="lendCard" class="hidden card p-4"></section>
+    <section id="checkupCard" class="hidden card p-4"></section>
     <section id="packCard" class="hidden card p-4"></section>
     <section id="bingoCard" class="hidden card p-4"></section>
     <section id="workoutCard" class="hidden card p-4"></section>
@@ -1266,6 +1274,29 @@
       box.innerHTML = head('👜 짐 싸기', './packing.html') + xs.slice(0, 2).map(l => { const dd = Math.round((new Date(l.start + 'T00:00') - new Date(t + 'T00:00')) / 864e5), all = l.items.length, dn = l.items.filter(i => i.done).length;
         return `<a href="./packing.html" class="block py-1"><div class="flex justify-between gap-2"><span class="text-sm font-extrabold text-slate-800 truncate">${esc(l.e || '🎒')} ${esc(l.name)}</span><span class="text-xs font-black ${dd <= 1 ? 'text-rose-600' : 'text-slate-600'}">${dd ? 'D-' + dd : '오늘 출발'}</span></div><div class="h-2 rounded-full bg-slate-100 overflow-hidden mt-1"><div class="h-full bg-sky-500" style="width:${Math.max(3, dn / all * 100)}%"></div></div><p class="text-[11px] font-bold text-slate-500 mt-0.5">${all - dn}개 남음</p></a>`; }).join('');
     }
+    // 🤲 빌려준·빌린 (lend.html, 사용자 요청 2026-12-07): 반납 예정일이 오늘이거나 지난 것
+    function renderLendCard() {
+      const box = document.getElementById('lendCard'); if (!box) return; const t = today();
+      const xs = (((load('argon_lend_v1', {}) || {}).items) || []).filter(i => !i.done && i.due && i.due <= t).sort((a, b) => a.due.localeCompare(b.due));
+      if (!xs.length) { box.classList.add('hidden'); return; }
+      box.classList.remove('hidden');
+      box.innerHTML = head('🤲 반납 챙기기', './lend.html') + xs.slice(0, 3).map(i => { const n = Math.round((new Date(t + 'T00:00') - new Date(i.due + 'T00:00')) / 864e5);
+        return `<a href="./lend.html" class="block py-1 text-sm font-bold text-slate-800">${i.dir === 'out' ? '📤 받을 것' : '📥 돌려줄 것'} · ${esc(i.who)} · ${esc(i.kind === 'money' ? (+i.amt || 0).toLocaleString() + '원' : i.what)} <span class="text-xs font-extrabold ${n ? 'text-rose-600' : 'text-amber-600'}">${n ? n + '일 지남' : '오늘까지'}</span></a>`; }).join('');
+    }
+    // 💉 검진·접종 (checkup.html, 사용자 요청 2026-12-07): 영유아검진 기간 안인데 안 한 것 + 7일 안에 시작하는 것 (접종은 마감 14일 안만)
+    const CHK_WIN = [['chk1', '영유아검진 1차', 0, 1, [14, 35]], ['chk2', '영유아검진 2차', 4, 6], ['chk3', '영유아검진 3차', 9, 12], ['chk4', '영유아검진 4차 (+구강)', 18, 24], ['chk5', '영유아검진 5차', 30, 36], ['chk6', '영유아검진 6차 (+구강)', 42, 48], ['chk7', '영유아검진 7차 (+구강)', 54, 60], ['chk8', '영유아검진 8차', 66, 71]];
+    function renderCheckupCard() {
+      const box = document.getElementById('checkupCard'); if (!box) return; const kd = load('argon_kid_v1', {}) || {}, t = today(), out = [];
+      const addM = (s, m) => { const d = new Date(s + 'T00:00'), day = d.getDate(); d.setDate(1); d.setMonth(d.getMonth() + m); d.setDate(Math.min(day, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate())); return ymd(d); };
+      const addDd = (s, n) => { const d = new Date(s + 'T00:00'); d.setDate(d.getDate() + n); return ymd(d); };
+      (kd.kids || []).filter(k => k.birth).forEach(k => { const done = (kd.vax || {})[k.id] || {};
+        CHK_WIN.forEach(([id, n, s, e, dd]) => { if (done[id]) return; const st = dd ? addDd(k.birth, dd[0]) : addM(k.birth, s), en = dd ? addDd(k.birth, dd[1]) : addDd(addM(k.birth, e + 1), -1);
+          const left = Math.round((new Date(en + 'T00:00') - new Date(t + 'T00:00')) / 864e5), until = Math.round((new Date(st + 'T00:00') - new Date(t + 'T00:00')) / 864e5);
+          if (t >= st && t <= en) out.push({ k: k.name, n, s: `마감 D-${left}`, hot: left <= 14 }); else if (until > 0 && until <= 7) out.push({ k: k.name, n, s: `${until}일 뒤부터` }); }); });
+      if (!out.length) { box.classList.add('hidden'); return; }
+      box.classList.remove('hidden');
+      box.innerHTML = head('💉 검진 챙기기', './checkup.html') + out.slice(0, 3).map(o => `<a href="./checkup.html" class="block py-1 text-sm font-bold text-slate-800">🩺 ${esc(o.k)} ${esc(o.n)} <span class="text-xs font-extrabold ${o.hot ? 'text-rose-600' : 'text-indigo-600'}">${o.s}</span></a>`).join('');
+    }
     function renderDocsCard() {
       const box = document.getElementById('docsCard'); if (!box) return;
       const t = today(), xs = (((load('argon_docs_v1', {}) || {}).packs) || []).filter(p => !p.done && p.due && (new Date(p.due + 'T00:00') - new Date(t + 'T00:00')) / 864e5 <= 7 && p.items.some(i => !i.done));
@@ -2007,8 +2038,8 @@
 
     // ---------- 🧱 타일 보드: 짧은 카드는 반쪽 타일, 긴 카드는 한 줄 전체 · 종류별 색 · 위 칩으로 골라 보기 ----------
     const TILE_CAT = {
-      money: ['gifts', 'subs', 'warranty', 'savingsCard', 'pointsCard', 'benefitCard', 'money', 'billsCard', 'loanCard', 'lotto', 'pension', 'taxCard', 'groupbuy', 'wishCard', 'renewCard', 'market', 'mkev'],
-      kid: ['reelCard', 'fever', 'sticker', 'kidsay', 'daycare', 'voiceCard', 'santaCard', 'allowCard', 'countryCard', 'bingoCard', 'ivCard', 'mailCard'],
+      money: ['lendCard', 'gifts', 'subs', 'warranty', 'savingsCard', 'pointsCard', 'benefitCard', 'money', 'billsCard', 'loanCard', 'lotto', 'pension', 'taxCard', 'groupbuy', 'wishCard', 'renewCard', 'market', 'mkev'],
+      kid: ['checkupCard', 'reelCard', 'fever', 'sticker', 'kidsay', 'daycare', 'voiceCard', 'santaCard', 'allowCard', 'countryCard', 'bingoCard', 'ivCard', 'mailCard'],
       fun: ['bossCard', 'games', 'badgeCard', 'conquerCard', 'devqCard', 'awardsCard', 'serialCard', 'tarotCard', 'sajuCard', 'petCard', 'otakuCard', 'ticketCard', 'weekendCard', 'exploreCard'],
       world: ['medsCard', 'lottoWin', 'lunch', 'fridayCard', 'dayCard', 'ddays', 'headCard', 'weather', 'subway', 'newsCard', 'skyCard', 'trendCard', 'termCard']
     };
@@ -2131,7 +2162,7 @@
     let busy = false;
     async function refreshAll() {
       if (busy) return; busy = true; document.getElementById('refreshBtn').style.opacity = '.5';
-      renderHello(); renderStreak(); renderWrapCard(); renderMindCard(); renderCommuteCard(); renderWeekCard(); renderSeasonCard(); renderTermCard(); renderExploreCard(); renderTrendCard(); renderTaxCard(); renderSajuCard(); renderIvCard(); renderMandalCard(); renderHeadCard(); renderApptCard(); renderClosetCard(); renderCapsuleCard(); renderRipenCard(); renderSerialCard(); renderTarotCard(); renderPetCard(); renderNewsCard(); renderMailCard(); renderReelCard(); renderDocsCard(); renderMedsCard(); renderPackCard(); renderFridayCard(); renderDayCard(); renderBossCard(); renderWeekendCard(); renderBingoCard(); renderCountryCard(); renderDdays(); if (quoteIdx == null) renderQuote(); renderLunch(); renderGifts(); renderTrip(); renderParking(); renderGames(); renderFever(); renderSticker(); renderKidsay(); renderDaycare(); renderGoalsCard(); renderWishCard(); renderFridgeCard(); renderRenewCard(); renderParcelCard(); renderVoiceCard(); renderRecapCard(); renderBackupCard(); renderBillsCard(); renderSantaCard(); renderWorklogCard(); renderOtakuCard(); renderTicketCard(); renderLoanCard(); renderMealCard(); renderPhotodayCard(); renderAllowCard(); renderSkyCard(); renderRoutineCard(); renderWorkoutCard(); renderMkEvents(); renderSubs(); renderSupplies(); renderWarranty(); renderBadgeCard(); renderConquerCard(); renderDevqCard(); renderAwardsCard(); renderSavingsCard(); renderPointsCard(); renderBenefitCard(); renderLeave(); renderTrash(); renderWeekly(); renderTimer(); renderHealth(); renderSleep(); renderMood(); renderCeremony(); renderGroupbuy(); renderFood(); renderHabits(); renderTodo(); if (!document.activeElement || document.activeElement.id !== 'diaryText') renderDiary(); renderPhrase(); renderMoney();
+      renderHello(); renderStreak(); renderWrapCard(); renderMindCard(); renderCommuteCard(); renderWeekCard(); renderSeasonCard(); renderTermCard(); renderExploreCard(); renderTrendCard(); renderTaxCard(); renderSajuCard(); renderIvCard(); renderMandalCard(); renderHeadCard(); renderApptCard(); renderClosetCard(); renderCapsuleCard(); renderRipenCard(); renderSerialCard(); renderTarotCard(); renderPetCard(); renderNewsCard(); renderMailCard(); renderReelCard(); renderDocsCard(); renderMedsCard(); renderPackCard(); renderLendCard(); renderCheckupCard(); renderFridayCard(); renderDayCard(); renderBossCard(); renderWeekendCard(); renderBingoCard(); renderCountryCard(); renderDdays(); if (quoteIdx == null) renderQuote(); renderLunch(); renderGifts(); renderTrip(); renderParking(); renderGames(); renderFever(); renderSticker(); renderKidsay(); renderDaycare(); renderGoalsCard(); renderWishCard(); renderFridgeCard(); renderRenewCard(); renderParcelCard(); renderVoiceCard(); renderRecapCard(); renderBackupCard(); renderBillsCard(); renderSantaCard(); renderWorklogCard(); renderOtakuCard(); renderTicketCard(); renderLoanCard(); renderMealCard(); renderPhotodayCard(); renderAllowCard(); renderSkyCard(); renderRoutineCard(); renderWorkoutCard(); renderMkEvents(); renderSubs(); renderSupplies(); renderWarranty(); renderBadgeCard(); renderConquerCard(); renderDevqCard(); renderAwardsCard(); renderSavingsCard(); renderPointsCard(); renderBenefitCard(); renderLeave(); renderTrash(); renderWeekly(); renderTimer(); renderHealth(); renderSleep(); renderMood(); renderCeremony(); renderGroupbuy(); renderFood(); renderHabits(); renderTodo(); if (!document.activeElement || document.activeElement.id !== 'diaryText') renderDiary(); renderPhrase(); renderMoney();
       tileize();
       await Promise.all([loadWeather(), loadSubway(), loadMarket(), loadLotto(), loadLottoWin(), loadPension()]);
       busy = false; tileize(); document.getElementById('refreshBtn').style.opacity = '';
