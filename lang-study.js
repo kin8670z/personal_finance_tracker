@@ -242,10 +242,10 @@
     function toggleDark() {
       const on = !isDark(); document.documentElement.classList.toggle('dark', on);
       try { localStorage.setItem('argon_dark_mode', String(on)); } catch (e) {}
-      document.getElementById('darkBtn').textContent = on ? '☀️ 라이트 모드' : '🌙 다크 모드';
+      (document.getElementById('darkBtn') || {}).textContent = on ? '☀️ 라이트 모드' : '🌙 다크 모드';
       renderStats();
     }
-    document.getElementById('darkBtn').textContent = isDark() ? '☀️ 라이트 모드' : '🌙 다크 모드';
+    (document.getElementById('darkBtn') || {}).textContent = isDark() ? '☀️ 라이트 모드' : '🌙 다크 모드';
     if (!window.speechSynthesis) warn('이 브라우저는 음성 읽기를 지원하지 않아요. (카드 복습은 쓸 수 있어요)');
     // 오늘 화면 '오늘의 문장'에서 넘어오면 그 문장부터
     buildQueue();

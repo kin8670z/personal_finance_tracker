@@ -81,7 +81,7 @@
     foot.insertBefore(btn, foot.firstChild);
   }
   // 사이드 메뉴 맨 아래: 버전 · 업데이트 노트 (새 버전을 아직 안 봤으면 점 표시)
-  const VERSION = '15.10';
+  const VERSION = '15.10.1';
   window.ARGON_VERSION = VERSION;
   function addVersion() {
     const nav = document.getElementById('sideNav');
@@ -451,7 +451,8 @@
     const host = document.getElementById('sharedNav');
     if (!host) return;
     try {
-      const response = await fetch('./nav.html');
+      const ctl = 'AbortController' in window ? new AbortController() : null, tm = ctl && setTimeout(() => ctl.abort(), 3500);
+      const response = await fetch('./nav.html', ctl ? { signal: ctl.signal } : undefined); if (tm) clearTimeout(tm);
       if (!response.ok) throw new Error(`메뉴 로드 실패 (${response.status})`);
       host.innerHTML = await response.text();
     } catch (e) {
@@ -472,6 +473,8 @@
   async function init() {
     await loadSharedSideNav();
     rememberPage(); groupNav(); hubTabs(); addButton(); addVersion(); saveBrief();
+    try { const db = document.getElementById('darkBtn'); if (db) db.textContent = document.documentElement.classList.contains('dark') ? '☀️ 라이트 모드' : '🌙 다크 모드'; } catch (e) {}
+    window.DD_NAV_READY = true;
     window.dispatchEvent(new Event('dd:sidenav-ready'));
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();

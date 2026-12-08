@@ -227,9 +227,9 @@
     function toggleDark() {
       const on = !isDark(); document.documentElement.classList.toggle('dark', on);
       try { localStorage.setItem('argon_dark_mode', String(on)); } catch (e) {}
-      document.getElementById('darkBtn').textContent = on ? '☀️ 라이트 모드' : '🌙 다크 모드';
+      (document.getElementById('darkBtn') || {}).textContent = on ? '☀️ 라이트 모드' : '🌙 다크 모드';
     }
-    document.getElementById('darkBtn').textContent = isDark() ? '☀️ 라이트 모드' : '🌙 다크 모드';
+    (document.getElementById('darkBtn') || {}).textContent = isDark() ? '☀️ 라이트 모드' : '🌙 다크 모드';
     function render() { renderHero(); renderMap(); renderFacts(); renderStamp(); renderPass(); document.getElementById('optToday').checked = st.showToday !== false; }
     const q = new URLSearchParams(location.search).get('c'); if (q && CT.find(q)) cur = CT.find(q);
     window.addEventListener('storage', e => { if (e.key === KEY) { st = Object.assign({ stamps: {}, showToday: true }, load(KEY, {})); render(); } });

@@ -210,9 +210,9 @@
     function toggleDark() {
       const on = !isDark(); document.documentElement.classList.toggle('dark', on);
       try { localStorage.setItem('argon_dark_mode', String(on)); } catch (e) {}
-      document.getElementById('darkBtn').textContent = on ? '☀️ 라이트 모드' : '🌙 다크 모드';
+      (document.getElementById('darkBtn') || {}).textContent = on ? '☀️ 라이트 모드' : '🌙 다크 모드';
     }
-    document.getElementById('darkBtn').textContent = isDark() ? '☀️ 라이트 모드' : '🌙 다크 모드';
+    (document.getElementById('darkBtn') || {}).textContent = isDark() ? '☀️ 라이트 모드' : '🌙 다크 모드';
     K.renderPlayers(); K.renderScores(); startScreen('길 건너기', '🐥', '앞으로 갈수록 점수가 올라요 · 강물에 빠지면 끝!'); requestAnimationFrame(loop);
   </script>
 </body>

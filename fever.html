@@ -426,9 +426,9 @@
     function toggleDark() {
       const on = !isDark(); document.documentElement.classList.toggle('dark', on);
       try { localStorage.setItem('argon_dark_mode', String(on)); } catch (e) {}
-      document.getElementById('darkBtn').textContent = on ? '☀️ 라이트 모드' : '🌙 다크 모드'; renderChart();
+      (document.getElementById('darkBtn') || {}).textContent = on ? '☀️ 라이트 모드' : '🌙 다크 모드'; renderChart();
     }
-    document.getElementById('darkBtn').textContent = isDark() ? '☀️ 라이트 모드' : '🌙 다크 모드';
+    (document.getElementById('darkBtn') || {}).textContent = isDark() ? '☀️ 라이트 모드' : '🌙 다크 모드';
     window.addEventListener('storage', e => { if (e.key === KEY) { st = Object.assign({ logs: [] }, load(KEY, {})); render(); } if (e.key === KIDS) render(); });
     // 1분마다 "N분 전"·다음 복용 시간 갱신
     setInterval(() => { if (document.visibilityState === 'visible' && (kids.kids || []).length) { renderHero(); if (mode === 'med') renderMeds(); } }, 60000);

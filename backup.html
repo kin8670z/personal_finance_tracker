@@ -246,9 +246,9 @@
     function toggleDark() {
       const on = !isDark(); document.documentElement.classList.toggle('dark', on);
       try { localStorage.setItem('argon_dark_mode', String(on)); } catch (e) {}
-      document.getElementById('darkBtn').textContent = on ? '☀️ 라이트 모드' : '🌙 다크 모드';
+      (document.getElementById('darkBtn') || {}).textContent = on ? '☀️ 라이트 모드' : '🌙 다크 모드';
     }
-    document.getElementById('darkBtn').textContent = isDark() ? '☀️ 라이트 모드' : '🌙 다크 모드';
+    (document.getElementById('darkBtn') || {}).textContent = isDark() ? '☀️ 라이트 모드' : '🌙 다크 모드';
     // 💽 저장 공간 (사용자 요청 2026-12-07): 기록(localStorage)은 폰 브라우저가 보통 5MB 안팎까지만 → 얼마나 썼는지·큰 것 TOP 5
     function keyName(k) {
       const a = [...document.querySelectorAll('#sideNav a.nav-item')], M = { tx: 'index.html', kid: 'kid.html', serial: 'serial.html', todo: 'todo.html', diary: 'diary.html', mood: 'mood.html', schedule: 'schedule.html', dday: 'dday.html', fever: 'fever.html', places: 'places.html', media: 'media.html', recipes: 'recipes.html', stocks: 'stocks.html', assets: 'assets.html', workout: 'workout.html', walk: 'walk.html', habits: 'habits.html', sleep: 'sleep.html' };
@@ -270,7 +270,7 @@
         <p class="text-[11px] font-extrabold text-slate-500 mt-3 mb-1">큰 것 TOP 5</p>
         ${top.map(([k, b]) => `<div class="flex items-center gap-2 py-1"><span class="w-28 shrink-0 text-xs font-bold text-slate-700 truncate" title="${esc(k)}">${esc(keyName(k))}</span><span class="flex-1 h-2 rounded-full bg-slate-100 overflow-hidden"><span class="block h-full bg-indigo-500" style="width:${Math.max(2, b / mx * 100)}%"></span></span><span class="w-14 text-right text-[11px] font-bold text-slate-600 num">${kb(b)}</span></div>`).join('')}${idb}`;
     }
-    renderUsage();
+    renderUsage(); window.addEventListener('dd:sidenav-ready', () => renderUsage());
     renderInv();
   </script>
 </body>
