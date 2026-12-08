@@ -57,6 +57,7 @@
 <sub>출처: `docs/archive/CLAUDE_2026-12-08.md` 76번째 줄 (원문 그대로)</sub>
 
 - ⚠️ 2026-12-08 갱신: 위 `/tmp/audit.py`는 Claude 작업 환경에만 있던 도구였다. 같은 검사를 누구나 돌릴 수 있게 **`scripts/audit-pages.mjs`**(`npm run audit` — Playwright 필요)로 옮겼다. 사용법은 파일 맨 위 주석.
+- `npm run check`는 2026-12-08부터 HTML 안 인라인 `<script>` 문법도 검사한다(recipes.html 사고 — [KNOWN_ISSUES](KNOWN_ISSUES.md)).
 - 실행하지 않은 테스트를 '통과'로 보고하지 않는다. 브라우저로 직접 열어 본 것과 정적 검사만 한 것을 구분해서 쓴다.
 
 ## 6. 콘텐츠·안전 규칙 (여러 기능 문서에서 모음)
