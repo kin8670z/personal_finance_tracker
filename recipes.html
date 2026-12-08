@@ -283,9 +283,9 @@
     function toggleDark() {
       const on = !isDark(); document.documentElement.classList.toggle('dark', on);
       try { localStorage.setItem('argon_dark_mode', String(on)); } catch (e) {}
-      document.getElementById('darkBtn').textContent = on ? '☀️ 라이트 모드' : '🌙 다크 모드';
+      (document.getElementById('darkBtn') || {}).textContent = on ? '☀️ 라이트 모드' : '🌙 다크 모드';
     }
-    document.getElementById('darkBtn').textContent = isDark() ? '☀️ 라이트 모드' : '🌙 다크 모드';
+    (document.getElementById('darkBtn') || {}).textContent = isDark() ? '☀️ 라이트 모드' : '🌙 다크 모드';
     window.addEventListener('storage', e => { if (e.key === KEY) { st = Object.assign(st, load(KEY, {})); render(); } });
     const q0 = new URLSearchParams(location.search).get('q'); if (q0) { st.tab = 'find'; document.getElementById('q').value = q0; }
     if (new URLSearchParams(location.search).get('tab') === 'fridge') st.tab = 'fridge';

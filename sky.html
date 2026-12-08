@@ -246,9 +246,9 @@
     function toggleDark() {
       const on = !isDark(); document.documentElement.classList.toggle('dark', on);
       try { localStorage.setItem('argon_dark_mode', String(on)); } catch (e) {}
-      document.getElementById('darkBtn').textContent = on ? '☀️ 라이트 모드' : '🌙 다크 모드';
+      (document.getElementById('darkBtn') || {}).textContent = on ? '☀️ 라이트 모드' : '🌙 다크 모드';
     }
-    document.getElementById('darkBtn').textContent = isDark() ? '☀️ 라이트 모드' : '🌙 다크 모드';
+    (document.getElementById('darkBtn') || {}).textContent = isDark() ? '☀️ 라이트 모드' : '🌙 다크 모드';
     if (!A) { document.getElementById('tonight').innerHTML = '<p class="text-sm font-bold text-slate-500">😢 천체 계산 파일을 못 불러왔어요. 인터넷 연결을 확인해 주세요</p>'; }
     else { setNow(); render(); loadCloud(); setInterval(() => { if (!document.hidden && Math.abs(at() - new Date()) < 9e5) { setNow(); } }, 60000); }
   </script>

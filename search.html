@@ -116,7 +116,8 @@
     const PAGE = { tx: 'index.html', fixed_expenses: 'index.html', accounts: 'assets.html', networth: 'assets.html', watchlist: 'stocks.html', kid: 'kid.html' };
     const TITLE = ['title', 'name', 'merchant', 'text', 'person', 'place', 'n', 'item', 'word', 'q', 'memo', 'note', 'category'];
     const DATE = ['date', 'start', 'added', 'exp', 'eta', 'd', 'at', 'doneAt', 'finished', 'due'];
-    const navLabel = {}; document.querySelectorAll('#sideNav a[href^="./"]').forEach(a => { const f = a.getAttribute('href').slice(2); if (f && !navLabel[f]) navLabel[f] = a.textContent.replace(/\s+/g, ' ').trim(); });
+    const navLabel = {}; const fillNavLabel = () => document.querySelectorAll('#sideNav a[href^="./"]').forEach(a => { const f = a.getAttribute('href').slice(2); if (f && !navLabel[f]) navLabel[f] = a.textContent.replace(/\s+/g, ' ').trim(); }); fillNavLabel();
+    window.addEventListener('dd:sidenav-ready', () => { fillNavLabel(); try { run(); } catch (e) {} });
     const norm = s => String(s ?? '').toLowerCase().replace(/\s+/g, '');
     const pageOf = k => { const n = k.replace(/^argon_/, '').replace(/_v\d+$/, ''); return PAGE[n] || n + '.html'; };
     function strs(o, depth = 0, out = []) {
@@ -229,9 +230,9 @@
     function toggleDark() {
       const on = !isDark(); document.documentElement.classList.toggle('dark', on);
       try { localStorage.setItem('argon_dark_mode', String(on)); } catch (e) {}
-      document.getElementById('darkBtn').textContent = on ? '☀️ 라이트 모드' : '🌙 다크 모드';
+      (document.getElementById('darkBtn') || {}).textContent = on ? '☀️ 라이트 모드' : '🌙 다크 모드';
     }
-    document.getElementById('darkBtn').textContent = isDark() ? '☀️ 라이트 모드' : '🌙 다크 모드';
+    (document.getElementById('darkBtn') || {}).textContent = isDark() ? '☀️ 라이트 모드' : '🌙 다크 모드';
     const q0 = new URLSearchParams(location.search).get('q'); if (q0) document.getElementById('q').value = q0;
     run(!!q0); if (!q0) document.getElementById('q').focus();
     renderJump(); window.addEventListener('load', renderJump);

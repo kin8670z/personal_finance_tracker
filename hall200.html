@@ -233,15 +233,15 @@
       const a = document.createElement('a'); a.href = c.toDataURL('image/png'); a.download = `든든_${total}호_인증서.png`; a.click(); toast('🎫 인증서를 저장했어요');
     }
     // pwa.js(defer)가 메뉴·DDNav를 다 준비한 다음에 그림
-    function boot() { if (!window.DDNav || !window.DDNav.NAV_ALIAS || !document.querySelector('#sideNav a.nav-item[href]')) { setTimeout(boot, 60); return; } render(); }
+    function boot() { if (!window.DDNav || !window.DDNav.NAV_ALIAS || !window.DD_NAV_READY) { setTimeout(boot, 60); return; } render(); }
     if (document.readyState === 'complete') boot(); else window.addEventListener('load', boot);
     window.addEventListener('storage', e => { if (e.key === KEY) { st = Object.assign({ ms: [], at: '', cel: '' }, load(KEY, {})); render(); } });
     function openSideNav() { document.getElementById('sideNav').classList.add('open'); document.getElementById('sideNavBackdrop').classList.add('open'); }
     function closeSideNav() { document.getElementById('sideNav').classList.remove('open'); document.getElementById('sideNavBackdrop').classList.remove('open'); }
     document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSideNav(); });
     const isDarkM = () => document.documentElement.classList.contains('dark');
-    function toggleDark() { const on = !isDarkM(); document.documentElement.classList.toggle('dark', on); try { localStorage.setItem('argon_dark_mode', String(on)); } catch (e) {} document.getElementById('darkBtn').textContent = on ? '☀️ 라이트 모드' : '🌙 다크 모드'; }
-    document.getElementById('darkBtn').textContent = isDarkM() ? '☀️ 라이트 모드' : '🌙 다크 모드';
+    function toggleDark() { const on = !isDarkM(); document.documentElement.classList.toggle('dark', on); try { localStorage.setItem('argon_dark_mode', String(on)); } catch (e) {} (document.getElementById('darkBtn') || {}).textContent = on ? '☀️ 라이트 모드' : '🌙 다크 모드'; }
+    (document.getElementById('darkBtn') || {}).textContent = isDarkM() ? '☀️ 라이트 모드' : '🌙 다크 모드';
   </script>
 </body>
 </html>
