@@ -123,6 +123,8 @@ export async function backup(env, mode) {
     localStorage.setItem('argon_fixture_public','합성');
     localStorage.setItem('argon_sync_localbackup','fixture-private');
     localStorage.setItem('codes_local_v1','fixture-device');
+    localStorage.setItem('webtoon_token_v1','fixture-webtoon');
+    localStorage.setItem('lablog_local_v1','fixture-lab-data');
   });
   const ready = env.page.waitForEvent('download');
   await env.page.locator('#dlBtn').click();
@@ -133,6 +135,14 @@ export async function backup(env, mode) {
   assert.equal(data.ls.argon_fixture_public,'합성');
   assert.equal(JSON.stringify(data).includes('fixture-private'), false);
   assert.deepEqual(data.hood, [{ id:'fixture', data:'fixture-picture' }]);
+  if (mode === 'secret') {
+    if (data.ls.webtoon_token_v1 === 'fixture-webtoon') throw new KnownSymptom('webtoon-secret-export');
+    return assert.equal(JSON.stringify(data).includes('fixture-webtoon'),false);
+  }
+  if (mode === 'lab-default') {
+    if (data.ls.lablog_local_v1 === 'fixture-lab-data') throw new KnownSymptom('lab-default-export');
+    return assert.equal(data.ls.lablog_local_v1,undefined);
+  }
   await env.page.evaluate(async () => {
     localStorage.removeItem('argon_fixture_public');
     const db = await hdDB();
@@ -147,7 +157,11 @@ export async function backup(env, mode) {
   await env.page.evaluate(() => applyRestore());
   assert.equal(await env.page.evaluate(() => localStorage.argon_fixture_public),'합성');
   assert.deepEqual(await env.page.evaluate(() => hdPics()), data.hood);
-  if (mode === 'device-choice') return assert.equal(data.ls.codes_local_v1, 'fixture-device');
+  if (mode === 'device-choice') {
+    assert.equal(data.ls.codes_local_v1, 'fixture-device');
+    assert.equal(data.ls.lablog_local_v1, 'fixture-lab-data');
+    return assert.equal(JSON.stringify(data).includes('fixture-webtoon'),false);
+  }
   if (data.ls.codes_local_v1 === 'fixture-device') throw new KnownSymptom('device-default-export');
   assert.equal(data.ls.codes_local_v1, undefined);
 }

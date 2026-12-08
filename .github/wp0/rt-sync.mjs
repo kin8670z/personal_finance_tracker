@@ -20,7 +20,7 @@ function family() {
     return JSON.parse((plain[0] === 31 ? gunzipSync(plain) : plain).toString()).data;
   }
   async function connect({ ctx, page, go }, options = {}) {
-    const calls = [];
+    const calls = [], writes = [];
     await ctx.addInitScript(({ state, options }) => {
       if (!sessionStorage.wp0Seeded) {
         localStorage.setItem('argon_sync_v1', JSON.stringify(state));
@@ -60,6 +60,7 @@ function family() {
       calls.push(b.op);
       if (b.op === 'pull') return route.fulfill({ json: cloud });
       assert.equal(b.op, 'push');
+      writes.push({ force:b.force, rev:b.baseRev });
       if (!b.force && b.baseRev !== cloud.rev) return route.fulfill({ status: 409, json: { rev: cloud.rev } });
       Object.assign(cloud, b.blob, { rev: cloud.rev + 1, updatedAt: new Date().toISOString() });
       return route.fulfill({ json: { rev: cloud.rev, updatedAt: cloud.updatedAt } });
@@ -67,13 +68,13 @@ function family() {
     await go('today.html');
     await page.waitForFunction(() => !!window.argonSync && !!document.querySelector('#sideNav [data-edit]'));
     await delay(200);
-    return calls;
+    return { calls, writes };
   }
   return { cloud, encrypt, contents, connect };
 }
 
 export async function startup(env, resource, ms) {
-  const calls = await family().connect(env, { resource, ms });
+  const { calls } = await family().connect(env, { resource, ms });
   const initial = calls.filter(op => op === 'pull').length;
   await env.page.evaluate(() => window.dispatchEvent(new Event('dd:sidenav-ready')));
   await delay(200);
@@ -97,15 +98,19 @@ export async function differentKeys(environment, phase) {
       if (final.argon_fixture_a === undefined && final.argon_fixture_b === 'B' && f.cloud.rev === 3) {
         assert.equal(await notice.count(), 1);
         assert.equal(await a.page.evaluate(() => localStorage.getItem('argon_fixture_a')), 'A');
-        if (phase === 'final') throw new KnownSymptom('snapshot-replaced');
-        return;
+        await a.page.evaluate(() => { setTimeout(() => void argonSync.pull(true),50); });
+        await a.page.waitForFunction(rev => JSON.parse(localStorage.argon_sync_v1).rev === rev &&
+          !localStorage.getItem('argon_fixture_a') && !!document.querySelector('#sideNav [data-edit]'),
+          f.cloud.rev, { polling:100, timeout:8000 });
+        throw new KnownSymptom('snapshot-replaced');
       }
       if (phase === 'final') {
         assert.equal(final.argon_fixture_b, 'B');
         assert.equal(final.argon_fixture_a, 'A');
         for (const device of [a,b]) {
-          await device.page.evaluate(() => { void argonSync.pull(true); });
-          await device.page.waitForFunction(() => localStorage.argon_fixture_a === 'A' && localStorage.argon_fixture_b === 'B');
+          await device.page.evaluate(() => { setTimeout(() => void argonSync.pull(true),50); });
+          await device.page.waitForFunction(() => localStorage.argon_fixture_a === 'A' && localStorage.argon_fixture_b === 'B',
+            undefined, { polling:100, timeout:8000 });
         }
         return;
       }
@@ -121,20 +126,40 @@ export async function differentKeys(environment, phase) {
 
 export async function applyLimit(env, percent, overflow) {
   const f = family(), capacity = 32000;
-  const seed = { fixture_pad: 'x'.repeat(capacity * percent / 100), argon_fixture_old: 'old' };
-  const calls = await f.connect(env, { capacity, seed });
-  const remote = { argon_fixture_a: 'new', argon_fixture_b: overflow ? 'b'.repeat(capacity) : 'b' };
-  Object.assign(f.cloud, await f.encrypt(remote), { rev: 2 });
-  await env.page.evaluate(() => { void argonSync.pull(true); });
-  await delay(2700); // Include the normal automatic push interval and any success reload.
-  if (!overflow) await env.page.waitForFunction(() => JSON.parse(localStorage.argon_sync_v1).rev === 2);
-  else await env.page.waitForFunction(() => !!document.querySelector('[role=status]') || !!localStorage.argon_fixture_b);
-  const actual = await env.page.evaluate(() => ({ old: localStorage.getItem('argon_fixture_old'),
-    a: localStorage.getItem('argon_fixture_a'), b: localStorage.getItem('argon_fixture_b'), rev: argonSync.state.rev }));
-  assert.equal(calls.includes('push'), false);
-  if (actual.rev === 2) return assert.deepEqual(actual, { old: null, a: 'new', b: remote.argon_fixture_b, rev: 2 });
-  assert.ok(overflow);
-  assert.ok(await env.page.getByRole('status').filter({ hasText: /실패|공간/ }).count());
-  if (actual.old === null && actual.a === 'new' && actual.b === null && actual.rev === 1) throw new KnownSymptom('partial-apply');
-  assert.deepEqual(actual, { old: 'old', a: null, b: null, rev: 1 });
+  const padKey = overflow ? 'fixture_pad' : 'argon_fixture_pad';
+  const pad = 'x'.repeat(capacity * percent / 100);
+  const seed = { [padKey]:pad, argon_fixture_old:'old' };
+  const { writes } = await f.connect(env, { capacity, seed });
+  const remote = { argon_fixture_a:'new', argon_fixture_b:overflow ? 'b'.repeat(capacity) : 'b' };
+  Object.assign(f.cloud, await f.encrypt(remote), { rev:2 });
+  await env.page.evaluate(() => { setTimeout(() => void argonSync.pull(true),50); });
+  await env.page.waitForFunction(() => JSON.parse(localStorage.argon_sync_v1).rev === 2 ||
+    !!document.querySelector('[role=status]'), undefined, { polling:100, timeout:8000 });
+  await env.page.waitForLoadState('domcontentloaded');
+  const actual = await env.page.evaluate(key => ({ old:localStorage.getItem('argon_fixture_old'),
+    a:localStorage.getItem('argon_fixture_a'), b:localStorage.getItem('argon_fixture_b'),
+    pad:localStorage.getItem(key), rev:JSON.parse(localStorage.argon_sync_v1).rev }), padKey);
+  assert.equal(writes.length, 0);
+  if (actual.rev === 2) {
+    assert.deepEqual(actual,{ old:null, a:'new', b:remote.argon_fixture_b, pad:overflow ? pad : null, rev:2 });
+    await delay(2700);
+    assert.equal(writes.length,0);
+    return;
+  }
+  assert.ok(await env.page.getByRole('status').filter({ hasText:/실패|공간/ }).count());
+  assert.equal(actual.rev, 1);
+  assert.equal(actual.pad, pad);
+  assert.equal(actual.b, null);
+  const partial = actual.old === null && actual.a === 'new';
+  if (!partial) assert.deepEqual([actual.old,actual.a],['old',null]);
+  // While the failed revision is unresolved, verify that a subsequent local edit cannot replace it.
+  await env.page.evaluate(() => localStorage.setItem('argon_fixture_edit','after failure'));
+  await delay(3200);
+  const baselineOverwrite = writes.length === 2 && writes[0].force === false && writes[0].rev === 1 &&
+    writes[1].force === true && writes[1].rev === 2 && f.cloud.rev === 3;
+  if (baselineOverwrite && (await f.contents()).argon_fixture_edit === 'after failure')
+    throw new KnownSymptom(partial ? 'partial-apply-and-replace' : 'backup-quota-and-replace');
+  assert.equal(writes.some(w => w.force), false);
+  assert.equal(f.cloud.rev, 2);
+  if (partial) throw new KnownSymptom('partial-apply');
 }

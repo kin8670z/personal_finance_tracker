@@ -14,10 +14,14 @@ export const expected = new Map([
 function baselineCases(ids, symptom) {
   for (const id of ids) expected.set(id, { symptom, baseline, review:'담당 WP 반영 또는 관찰 결과 변경 시 재검토' });
 }
-baselineCases(['RT-01.final'],'snapshot-replaced');
+baselineCases(['RT-01.safety','RT-01.final'],'snapshot-replaced');
 baselineCases(['RT-02.sync-500','RT-02.sync-1500','RT-02.sync-3000'],'late-init');
 baselineCases(['RT-03.race'],'concurrent-revision');
-baselineCases(['RT-04.50-full','RT-04.70-full','RT-04.90-full'],'partial-apply');
+baselineCases(['RT-04.50-full','RT-04.70-full','RT-04.90-full'],'partial-apply-and-replace');
+baselineCases(['RT-04.50-ok','RT-04.70-ok','RT-04.90-ok'],'backup-quota-and-replace');
+baselineCases(['RT-05.secret'],'webtoon-secret-export');
+baselineCases(['RT-05.lab-default'],'lab-default-export');
+baselineCases(['RT-09.menu-theme-light','RT-09.menu-theme-dark'],'shared-theme-action-missing');
 baselineCases(['RT-05.export'],'device-default-export');
 baselineCases(['RT-05.device-choice'],'no-device-choice');
 baselineCases(['RT-05.damaged'],'partial-restore-count');
@@ -25,7 +29,7 @@ baselineCases(['RT-06.full'],'phantom-save');
 baselineCases(['RT-07.update'],'old-caches-removed');
 baselineCases(['RT-08.cold'],'offline-other-document');
 for (const name of ['fasting','lablog','myage','pose','posture','roadtrip','talkcard','toolkit']) {
-  baselineCases(['RT-09.' + name + '-light','RT-09.' + name + '-dark'],'menu-close-missing');
+  baselineCases(['RT-09.' + name + '-light','RT-09.' + name + '-dark'],'menu-open-at-start-and-close-missing');
 }
 baselineCases(['todo','diary','recipes','fridge','goals','kid','books','places','meds','wish'].map(k => 'RT-10.'+k),'silent-fallback');
 baselineCases(['RT-11.index'],'literal-markup');

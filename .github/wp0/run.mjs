@@ -13,7 +13,7 @@ const results = new Map([...required,...auxiliary].map(id => [id,fresh()]));
 const group = id => id.split('.')[0];
 const themes = id => ['AUX-12','AUX-13','AUX-14','AUX-15'].includes(id) ? [false] : [false,true];
 for (const c of plan(null)) results.get(group(c.id)).missing++;
-results.get('RT-09').missing = 434;
+results.get('RT-09').missing += 434;
 for (const id of auxiliary) results.get(id).missing = ['AUX-01','AUX-02'].includes(id) ? 217 : themes(id).length;
 
 function record(id, error) {

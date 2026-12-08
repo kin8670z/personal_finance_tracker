@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { differentKeys, startup, applyLimit } from './rt-sync.mjs';
 import { race, brief } from './rt-contracts.mjs';
 import { backup, corrupt, corruptKeys, fullStorage } from './rt-storage.mjs';
-import { offline, update } from './rt-screens.mjs';
+import { offline, update, themeFromMenu } from './rt-screens.mjs';
 import { keyboard, lateResult, marker } from './rt-interactions.mjs';
 
 export function plan(environment) {
@@ -17,10 +17,11 @@ export function plan(environment) {
   add('RT-03.race',race);
   for (const percent of [50,70,90]) for (const overflow of [false,true])
     browser('RT-04.' + percent + (overflow ? '-full':'-ok'), env => applyLimit(env,percent,overflow));
-  for (const mode of ['export','damaged','quota','device-choice']) browser('RT-05.' + mode, env => backup(env,mode));
+  for (const mode of ['export','damaged','quota','device-choice','secret','lab-default']) browser('RT-05.' + mode, env => backup(env,mode));
   browser('RT-06.full',fullStorage);
   browser('RT-07.update',env => update(environment,env),{ worker:true });
   browser('RT-08.cold',offline,{ worker:true });
+  for (const dark of [false,true]) browser('RT-09.menu-theme-' + (dark ? 'dark':'light'), env => themeFromMenu(env,dark), {dark});
   for (const key of Object.keys(corruptKeys)) browser('RT-10.' + key, env => corrupt(env,key));
   for (const view of ['index','search','today']) browser('RT-11.' + view, env => marker(env,view));
   for (const view of ['close','recipes','dict']) browser('RT-12.' + view, env => lateResult(env,view));
