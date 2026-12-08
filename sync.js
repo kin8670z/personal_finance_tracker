@@ -345,7 +345,8 @@
       window.addEventListener('online', () => { if (state && state.dirtyAt) push(false); else pull(false); });
     }
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+  if (document.getElementById('sharedNav')) window.addEventListener('dd:sidenav-ready', start, { once: true });
+  else if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
   window.openSync = openSync;
   window.argonSync = { push, pull, get state() { return state; } };   // 테스트·디버그용
 })();

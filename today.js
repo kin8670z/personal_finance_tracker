@@ -10,10 +10,19 @@
     let MENU_NAMES = null;
     const menuKey = h => (h || '').replace(/^\.\//, '').split(/[?#]/)[0];
     function menuName(href) {
-      if (!MENU_NAMES) { MENU_NAMES = {}; document.querySelectorAll('a.nav-item[href]').forEach(a => { const k = menuKey(a.getAttribute('href')), s = a.querySelector('span'); if (s && !(k in MENU_NAMES)) MENU_NAMES[k] = s.textContent.trim(); }); MENU_NAMES['index.html'] = MENU_NAMES['']; }
+      if (!MENU_NAMES) {
+        const links = document.querySelectorAll('a.nav-item[href]');
+        if (!links.length) return '';
+        MENU_NAMES = {}; links.forEach(a => { const k = menuKey(a.getAttribute('href')), s = a.querySelector('span'); if (s && !(k in MENU_NAMES)) MENU_NAMES[k] = s.textContent.trim(); }); MENU_NAMES['index.html'] = MENU_NAMES[''];
+      }
       return MENU_NAMES[menuKey(href)] || '';
     }
-    const head = (title, link, linkText) => `<div class="tile-head flex items-center justify-between gap-2 mb-2"><h2 class="text-sm md:text-base font-extrabold text-slate-900">${title}</h2>${link ? `<a href="${link}" class="text-[11px] font-bold text-indigo-600 shrink-0">${menuName(link) || linkText || '자세히'} →</a>` : ''}</div>`;
+    function refreshMenuNames() {
+      MENU_NAMES = null;
+      document.querySelectorAll('[data-menu-name-href]').forEach(el => { el.textContent = `${menuName(el.dataset.menuNameHref) || el.dataset.menuNameFallback || '자세히'} →`; });
+    }
+    window.addEventListener('dd:sidenav-ready', refreshMenuNames);
+    const head = (title, link, linkText) => `<div class="tile-head flex items-center justify-between gap-2 mb-2"><h2 class="text-sm md:text-base font-extrabold text-slate-900">${title}</h2>${link ? `<a href="${esc(link)}" data-menu-name-href="${esc(link)}" data-menu-name-fallback="${esc(linkText || '자세히')}" class="text-[11px] font-bold text-indigo-600 shrink-0">${esc(menuName(link) || linkText || '자세히')} →</a>` : ''}</div>`;
     // 짧은 알림 카드: 머리 + 누르면 가는 한 덩어리(.tile-body) — 짧으면 저절로 반쪽 타일
     const card1 = (title, link, emo, body, href) => head(title, link) + `<a href="${href || link}" class="tile-body flex items-center gap-3">${emo ? `<span class="text-3xl shrink-0">${emo}</span>` : ''}<span class="min-w-0 flex-1">${body}</span></a>`;
     const PLACE_KEY = 'argon_today_place_v1';
@@ -1107,7 +1116,7 @@
     // ---------- 🍂 계절: 절기 당일 · 어드벤트(12/1~24 오늘 칸) · 계절 준비(계절 시작 3주, 남은 것) · 버킷리스트(주말 오전, 남은 것) ----------
     function renderSeasonCard() {
       const box = document.getElementById('seasonCard'); if (!window.DDSeason) return box.classList.add('hidden');
-      const S = DDSeason, t = today(), n = new Date(), m = n.getMonth() + 1, d = n.getDate(), se = S.seasonOf(t), rows = [], R = (href, l, r) => rows.push(`<a href="${href}" class="flex items-center gap-2 py-1"><span class="flex-1 min-w-0 text-sm font-bold text-slate-800">${l}</span><span class="text-xs font-extrabold text-indigo-600 shrink-0">${menuName(href) || r} →</span></a>`);
+      const S = DDSeason, t = today(), n = new Date(), m = n.getMonth() + 1, d = n.getDate(), se = S.seasonOf(t), rows = [], R = (href, l, r) => rows.push(`<a href="${esc(href)}" class="flex items-center gap-2 py-1"><span class="flex-1 min-w-0 text-sm font-bold text-slate-800">${l}</span><span data-menu-name-href="${esc(href)}" data-menu-name-fallback="${esc(r)}" class="text-xs font-extrabold text-indigo-600 shrink-0">${esc(menuName(href) || r)} →</span></a>`);
       if (m === 12 && d <= 24) { const a = ((load('argon_advent_v1', {}) || {})[n.getFullYear()] || {}); if (!(a.open || {})[d]) R('./advent.html', `🧦 어드벤트 ${d}일 칸이 기다려요`, '열기'); else if (!(a.done || {})[d]) R('./advent.html', `🧦 오늘 ${d}일 미션 했나요?`, '보기'); }
       const since = Math.round((new Date(t + 'T12:00') - new Date(se.start + 'T12:00')) / 864e5);
       if (since < 21) { const p = load('argon_seasonprep_v1', {}) || {}, done = Object.keys((p.done || {})[se.key] || {}).length, PREN = { winter: 10, spring: 8, summer: 8, autumn: 8 }[se.id] - (p.hidden || []).filter(h => h[0] === { winter: 'w', spring: 'p', summer: 's', autumn: 'a' }[se.id]).length + (p.custom || []).filter(c => c.s === se.id).length;
