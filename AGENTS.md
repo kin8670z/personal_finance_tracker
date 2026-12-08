@@ -14,7 +14,7 @@
 - 기존 기능의 안정성을 최우선으로 한다.
 - 승인 없이 소스를 수정하지 않는다.
 - 승인 없이 외부 라이브러리를 추가하지 않는다.
-- 승인 없이 main 브랜치 병합 및 운영 배포를 하지 않는다.
+- 일반 작업의 커밋, 푸시, main 병합, 운영 배포는 사용자가 승인한 범위에서 진행한다.
 - 다른 AI가 작업 중인 변경사항을 임의로 삭제하지 않는다.
 
 ## Codex 전용 역할
@@ -71,5 +71,5 @@ Codex는 프로젝트의 메인 개발자다.
 
 ## ✍️ Codex 추가 규칙 (2026-12-08)
 - 기능을 추가·변경하면 해당 `docs/features/*.md`에 항목을 추가/갱신하고, 필요하면 `docs/features/INDEX.md`에 화면을 넣는다. (예전엔 CLAUDE.md에 적었지만 이제 기능 문서가 기준)
-- 개발 계획은 `docs/DEV_PLAN.md`, 테스트 결과는 `docs/TEST_REPORT.md`에 작업 ID와 함께 남긴다.
-- Claude 리뷰(`docs/CODE_REVIEW.md`)의 🔴 차단·🟠 필수 항목은 반영하거나, 반영하지 않는 이유를 남긴다.
+- 신규 작업은 [작업 등록 프롬프트](docs/prompts/00-task-registration.md)에서 시작한다. 개발 계획은 작업 폴더의 `analysis.md`, 테스트 결과는 `development.md`에 기록한다.
+- Claude 리뷰(신규 작업의 `code-review.md` 또는 기존 `docs/CODE_REVIEW.md`)의 🔴 차단·🟠 필수 항목은 반영하거나, 반영하지 않는 이유를 남긴다.
