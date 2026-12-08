@@ -102,3 +102,6 @@
 - `pwa.js`는 메뉴를 채운 다음 현재 페이지 표시, 묶음·검색·자주 쓰는 메뉴·설치/버전 버튼을 초기화한다. 새 메뉴 페이지를 추가할 때는 `nav.html`에 링크를 한 번 추가하고 `HUBS`, `NAV_GROUPS`, `NAV_KW` 연결을 확인한다.
 - 새 메뉴 항목은 `<a class="nav-item">` 형태와 `./페이지.html` 링크를 유지한다. 오프라인 메뉴를 위해 `nav.html`은 `sw.js`의 `SHELL`에 포함하고 캐시 버전을 올린다.
 - `japanese.html`, `serial-webtoon.html`은 사이드 메뉴를 사용하지 않는 예외 페이지다.
+
+## v16.0 화면 추가 (2026-12-08)
+- 신규 `roadtrip.html`(HUBS `kidgame`, `argon_roadtrip_v1`={mute,custom[],stats{bomb,ten,twenty,bingo}}) · `pose.html`(`kidrec`, `argon_pose_v1`={done{poseId:date},custom[]}) · `talkcard.html`(`kidtalk`, `argon_talkcard_v1`={answers[{id,d,who,kid,q,a,cat}],custom[],recent[]}; 아이 어록은 `argon_kidsay_v1.items`) · `toolkit.html`(`homerec`, `argon_toolkit_v1`={phrases[]}, 기기별 자 보정은 `toolkit_cal_v1`) · `myage.html`(`review`, `argon_myage_v1`={people[{id,name,birth,e}]}) · `posture.html`(`habit`, `argon_posture_v1`={days{date:{eye,str}} 90일,notes[],mute}) · `fasting.html`(`habit`, `argon_fasting_v1`={goal,cur,logs[{id,start,end,goal}]}) · `lablog.html`(`health`, 기본 기기 전용 `lablog_local_v1`={items[]}, 동기화 선택 시 `argon_lablog_v1`={items[]}). 오늘 카드 없음. `food.html`은 HUBS `health`에서 `food` 묶음 끝으로 이동했고 `lablog.html`을 `health` 끝에 추가했다. 각 날짜 기록은 `timemachine.html`에 연결하며 다가오는 일정이 없어 `week.js`에는 추가하지 않는다.
