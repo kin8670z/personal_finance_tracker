@@ -14,6 +14,7 @@
   <script src="lunar.js"></script>
   <script src="tt.js"></script>
   <script src="sched-core.js"></script>
+  <script src="data-utils.js"></script>
   <script src="pwa.js" defer></script>
   <script src="sync.js" defer></script>
   <title>일정·예약 · 든든</title>
@@ -25,10 +26,6 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
   <link rel="stylesheet" href="theme.css">
   <style>
-    html, body { width: 100%; max-width: 100vw; min-height: 100dvh; overflow-x: hidden; font-family: 'Pretendard', sans-serif; background-color: #f1f5f9; -webkit-tap-highlight-color: transparent; }
-    body { padding: max(0.5rem, env(safe-area-inset-top)) max(0.5rem, env(safe-area-inset-right)) max(2rem, env(safe-area-inset-bottom)) max(0.5rem, env(safe-area-inset-left)); }
-    @media (min-width: 768px) { body { padding: 1.25rem 2rem 2rem 2rem; } }
-    .card { background: white; border-radius: 1rem; box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.05), 0 2px 4px -2px rgb(0 0 0 / 0.05); max-width: 100%; overflow: hidden; }
     input, select, button { font-size: 16px !important; }
     @media (min-width: 768px) { input, select, button { font-size: 0.875rem !important; } }
     .num { font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
@@ -290,10 +287,10 @@
     <p class="text-[10px] text-slate-500 text-center px-3">🎯 D-Day는 <a href="./dday.html" class="underline font-bold">D-Day 화면</a>에서 — 여기선 달력에 같이 보여요 · 🏥 진료 예약도 여기 '병원' 종류로 — 병원·약국 화면에서 적어도 여기로 들어와요</p>
   </div>
   <script>
-    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const esc = s => DDData.escapeHTML(s ?? '');
     const isDark = () => document.documentElement.classList.contains('dark');
-    const load = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } };
-    const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
+    const load = (k, d) => DDData.readJSON(k, d);
+    const save = (k, v) => DDData.writeJSON(k, v);
     const pad = n => String(n).padStart(2, '0');
     const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
     const D = s => { const [y, m, d] = String(s).slice(0, 10).split('-').map(Number); return new Date(y, m - 1, d); };
