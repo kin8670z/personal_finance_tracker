@@ -121,4 +121,5 @@
         + `<a href="#" onclick="event.preventDefault(); window.openMenuMap ? openMenuMap() : openSideNav()"><span class="qi" style="background:${dk ? '#1f2937' : '#f1f5f9'}">☰</span><span class="ql">전체</span></a>`;
     }
     new MutationObserver(() => renderQuickIcons()).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    window.addEventListener('dd:sidenav-ready', () => renderQuickIcons());
     if (document.readyState === 'complete') setTimeout(renderQuickIcons, 50); else window.addEventListener('load', () => setTimeout(renderQuickIcons, 50));
