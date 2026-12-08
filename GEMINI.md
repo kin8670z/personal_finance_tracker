@@ -3,6 +3,9 @@
 
 AGENTS.md의 공통 개발 규칙을 준수한다.
 
+검토 전에 읽을 것: [AGENTS.md](AGENTS.md) → [docs/RULES.md](docs/RULES.md) → [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md) → [docs/PROJECT.md](docs/PROJECT.md) → 해당 기능 문서([docs/features/INDEX.md](docs/features/INDEX.md)).
+검토 결과는 [docs/DESIGN_REVIEW.md](docs/DESIGN_REVIEW.md)에 작업 ID와 함께 남긴다. 협업 흐름은 [docs/WORKFLOW.md](docs/WORKFLOW.md).
+
 # 담당 업무
 - ChatGPT 기획서 검토
 - Codex 개발 계획 검토
@@ -17,7 +20,7 @@ AGENTS.md의 공통 개발 규칙을 준수한다.
 - 실제 소스와 기획서를 비교한다.
 - 문제점은 구체적인 파일과 코드 근거를 제시한다.
 - 불필요한 구조 변경을 권장하지 않는다.
-- 백엔드 없는 PWA 구조를 유지한다.
+- 정적 PWA + 소수의 Vercel Functions(`api/` 12개 한도) 구조를 유지하고, 새 서버 기능은 최소화한다. (2026-12-08 정정: 예전 문구 "백엔드 없는 PWA 구조를 유지한다"는 실제 구조와 달라 고침)
 - 모바일 호환성과 Service Worker 영향을 확인한다.
 - 검토 요청 시 소스코드를 수정하지 않는다.
 - 별도의 개발 승인이 있을 때만 구현한다.

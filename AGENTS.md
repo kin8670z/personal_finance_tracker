@@ -1,8 +1,10 @@
 # 프로젝트 공통 개발 규칙
 
+> 든든(personal_finance_tracker) — 한 가족이 쓰는 개인용 PWA. **모든 AI(Codex·Claude·Gemini 등)의 공통 시작점.** 이 파일은 짧게 유지하고(Codex가 기본 약 32KB까지만 읽음) 상세는 `docs/`에 둔다.
+
 ## 프로젝트 환경
 - HTML, CSS, JavaScript 기반 PWA
-- 백엔드 없음
+- 정적 멀티페이지 PWA + Vercel Functions(`api/` 12개 한도·`lib/`) + Upstash 동기화 — 새 서버 기능은 최소화 (2026-12-08 정정: 예전 문구 "백엔드 없음"은 사실과 달라 고침)
 - Vercel 배포
 - 기존 프로젝트 구조 및 코딩 스타일 유지
 
@@ -48,3 +50,26 @@ Codex는 프로젝트의 메인 개발자다.
 
 실행하지 않은 테스트를 성공으로 보고하지 않는다.
 모든 결과는 한국어로 작성한다.
+
+## 📚 작업 전 꼭 읽을 문서 (순서대로)
+1. [docs/RULES.md](docs/RULES.md) — 공통 개발 규칙 (화면 규칙·데이터 키·버전·안전 규칙·새 화면 체크리스트)
+2. [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md) — 실제로 났던 사고와 그 뒤 규칙 (darkBtn·한글 입력·카드사·캐시 …)
+3. [docs/WORKFLOW.md](docs/WORKFLOW.md) — 역할·작업 흐름·브랜치·배포 승인
+4. [docs/PROJECT.md](docs/PROJECT.md) — 구조·서버·데이터·예약 작업
+5. 고칠 기능의 문서 — [docs/features/INDEX.md](docs/features/INDEX.md)에서 화면 이름으로 찾기
+- 재구성 전 원문(2026-12-08 CLAUDE.md)은 [docs/archive/CLAUDE_2026-12-08.md](docs/archive/CLAUDE_2026-12-08.md)에 그대로 있다(수정 금지).
+
+## 🤝 AI 역할 (자세히 → docs/WORKFLOW.md)
+- 사용자: 최종 의사결정 · Dots: 총괄 PM(TASKS·ROADMAP) · ChatGPT: 기획(SPEC) · **Codex: 메인 개발·테스트(이 파일 아래 'Codex 전용 역할')** · Gemini Antigravity: 설계 검증([GEMINI.md](GEMINI.md)) · Claude Opus: 코드 리뷰·품질 개선 + 예약 콘텐츠 작업([CLAUDE.md](CLAUDE.md)).
+- 흐름: 요청 → SPEC → DEV_PLAN → DESIGN_REVIEW → **사용자 승인** → 구현·TEST_REPORT → CODE_REVIEW → 반영 → dev 머지 → **사용자 배포 승인** → main.
+
+## 🚀 배포 규칙 요약 (2026-12-08 사용자 결정)
+- 운영 배포(`dev` → `main` 머지)는 **사용자 승인제**. 승인 전에는 `dev`까지만.
+- 예외: Claude 예약 콘텐츠 작업(연재·월간 브리핑·트렌드 코리아)은 정해진 콘텐츠 파일만 바꿔 main에 바로 머지 — 원문 규칙은 CLAUDE.md.
+- 브랜치: Codex `codex/*`, Claude 리뷰 수정 `claude/review-*` (둘 다 Vercel 자동 배포 꺼 둠). 시작 전 `origin/main`을 dev에 먼저 합친다.
+- 검사: `npm run check` (필수) · `npm run check:docs` (문서를 바꿨으면 필수) · `npm run audit` (화면을 바꿨으면 권장, Playwright 필요).
+
+## ✍️ Codex 추가 규칙 (2026-12-08)
+- 기능을 추가·변경하면 해당 `docs/features/*.md`에 항목을 추가/갱신하고, 필요하면 `docs/features/INDEX.md`에 화면을 넣는다. (예전엔 CLAUDE.md에 적었지만 이제 기능 문서가 기준)
+- 개발 계획은 `docs/DEV_PLAN.md`, 테스트 결과는 `docs/TEST_REPORT.md`에 작업 ID와 함께 남긴다.
+- Claude 리뷰(`docs/CODE_REVIEW.md`)의 🔴 차단·🟠 필수 항목은 반영하거나, 반영하지 않는 이유를 남긴다.
