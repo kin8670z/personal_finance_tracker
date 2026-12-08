@@ -1,0 +1,31 @@
+# 🏠 생활 · 일정 · 집 · 나들이
+
+> 기능별 상세 문서. 공통 규칙은 [../RULES.md](../RULES.md), 알려진 문제는 [../KNOWN_ISSUES.md](../KNOWN_ISSUES.md).
+> 이 파일의 항목은 2026-12-08 CLAUDE.md에서 **글자 그대로** 옮겼다. 새 기능을 추가·변경하면 이 파일에 항목을 추가하고 `npm run check:docs`로 확인한다.
+
+- 👔 내 옷장 = `closet.html` (`argon_closet_v1`: items·outfits, 사진은 IndexedDB `dd_closet` — id=배경 지운 png, 'o'+id=원본, 't'+코디id=썸네일). 마네킹 위 자리 `SLOT`, 날씨 구간 `BANDS`. 👗 옷입히기 놀이 = `dressup.html`(게임방, SVG 캐릭터, 사진첩 `dressup_gallery_v1` + IndexedDB `dd_dressup`, 아이 그림을 무늬로).
+<sub>출처: `docs/archive/CLAUDE_2026-12-08.md` 23번째 줄 (원문 그대로 옮김)</sub>
+
+- 🛋️ 우리 집 배치 = `layout.html` (사용자 요청 2026-12-03, `argon_layout_v1`: plans[{id,name,memo,rooms[{name,x,y,w,h}],items[{n,w,h,x,y,rot 0/90/180/270,c,k ''|floor|door|win}],bg{w,op,x,y}}]·cur — 단위 cm, x·y는 돌린 뒤 상자의 왼쪽 위, 5cm 스냅). SVG 하나(`svgOf`)로 편집·비교·PNG 내보내기. 가구 목록 `CAT`(대략 치수), 시작 모양 `TPL`(home59 = 사용자가 보낸 59.97㎡ 복도식 3룸 도면을 대략 옮긴 것). `issues()`: 겹침 🔴(러그·창 제외), 문 열리는 자리 막힘 🟠, 가구 사이 60cm 미만 틈 빨간 점선, 고른 가구는 벽까지 거리. 🧱 방 모드에서 방 이동·◢ 크기, 빈 곳 끌면 화면 이동, ↩️ 되돌리기 40단계. 밑그림 사진은 IndexedDB `dd_layout`(id='bg'+배치안id, 백업 포함). 🧊 3D 보기(`open3d`): three.js r160을 jsdelivr에서 그때 import(빌드 없음, 직접 만든 손가락 조작) — 방마다 바닥+벽(높이 230, 두께 10, 문은 2.1m 위만·창은 0.9~2.1m 유리로 뚫음 `openSegs`: 문=돌리기 전 위쪽 변, 창=긴 쪽 가운데 선이 방 벽 20cm 안에 있으면), 가구는 상자(높이 `HT`·`it.z`, TV는 `BASE`로 띄움, 침대 베개). 🔄 돌려 보기(벽 낮추기 1m 기본) / 🚶 걸어 보기(눈높이 160·천장·FOV 80), 바닥·벽 색은 plan.look.
+<sub>출처: `docs/archive/CLAUDE_2026-12-08.md` 38번째 줄 (원문 그대로 옮김)</sub>
+
+- 📄 서류 지갑 `docs.html` (사용자 요청 2026-12-04, 정부24 급상승 참고, HUBS 'house'): `DOCS`(등본·초본·가족관계·기본증명·건보 자격득실/납부·소득금액증명원·원천징수·재직·납세(국세/지방세)·등기부·건축물대장·자동차원부·국민연금·예방접종 — 발급처 글·대표 사이트 첫 화면 링크만, 수수료·세부 규정은 안 적음) · `PACKS` 상황별 꾸러미(대출·이사·연말정산·어린이집·직접 — '보통 이런 걸 달라고 해요', 제출처 안내가 기준). `argon_docs_v1`: recs[{id,doc|name,d,n,to,memo}] 뗀 기록(서류 내용·사진은 저장 안 함 — 주민번호 때문) · packs[{id,kind,title,due,items[{doc|t,done}],done}] — ✏️ 수정·삭제·항목 더하기/빼기, '뗐어요'로 기록+체크 같이. 오늘 카드 `renderDocsCard`(낼 날 7일 안·지남 + 남은 항목).
+<sub>출처: `docs/archive/CLAUDE_2026-12-08.md` 47번째 줄 (원문 그대로 옮김)</sub>
+
+- 🌙 음력 도우미 `lunar.js` `DDLunar`(ok·of(날짜)→{m,d,leap}·next(m,d,leap,from)→다음 양력 날·label·ymd — `Intl` 한국 음력 dangi, 30일 없는 작은달은 29일, 윤달 없으면 평달) — dday·today·week의 <head>에서 pwa.js(defer)보다 먼저. D-Day 목록 줄마다 🗑️ 삭제(두 번 눌러 확인 `delItem`). D-Day 음력(사용자 요청 2026-12-07): `argon_dday_v1.items[].lunar={m,d,leap,rep}`, 음력이면 yearly=false이고 date = 다음 음력 날 — rep면 lunar.js가 불릴 때 지난 date를 다음 해로 저절로 바꿔 둠(그래서 다른 화면은 date만 봐도 맞음).
+<sub>출처: `docs/archive/CLAUDE_2026-12-08.md` 52번째 줄 (원문 그대로 옮김)</sub>
+
+- 📅 일정·예약 `schedule.html` 리모델링 (사용자 요청 2026-12-07 — D-Day와 역할 나누기: 일정=시간·장소 있는 예약, D-Day=기념일·카운트다운, D-Day는 일정 달력에 보이기만 `ddaysIn`): 종류 칩(전체·병원…)은 목록에서만 거르고 저장 안 함 — 달력·이번 주엔 늘 전부(사용자 요청 2026-12-07). 보기 `schedule_ui_v1.view` cal(큰 달력 `.cal-c` + 고른 날 `#dayBox`)·week(월~일 7칸 `ui.wk`)·list(90일, 반복은 다음 한 번만 + 🔁 반복 모음 + 지난 일정). 달력엔 🌙 음력(lunar.js `DDLunar`, `LUNAR_DAYS` 명절·끄기 `ui.lunar`)·공휴일(tt.js `ArgonTT.isHoliday`)·진료(`argon_med_appt_v1`, 읽기만). ⚡ 한 줄 추가 `qaParse`(날짜 오늘/내일/요일/다음주 X/M.D/N일, 시간 오전·오후·저녁·N시 반·HH:MM — 오전·오후 없이 1~7시는 오후, 반복 매주·격주·매달 N일·매년, 장소 'X에서'·역/점/센터 등, N명 → 메모, 종류 추측) → 미리보기 `#qaPrev` → 넣기 / 자세히(editSheet). 🔁 반복: 항목 rep ''|w|2w|m|y|ly(🌙 매년 음력, `lunar {m,d,leap}` — 저장 때 처음 날짜의 음력, 한 줄 추가 '음력 (윤)M월 D일', ics엔 RRULE 없이 그 한 번)·until·skip[]·doneOn[] — 펼치기는 공통 `sched-core.js` `DDSched`(dates·expand·upcoming·load·REP; 매달 31일은 그달 마지막 날) — today(apptCard)·week.js·pwa.js 아침 알림·dday.html·timemachine이 같이 씀 — 'ly' 때문에 sched-core.js 앞에 lunar.js를 꼭 불러오기(새로 일정 읽는 화면도 DDSched.expand로). 수정은 반복 전체, '이 날만 건너뛰기'는 skip, ✅ 끝남은 그날만(doneOn). ics에 RRULE. 🏥 진료도 일정으로 합침 v15.3 (사용자 요청 2026-12-07): 종류 `hosp`(🏥 병원) — 항목에 who·`prep`(🎒 챙길 것, editSheet `showIf:{k:'kind',v:'hosp'}`로 병원일 때만 보임)·hosp·dept. 옛 `argon_med_appt_v1`은 sched-core.js `migrateMed()`가 불릴 때 한 번 옮기고 {items:[],moved} (옮긴 항목 from=옛 id로 중복 X). medical.html 진료 예약 칸은 같은 일정 저장소를 읽고 씀(lunar.js·sched-core.js 불러옴, 반복 진료는 일정 화면에서 고침). 종류 이모지는 `DDSched.KE` (오늘 apptCard·week.js·timemachine), 아침 알림 appt 줄 = 일정의 hosp(sched 줄에선 뺌). qaParse가 병원 단어면 hosp·아이 이름 있으면 who. editSheet 필드에 `showIf` 지원(pwa.js).
+<sub>출처: `docs/archive/CLAUDE_2026-12-08.md` 53번째 줄 (원문 그대로 옮김)</sub>
+
+- 🕰️ 든든 타임머신 `timemachine.html` (사용자 요청 2026-12-06, HUBS 'day', 읽기만·저장 없음): 날짜 하나(`?d=YYYY-MM-DD`)의 기록을 한 장으로 — `build()`가 모든 키를 날짜별 `IDX[날짜]=[{s 묶음 mood|kid|money|body|work|fun|plan, e, t, sub, href, n 무게}]`로 모음(가계부는 `MONEY[날짜]` 합계·큰 것 5개). 위에 그날 나이(아이별)·날씨(Open-Meteo: 85일 안은 forecast start_date, 그 전은 archive-api, 메모리 캐시)·기분 이모지·하루 한 장(`dd_photoday` 원본)·그림 썸네일(`dd_paint` th), 달력 진하기 = 그날 n 합, 🎲 아무 날(n 2 이상인 지난날), 🔁 다른 해 같은 날. 연재 제목은 읽은 화가 있을 때만 serial-*.js를 그때 불러옴. **날짜 있는 새 기록 화면을 만들면 `build()`에도 한 줄 추가.**
+<sub>출처: `docs/archive/CLAUDE_2026-12-08.md` 54번째 줄 (원문 그대로 옮김)</sub>
+
+- 🏘️ 동네 탐험 도감 `hood.html` (사용자 요청 2026-12-07, HUBS 'trip'): `argon_hood_v1.spots[{id,name,cat,area,memo,d 처음 발견,lat,lng,visits[{id,d,memo,ph}]}]` — 종류 `CATS`(놀이터·공원·도서관·빵집·카페·밥집·산책길·시장·문화·기타), 등급 `GRADES` 도장 1/3/5/10, 탐험가 칭호 `RANKS`(발견 곳 수), visits 빈 배열 = 가 보고 싶은 곳. 방문 사진 IndexedDB `dd_hood`(pics id='v'+방문id, 백업 포함). 🗺️ Leaflet+OSM(출처 문구), 위치는 추가·수정 때 '지금 내 위치로'. 🏅 배지 `badgeList()`(종류별 1·3·6곳·단골·한 달 새 곳·만물박사, 새로 따면 토스트 `hood_badges_seen_v1` 기기별).
+<sub>출처: `docs/archive/CLAUDE_2026-12-08.md` 55번째 줄 (원문 그대로 옮김)</sub>
+
+- 🚏 지하철역 도감 `stations.html` (사용자 요청 2026-12-07, HUBS 'commute' — 사용자 말: 매번 가는 역만 가서 100% 정복은 무리 → 가볍게): `argon_stations_v1`: items[{id,name(역 빼고, 서울역=서울),memo,visits[{id,d}]}]·route(null=자동)·pick{name,d}. 역 목록은 지하철 화면과 같은 `/api/stations`(위키데이터)·캐시 `subway_stations_cache_v1`. 스쳐 간 역 = 출퇴근 경로(`argon_commute_v1.stops`) 사이를 `LINE_ORDER`(5호선 하남·7호선·4호선 일부 — 다른 노선 구간은 끝 역만, '✏️ 고치기'로 직접) 로 채움, 이수=총신대입구 `SAME`. 🎯 가장 가까운 역(1.5km 안), 🎲 주말 역 뽑기(집 근처 25km·안 내린 역), 이번 달 미션 3개, 노선별 진도(내림·스침), 칭호 `TITLES`.
+<sub>출처: `docs/archive/CLAUDE_2026-12-08.md` 56번째 줄 (원문 그대로 옮김)</sub>
+
+- 🎫 공연·전시·팝업 `tickets.html`(`argon_tickets_v1`)에 🎞️ 영화 종류도 (사용자 요청 2026-12-05): 영화면 예매처 칩이 CGV·롯데시네마·메가박스·현장으로 바뀜(`MSITES`·`siteOk`), 다녀왔어요 → 콘텐츠 기록(media)에 type 'movie'로(공연은 'show'). 📷 사진(티켓·포스터·현장, 8장까지): item.pics=[사진id] → IndexedDB `dd_tickets`(pics {id,data}, 백업 포함) — 폼에서 추가·✕ 빼기(저장 때 반영), 다녀왔어요 창에서 바로 추가, 카드 썸네일 → 크게 보기·저장.
+<sub>출처: `docs/archive/CLAUDE_2026-12-08.md` 59번째 줄 (원문 그대로 옮김)</sub>

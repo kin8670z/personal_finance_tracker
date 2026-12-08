@@ -1,0 +1,79 @@
+# 공통 개발 규칙 (모든 AI 공통)
+
+> 모든 AI는 작업 전에 이 문서와 [KNOWN_ISSUES.md](KNOWN_ISSUES.md)를 읽는다. 협업 순서·배포는 [WORKFLOW.md](WORKFLOW.md), 프로젝트 구조는 [PROJECT.md](PROJECT.md), 기능별 상세는 [features/](features/INDEX.md).
+> 2026-12-08 이전 규칙의 원문은 [archive/CLAUDE_2026-12-08.md](archive/CLAUDE_2026-12-08.md)에 그대로 남아 있다.
+
+## 1. 기본 원칙
+- 루트 [AGENTS.md](../AGENTS.md)의 '공통 작업 원칙'을 따른다 (승인 없이 소스 수정·라이브러리 추가·main 병합·운영 배포 금지, 다른 AI 작업 임의 삭제 금지).
+- 이미 있는 화면·데이터와 겹치는지 먼저 본다. 겹치면 새 화면보다 기존 화면에 이어 붙인다 (기존 데이터 키를 다시 만들지 않는다).
+- 사용자 대상 문구·보고는 한국어. 사용자가 직접 요청한 결정은 문서에 `(사용자 요청 YYYY-MM-DD)`로 남긴다 — 결정 근거라서 지우지 않는다.
+
+## 2. 화면(HTML) 만들 때 꼭 지킬 것 (원문)
+- **🌙 화면을 추가·수정하면 항상 다크 모드로도 확인** (사용자 요청 2026-12-04): 라이트만 보고 끝내지 않기. Playwright 390px에서 `argon_dark_mode=true`로 열어 스크린샷을 직접 보고(테두리·버튼·입력창이 밝게 튀는지, 글자가 안 보이는지), 대비 2.6 미만·JS 오류도 같이 체크. 묶음(HUBS) 화면이면 같은 묶음 탭 몇 개도 다크로. 새 색 클래스는 theme.css 보정 확인.
+<sub>출처: `docs/archive/CLAUDE_2026-12-08.md` 18번째 줄 (원문 그대로)</sub>
+
+- **기록하는 기능이 있으면 수정도 꼭 같이** (사용자 요청 2026-11-30): 새 페이지·새 기록 항목마다 추가·삭제만이 아니라 ✏️ 수정(내용·날짜·종류·사진 바꾸기/빼기 등 입력한 것 전부)까지 만든다. 공통 창 `editSheet({ title, fields, onSave, onDelete })`(pwa.js)를 쓰면 간단 — 항목 옆 '수정' → 창에서 고치고 저장.
+<sub>출처: `docs/archive/CLAUDE_2026-12-08.md` 19번째 줄 (원문 그대로)</sub>
+
+- 새 화면 스크립트 안에 ☰ 메뉴 함수 `openSideNav`·`toggleDark`를 꼭 넣는다(pwa.js에 없음). — 출처: [features/releases.md](features/releases.md) v15.1 줄
+- `alert()`·`confirm()`·`prompt()` 금지 — 확인은 '두 번 누르기'(`sure()`), 알림은 토스트, 입력은 `editSheet` 또는 화면 안 모달.
+- localStorage 읽기·쓰기는 `try/catch`로 감싼다.
+- 작은 버튼은 `span role=button`(전역 `button` 16px 규칙 때문), 인라인 onclick 함수 이름이 요소 속성(`title` 등)과 겹치지 않게. — 출처: [features/games-fun.md](features/games-fun.md) 게임방 줄
+- **검색·입력창이 있는 화면은 `oninput`에서 입력창이 들어 있는 DOM을 innerHTML로 다시 그리지 않는다**(안드로이드 한글 IME가 깨짐) — 입력창은 두고 결과 영역만 바꾼다. 자세히 → [KNOWN_ISSUES.md#k2](KNOWN_ISSUES.md#k2)
+- **화면 스크립트가 처음 실행될 때는 `#sideNav`·`#darkBtn`이 아직 없다**(메뉴는 `nav.html`을 나중에 불러옴) → `(document.getElementById('darkBtn') || {}).textContent = …`, 메뉴 링크를 읽는 코드는 `dd:sidenav-ready` 뒤에. 자세히 → [KNOWN_ISSUES.md#k1](KNOWN_ISSUES.md#k1)
+- 메뉴 아이콘 이모지는 기존 메뉴와 겹치지 않게(먼저 grep). 묶음(HUBS) 하나는 3~7개 탭.
+- 인라인 `onclick="x='..'"`로 전역 변수를 바꿀 때, 요소 속성과 이름이 겹치면(`dir`·`title`·`lang`·`hidden`·`id` 등) 요소 쪽이 바뀐다. 함수로 감싸서 바꾸기.
+<sub>출처: `docs/archive/CLAUDE_2026-12-08.md` 82번째 줄 (원문 그대로)</sub>
+
+- Tailwind `dark:` 클래스를 쓰는 화면(index·weather)은 CDN 뒤에 `tailwind.config = { darkMode: 'class' }` — 안 하면 폰 설정 따라감.
+<sub>출처: `docs/archive/CLAUDE_2026-12-08.md` 75번째 줄 (원문 그대로)</sub>
+
+- 다크 모드 보정: `theme.css` (연한 배경·색 글자 → 다크 톤). 새 색 클래스를 쓰면 여기도 확인.
+<sub>출처: `docs/archive/CLAUDE_2026-12-08.md` 77번째 줄 (원문 그대로)</sub>
+
+
+## 3. 데이터·저장 규칙
+- 기기 간 동기화할 기록은 `argon_*` 키. **기기마다 달라야 하는 값(화면 보정값·마지막 위치·이 기기 전용 비밀 정보)은 `argon_`을 붙이지 않는다** (예: `toolkit_cal_v1`, `memoradio_last_v1`, `codes_local_v1`, `lablog_local_v1`). 동기화 제외 규칙은 `sync.js`.
+- 새 키를 만들면: `activity.js` `CATS`/`SKIP`, 날짜가 있으면 `timemachine.html` `build()`·`week.js`, 백업(`backup.html`), 연말 결산(`recap.html`) 포함 여부를 같이 정한다. 자세히 → [features/data-backup.md](features/data-backup.md)
+- 사진 같은 큰 데이터는 IndexedDB `dd_*` + 백업에 추가. 기존 키의 모양을 바꿀 땐 옛 데이터를 읽어 옮기는 코드(마이그레이션)를 같이 둔다.
+
+## 4. 버전·배포·서버 제약 (원문)
+- 버전: index.html `APP_VERSION`·제목·릴리즈 노트, `pwa.js` `VERSION`, `sw.js` 캐시 이름을 같이 올린다.
+<sub>출처: `docs/archive/CLAUDE_2026-12-08.md` 78번째 줄 (원문 그대로)</sub>
+
+- 비밀값(Upstash, 서울 지하철·열린데이터, STDICT_KEY, MFDS_KEY, FOODSAFETY_KEY, DATA_GO_KR_KEY, TMDB_KEY 등)은 Vercel 환경변수에만. 코드·응답에 노출 금지.
+<sub>출처: `docs/archive/CLAUDE_2026-12-08.md` 79번째 줄 (원문 그대로)</sub>
+
+- Vercel Hobby는 하루 배포 100회(미리보기 포함) — 작은 수정은 모아서 push.
+<sub>출처: `docs/archive/CLAUDE_2026-12-08.md` 80번째 줄 (원문 그대로)</sub>
+
+- Vercel Hobby는 **함수(api/ 파일) 12개까지** — 넘으면 배포 실패. 새 API는 `lib/`에 두고 기존 함수가 넘겨주기 (예: `api/food.js?svc=medical` → `lib/medical.js`, `api/games.js?svc=anime` → `lib/anime.js` AniList, `svc=tmdb` → `lib/tmdb.js` 국내 OTT, `api/lotto.js?svc=720` → `lib/pension.js` 연금복권). TMDB를 쓰는 화면엔 TMDB·JustWatch 출처 문구 필수(신청서 약속).
+<sub>출처: `docs/archive/CLAUDE_2026-12-08.md` 81번째 줄 (원문 그대로)</sub>
+
+- 정적 문법 검사: `npm run check` (JS 문법·Vercel 함수 12개). 문서 누락 검사: `npm run check:docs`.
+
+## 5. 검증 (원문 + 2026-12-08 도구)
+- 전체 점검: `/tmp/audit.py` 방식(로컬 Tailwind 빌드 + Playwright로 모든 화면 390px·다크 모드에서 JS 오류·가로 넘침·글자 대비 2.6 미만 찾기) — 큰 작업 뒤에 한 번씩.
+<sub>출처: `docs/archive/CLAUDE_2026-12-08.md` 76번째 줄 (원문 그대로)</sub>
+
+- ⚠️ 2026-12-08 갱신: 위 `/tmp/audit.py`는 Claude 작업 환경에만 있던 도구였다. 같은 검사를 누구나 돌릴 수 있게 **`scripts/audit-pages.mjs`**(`npm run audit` — Playwright 필요)로 옮겼다. 사용법은 파일 맨 위 주석.
+- `npm run check`는 2026-12-08부터 HTML 안 인라인 `<script>` 문법도 검사한다(recipes.html 사고 — [KNOWN_ISSUES](KNOWN_ISSUES.md)).
+- 실행하지 않은 테스트를 '통과'로 보고하지 않는다. 브라우저로 직접 열어 본 것과 정적 검사만 한 것을 구분해서 쓴다.
+
+## 6. 콘텐츠·안전 규칙 (여러 기능 문서에서 모음)
+- 저작권: 남의 노래 가사·책·기사 문장을 옮기지 않는다. 공략·뉴스는 제목·링크만, 출처 문구 필수. 보드게임·만화·게임은 이름·그림을 쓰지 않고 규칙만 참고. 연재·밈·브리핑은 직접 쓴 글로.
+- 개인정보: 공개 파일(`trend-brief.js` 등)에 사용자 이름·회사·주소를 쓰지 않는다. 서류는 기록만, 내용·사진은 저장하지 않는다(주민번호).
+- 건강·마음: 진단·판정처럼 보이는 문구·색(정상/이상, 빨강/초록) 금지, 참고 범위·전문의 상담 문구, 해열제 ml 계산 같은 투약 계산 금지, 상담 번호는 109·1577-0199·119. 공복 등은 '실패' 표시 금지.
+- 돈: 투자·대출·특정 종목 권유 금지, '재미용' 화면(주식 차트 놀이·운세·로또)은 그렇다고 밝힌다.
+- 비하·혐오 커뮤니티에서 나온 말, 욕설·조롱은 넣지 않는다.
+
+## 7. 새 화면 추가 체크리스트 (통합본)
+README의 '새 페이지 연결 체크리스트'를 바탕으로 예전 CLAUDE.md 곳곳의 규칙을 합쳤다.
+1. 최근 화면을 복사해 시작(공통 head·theme.css·pwa.js(defer)·sync.js·`<div id="sharedNav">`·header 구조 유지).
+2. `nav.html`에 링크 1줄, `pwa.js` `HUBS`(정해진 묶음 **끝에만**, 묶음 id 변경 금지)·`NAV_KW`.
+3. `sw.js` `SHELL` 추가 + `CACHE` 번호 +1.
+4. 저장 키: 3장 규칙대로(`activity.js`, timemachine, week, backup, recap).
+5. 오늘 화면 카드 여부 결정 → [features/today.md](features/today.md) 원칙대로(있으면 `TILE_CAT`·`renderAll`).
+6. 추가·✏️ 수정·삭제, 다크 모드, IME, darkBtn, alert 금지 확인.
+7. 버전 3곳(index.html·pwa.js·sw.js) + index.html 업데이트 노트.
+8. 기능 문서(`docs/features/*.md`)에 한 줄 추가 + `npm run check` + `npm run check:docs` + `npm run audit`(가능하면).

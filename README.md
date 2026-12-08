@@ -1,6 +1,6 @@
 # personal_finance_tracker (든든)
 
-개인용 정적 멀티페이지 PWA입니다. 화면은 루트의 HTML/CSS/JavaScript로 제공하고, 필요한 서버 기능은 Vercel Functions의 `api/`와 `lib/`에 둡니다. 화면별 상세 규칙과 제품 동작은 [CLAUDE.md](CLAUDE.md)를 참고하세요.
+개인용 정적 멀티페이지 PWA입니다. 화면은 루트의 HTML/CSS/JavaScript로 제공하고, 필요한 서버 기능은 Vercel Functions의 `api/`와 `lib/`에 둡니다. 화면별 상세 규칙과 제품 동작은 [docs/features/](docs/features/INDEX.md), 공통 개발 규칙은 [docs/RULES.md](docs/RULES.md)를 참고하세요. AI 협업 방식은 [AGENTS.md](AGENTS.md)와 [docs/WORKFLOW.md](docs/WORKFLOW.md)에 있습니다. (2026-12-08 이전에는 CLAUDE.md에 모두 있었고, 그 원문은 [docs/archive/](docs/archive/CLAUDE_2026-12-08.md)에 보존)
 
 ## 구조
 
@@ -44,7 +44,7 @@
 7. 서버 기능이 필요하면 `api/`와 `lib/`의 기존 패턴, 인증·입력 검증, Vercel 함수 한도를 확인합니다.
 8. 기존 화면의 링크, 메뉴, 검색, 백업·복원 및 좁은 화면 동작을 함께 살펴봅니다.
 
-상세한 기능별 관례와 현재 페이지 연결 현황은 [CLAUDE.md](CLAUDE.md)에 기록되어 있습니다. 신규 기능을 추가한 뒤 이 안내와 상세 문서가 서로 맞는지 확인하세요.
+상세한 기능별 관례와 현재 페이지 연결 현황은 [docs/features/](docs/features/INDEX.md)에 기록되어 있습니다. 위 체크리스트의 확장판(다크 모드·수정 기능·한글 입력·버전 3곳 등 포함)은 [docs/RULES.md](docs/RULES.md) 7장입니다. 신규 기능을 추가한 뒤 이 안내와 상세 문서가 서로 맞는지 확인하세요.
 
 ## 자동 정적 검사
 
