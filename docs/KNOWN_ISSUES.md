@@ -48,3 +48,9 @@
 
 ## K13. 새 IndexedDB를 백업에서 빼먹음
 - 새 `dd_*` 저장소는 `backup.html` 내보내기·복원 둘 다에 넣어야 한다. 원문: 83번째 줄 → [features/data-backup.md](features/data-backup.md)
+
+## K14. HTML 인라인 스크립트 문법 오류가 운영까지 나감 (2026-12-08)
+- 증상: v16.0 `recipes.html` 목록 템플릿에서 `${x.have ? `…` : ''}`의 닫는 부분이 빠져 `SyntaxError: Unexpected token ')'` → 레시피 화면 스크립트 전체가 안 돎.
+- 원인: `npm run check`가 `.js` 파일만 검사하고 HTML 안 `<script>`는 안 봤음.
+- 규칙: `npm run check`가 이제 인라인 스크립트도 검사한다(v16.0.1). 중첩 템플릿 문자열은 한 줄에 몰지 말고 작은 함수로 나눈다.
+
