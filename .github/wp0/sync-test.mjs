@@ -39,5 +39,37 @@ export async function verify() {
   if (writes.every(w => w.status === 200 && w.body.rev === 2)) throw new KnownSymptom('concurrent-revision');
   assert.deepEqual(writes.map(w => w.status).sort(), [200, 409]);
 }
-try { await verify(); }
+async function raceWithRestore() {
+  const blob = { iv: 'fixture', ct: 'before' };
+  const tokenHash = createHash('sha256').update('fixture').digest('hex');
+  assert.equal((await request('create', { blob, tokenHash })).body.rev, 1);
+  assert.equal((await request('push', { baseRev: 1, blob: { ...blob, ct: 'base' } })).body.rev, 2);
+  const candidates = Array.from({ length: 50 }, (_, i) => 'edit-' + i);
+  const changes = candidates.map(ct => request('push', { baseRev: 2, blob: { ...blob, ct } }));
+  const outcomes = await Promise.all([...changes, request('restore')]);
+  const restored = outcomes.pop();
+  const accepted = outcomes.filter(x => x.status === 200);
+  assert.ok(outcomes.every(x => [200, 409].includes(x.status)));
+  assert.ok([200, 409].includes(restored.status));
+  const current = await request('pull');
+  const previous = await request('restore');
+  assert.equal(current.status, 200);
+  assert.equal(previous.status, 200);
+  if (accepted.length === 50 && accepted.every(x => x.body.rev === 3) &&
+      restored.body.rev === 3 && current.body.rev === 3 && previous.body.ct === 'base') {
+    throw new KnownSymptom('concurrent-revision');
+  }
+  assert.ok(accepted.length <= 1);
+  const revisions = [...accepted, restored].filter(x => x.status === 200).map(x => x.body.rev);
+  assert.ok(revisions.length > 0);
+  assert.equal(new Set(revisions).size, revisions.length);
+  assert.equal(current.body.rev, Math.max(...revisions));
+  const history = [{ rev: 2, ct: 'base' }];
+  outcomes.forEach((x, i) => { if (x.status === 200) history.push({ rev: x.body.rev, ct: candidates[i] }); });
+  if (restored.status === 200) history.push(restored.body);
+  history.sort((a,b) => a.rev - b.rev);
+  assert.equal(current.body.ct, history.at(-1).ct);
+  assert.equal(previous.body.ct, history.at(-2).ct);
+}
+try { if (process.argv[2] === 'race') await raceWithRestore(); else await verify(); }
 catch (error) { process.exitCode = error instanceof KnownSymptom && error.message === 'concurrent-revision' ? 17 : 1; }

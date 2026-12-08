@@ -1,64 +1,96 @@
+import { expected } from './expected.mjs';
 import { classify, complete } from './results.mjs';
 import { flows } from './flows.mjs';
+import { plan } from './rt-plan.mjs';
+import { screen } from './rt-screens.mjs';
 
-const numbers = Array.from({ length: 15 }, (_, i) => String(i + 1).padStart(2, '0'));
-const auxiliary = numbers.map(number => 'AUX-' + number);
-// Required audit scenarios stay missing until a verified test executes their criteria.
-const required = numbers.map(number => 'RT-' + number);
-const results = new Map([...required, ...auxiliary].map(id =>
-  [id, { pass: 0, expected: 0, fail: 0, missing: 1, review: 0 }]));
-async function run(id, test) {
-  const counts = results.get(id);
-  let status;
-  try { await test(); status = classify(id); }
-  catch (error) { status = classify(id, error ?? new Error('unknown failure')); }
+const numbers = Array.from({ length:15 }, (_, i) => String(i+1).padStart(2,'0'));
+const auxiliary = numbers.map(n => 'AUX-' + n), required = numbers.map(n => 'RT-' + n);
+const fresh = () => ({ pass:0, expected:0, fail:0, missing:0, review:0 });
+const scheduled = new Set();
+const results = new Map([...required,...auxiliary].map(id => [id,fresh()]));
+// Plan before loading browser/style dependencies so setup failures leave real missing counts.
+const group = id => id.split('.')[0];
+const themes = id => ['AUX-12','AUX-13','AUX-14','AUX-15'].includes(id) ? [false] : [false,true];
+for (const c of plan(null)) results.get(group(c.id)).missing++;
+results.get('RT-09').missing = 434;
+for (const id of auxiliary) results.get(id).missing = ['AUX-01','AUX-02'].includes(id) ? 217 : themes(id).length;
+
+function record(id, error) {
+  scheduled.add(id);
+  const counts = results.get(group(id));
+  const status = classify(id,error);
   counts[status]++;
   counts.missing--;
+  if (status === 'fail' || status === 'review') console.log(id,status);
 }
 
-let environment;
+async function attempt(id, test) {
+  try { await test(); record(id); }
+  catch (e) { record(id, e ?? Error('unknown failure')); }
+}
+
+let env;
 try {
   const { start, initialLoad } = await import('./environment.mjs');
-  environment = await start();
-  // Do not classify functional regressions before verifying that real utility CSS is active.
-  await environment.withPage(async ({ go, page }) => {
+  env = await start();
+  if (env.screens.length !== 217) throw Error('review screen inventory');
+  await env.withPage(async ({go,page}) => {
     await go('today.html');
     const styled = await page.evaluate(() => {
       const el = document.createElement('div');
-      el.className = 'w-9';
-      document.body.append(el);
-      const width = getComputedStyle(el).width;
-      el.remove();
+      el.className = 'w-9'; document.body.append(el);
+      const width = getComputedStyle(el).width; el.remove();
       return width === '36px';
     });
-    if (!styled) throw Error('missing styles');
+    if (!styled) throw Error('missing utility CSS');
   });
-  for (const id of auxiliary) {
-    const dark = id === 'AUX-02';
-    if (id === 'AUX-01' || dark) {
-      const queue = [...environment.screens];
-      results.get(id).missing = queue.length;
-      async function worker() {
-        while (queue.length) {
-          const name = queue.shift();
-          await run(id, () => environment.withPage(env => initialLoad(env, name), { dark }));
-        }
-      }
-      await Promise.all(Array.from({ length: 3 }, worker));
-    } else {
-      const themes = ['AUX-12', 'AUX-13', 'AUX-14', 'AUX-15'].includes(id) ? [false] : [false, true];
-      results.get(id).missing = themes.length;
-      for (const theme of themes) {
-        await run(id, () => environment.withPage(env => flows[id](env, theme),
-          { dark: theme, worker: id === 'AUX-12' || id === 'AUX-13' }));
+  for (const c of plan(env)) await attempt(c.id,c.test);
+  for (const dark of [false,true]) {
+    const id = dark ? 'AUX-02':'AUX-01';
+    const queue = [...env.screens];
+    async function worker() {
+      while (queue.length) {
+        const name = queue.shift();
+        const rtId = 'RT-09.' + name.replace('.html','') + (dark ? '-dark':'-light');
+        // Share the navigation, but only award each assertion to its own suite.
+        let active = id;
+        try {
+          await env.withPage(async context => {
+            await initialLoad(context,name);
+            if (context.errors.length) throw Error('initial page error');
+            record(id);
+            active = rtId;
+            await screen(context,name,dark);
+          },{dark});
+          record(rtId);
+        } catch (e) { record(active,e); }
       }
     }
+    await Promise.all(Array.from({length:3},worker));
   }
+  for (const id of auxiliary.slice(2)) for (const dark of themes(id))
+    await attempt(id, () => env.withPage(context => flows[id](context,dark),
+      { dark, worker:id === 'AUX-12' || id === 'AUX-13' }));
 } catch { process.exitCode = 1; }
 finally {
-  if (environment) await environment.close();
-  for (const [id, counts] of results) {
-    console.log(id, Object.entries(counts).map(([status, n]) => status + '=' + n).join(' '));
-    if (!complete(counts)) process.exitCode = 1;
+  if (env) await env.close();
+  for (const id of expected.keys()) {
+    if (scheduled.has(id)) continue;
+    console.log(id,'baseline-not-run');
+    process.exitCode = 1;
   }
+  for (const [suite,ids] of [['RT',required],['AUX',auxiliary]]) {
+    const total = fresh();
+    for (const id of ids) {
+      const counts = results.get(id);
+      console.log(id,format(counts));
+      for (const k of Object.keys(total)) total[k] += counts[k];
+      if (!complete(counts)) process.exitCode = 1;
+    }
+    console.log(suite,format(total));
+  }
+}
+function format(counts) {
+  return Object.entries(counts).map(([status,n]) => status+'='+n).join(' ');
 }

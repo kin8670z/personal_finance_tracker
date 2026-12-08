@@ -18,6 +18,7 @@ export async function start() {
   const { css } = await postcss([tailwind({ content: [join(root, '*.html'), join(root, '*.js')] })])
     .process('@tailwind base; @tailwind components; @tailwind utilities;', { from: undefined });
   // Use only static repository assets. All function calls return synthetic responses.
+  let failedUpdate = false;
   const server = createServer(async (req, res) => {
     try {
       const url = new URL(req.url, 'http://localhost');
@@ -30,6 +31,12 @@ export async function start() {
       }
       if (!/^(?:(?:icons|vendor|serial)\/)?[\w.-]+\.(?:html|js|css|json|png|svg|webp|ico)$/.test(name)) {
         res.writeHead(404); return res.end();
+      }
+      if (failedUpdate && name === 'stocks.html') { res.writeHead(503); return res.end(); }
+      if (failedUpdate && name === 'sw.js') {
+        res.setHeader('Content-Type', types['.js']);
+        const original = await readFile(join(root, name), 'utf8');
+        return res.end(original.replace(/const CACHE = '([^']+)'/, "const CACHE = '$1-wp0'"));
       }
       const file = await readFile(join(root, name));
       res.setHeader('Content-Type', types[extname(name)] || 'application/octet-stream');
@@ -65,7 +72,7 @@ export async function start() {
       finally { if (errors.length) throw Error('unexpected page error'); }
     } finally { await ctx.close(); }
   }
-  return { screens, withPage, close: async () => { try { await browser.close(); } finally { server.close(); } } };
+  return { screens, withPage, setFailedUpdate(value) { failedUpdate = value; }, close: async () => { try { await browser.close(); } finally { server.close(); } } };
 }
 
 export async function initialLoad({ page, go }, screen) {

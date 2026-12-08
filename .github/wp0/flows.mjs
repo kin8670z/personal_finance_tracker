@@ -12,7 +12,7 @@ async function pinDiary(page) {
   assert.equal(await page.locator('.nav-fav a[href="./diary.html"]').count(), 1);
 }
 
-async function prepareOffline({ page, go, ctx }) {
+export async function prepareOffline({ page, go, ctx }) {
   await go('today.html');
   await page.waitForFunction(() => !!navigator.serviceWorker.controller);
   assert.ok(await page.evaluate(async () => !!await caches.match('./today.html')));

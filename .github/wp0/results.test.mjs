@@ -17,7 +17,8 @@ for (const status of ['fail', 'missing', 'review']) assert.equal(complete({ ...c
 for (const [id, baseline] of expected) {
   const symptom = new KnownSymptom(baseline.symptom);
   assert.equal(classify(id, symptom), 'expected');
-  assert.equal(classify(id.replace('AUX-', 'RT-'), symptom), 'fail');
+  assert.equal(classify(id + '.unregistered', symptom), 'fail');
+  if (id.startsWith('AUX-')) assert.equal(classify(id.replace('AUX-', 'RT-'), symptom), 'fail');
   assert.equal(classify(id, new KnownSymptom('different-symptom')), 'fail');
   assert.equal(classify(id), 'review');
 }
