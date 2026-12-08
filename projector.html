@@ -496,8 +496,8 @@
     function closeSideNav() { document.getElementById('sideNav').classList.remove('open'); document.getElementById('sideNavBackdrop').classList.remove('open'); }
     document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (isFs) toggleFull(); else closeSideNav(); } });
     const isDarkM = () => document.documentElement.classList.contains('dark');
-    function toggleDark() { const on = !isDarkM(); document.documentElement.classList.toggle('dark', on); try { localStorage.setItem('argon_dark_mode', String(on)); } catch (e) {} document.getElementById('darkBtn').textContent = on ? '☀️ 라이트 모드' : '🌙 다크 모드'; }
-    document.getElementById('darkBtn').textContent = isDarkM() ? '☀️ 라이트 모드' : '🌙 다크 모드';
+    function toggleDark() { const on = !isDarkM(); document.documentElement.classList.toggle('dark', on); try { localStorage.setItem('argon_dark_mode', String(on)); } catch (e) {} (document.getElementById('darkBtn') || {}).textContent = on ? '☀️ 라이트 모드' : '🌙 다크 모드'; }
+    (document.getElementById('darkBtn') || {}).textContent = isDarkM() ? '☀️ 라이트 모드' : '🌙 다크 모드';
   </script>
 </body>
 </html>

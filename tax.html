@@ -289,9 +289,9 @@
     function toggleDark() {
       const on = !isDark(); document.documentElement.classList.toggle('dark', on);
       try { localStorage.setItem('argon_dark_mode', String(on)); } catch (e) {}
-      document.getElementById('darkBtn').textContent = on ? '☀️ 라이트 모드' : '🌙 다크 모드';
+      (document.getElementById('darkBtn') || {}).textContent = on ? '☀️ 라이트 모드' : '🌙 다크 모드';
     }
-    document.getElementById('darkBtn').textContent = isDark() ? '☀️ 라이트 모드' : '🌙 다크 모드';
+    (document.getElementById('darkBtn') || {}).textContent = isDark() ? '☀️ 라이트 모드' : '🌙 다크 모드';
     // ---------- ✅ 12월 31일 전에 챙길 것 (tax-prep.js) ----------
     const P = window.DDTaxPrep;
     function renderPrep() {

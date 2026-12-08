@@ -254,9 +254,9 @@
     function toggleDark() {
       const on = !isDark(); document.documentElement.classList.toggle('dark', on);
       try { localStorage.setItem('argon_dark_mode', String(on)); } catch (e) {}
-      document.getElementById('darkBtn').textContent = on ? '☀️ 라이트 모드' : '🌙 다크 모드';
+      (document.getElementById('darkBtn') || {}).textContent = on ? '☀️ 라이트 모드' : '🌙 다크 모드';
     }
-    document.getElementById('darkBtn').textContent = isDark() ? '☀️ 라이트 모드' : '🌙 다크 모드';
+    (document.getElementById('darkBtn') || {}).textContent = isDark() ? '☀️ 라이트 모드' : '🌙 다크 모드';
     window.addEventListener('storage', e => { if (e.key === SKEY) { ts = load(SKEY, null); renderPick(); tick(); } if (e.key === KEY) { data = Object.assign(data, load(KEY, {})); renderStats(); } });
     if (ts) mode = ts.mode === 'once' ? 'once' : 'int';
     // 다시 열었을 때 숨어 있는 동안 지난 단계 알려주기

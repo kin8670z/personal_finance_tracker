@@ -184,9 +184,9 @@
     function toggleDark() {
       const on = !isDark(); document.documentElement.classList.toggle('dark', on);
       try { localStorage.setItem('argon_dark_mode', String(on)); } catch (e) {}
-      document.getElementById('darkBtn').textContent = on ? '☀️ 라이트 모드' : '🌙 다크 모드';
+      (document.getElementById('darkBtn') || {}).textContent = on ? '☀️ 라이트 모드' : '🌙 다크 모드';
     }
-    document.getElementById('darkBtn').textContent = isDark() ? '☀️ 라이트 모드' : '🌙 다크 모드';
+    (document.getElementById('darkBtn') || {}).textContent = isDark() ? '☀️ 라이트 모드' : '🌙 다크 모드';
     window.addEventListener('storage', e => { if (e.key === KEY) { st = Object.assign({ items: [] }, load(KEY, {})); render(); } });
     // 다른 화면에서 30일 안에 끝나는 것 모아 보기 (읽기만 — 고치는 건 각 화면에서)
     function renderOthers() {

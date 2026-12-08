@@ -48,4 +48,4 @@
 
 ## 자동 정적 검사
 
-`npm run check`은 `vendor/`를 제외한 저장소의 JavaScript 파일을 Node 문법 검사기로 확인하고, `api/`의 Vercel 함수 파일이 12개 한도를 넘지 않는지 확인합니다. GitHub Actions가 `dev` 대상 PR과 `dev` 푸시에서도 같은 검사를 실행합니다. 이 검사는 브라우저 동작이나 사용자 흐름을 검증하는 자동화 테스트를 대신하지 않습니다.
+`npm run check`은 `vendor/`를 제외한 저장소의 JavaScript 파일을 Node 문법 검사기로 확인하고, `api/`의 Vercel 함수 파일이 12개 한도를 넘지 않는지 확인합니다. GitHub Actions가 `dev`와 `main` 대상 PR 및 해당 브랜치 푸시에서 같은 검사를 실행합니다. 이 검사는 브라우저 동작이나 사용자 흐름을 검증하는 자동화 테스트를 대신하지 않습니다.

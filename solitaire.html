@@ -300,9 +300,9 @@
     function toggleDark() {
       const on = !isDark(); document.documentElement.classList.toggle('dark', on);
       try { localStorage.setItem('argon_dark_mode', String(on)); } catch (e) {}
-      document.getElementById('darkBtn').textContent = on ? '☀️ 라이트 모드' : '🌙 다크 모드';
+      (document.getElementById('darkBtn') || {}).textContent = on ? '☀️ 라이트 모드' : '🌙 다크 모드';
     }
-    document.getElementById('darkBtn').textContent = isDark() ? '☀️ 라이트 모드' : '🌙 다크 모드';
+    (document.getElementById('darkBtn') || {}).textContent = isDark() ? '☀️ 라이트 모드' : '🌙 다크 모드';
     renderSettings(); renderRecs();
     (() => { try { const g = JSON.parse(localStorage.getItem('solitaire_game_v1') || 'null'); if (g && g.G && !g.isWon) { G = g.G; hist = []; sel = null; moves = g.moves || 0; isWon = false; t0 = g.el ? Date.now() - g.el : null; if (t0) timer = setInterval(tick, 1000); render(); return; } } catch (e) {} deal(); })();
     document.addEventListener('visibilitychange', () => { if (document.hidden && t0 && !isWon) { const el = Date.now() - t0; clearInterval(timer); timer = null; t0 = null; window._pausedEl = el; } else if (!document.hidden && window._pausedEl) { t0 = Date.now() - window._pausedEl; window._pausedEl = 0; timer = setInterval(tick, 1000); } });

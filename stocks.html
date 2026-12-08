@@ -1060,7 +1060,7 @@
     function toggleDark() {
       const on = !isDark(); document.documentElement.classList.toggle('dark', on);
       try { localStorage.setItem('argon_dark_mode', String(on)); } catch (e) {}
-      document.getElementById('darkBtn').textContent = on ? '☀️ 라이트 모드' : '🌙 다크 모드';
+      (document.getElementById('darkBtn') || {}).textContent = on ? '☀️ 라이트 모드' : '🌙 다크 모드';
       renderAll(); loadChart();
     }
 
@@ -1292,7 +1292,7 @@
     setInterval(() => { if (document.visibilityState === 'visible') refreshAll(false); }, 30000);
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Date.now() - lastAt > 20000) refreshAll(false); });
 
-    document.getElementById('darkBtn').textContent = isDark() ? '☀️ 라이트 모드' : '🌙 다크 모드';
+    (document.getElementById('darkBtn') || {}).textContent = isDark() ? '☀️ 라이트 모드' : '🌙 다크 모드';
     if (load(WATCH_KEY, null) === null) save(WATCH_KEY, watch);
     watch.forEach(w => { if (w.trades) recalc(w); });
     renderAll();

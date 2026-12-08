@@ -65,4 +65,3 @@
     function renderFx() { const b = document.getElementById('fxBtn'); if (!b) return; const on = fxOn(); b.setAttribute('aria-checked', String(on)); b.style.background = on ? '#4f46e5' : '#cbd5e1'; b.firstElementChild.style.left = on ? '1.5rem' : '.25rem'; }
     function toggleFx() { localStorage.setItem('season_fx_v1', fxOn() ? '0' : '1'); renderFx(); }
     renderFx();
-
