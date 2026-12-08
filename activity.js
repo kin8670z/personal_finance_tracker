@@ -7,7 +7,11 @@
     kid: ['💖', '사랑', '아이 기록', ['argon_paint_v1', 'argon_museum_v1', 'argon_court_v1', 'argon_checkup_v1', 'argon_firsts_v1', 'argon_words_v1', 'argon_interview_v1', 'argon_bucket_v1', 'argon_seasonfirst_v1', 'argon_capsule_v1', 'argon_songs_v1', 'argon_kidsay_v1', 'argon_fever_v1', 'argon_daycare_v1', 'argon_santa_v1', 'argon_allowance_v1', 'argon_kidbooks_v1', 'argon_sizes_v1', 'argon_bingo_v1', 'argon_countries_v1', 'argon_tomica_v1', 'argon_kid_v1', 'growth_index_v1', 'voice_index_v1', 'drawing_index_v1', 'storybook_v1', 'piano_v1', 'argon_treasure_v1', 'argon_quiz_v1', 'argon_mystery_v1']],
     study: ['📚', '공부', '배움·기록', ['argon_english_v1', 'argon_bet_v1', 'argon_alien_v1', 'argon_dayreceipt_v1', 'argon_memoradio_v1', 'argon_multiverse_v1', 'argon_hourworth_v1', 'argon_memes_v1', 'argon_books_v1', 'argon_ripen_v1', 'argon_mandal_v1', 'argon_serial_v1', 'argon_japanese_v1', 'argon_til_v1', 'argon_dict_v1', 'argon_media_v1', 'argon_worklog_v1', 'argon_diary_v1', 'argon_otaku_v1', 'argon_mygames_v1', 'argon_brain_v1', 'argon_jigsaw_v1', 'argon_devquiz_v1', 'argon_wrapup_v1']],
   };
-  const SKIP = /^(argon_(sync|mystock|rpg|hall200|credits|shredder|decibel|tapestry|projector|nav|today_place|weather_places|watch_[a-z_]+|logs|subway|subway_routes|commute_pins|sms_templates|timer|pet|news|mirror)_v\d)$/;
+  const SKIP = /^(argon_(sync|mystock|rpg|hall200|credits|shredder|decibel|tapestry|projector|excuse|nav|today_place|weather_places|watch_[a-z_]+|logs|subway|subway_routes|commute_pins|sms_templates|timer|pet|news|mirror)_v\d)$/;
+  CATS.money[3].push('argon_myindex_v1');
+  CATS.health[3].push('argon_warmup_v1');
+  CATS.kid[3].push('argon_kidfaq_v1');
+  CATS.study[3].push('argon_bgm_v1');
   const catOf = k => { for (const [c, v] of Object.entries(CATS)) if (v[3].includes(k)) return c; return 'snack'; };
   const MIN = 1577836800000;   // 2020-01-01
   function scanKey(k, raw, now, out) {
