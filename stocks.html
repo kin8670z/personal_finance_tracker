@@ -12,6 +12,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="든든">
   <script src="market-events.js"></script>
+  <script src="data-utils.js"></script>
   <script src="pwa.js" defer></script>
   <script src="sync.js" defer></script>
   <title>주식 현황 · 든든</title>
@@ -401,8 +402,8 @@
     const RANGES = ['1d', '1m', '3m', '1y', '3y'];
     const RANGE_TEXT = { '1d': '오늘', '1m': '1개월', '3m': '3개월', '1y': '1년', '3y': '3년' };
 
-    function load(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }
-    function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+    function load(k, d) { return DDData.readJSON(k, d); }
+    function save(k, v) { DDData.writeJSON(k, v); }
 
     let watch = load(WATCH_KEY, null) || DEFAULT_WATCH.slice();
     let market = load('argon_watch_market_v1', 'kr'); if (!['kr', 'world'].includes(market)) market = 'kr';
@@ -411,7 +412,7 @@
     let quotes = {}, sparks = {}, apiOk = null, lastAt = 0, editing = false, chart = null, chartReq = 0, loading = false;
 
     const isDark = () => document.documentElement.classList.contains('dark');
-    const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const esc = s => DDData.escapeHTML(s);
     const kind = t => t.startsWith('KRX:') ? 'kr' : t.startsWith('US:') ? 'us' : t.startsWith('IDX:') ? 'idx' : t.startsWith('WLD:') ? 'world' : t.startsWith('FX:') ? 'fx' : null;
     const codeOf = t => t.slice(t.indexOf(':') + 1);
     const keyOf = t => `${kind(t)}:${codeOf(t)}`;

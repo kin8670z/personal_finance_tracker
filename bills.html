@@ -11,6 +11,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="든든">
+  <script src="data-utils.js"></script>
   <script src="pwa.js" defer></script>
   <script src="sync.js" defer></script>
   <title>관리비 · 든든</title>
@@ -277,10 +278,10 @@
     </section>
   </div>
   <script>
-    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const esc = s => DDData.escapeHTML(s ?? '');
     const isDark = () => document.documentElement.classList.contains('dark');
-    const load = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } };
-    const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
+    const load = (k, d) => DDData.readJSON(k, d);
+    const save = (k, v) => DDData.writeJSON(k, v);
     const pad = n => String(n).padStart(2, '0');
     const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
     const D = s => { const [y, m, d] = String(s).slice(0, 10).split('-').map(Number); return new Date(y, m - 1, d); };

@@ -11,6 +11,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="든든">
+  <script src="data-utils.js"></script>
   <script src="pwa.js" defer></script>
   <script src="sync.js" defer></script>
   <title>백업·복원 · 든든</title>
@@ -273,10 +274,10 @@
     <p class="text-[10px] text-slate-400 text-center">🔒 백업 파일은 이 기기에서 바로 만들어져요 (서버로 안 보내요). 동기화 비밀번호는 들어가지 않아요. 파일은 안전한 곳에 보관하세요.</p>
   </div>
   <script>
-    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const esc = s => DDData.escapeHTML(s ?? '');
     const isDark = () => document.documentElement.classList.contains('dark');
-    const load = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } };
-    const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
+    const load = (k, d) => DDData.readJSON(k, d);
+    const save = (k, v) => DDData.writeJSON(k, v);
     const pad = n => String(n).padStart(2, '0');
     const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
     const D = s => { const [y, m, d] = String(s).slice(0, 10).split('-').map(Number); return new Date(y, m - 1, d); };
