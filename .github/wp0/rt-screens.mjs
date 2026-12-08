@@ -76,6 +76,74 @@ export async function themeFromMenu({ page, go, errors }, dark) {
   }
   assert.equal(changed,!dark);
   assert.equal(await page.evaluate(() => localStorage.argon_dark_mode),String(!dark));
+  assert.match(await page.locator('#darkModeMenuText').textContent(), dark ? /다크 모드/ : /라이트 모드/);
+  await page.locator('#sideNav [onclick="closeSideNav()"]').click();
+  await page.locator('[onclick="toggleHeaderMenu(event)"]').click();
+  assert.ok(await page.locator('#headerDropdownMenu').isVisible());
+  await page.locator('[onclick="openSideNav()"]').first().click();
+  assert.equal(await page.locator('#headerDropdownMenu').isVisible(),false);
+  await page.locator('#sideNav [onclick="closeSideNav()"]').click();
+  const history = page.locator('[onclick="toggleHistoryPanel()"]');
+  await history.click();
+  assert.ok(await page.locator('#historyBody').isVisible());
+  await history.click();
+  assert.equal(await page.locator('#historyBody').isVisible(),false);
+}
+
+export async function fallbackMenu({ page, ctx, go }, failure) {
+  if (failure === 'script') await page.route('**/pwa.js', route => route.abort());
+  if (failure === 'http') await page.route('**/nav.html', route => route.fulfill({ status:503 }));
+  if (failure === 'markup') await page.route('**/nav.html', route => route.fulfill({ status:200, body:'<p>fixture</p>' }));
+  if (failure === 'init') await ctx.addInitScript(() => {
+    localStorage.setItem('argon_nav_v1', JSON.stringify({ pins:null }));
+  });
+  await go('lablog.html');
+  if (failure !== 'script') {
+    await page.getByText('전체 메뉴를 불러오지 못했어요.').waitFor({ state:'attached' });
+    assert.equal(await page.locator('#sideNav.open').count(),0);
+  }
+  const bodyReachable = () => page.locator('main').evaluate(main => [...main.querySelectorAll('button,input')].some(control => {
+    if (control.matches('[onclick="openSideNav()"]')) return false;
+    const rect = control.getBoundingClientRect();
+    return rect.width > 0 && rect.height > 0 &&
+      control.contains(document.elementFromPoint(rect.x + rect.width/2, rect.y + rect.height/2));
+  }));
+  assert.ok(await bodyReachable());
+  if (failure !== 'script') {
+    await page.locator('[onclick="openSideNav()"]').click();
+    assert.equal(await page.locator('#sideNav.open').count(),1);
+    await page.locator('#sideNavBackdrop').click({ position:{ x:380, y:20 } });
+    assert.equal(await page.locator('#sideNav.open').count(),0);
+    await page.locator('[onclick="openSideNav()"]').click();
+  }
+  if (failure === 'script') await page.unroute('**/pwa.js');
+  const fallback = page.locator('#sharedNav');
+  assert.ok(await fallback.getByRole('link', { name:'가계부' }).isVisible());
+  await Promise.all([
+    page.waitForURL('**/today.html'),
+    fallback.getByRole('link', { name:/오늘/ }).click()
+  ]);
+}
+
+export async function replaceOpenMenu({ page, go }) {
+  let release;
+  const gate = new Promise(resolve => { release = resolve; });
+  await page.route('**/nav.html', async route => {
+    await gate;
+    await route.continue();
+  });
+  try {
+    await go('lablog.html');
+    await page.locator('[onclick="openSideNav()"]').click();
+    assert.equal(await page.locator('#sideNav.open').count(),1);
+    assert.ok(await page.locator('#sideNav a[href="./today.html"]').isVisible());
+    release();
+    await page.locator('#sideNav [data-edit]').waitFor();
+    assert.equal(await page.locator('#sideNav.open').count(),1);
+    assert.equal(await page.locator('#sideNavBackdrop.open').count(),1);
+    await page.keyboard.press('Escape');
+    assert.equal(await page.locator('#sideNav.open,#sideNavBackdrop.open').count(),0);
+  } finally { release(); }
 }
 
 export async function offline(env) {

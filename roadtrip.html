@@ -4,7 +4,7 @@
 <link rel="manifest" href="manifest.json"><script src="pwa.js" defer></script><script src="sync.js" defer></script><script src="https://cdn.tailwindcss.com"></script><link rel="stylesheet" href="theme.css"><title>차 안 게임 · 든든</title>
 <script>try{if(localStorage.getItem('argon_dark_mode')==='true')document.documentElement.classList.add('dark')}catch(e){}</script>
 <style>body{background:#f1f5f9}.dark body{background:#0f172a;color:#f1f5f9}.dark .card{background:#1e293b;color:#f8fafc;border-color:#334155}.dark .text-slate-900{color:#f8fafc}.dark .text-slate-600,.dark .text-slate-500{color:#94a3b8}.dark .bg-slate-100{background:#334155;color:#e2e8f0}button{touch-action:manipulation}.shake{animation:shake .35s}@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}</style></head>
-<body class="text-slate-800"><div id="sharedNav"></div><main class="max-w-3xl mx-auto p-3 space-y-3">
+<body class="text-slate-800"><div id="sharedNav"><a href="./today.html">☀️ 오늘</a> · <a href="./">💰 가계부</a></div><main class="max-w-3xl mx-auto p-3 space-y-3">
 <header class="card rounded-2xl p-4"><div class="flex items-center gap-3"><button onclick="openSideNav()" class="rounded-xl bg-slate-100 px-3 py-2" aria-label="메뉴">☰</button><div class="flex-1"><h1 class="font-black text-lg">🚗 차 안 심심풀이</h1><p class="text-xs text-slate-500">차례를 나누며 오프라인으로 즐겨요</p></div><button id="muteBtn" onclick="toggleMute()" class="text-xl" aria-label="효과음 켜기/끄기">🔊</button></div></header>
 <nav id="tabs" class="grid grid-cols-4 gap-2"></nav><section id="game" class="card rounded-2xl p-4 min-h-80"></section><div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 hidden rounded-full bg-slate-900 text-white px-4 py-2 text-sm"></div></main>
 <script>

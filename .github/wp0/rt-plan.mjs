@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { differentKeys, startup, applyLimit } from './rt-sync.mjs';
 import { race, brief } from './rt-contracts.mjs';
 import { backup, corrupt, corruptKeys, fullStorage } from './rt-storage.mjs';
-import { offline, update, themeFromMenu } from './rt-screens.mjs';
+import { offline, update, themeFromMenu, fallbackMenu, replaceOpenMenu } from './rt-screens.mjs';
 import { keyboard, lateResult, marker } from './rt-interactions.mjs';
 
 export function plan(environment) {
@@ -21,7 +21,14 @@ export function plan(environment) {
   browser('RT-06.full',fullStorage);
   browser('RT-07.update',env => update(environment,env),{ worker:true });
   browser('RT-08.cold',offline,{ worker:true });
-  for (const dark of [false,true]) browser('RT-09.menu-theme-' + (dark ? 'dark':'light'), env => themeFromMenu(env,dark), {dark});
+  for (const dark of [false,true]) {
+    const theme = dark ? 'dark' : 'light';
+    browser('RT-09.menu-theme-' + theme, env => themeFromMenu(env,dark), {dark});
+    for (const failure of ['http','markup','init','script']) {
+      browser('RT-09.fallback-' + failure + '-' + theme, env => fallbackMenu(env,failure), {dark});
+    }
+    browser('RT-09.replace-open-' + theme, replaceOpenMenu, {dark});
+  }
   for (const key of Object.keys(corruptKeys)) browser('RT-10.' + key, env => corrupt(env,key));
   for (const view of ['index','search','today']) browser('RT-11.' + view, env => marker(env,view));
   for (const view of ['close','recipes','dict']) browser('RT-12.' + view, env => lateResult(env,view));

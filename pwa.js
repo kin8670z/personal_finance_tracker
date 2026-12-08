@@ -20,10 +20,42 @@
 (function () {
   // 모든 화면에서 공통 사이드 메뉴를 불러온다. fetch 중에도 메뉴 버튼이 안전하게 동작하도록 작은 셸을 먼저 만든다.
   const navHost = document.getElementById('sharedNav');
-  if (navHost) navHost.innerHTML = '<div id="sideNavBackdrop" onclick="closeSideNav()" class="fixed inset-0 bg-slate-900/40 z-40"></div>'
+  const fallbackNav = '<div id="sideNavBackdrop" onclick="closeSideNav()" class="fixed inset-0 bg-slate-900/40 z-40"></div>'
     + '<nav id="sideNav" aria-label="페이지 이동" class="fixed top-0 left-0 bottom-0 w-64 max-w-[80vw] bg-white border-r border-slate-200 z-50 p-4 flex flex-col gap-1 shadow-xl" style="padding-top: max(1rem, env(safe-area-inset-top));">'
-    + '<div class="flex items-center justify-between mb-3"><p class="text-sm font-extrabold text-slate-900">💛 든든</p><button type="button" onclick="closeSideNav()" class="text-slate-400 text-lg font-bold px-2" aria-label="메뉴 닫기">✕</button></div>'
-    + '<a href="./today.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">☀️ <span>오늘</span></a></nav>';
+    + '<div class="flex items-center justify-between mb-3"><p class="dd-nav-title text-sm font-extrabold text-slate-900">💛 든든</p><button type="button" onclick="closeSideNav()" class="text-slate-400 text-lg font-bold px-2" aria-label="메뉴 닫기">✕</button></div>'
+    + '<a href="./today.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold hover:bg-slate-100">☀️ <span>오늘</span></a>'
+    + '<a href="./" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold hover:bg-slate-100">💰 <span>가계부</span></a></nav>';
+  function setMenuOpen(open) {
+    navHost?.querySelector('#sideNav')?.classList.toggle('open', open);
+    navHost?.querySelector('#sideNavBackdrop')?.classList.toggle('open', open);
+  }
+  if (navHost) {
+    // These layout defaults apply even while the CDN loads. Page styles take precedence.
+    const style = document.createElement('style');
+    style.textContent = `
+      :where(#sharedNav > #sideNav) { position: fixed; inset: 0 auto 0 0; width: min(16rem, 80vw);
+        z-index: 50; padding: 1rem; overflow-y: auto; background: white; transform: translateX(-100%);
+        transition: transform .22s ease; }
+      :where(#sharedNav > #sideNav.open) { transform: translateX(0); }
+      .dark :where(#sharedNav) #sideNav { background-color: #1e293b; color: #f1f5f9; }
+      .dark :where(#sharedNav) #sideNav .dd-nav-title { color: #f1f5f9; }
+      :where(#sharedNav > #sideNavBackdrop) { position: fixed; inset: 0; z-index: 40;
+        background: rgba(15, 23, 42, .4); opacity: 0; pointer-events: none; transition: opacity .2s ease; }
+      :where(#sharedNav > #sideNavBackdrop.open) { opacity: 1; pointer-events: auto; }
+      @media (prefers-reduced-motion: reduce) {
+        :where(#sharedNav > #sideNav, #sharedNav > #sideNavBackdrop) { transition: none; }
+      }`;
+    document.head.prepend(style);
+    navHost.innerHTML = fallbackNav;
+    if (typeof window.openSideNav !== 'function') window.openSideNav = () => setMenuOpen(true);
+    if (typeof window.closeSideNav !== 'function') {
+      const close = () => setMenuOpen(false);
+      window.closeSideNav = close;
+      document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && window.closeSideNav === close) close();
+      });
+    }
+  }
 
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
@@ -457,32 +489,57 @@
     const upd = () => { hd.style.display = ''; if (!vis(hd)) hd.style.display = 'none'; };
     upd(); new MutationObserver(() => upd()).observe(hd, { subtree: true, childList: true, characterData: true }); window.addEventListener('load', upd);
   }
+  function useFallbackNav() {
+    if (!navHost) return;
+    navHost.innerHTML = fallbackNav;
+    const note = document.createElement('p');
+    note.className = 'px-3 py-2 text-xs font-bold text-rose-600';
+    note.textContent = '전체 메뉴를 불러오지 못했어요.';
+    navHost.querySelector('#sideNav').appendChild(note);
+  }
+
   async function loadSharedSideNav() {
-    const host = document.getElementById('sharedNav');
-    if (!host) return;
+    if (!navHost) return false;
+    const controller = typeof AbortController === 'function' ? new AbortController() : null;
+    const timer = controller && setTimeout(() => controller.abort(), 3500);
     try {
-      const ctl = 'AbortController' in window ? new AbortController() : null, tm = ctl && setTimeout(() => ctl.abort(), 3500);
-      const response = await fetch('./nav.html', ctl ? { signal: ctl.signal } : undefined); if (tm) clearTimeout(tm);
-      if (!response.ok) throw new Error(`메뉴 로드 실패 (${response.status})`);
-      host.innerHTML = await response.text();
-    } catch (e) {
-      const nav = host.querySelector('#sideNav');
-      if (nav) { const note = document.createElement('p'); note.className = 'px-3 py-2 text-xs font-bold text-rose-600'; note.textContent = '전체 메뉴를 불러오지 못했어요.'; nav.appendChild(note); }
+      const response = await fetch('./nav.html', { signal: controller?.signal });
+      if (!response.ok) throw new Error('메뉴 로드 실패');
+      const template = document.createElement('template');
+      template.innerHTML = await response.text();
+      const nav = template.content.querySelector('nav#sideNav');
+      const backdrop = template.content.querySelector('#sideNavBackdrop');
+      if (nav?.parentNode !== template.content || backdrop?.parentNode !== template.content ||
+          !nav.querySelector('button[onclick="closeSideNav()"]') || !nav.querySelector('a.nav-item[href]')) {
+        throw new Error('메뉴 구조 오류');
+      }
+      const wasOpen = !!navHost.querySelector('#sideNav.open');
+      navHost.replaceChildren(template.content);
+      setMenuOpen(wasOpen);
+      const current = location.pathname.split('/').pop() || 'index.html';
+      nav.querySelectorAll(':scope > a.nav-item').forEach(a => {
+        const href = (a.getAttribute('href') || '').replace(/^\.\//, '').replace(/[?#].*$/, '') || 'index.html';
+        const active = href === current;
+        a.classList.toggle('active', active);
+        a.classList.toggle('text-slate-700', !active);
+        a.classList.toggle('hover:bg-slate-100', !active);
+      });
+      return true;
+    } catch (error) {
+      useFallbackNav();
+      return false;
+    } finally {
+      clearTimeout(timer);
     }
-    const nav = host.querySelector('#sideNav');
-    if (!nav) return;
-    const current = location.pathname.split('/').pop() || 'index.html';
-    nav.querySelectorAll(':scope > a.nav-item').forEach(a => {
-      const href = (a.getAttribute('href') || '').replace(/^\.\//, '').replace(/[?#].*$/, '') || 'index.html';
-      const active = href === current;
-      a.classList.toggle('active', active);
-      a.classList.toggle('text-slate-700', !active);
-      a.classList.toggle('hover:bg-slate-100', !active);
-    });
   }
   async function init() {
-    await loadSharedSideNav();
-    rememberPage(); groupNav(); hubTabs(); addButton(); addVersion(); saveBrief();
+    const loaded = await loadSharedSideNav();
+    rememberPage();
+    if (loaded) {
+      try { groupNav(); hubTabs(); }
+      catch (error) { useFallbackNav(); }
+    }
+    addButton(); addVersion(); saveBrief();
     try { const db = document.getElementById('darkBtn'); if (db) db.textContent = document.documentElement.classList.contains('dark') ? '☀️ 라이트 모드' : '🌙 다크 모드'; } catch (e) {}
     window.DD_NAV_READY = true;
     window.dispatchEvent(new Event('dd:sidenav-ready'));
