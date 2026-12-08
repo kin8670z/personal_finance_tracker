@@ -28,6 +28,7 @@ export function plan(environment) {
     browser('RT-13.' + control + '-' + key, env => keyboard(env,control,key));
   browser('RT-13.escape',async ({page,go}) => {
     await go('recipes.html');
+    await page.locator('#sideNav [data-edit]').waitFor({ state:'attached' });
     await page.evaluate(() => openSideNav());
     assert.equal(await page.locator('#sideNav.open').count(),1);
     await page.keyboard.press('Escape');
