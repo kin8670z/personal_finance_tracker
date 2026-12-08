@@ -11,7 +11,7 @@
 - **리뷰 대상**: Codex PR의 변경분(diff) + 관련 `docs/features/*.md`·`docs/DEV_PLAN.md`·`docs/DESIGN_REVIEW.md`.
 - **체크리스트**: [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md) 전 항목 + [docs/RULES.md](docs/RULES.md) 2~7장 — 특히 메뉴 비동기(darkBtn·`dd:sidenav-ready`), 검색창 IME, `alert/confirm/prompt` 금지, 다크 모드, 버전 3곳·`sw.js` 캐시, 묶음 3~7개, 저장 키의 동기화·백업·`activity.js` 등록, 추가·✏️수정·삭제, Vercel 함수 12개, 저작권·개인정보·건강/돈 문구.
 - **직접 확인**: 가능하면 `npm run check`, `npm run check:docs`, `npm run audit`(390px·라이트/다크)와 기능 시나리오를 실제로 돌린다. **돌리지 않은 검사는 '미실행'으로 쓴다.**
-- **결과**: [docs/CODE_REVIEW.md](docs/CODE_REVIEW.md)에 작업 ID·PR 번호와 함께 🔴 차단 / 🟠 필수 / 🟡 권장, 근거는 파일·줄 번호.
+- **결과**: 신규 작업은 [코드 리뷰 프롬프트](docs/prompts/05-code-review.md)에 따라 작업 폴더의 `code-review.md`에 기록한다. 기존 검토 기록은 [docs/CODE_REVIEW.md](docs/CODE_REVIEW.md)에 있다. 작업 ID·PR 번호와 함께 🔴 차단 / 🟠 필수 / 🟡 권장, 근거는 파일·줄 번호.
 - **리뷰 중엔 코드를 고치지 않는다.** 사용자가 승인한 수정만 `claude/review-<작업ID>` 브랜치에서 하고 PR은 `dev`로. 운영 배포(main 머지)는 사용자 승인 후에만.
 - 다른 AI의 결과에 무조건 동의하지 않는다. 문제를 찾으면 재현 방법과 고치는 방향까지 쓴다. 불필요한 구조 변경은 권하지 않는다.
 - 품질 개선 제안(중복 코드 정리·성능·접근성)은 별도 작업 ID로 TASKS.md에 올려 사용자 승인을 받는다.

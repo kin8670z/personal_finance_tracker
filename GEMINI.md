@@ -4,7 +4,7 @@
 AGENTS.md의 공통 개발 규칙을 준수한다.
 
 검토 전에 읽을 것: [AGENTS.md](AGENTS.md) → [docs/RULES.md](docs/RULES.md) → [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md) → [docs/PROJECT.md](docs/PROJECT.md) → 해당 기능 문서([docs/features/INDEX.md](docs/features/INDEX.md)).
-검토 결과는 [docs/DESIGN_REVIEW.md](docs/DESIGN_REVIEW.md)에 작업 ID와 함께 남긴다. 협업 흐름은 [docs/WORKFLOW.md](docs/WORKFLOW.md).
+신규 작업은 [설계 검토 프롬프트](docs/prompts/03-design-review.md)에 따라 작업 폴더의 `design-review.md`에 기록한다. 기존 검토 기록은 [docs/DESIGN_REVIEW.md](docs/DESIGN_REVIEW.md)에서 확인한다. 협업 흐름은 [docs/WORKFLOW.md](docs/WORKFLOW.md).
 
 # 담당 업무
 - ChatGPT 기획서 검토
