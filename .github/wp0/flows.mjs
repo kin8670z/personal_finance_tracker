@@ -20,7 +20,7 @@ async function prepareOffline({ page, go, ctx }) {
 }
 
 export const flows = {
-  async 'RT-03'({ go, page }, dark) {
+  async 'AUX-03'({ go, page }, dark) {
     await go('today.html');
     const metrics = await page.evaluate(() => {
       const probe = document.createElement('div');
@@ -36,25 +36,25 @@ export const flows = {
     assert.equal(metrics.width, 390);
     assert.ok(metrics.overflow <= 2);
   },
-  async 'RT-04'({ page, go }) {
+  async 'AUX-04'({ page, go }) {
     await page.route('**/nav.html', async route => { await delay(1200); await route.continue(); });
     await go('today.html');
     await page.locator('#sideNav [data-edit]').waitFor({ state: 'attached' });
     await page.locator('[aria-label="메뉴 열기"]').first().click();
     await page.locator('#sideNav.open [data-edit]').waitFor();
   },
-  async 'RT-05'({ page, go }) {
+  async 'AUX-05'({ page, go }) {
     await go('today.html');
     await page.locator('#menuQ').fill('레시피');
     await page.locator('#menuJump a[href="./recipes.html"]').first().waitFor();
   },
-  async 'RT-06'({ page, go }) {
+  async 'AUX-06'({ page, go }) {
     await go('today.html');
     await pinDiary(page);
     await page.reload();
     await page.locator('.nav-fav a[href="./diary.html"]').waitFor({ state: 'attached' });
   },
-  async 'RT-07'({ page, go }) {
+  async 'AUX-07'({ page, go }) {
     await go('today.html');
     const shortcut = page.locator('#quickIcons a[href="./diary.html"]');
     await page.locator('#quickIcons a').first().waitFor();
@@ -66,7 +66,7 @@ export const flows = {
       throw new KnownSymptom('shortcut-after-pin');
     }
   },
-  async 'RT-08'({ page, go }) {
+  async 'AUX-08'({ page, go }) {
     await go('search.html');
     await page.evaluate(() => localStorage.setItem('argon_tx_v3', JSON.stringify([{ merchant: '합성상점', amount: 9000 }])));
     await page.locator('#q').fill('합성상점');
@@ -74,7 +74,7 @@ export const flows = {
     await page.locator('#out').getByText('합성상점', { exact: true }).first().waitFor();
     assert.match(await page.locator('#out').innerText(), /9,000원/);
   },
-  async 'RT-09'({ page, go }) {
+  async 'AUX-09'({ page, go }) {
     await go('recipes.html');
     await page.locator('#tabs').getByText('우리 집', { exact: false }).click();
     await page.locator('[onclick="openMine()"]').click();
@@ -83,7 +83,7 @@ export const flows = {
     await page.reload();
     assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('argon_recipes_v1')).mine[0].name), '합성 레시피');
   },
-  async 'RT-10'({ page, go }) {
+  async 'AUX-10'({ page, go }) {
     await go('recipes.html');
     const tab = page.locator('#tabs').getByText('우리 집', { exact: false });
     await tab.focus();
@@ -95,7 +95,7 @@ export const flows = {
     await page.locator('#mineSec').waitFor();
     throw new KnownSymptom('keyboard-tab-stays');
   },
-  async 'RT-11'({ page, go, errors }) {
+  async 'AUX-11'({ page, go, errors }) {
     await go('recipes.html');
     await page.waitForFunction(() => Array.isArray(all) && all.some(item => item.id === '100'));
     let release;
@@ -109,25 +109,25 @@ export const flows = {
     if (message === "Cannot set properties of null (setting 'loading')") throw new KnownSymptom('closed-detail-loading');
     assert.equal(message, null);
   },
-  async 'RT-12'(env) {
+  async 'AUX-12'(env) {
     await prepareOffline(env);
     await env.page.reload();
     await env.page.locator('#menuQ').waitFor();
     assert.match(await env.page.title(), /오늘/);
   },
-  async 'RT-13'(env) {
+  async 'AUX-13'(env) {
     await prepareOffline(env);
     await env.go('bell.html');
     const title = await env.page.title();
     if (/^든든 · 가계부 v[0-9.]+$/.test(title) && await env.page.locator('#menuQ').count() === 0) throw new KnownSymptom('offline-other-document');
     assert.match(title, /오프라인|벨|호출|종|알림/);
   },
-  async 'RT-14'() {
+  async 'AUX-14'() {
     const child = spawnSync(process.execPath, [fileURLToPath(new URL('./sync-test.mjs', import.meta.url))], { stdio: 'ignore', timeout: 10000 });
     if (child.status === 17) throw new KnownSymptom('concurrent-revision');
     assert.equal(child.status, 0);
   },
-  async 'RT-15'({ page, go }) {
+  async 'AUX-15'({ page, go }) {
     await go('backup.html');
     await page.evaluate(async () => { pending = { ls: { argon_fixture: '1' }, hood: [{}] }; await applyRestore(); });
     assert.equal(await page.evaluate(() => localStorage.getItem('argon_fixture')), '1');

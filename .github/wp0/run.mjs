@@ -1,8 +1,12 @@
 import { classify, complete } from './results.mjs';
 import { flows } from './flows.mjs';
 
-const ids = Array.from({ length: 15 }, (_, i) => 'RT-' + String(i + 1).padStart(2, '0'));
-const results = new Map(ids.map(id => [id, { pass: 0, expected: 0, fail: 0, missing: 1, review: 0 }]));
+const numbers = Array.from({ length: 15 }, (_, i) => String(i + 1).padStart(2, '0'));
+const auxiliary = numbers.map(number => 'AUX-' + number);
+// Required audit scenarios stay missing until a verified test executes their criteria.
+const required = numbers.map(number => 'RT-' + number);
+const results = new Map([...required, ...auxiliary].map(id =>
+  [id, { pass: 0, expected: 0, fail: 0, missing: 1, review: 0 }]));
 async function run(id, test) {
   const counts = results.get(id);
   let status;
@@ -29,9 +33,9 @@ try {
     });
     if (!styled) throw Error('missing styles');
   });
-  for (const id of ids) {
-    const dark = id === 'RT-02';
-    if (id === 'RT-01' || dark) {
+  for (const id of auxiliary) {
+    const dark = id === 'AUX-02';
+    if (id === 'AUX-01' || dark) {
       const queue = [...environment.screens];
       results.get(id).missing = queue.length;
       async function worker() {
@@ -42,11 +46,11 @@ try {
       }
       await Promise.all(Array.from({ length: 3 }, worker));
     } else {
-      const themes = ['RT-12', 'RT-13', 'RT-14', 'RT-15'].includes(id) ? [false] : [false, true];
+      const themes = ['AUX-12', 'AUX-13', 'AUX-14', 'AUX-15'].includes(id) ? [false] : [false, true];
       results.get(id).missing = themes.length;
       for (const theme of themes) {
         await run(id, () => environment.withPage(env => flows[id](env, theme),
-          { dark: theme, worker: id === 'RT-12' || id === 'RT-13' }));
+          { dark: theme, worker: id === 'AUX-12' || id === 'AUX-13' }));
       }
     }
   }
