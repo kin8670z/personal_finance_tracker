@@ -153,11 +153,11 @@
     ['review', '🔄', '돌아보기', ['weekly.html', 'wrapped.html', 'recap.html', 'timemachine.html', 'credits.html', 'tapestry.html']],
     ['goal', '🎯', '목표', ['goals.html', 'mandal.html']],
     ['plan', '✅', '할 일·일정', ['todo.html', 'schedule.html', 'week.html', 'dday.html']],
-    ['habit', '⏰', '하루 습관', ['routine.html', 'habits.html', 'timer.html', 'hydration.html']],
+    ['habit', '⏰', '하루 습관', ['routine.html', 'habits.html', 'timer.html', 'hydration.html', 'warmup.html']],
     ['mind', '🌿', '마음 돌봄', ['mind.html', 'ripen.html', 'breathe.html', 'shredder.html', 'projector.html']],
     ['health', '💪', '건강', ['health.html', 'medical.html', 'sleep.html', 'workout.html', 'walk.html', 'food.html', 'meds.html']],
     ['kidrec', '👶', '성장·앨범', ['kid.html', 'firsts.html', 'growth.html', 'reel.html', 'timeline.html']],
-    ['kidtalk', '💭', '말·타임캡슐', ['kidsay.html', 'words.html', 'voice.html', 'interview.html', 'capsule.html']],
+    ['kidtalk', '💭', '말·타임캡슐', ['kidsay.html', 'words.html', 'voice.html', 'interview.html', 'capsule.html', 'kidfaq.html']],
     ['kidcare', '🩺', '어린이집·건강', ['daycare.html', 'fever.html', 'sos.html', 'sizes.html', 'outgrow.html', 'checkup.html', 'decibel.html']],
     ['kidlife', '🎈', '책·생활습관', ['kidbooks.html', 'allowance.html', 'sticker.html', 'santa.html']],
     ['kidplay', '🧸', '아이 놀이', ['kidmode.html', 'piano.html', 'songs.html', 'paint.html', 'drawing.html', 'storybook.html']],
@@ -165,9 +165,9 @@
     ['ledger', '📒', '가계부', ['index.html', 'receipt.html', 'report.html', 'split.html', 'nospend.html']],
     ['out', '🧾', '나가는 돈', ['subs.html', 'bills.html', 'ceremony.html', 'tax.html', 'lend.html']],
     ['save', '🏦', '모으는 돈', ['assets.html', 'savings.html', 'stocks.html', 'points.html', 'benefits.html', 'whatif.html']],
-    ['buy', '🛒', '살 것', ['prices.html', 'wish.html', 'groupbuy.html', 'calc.html', 'hourworth.html']],
+    ['buy', '🛒', '살 것', ['prices.html', 'wish.html', 'groupbuy.html', 'calc.html', 'hourworth.html', 'myindex.html']],
     ['brief', '📡', '오늘 브리핑', ['weather.html', 'headlines.html', 'trend.html', 'sky.html', 'memes.html']],
-    ['commute', '🚇', '출퇴근', ['subway.html', 'conquer.html', 'stations.html', 'leave.html', 'worklog.html']],
+    ['commute', '🚇', '출퇴근', ['subway.html', 'conquer.html', 'stations.html', 'leave.html', 'worklog.html', 'excuse.html']],
     ['food', '🍚', '먹거리', ['lunch.html', 'recipes.html', 'meal.html', 'fridge.html']],
     ['house', '🔔', '기한·알림', ['parcel.html', 'gift.html', 'warranty.html', 'renew.html', 'supplies.html']],
     ['homerec', '🧰', '집·차 기록', ['trash.html', 'stash.html', 'parking.html', 'car.html', 'docs.html', 'codes.html']],
@@ -177,7 +177,7 @@
     ['dd', '🐣', '든든이', ['pet.html', 'badges.html', 'mirror.html', 'rpg.html', 'alien.html', 'hall200.html']],
     ['friday', '🎉', '한 주 이벤트', ['dayquest.html', 'boss.html', 'gacha.html', 'multiverse.html', 'bet.html']],
     ['hobby', '🎮', '취미', ['arcade.html', 'mygames.html', 'games.html', 'anime.html', 'tomica.html', 'media.html', 'tickets.html']],
-    ['taste', '🎖️', '나의 취향', ['tier.html', 'coffee.html', 'mystock.html', 'memoradio.html']],
+    ['taste', '🎖️', '나의 취향', ['tier.html', 'coffee.html', 'mystock.html', 'memoradio.html', 'bgm.html']],
     ['trip', '✈️', '여행·나들이', ['trip.html', 'weekend.html', 'places.html', 'visited.html', 'hood.html', 'fx.html', 'packing.html']],
     ['study', '📚', '공부', ['english.html', 'devquiz.html', 'dict.html', 'til.html', 'books.html']]
   ];
@@ -192,6 +192,11 @@
   ];
   // 메뉴 검색용 다른 이름들 (메뉴 이름에 없는 말로 찾을 때)
   const NAV_KW = {
+    'kidfaq.html': '아이 Q&A 북 가족 FAQ 질문 카드 엄마 아빠 만남 이름 태명 타임캡슐',
+    'excuse.html': '정중한 거절 핑계 자판기 회식 모임 부탁 퇴근 카톡 멘트 복사',
+    'myindex.html': '국밥 아아 지수 체감 물가 인플레이션 빅맥 지수 아메리카노 김밥 커트 가격 그래프',
+    'warmup.html': '아침 30초 뇌 워밍업 암산 스트룹 테스트 순간 기억 6자리 출근길 컨디션',
+    'bgm.html': '인생 BGM 자판기 상황별 음악 유튜브 플레이리스트 주크박스 월요병 육퇴 설거지 드라이브',
     'today.html': '오늘 홈 메인 브리핑', '': '가계부 지출 수입 돈 소비 카드 결제', 'index.html': '가계부 지출 수입 돈 소비 카드 결제', 'report.html': '리포트 소비 분석 통계 줄일 인사이트 예측 이번 달 속도 고정비 매달 나가는 돈 절약',
     'ceremony.html': '축의금 조의금 결혼 장례 부조 돌잔치', 'subs.html': '구독 넷플릭스 유튜브 정기결제 OTT 티빙 쿠팡', 'stocks.html': '주식 증권 코스피 코스닥 토스 관심종목 실적 공시 CPI FOMC 금리 이벤트 랭킹 인기검색 상승 하락 외국인 기관 업종 시장흐름 투자원칙', 'assets.html': '자산 순자산 계좌 예금',
     'hood.html': '동네 탐험 도감 놀이터 공원 도서관 빵집 카페 산책길 장소 도장 발견 지도 배지', 'stations.html': '지하철역 역 도감 정복 도장 노선 환승 하차 출퇴근 역 뽑기', 'tier.html': '티어표 티어 랭킹 순위 S A B C 점심 야식 메뉴 비교', 'coffee.html': '커피 카페 원두 아메리카노 라떼 드립 취향 커피값 맛 산미 바디', 'mystock.html': '내 주식 차트 주가 캔들 기분 수면 운동 지출 지수 시황 놀이',
