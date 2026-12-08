@@ -18,6 +18,13 @@
 // - 사이드 메뉴에 "📲 홈 화면에 앱 설치" 버튼 추가 (이미 앱으로 열었으면 숨김)
 // - 안드로이드 크롬: 설치 창 바로 띄우기 / 아이폰·기타: 방법 안내
 (function () {
+  // 모든 화면에서 공통 사이드 메뉴를 불러온다. fetch 중에도 메뉴 버튼이 안전하게 동작하도록 작은 셸을 먼저 만든다.
+  const navHost = document.getElementById('sharedNav');
+  if (navHost) navHost.innerHTML = '<div id="sideNavBackdrop" onclick="closeSideNav()" class="fixed inset-0 bg-slate-900/40 z-40"></div>'
+    + '<nav id="sideNav" aria-label="페이지 이동" class="fixed top-0 left-0 bottom-0 w-64 max-w-[80vw] bg-white border-r border-slate-200 z-50 p-4 flex flex-col gap-1 shadow-xl" style="padding-top: max(1rem, env(safe-area-inset-top));">'
+    + '<div class="flex items-center justify-between mb-3"><p class="text-sm font-extrabold text-slate-900">💛 든든</p><button type="button" onclick="closeSideNav()" class="text-slate-400 text-lg font-bold px-2" aria-label="메뉴 닫기">✕</button></div>'
+    + '<a href="./today.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">☀️ <span>오늘</span></a></nav>';
+
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
   }
@@ -440,7 +447,33 @@
     const upd = () => { hd.style.display = ''; if (!vis(hd)) hd.style.display = 'none'; };
     upd(); new MutationObserver(() => upd()).observe(hd, { subtree: true, childList: true, characterData: true }); window.addEventListener('load', upd);
   }
-  function init() { rememberPage(); groupNav(); hubTabs(); addButton(); addVersion(); saveBrief(); }
+  async function loadSharedSideNav() {
+    const host = document.getElementById('sharedNav');
+    if (!host) return;
+    try {
+      const response = await fetch('./nav.html');
+      if (!response.ok) throw new Error(`메뉴 로드 실패 (${response.status})`);
+      host.innerHTML = await response.text();
+    } catch (e) {
+      const nav = host.querySelector('#sideNav');
+      if (nav) { const note = document.createElement('p'); note.className = 'px-3 py-2 text-xs font-bold text-rose-600'; note.textContent = '전체 메뉴를 불러오지 못했어요.'; nav.appendChild(note); }
+    }
+    const nav = host.querySelector('#sideNav');
+    if (!nav) return;
+    const current = location.pathname.split('/').pop() || 'index.html';
+    nav.querySelectorAll(':scope > a.nav-item').forEach(a => {
+      const href = (a.getAttribute('href') || '').replace(/^\.\//, '').replace(/[?#].*$/, '') || 'index.html';
+      const active = href === current;
+      a.classList.toggle('active', active);
+      a.classList.toggle('text-slate-700', !active);
+      a.classList.toggle('hover:bg-slate-100', !active);
+    });
+  }
+  async function init() {
+    await loadSharedSideNav();
+    rememberPage(); groupNav(); hubTabs(); addButton(); addVersion(); saveBrief();
+    window.dispatchEvent(new Event('dd:sidenav-ready'));
+  }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
   window.installApp = install;
   // ---------- ✏️ 기록 고치기 공통 창 ----------
