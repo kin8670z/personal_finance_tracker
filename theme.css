@@ -113,3 +113,10 @@ html.dark .hover\:bg-slate-100:hover, html.dark .hover\:bg-slate-50:hover, html.
 html.dark .nav-item:not(.active):hover, html.dark .nav-item:not(.active):focus-visible { background-color: rgba(148, 163, 184, .16) !important; color: #f1f5f9 !important; }
 html.dark .nav-item:not(.active):active { background-color: rgba(148, 163, 184, .24) !important; }
 html.dark .text-fuchsia-600, html.dark .text-fuchsia-700, html.dark .text-fuchsia-800 { color: #f0abfc !important; }
+
+
+/* 공통 페이지 기본 레이아웃 */
+html, body { width: 100%; max-width: 100vw; min-height: 100dvh; overflow-x: hidden; font-family: 'Pretendard', sans-serif; background-color: #f1f5f9; -webkit-tap-highlight-color: transparent; }
+body { padding: max(0.5rem, env(safe-area-inset-top)) max(0.5rem, env(safe-area-inset-right)) max(2rem, env(safe-area-inset-bottom)) max(0.5rem, env(safe-area-inset-left)); }
+@media (min-width: 768px) { body { padding: 1.25rem 2rem 2rem 2rem; } }
+.card { background: white; border-radius: 1rem; box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.05), 0 2px 4px -2px rgb(0 0 0 / 0.05); max-width: 100%; overflow: hidden; }
