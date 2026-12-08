@@ -139,7 +139,39 @@
     const inp = 'border border-slate-200 rounded-lg px-2.5 py-1.5 bg-white text-sm';
     const KEY = 'argon_recipes_v1', PK = id => 'recipe_photo_' + id;
     const TYPES = ['밥', '반찬', '국&찌개', '일품', '후식', '기타'];
-    const QUICK = ['두부', '달걀', '감자', '양파', '애호박', '김치', '돼지고기', '닭고기', '소고기', '버섯', '당근', '양배추', '대파', '어묵', '햄', '참치', '시금치', '콩나물', '고등어', '새우'];
+    const QUICK = ['두부', '달걀', '감자', '양파', '애호박', '김치', '돼지고기', '닭고기', '소고기', '버섯', '당근', '양배추', '대파', '어묵', '햄', '참치', '시금치', '콩나물', '고등어', '새우', '스팸', '파', '마늘', '토마토', '치즈'];
+    const FRIDGE_RECIPES = [
+      ['참치 김치볶음밥','밥 김치 참치캔 대파',12,'김치·대파를 잘게 썰어요.\n대파와 김치를 볶아요.\n참치와 밥을 넣고 골고루 볶아요.'],
+      ['두부 달걀 부침','두부 달걀 대파',15,'두부 물기를 닦고 잘라요.\n달걀에 다진 대파를 섞어요.\n두부를 달걀물에 입혀 부쳐요.'],
+      ['애호박 된장국','애호박 양파 두부 대파',18,'애호박·양파·두부를 썰어요.\n물에 된장을 풀고 채소를 끓여요.\n두부와 대파를 넣고 한소끔 끓여요.'],
+      ['감자 양파 볶음','감자 양파 대파',15,'감자는 얇게 썰어 물에 헹궈요.\n감자를 볶다가 양파를 넣어요.\n간을 맞추고 대파로 마무리해요.'],
+      ['스팸 김치찌개','스팸 김치 양파 두부',20,'김치·양파·스팸을 썰어요.\n김치와 스팸을 볶고 물을 부어요.\n두부를 넣고 10분 끓여요.'],
+      ['참치 두부 조림','참치캔 두부 양파 대파',18,'두부를 도톰하게 썰고 양파를 채 썰어요.\n냄비에 두부·양파·참치를 담아요.\n양념장을 붓고 자작하게 졸여요.'],
+      ['달걀 양파 덮밥','달걀 양파 대파 밥',12,'양파를 얇게 썰어 볶아요.\n물과 간장을 조금 넣고 끓여요.\n달걀을 풀어 익혀 밥에 올려요.'],
+      ['햄 감자채 볶음','햄 감자 양파',15,'감자와 햄을 가늘게 채 썰어요.\n감자를 볶다가 햄과 양파를 넣어요.\n소금으로 간해 익혀요.'],
+      ['두부 김치 한 접시','두부 김치 대파',12,'두부를 끓는 물에 3분 데쳐요.\n김치를 한입 크기로 잘라 볶아요.\n두부와 김치를 함께 담아요.'],
+      ['애호박 달걀전','애호박 달걀 양파',15,'애호박을 동그랗게 썰어요.\n달걀을 풀고 양파를 다져 섞어요.\n달걀물을 입혀 앞뒤로 부쳐요.'],
+      ['참치 양배추 볶음','참치캔 양배추 양파',12,'양배추와 양파를 굵게 썰어요.\n양파와 양배추를 볶아요.\n참치를 넣고 가볍게 볶아요.'],
+      ['콩나물 달걀국','콩나물 달걀 대파',15,'콩나물을 씻어 냄비에 넣어요.\n물과 국간장을 넣어 끓여요.\n달걀과 대파를 풀어 넣어요.'],
+      ['햄 양배추 볶음밥','햄 양배추 밥 대파',12,'햄과 양배추를 잘게 썰어요.\n대파를 볶고 햄·양배추를 익혀요.\n밥을 넣고 함께 볶아요.'],
+      ['김치 두부 볶음','김치 두부 양파',15,'두부 물기를 빼고 썰어요.\n양파와 김치를 볶아요.\n두부를 넣고 부서지지 않게 섞어요.'],
+      ['감자 달걀 샐러드','감자 달걀 양파',20,'감자와 달걀을 각각 삶아요.\n감자를 으깨고 달걀·양파를 섞어요.\n마요네즈와 소금으로 간해요.'],
+      ['대파 달걀말이','달걀 대파 양파',12,'달걀을 풀고 대파·양파를 섞어요.\n팬에 달걀물을 얇게 부어요.\n가장자리부터 말아 익혀요.'],
+      ['애호박 두부 볶음','애호박 두부 양파',15,'애호박·양파·두부를 썰어요.\n양파와 애호박을 먼저 볶아요.\n두부를 넣고 간장으로 간해요.'],
+      ['스팸 달걀 볶음밥','스팸 달걀 밥 대파',12,'스팸과 대파를 작게 썰어요.\n대파·스팸을 볶고 달걀을 익혀요.\n밥을 넣어 고루 볶아요.'],
+      ['고등어 양파 구이','고등어 양파',18,'고등어 물기를 닦아요.\n껍질 쪽부터 중불에 익혀요.\n뒤집어 속까지 익히고 양파를 곁들여요.'],
+      ['새우 마늘 볶음','새우 마늘 양파',12,'새우를 씻어 물기를 빼요.\n마늘과 양파를 기름에 볶아요.\n새우를 넣고 분홍빛이 될 때까지 익혀요.'],
+      ['토마토 달걀 볶음','토마토 달걀 대파',10,'토마토를 썰고 달걀을 풀어요.\n달걀을 부드럽게 볶아 덜어 둬요.\n토마토를 익힌 뒤 달걀을 합쳐요.'],
+      ['두부 양배추 덮밥','두부 양배추 양파 밥',15,'두부를 깍둑썰고 양배추를 채 썰어요.\n양파와 두부를 볶다가 양배추를 넣어요.\n간장 양념으로 볶아 밥 위에 올려요.'],
+      ['김치 대파전','김치 대파 달걀',15,'김치와 대파를 잘게 썰어요.\n부침가루·물·달걀과 재료를 섞어요.\n팬에 얇게 펴 앞뒤로 부쳐요.'],
+      ['감자 참치전','감자 참치캔 양파 달걀',18,'감자를 가늘게 채 썰어요.\n참치·양파·달걀을 섞어요.\n한 숟가락씩 올려 노릇하게 구워요.'],
+      ['햄 애호박 볶음','햄 애호박 양파',12,'햄과 애호박·양파를 썰어요.\n양파와 햄을 먼저 볶아요.\n애호박을 넣고 숨이 죽을 때까지 익혀요.'],
+      ['시금치 달걀 덮밥','시금치 달걀 밥 대파',15,'시금치를 씻어 먹기 좋게 잘라요.\n대파와 시금치를 볶아 숨을 죽여요.\n달걀을 넣어 익혀 밥에 얹어요.'],
+      ['어묵 양파 볶음','어묵 양파 대파',12,'어묵과 양파를 길게 썰어요.\n양파를 볶다가 어묵을 넣어요.\n간장 양념과 대파를 넣어 볶아요.'],
+      ['양배추 참치 쌈','양배추 참치캔 양파',15,'양배추 잎을 전자레인지에 익혀요.\n참치 기름을 빼고 다진 양파와 섞어요.\n양배추에 참치를 올려 쌈으로 먹어요.'],
+      ['두부 새우 달걀 볶음','두부 새우 달걀 대파',15,'새우를 씻고 두부 물기를 빼요.\n새우를 익힌 뒤 두부를 넣어요.\n달걀물을 둘러 익히고 대파를 뿌려요.'],
+      ['김치 스팸 달걀 덮밥','김치 스팸 달걀 밥',15,'스팸과 김치를 작게 썰어 볶아요.\n달걀 프라이를 익혀요.\n밥 위에 볶은 김치와 달걀을 올려요.']
+    ].map(([name, parts, min, steps], i) => ({ id: 'fridge_' + i, name, type: '집밥', way: min + '분', min, parts: parts.split(' ').join('\n'), steps: steps.split('\n').map(t => ({ t })), builtin: true }));
     let st = Object.assign({ fav: [], mine: [], fridge: [], tab: 'find', eaten: {} }, load(KEY, {})), all = null, type = '', sort = 'name', shown = 30, mType = '반찬', editMine = null, photo = null, cur = null;
     const persist = () => save(KEY, st);
     // 재료 문자열 → 줄 단위 (식약처 데이터는 줄바꿈·쉼표가 섞여 있음)
@@ -156,13 +188,13 @@
     }
     function setType(t) { type = t; shown = 30; render(); }
     // ---------- 냉장고 ----------
-    function addFridge(v) { String(v || '').split(/[,\s]+/).map(x => x.trim()).filter(Boolean).forEach(x => { if (!st.fridge.includes(x)) st.fridge.push(x); }); st.fridge = st.fridge.slice(-20); persist(); render(); }
+    function addFridge(v) { String(v || '').split(/[,\s]+/).map(x => x.trim()).filter(Boolean).forEach(x => { if (!st.fridge.includes(x) && st.fridge.length < 4) st.fridge.push(x); }); persist(); render(); }
     function delFridge(i) { st.fridge.splice(i, 1); persist(); render(); }
     document.getElementById('fForm').addEventListener('submit', e => { e.preventDefault(); addFridge(document.getElementById('fIn').value); document.getElementById('fIn').value = ''; });
     // 🥛 냉장고 유통기한 화면에 넣어 둔 것도 같이 (눌러서 빼고 넣기, 곧 끝나는 재료를 먼저 쓰는 요리부터)
     const fridgeItems = () => ((load('argon_fridge_v1', {}) || {}).items || []).slice().sort((a, b) => a.exp.localeCompare(b.exp));
     const fDays = s => { const [y, m, d] = s.split('-').map(Number); return Math.round((new Date(y, m - 1, d) - new Date(new Date().toDateString())) / 864e5); };
-    function ingredients() { const ex = st.fexcl || [], xs = [...st.fridge]; fridgeItems().forEach(i => { if (!ex.includes(i.name) && !xs.includes(i.name)) xs.push(i.name); }); return xs; }
+    function ingredients() { const ex = st.fexcl || [], xs = [...st.fridge]; fridgeItems().forEach(i => { if (!ex.includes(i.name) && !xs.includes(i.name) && xs.length < 4) xs.push(i.name); }); return xs; }
     const urgentNames = () => fridgeItems().filter(i => i.place !== 'freezer' && fDays(i.exp) <= 3 && !(st.fexcl || []).includes(i.name)).map(i => i.name);
     function togFx(n) { st.fexcl = st.fexcl || []; st.fexcl = st.fexcl.includes(n) ? st.fexcl.filter(x => x !== n) : [...st.fexcl, n]; persist(); render(); }
     function renderFridge() {
@@ -176,18 +208,20 @@
     function list() {
       const q = norm(document.getElementById('q').value), mine = st.mine.map(mineAsItem), src = [...mine, ...(all || [])];
       let xs;
-      if (st.tab === 'fav') xs = src.filter(x => st.fav.includes(String(x.id)));
+      const source = [...mine, ...(all || []), ...FRIDGE_RECIPES];
+      if (st.tab === 'fav') xs = source.filter(x => st.fav.includes(String(x.id)));
       else if (st.tab === 'mine') xs = mine;
       else if (st.tab === 'fridge') {
         const names = ingredients(); if (!names.length) return [];
         const ing = names.map(norm), urg = urgentNames();
-        xs = src.map(x => {
+        xs = source.map(x => {
           const p = norm(x.parts + ' ' + x.name), haveList = names.filter((_, k) => ing[k] && p.includes(ing[k])); if (!haveList.length) return null;
           const pl = partList(x.parts, x.name), got = pl.filter(q => { const nq = norm(q); return ing.some(i => i && nq.includes(i)); }).length;
-          return Object.assign({}, x, { have: haveList.length, haveList, urgent: haveList.filter(n => urg.includes(n)), got, need: pl.length });
+          const missingList = pl.filter(q => !ing.some(i => i && norm(q).includes(i)));
+          return Object.assign({}, x, { have: haveList.length, haveList, missingList, urgent: haveList.filter(n => urg.includes(n)), got, need: pl.length });
         }).filter(Boolean).sort((a, b) => (b.urgent.length - a.urgent.length) || ((b.need ? b.got / b.need : 0) - (a.need ? a.got / a.need : 0)) || b.have - a.have || a.need - b.need);
         return type ? xs.filter(x => x.type === type) : xs;
-      } else xs = src.filter(x => !q || norm(x.name).includes(q) || norm(x.parts).includes(q) || norm(x.tag).includes(q));
+      } else xs = source.filter(x => !q || norm(x.name).includes(q) || norm(x.parts).includes(q) || norm(x.tag).includes(q));
       if (type) xs = xs.filter(x => x.type === type);
       if (st.tab === 'find' && q) xs.sort((a, b) => (norm(b.name).includes(q) - norm(a.name).includes(q)) || a.name.length - b.name.length);
       else if (sort === 'kcal') xs.sort((a, b) => (a.kcal ?? 1e9) - (b.kcal ?? 1e9)); else if (st.tab !== 'mine') xs.sort((a, b) => a.name.localeCompare(b.name, 'ko'));
@@ -199,7 +233,7 @@
       if (all === null && st.tab !== 'mine') { g.innerHTML = [...Array(6)].map(() => '<div class="skel rounded-2xl" style="height:170px"></div>').join(''); }
       else g.innerHTML = xs.slice(0, shown).map(x => `<div role="button" tabindex="0" onclick="openDetail('${x.id}')" class="cursor-pointer card overflow-hidden p-0 flex flex-col">
           ${x.img ? `<img src="${esc(x.img)}" loading="lazy" alt="" class="w-full aspect-[4/3] object-cover bg-slate-100" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'w-full aspect-[4/3] bg-slate-100 flex items-center justify-center text-3xl',textContent:'🍳'}))">` : '<div class="w-full aspect-[4/3] bg-slate-100 flex items-center justify-center text-3xl">🍳</div>'}
-          <div class="p-2.5"><p class="text-sm font-extrabold text-slate-900 leading-tight line-clamp-2">${x.mine ? '✍️ ' : ''}${esc(x.name)}</p><p class="text-[10px] font-bold text-slate-400 mt-0.5">${esc(x.type || '')}${x.kcal ? ` · ${Math.round(x.kcal)}kcal` : ''}${st.fav.includes(String(x.id)) ? ' · ⭐' : ''}</p>${x.have ? `${x.urgent && x.urgent.length ? `<p class="text-[10px] font-extrabold text-amber-700 mt-0.5">⏰ ${x.urgent.map(esc).join('·')} 먼저 써요</p>` : ''}<p class="text-[10px] font-extrabold text-emerald-600 mt-0.5">${x.need && x.got >= x.need ? '✅ 재료 다 있어요' : `🧊 ${x.haveList.map(esc).join('·')} 있음${x.need ? ` · ${x.got}/${x.need}` : ''}`}</p>` : ''}</div></div>`).join('');
+          <div class="p-2.5"><p class="text-sm font-extrabold text-slate-900 leading-tight line-clamp-2">${x.mine ? '✍️ ' : ''}${esc(x.name)}</p><p class="text-[10px] font-bold text-slate-400 mt-0.5">${esc(x.type || '')}${x.way ? ` · ${esc(x.way)}` : ''}${x.kcal ? ` · ${Math.round(x.kcal)}kcal` : ''}${st.fav.includes(String(x.id)) ? ' · ⭐' : ''}</p>${x.have ? `${x.urgent && x.urgent.length ? `<p class="text-[10px] font-extrabold text-amber-700 mt-0.5">⏰ ${x.urgent.map(esc).join('·')} 먼저 써요</p>` : ''}<p class="text-[10px] font-extrabold text-emerald-600 mt-0.5">${x.need && x.got >= x.need ? '✅ 재료 다 있어요' : `🧊 ${x.haveList.map(esc).join('·')} 있음${x.need ? ` · ${x.got}/${x.need}` : ''}`}</p>${x.missingList?.length ? `<p class="text-[10px] font-bold text-slate-500">부족: ${x.missingList.slice(0,3).map(esc).join('·')}${x.missingList.length>3?'…':''}</p>` : ''}</div></div>`).join('');
       document.getElementById('more').classList.toggle('hidden', xs.length <= shown);
       const empty = all !== null && !xs.length;
       msg.classList.toggle('hidden', !empty && !(all && all.error));
@@ -220,7 +254,8 @@
     async function openDetail(id) {
       const box = document.getElementById('detail'), body = document.getElementById('dBody'); box.classList.remove('hidden'); document.body.style.overflow = 'hidden';
       if (String(id).startsWith('m')) { const m = st.mine.find(x => 'm' + x.id === id); if (!m) return; cur = { id, mine: true, name: m.name, type: m.type, kcal: m.kcal, imgL: localStorage.getItem(PK(m.id)) || '', partsFull: m.parts, steps: String(m.steps || '').split('\n').map(t => t.trim()).filter(Boolean).map(t => ({ t: t.replace(/^\d+[.)]\s*/, '') })), tip: m.memo, mid: m.id }; return renderDetail(); }
-      const b = (all || []).find(x => String(x.id) === String(id)); if (!b) return;
+      const b = [...(all || []), ...FRIDGE_RECIPES].find(x => String(x.id) === String(id)); if (!b) return;
+      if (b.builtin) { cur = b; renderDetail(); return; }
       cur = Object.assign({}, b, { loading: true }); renderDetail();
       try { const ck = 'recipe_d_' + id, c = sessionStorage.getItem(ck); const it = c ? JSON.parse(c) : (await (await fetch(`./api/recipe?op=get&id=${encodeURIComponent(id)}&name=${encodeURIComponent(b.name)}`)).json()).item; if (it) { cur = it; try { sessionStorage.setItem(ck, JSON.stringify(it)); } catch (e) {} } else cur.loading = false; }
       catch (e) { cur.loading = false; cur.err = true; }
@@ -273,7 +308,7 @@
       const name = document.getElementById('mName').value.trim(); if (!name) { document.getElementById('mName').focus(); return; }
       const v = { name, type: mType, parts: document.getElementById('mParts').value.trim(), steps: document.getElementById('mSteps').value.trim(), kcal: num(document.getElementById('mKcal').value) || null, memo: document.getElementById('mMemo').value.trim() };
       let id = editMine; if (id) Object.assign(st.mine.find(x => x.id === id), v); else { id = Date.now(); st.mine.unshift(Object.assign({ id }, v)); }
-      if (photo) { try { localStorage.setItem(PK(id), photo); } catch (e) { alert('사진이 너무 커서 저장하지 못했어요'); } }
+      if (photo) { try { localStorage.setItem(PK(id), photo); } catch (e) { toast('사진이 너무 커서 저장하지 못했어요'); } }
       persist(); closeMine(); render();
     }
     function delMine(id) { st.mine = st.mine.filter(x => x.id !== id); st.fav = st.fav.filter(x => x !== 'm' + id); localStorage.removeItem(PK(id)); persist(); closeDetail(); render(); }

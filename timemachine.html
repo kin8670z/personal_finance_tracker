@@ -146,6 +146,12 @@
       const safe = f => { try { f(); } catch (e) { console.warn(e); } };
       // 기분·일기·하루 마감
       safe(() => { const ds = load('argon_mood_v1', {}).days || {}; Object.entries(ds).forEach(([d, m]) => { if (m && m.s) add(d, 'mood', MF[m.s] || '🙂', '기분 ' + (MF[m.s] || ''), './mood.html', { sub: [(m.tags || []).join(' '), m.note].filter(Boolean).join(' · '), mood: m.s }); }); });
+      safe(() => Object.entries(load('argon_mind_v1', {}).battery || {}).forEach(([d, v]) => add(d, 'mood', '🔋', `몸 ${v.b} · 마음 ${v.m} · 사회 ${v.s} 배터리`, './mind.html')));
+      safe(() => (load('argon_talkcard_v1', {}).answers || []).forEach(a => add(a.d, 'kid', '🃏', `${a.who || '가족'} 대화: ${a.a}`, './talkcard.html', { sub: a.q || '' })));
+      safe(() => Object.entries(load('argon_pose_v1', {}).done || {}).forEach(([id, d]) => add(d, 'kid', '📸', '가족 포즈 도장', './pose.html', { sub: id })));
+      safe(() => Object.entries(load('argon_posture_v1', {}).days || {}).forEach(([d, v]) => { if (v.eye || v.str) add(d, 'body', '🧘', `눈 휴식 ${v.eye || 0}회 · 스트레칭 ${v.str || 0}회`, './posture.html'); }));
+      safe(() => (load('argon_fasting_v1', {}).logs || []).forEach(x => add(tsDay(x.end), 'body', '⏱️', `공복 기록 ${x.goal}시간 목표`, './fasting.html', { sub: '기록' })));
+      safe(() => [...(load('argon_lablog_v1', {}).items || []), ...(load('lablog_local_v1', {}).items || [])].forEach(x => add(x.date, 'body', '🩺', '건강검진 기록', './lablog.html', { sub: x.org || '' })));
       safe(() => (load('argon_diary_v1', {}).entries || []).forEach(e => add(e.date, 'mood', '📔', e.text, './diary.html', { diary: 1 })));
       safe(() => Object.keys(load('argon_wrapup_v1', {}).days || {}).forEach(d => add(d, 'mood', '🌙', '하루 마감 했어요', './wrapup.html', { n: 0 })));
       safe(() => { const tz = load('argon_mind_v1', {}); (tz.thanks || []).forEach(x => add(x.d, 'mood', '🙏', x.text, './mind.html', { sub: '감사' })); });
