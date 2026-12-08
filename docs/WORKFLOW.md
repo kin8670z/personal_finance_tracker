@@ -3,26 +3,38 @@
 > 2026-12-08 사용자 결정: **운영 배포(main 머지)는 사용자 승인제.** 예외는 예약 콘텐츠 작업(연재·월간 브리핑·트렌드 코리아)뿐.
 
 ## 1. 역할
-| 누구 | 역할 | 남기는 문서 |
-|---|---|---|
-| 사용자 | 최종 의사결정 (개발 착수·운영 배포 승인) | — |
-| Dots | 프로젝트 총괄 PM — 작업 ID 발급·우선순위·진행 관리 | [TASKS.md](TASKS.md), [ROADMAP.md](ROADMAP.md) |
-| ChatGPT | 서비스 기획·요구사항 정의 | [SPEC.md](SPEC.md) |
-| Codex | 메인 개발·테스트 ([AGENTS.md](../AGENTS.md) Codex 전용 역할) | [DEV_PLAN.md](DEV_PLAN.md), [TEST_REPORT.md](TEST_REPORT.md), 기능 문서 갱신 |
-| Gemini Antigravity | 기술 설계 검증 ([GEMINI.md](../GEMINI.md)) | [DESIGN_REVIEW.md](DESIGN_REVIEW.md) |
-| Claude Opus | 코드 리뷰·품질 개선 ([CLAUDE.md](../CLAUDE.md)) + 예약 콘텐츠 작업 | [CODE_REVIEW.md](CODE_REVIEW.md) |
 
-## 2. 기본 흐름 (작업 ID 하나 기준)
-1. **요청** → Dots가 작업 ID(`T-YYYYMMDD-NN`)를 만들어 TASKS.md에 등록.
-2. **기획** → ChatGPT가 SPEC.md에 요구사항 작성 (기존 화면·데이터와 겹치는지 표시).
-3. **개발 계획** → Codex가 영향 범위·수정 파일·데이터 키·묶음 배치를 DEV_PLAN.md에.
-4. **설계 검증** → Gemini가 DESIGN_REVIEW.md에 승인 가능 / 조건부 승인 / 재설계 필요.
-5. **사용자 승인** (개발 착수).
-6. **구현·테스트** → Codex가 `codex/<작업ID>-<짧은이름>` 브랜치에서 구현, TEST_REPORT.md(실제로 돌린 것만).
-7. **코드 리뷰** → Claude가 PR 변경분을 리뷰해 CODE_REVIEW.md에 차단/필수/권장.
-8. **반영** → Codex가 필수 항목 반영(필요하면 Claude가 승인받은 범위만 `claude/review-<작업ID>`에서 수정).
-9. **dev 머지** → PR → `dev` (GitHub Actions `npm run check` 통과 필수).
-10. **운영 배포 승인** → 사용자가 승인하면 `dev` → `main` PR(merge commit) → Vercel 상태 success 확인 → CHANGELOG.md·index.html 업데이트 노트.
+| 담당 | 역할 |
+|---|---|
+| 사용자 | 개발 착수와 릴리스 범위 승인 |
+| Dots | 작업 ID 발급, 작업 목록·로드맵·진행 관리 |
+| ChatGPT | 요구사항 및 작업 계획 작성, 일일 보고 작성 |
+| Codex | 현황 분석과 개발 계획, 구현·검증, 리뷰 반영, 완료·릴리스 |
+| Gemini Antigravity | 독립 설계 검토 |
+| Claude Opus | 독립 코드 리뷰와 승인된 품질 개선, 기존 예약 콘텐츠 작업 |
+
+## 2. 작업 순서와 기록 위치
+
+Dots는 [작업 목록](TASKS.md)에서 비어 있는 `T-YYYYMMDD-NN`을 하나 발급한다. 산출물은 `docs/tasks/{TASK_ID}/`에 저장하고, 작업 목록에는 상태와 `task.md` 링크를 적는다. 기존 공용 기획·계획·검토·검증 문서는 과거 기록을 찾는 데 사용한다.
+
+| 단계 | 작업 폴더의 산출물 |
+|---|---|
+| [00 · 작업 등록](prompts/00-task-registration.md) | `task.md` |
+| [01 · 작업 계획](prompts/01-planning.md) | `planning.md` |
+| [02 · 현황 및 영향 분석](prompts/02-analysis.md) | `analysis.md` |
+| [03 · 설계 검토](prompts/03-design-review.md) | `design-review.md` |
+| [04 · 개발](prompts/04-development.md) | `development.md` |
+| [05 · 코드 리뷰](prompts/05-code-review.md) | `code-review.md` |
+| [06 · 리뷰 반영 및 개선](prompts/06-improvement.md) | `improvement.md` |
+| [07 · 완료 보고](prompts/07-completion.md) | `completion.md` |
+| [08 · 릴리스 준비 및 실행](prompts/08-release.md) | `release.md` |
+| [09 · 빠른 수정](prompts/09-quick-fix.md) | `quick-fix.md` |
+| [10 · 일일 진행 보고](prompts/10-daily-report.md) | `daily-report-YYYY-MM-DD.md` |
+
+- 설계 검토의 필수 조건을 해결하고 사용자가 개발을 승인하면 구현을 시작한다. 코드 리뷰가 재검토를 요구하면 수정 후 리뷰로 돌아간다.
+- 빠른 수정은 작업 등록에서 시작해 필요한 리뷰를 거쳐 완료 보고로 넘긴다. 일일 보고는 필요한 날짜의 작업 기록을 모아 작성한다.
+- 커밋과 푸시는 사용자 요청에 포함된 범위에서 진행한다. `dev` PR은 GitHub 검사를 통과해야 한다. `main` 병합에는 자동 Vercel 운영 배포를 포함해 승인을 확인한다.
+- 운영 릴리스는 머지 커밋을 사용하고 Vercel 성공 상태를 확인한다. 기능 릴리스의 변경 이력은 [CHANGELOG.md](CHANGELOG.md)와 앱 업데이트 노트에 남긴다.
 
 ## 3. 브랜치 이름
 | 브랜치 | 누가 | Vercel 자동 배포 |
