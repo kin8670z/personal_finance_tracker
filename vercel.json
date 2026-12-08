@@ -2,7 +2,10 @@
   "git": {
     "deploymentEnabled": {
       "dev": false,
-      "claude/*": false
+      "claude/*": false,
+      "codex/*": false,
+      "gemini/*": false,
+      "feature/*": false
     }
   },
   "rewrites": [
