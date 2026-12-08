@@ -3,6 +3,9 @@
   "private": true,
   "description": "든든 — 서버 함수(api/)가 쓰는 패키지만. 화면은 정적 HTML",
   "engines": { "node": ">=20" },
+  "scripts": {
+    "check": "node scripts/check-project.mjs"
+  },
   "dependencies": {
     "@vercel/blob": "^2.9.0"
   }
