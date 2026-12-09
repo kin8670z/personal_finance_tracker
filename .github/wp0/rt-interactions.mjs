@@ -2,30 +2,6 @@ import assert from 'node:assert/strict';
 import { flows } from './flows.mjs';
 import { KnownSymptom } from './expected.mjs';
 
-export async function marker(env, view) {
-  const tag = 'wp0-marker', value = '<wp0-marker>합성표식</wp0-marker>';
-  await env.ctx.addInitScript(v => {
-    const d = new Date(), date = [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
-    localStorage.setItem('argon_tx_v3', JSON.stringify([{ id:1, createdAt:1, date, merchant:v,
-      type:'expense', amount:9000, category:'🍔 식비', method:'현금' }]));
-  }, value);
-  await env.go(view + '.html');
-  let output;
-  if (view === 'search') {
-    await env.page.locator('#q').fill('합성표식');
-    await env.page.locator('#q').press('Enter');
-    output = env.page.locator('#out');
-  } else if (view === 'today') {
-    await env.page.locator('#qIn').fill('장보기 ' + value);
-    output = env.page.locator('#qPrev');
-  } else output = env.page.locator('#txList');
-  assert.ok((await output.textContent()).includes('합성표식'));
-  const inserted = await output.locator(tag).count();
-  if (view === 'index' && inserted === 1) throw new KnownSymptom('literal-markup');
-  assert.equal(await env.page.locator(tag).count(), 0);
-  assert.ok((await output.textContent()).includes(value));
-}
-
 export async function lateResult(env, view) {
   if (view === 'close') return flows['AUX-11'](env);
   const recipe = view === 'recipes';

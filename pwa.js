@@ -285,8 +285,9 @@
       const score = it => { const n = it.name; if (onlyCho) { const c = cho(n); return c === v ? 4 : c.startsWith(v) ? 3 : c.includes(v) ? 2 : it.kws.some(k => cho(k).startsWith(v)) ? 1 : 0; }
         return n === v ? 7 : n.startsWith(v) ? 6 : n.includes(v) ? 5 : it.kws.includes(v) ? 4.5 : it.kws.some(k => k.startsWith(v)) ? 4 : it.kw.includes(v) ? 3 : norm(it.g).includes(v) ? 2 : 0; };
       const hit = items.map(it => [it, score(it)]).filter(x => x[1]).sort((a, b) => b[1] - a[1]).map(x => x[0]);
-      const all = onlyCho ? '' : `<a href="./search.html?q=${encodeURIComponent(q.value.trim())}" class="nav-item flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-bold text-indigo-600 hover:bg-slate-100">🔎 <span class="truncate">기록에서 '${q.value.trim().replace(/[&<>"']/g, '')}' 찾기</span></a>`;
+      const all = onlyCho ? '' : `<a href="./search.html?q=${encodeURIComponent(q.value.trim())}" class="nav-item flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-bold text-indigo-600 hover:bg-slate-100">🔎 <span class="truncate"></span></a>`;
       res.innerHTML = (hit.length ? hit.map(row).join('') : '<p class="px-3 py-2 text-xs font-bold text-slate-400">찾는 메뉴가 없어요</p>') + all;
+      if (all) res.lastElementChild.querySelector('span').textContent = `기록에서 '${q.value.trim()}' 찾기`;
       res.classList.remove('hidden'); show(false);
     }
     q.addEventListener('input', run); q.addEventListener('focus', run);

@@ -66,7 +66,7 @@
           `<div class="flex items-center gap-4">
             <div class="text-5xl leading-none">${ic}</div>
             <div class="min-w-0"><p class="text-3xl font-extrabold num text-slate-900">${Math.round(c.temperature_2m)}°</p>
-              <p class="text-xs font-bold text-slate-500">${desc} · 체감 ${Math.round(c.apparent_temperature)}° · <span class="up">${hi}°</span> / <span class="down">${lo}°</span> · 비 ${rain ?? 0}%</p></div>
+              <p class="text-xs font-bold text-slate-500">${desc} · 체감 ${Math.round(c.apparent_temperature)}° · <span class="up">${hi}°</span> / <span class="down">${lo}°</span> · 비 ${esc(rain ?? 0)}%</p></div>
           </div>
           <div class="grid grid-cols-2 gap-2 mt-3">
             <div class="rounded-xl px-3 py-2 ${g10[2] || 'bg-slate-50'}"><p class="text-[10px] font-bold text-slate-500">미세먼지</p><p class="text-sm font-extrabold ${g10[1]}">${g10[0]} <span class="text-[11px] font-bold text-slate-500 num">${pm10 ?? '-'}㎍</span></p></div>
@@ -74,7 +74,7 @@
           </div>
           ${tips.length ? `<div class="flex flex-wrap gap-1.5 mt-3">${tips.map(t => `<span class="text-[11px] font-bold px-2 py-1 rounded-full bg-indigo-50 text-indigo-700">${t}</span>`).join('')}</div>` : ''}
           <div class="flex gap-2 overflow-x-auto mt-3 pb-1 -mx-1 px-1">${hours.map((h, i) => `<div class="shrink-0 w-11 text-center rounded-lg py-1.5 ${i === 0 ? 'bg-indigo-50' : 'bg-slate-50'}">
-              <p class="text-[10px] font-bold text-slate-500">${i === 0 ? '지금' : h.h + '시'}</p><p class="text-base leading-tight">${WMO(h.code)[0]}</p><p class="text-xs font-extrabold num text-slate-800">${h.temp}°</p><p class="text-[9px] font-bold ${h.pop >= 50 ? 'text-sky-600' : 'text-slate-500'}">${h.pop ?? 0}%</p></div>`).join('')}</div>
+              <p class="text-[10px] font-bold text-slate-500">${i === 0 ? '지금' : h.h + '시'}</p><p class="text-base leading-tight">${WMO(h.code)[0]}</p><p class="text-xs font-extrabold num text-slate-800">${h.temp}°</p><p class="text-[9px] font-bold ${h.pop >= 50 ? 'text-sky-600' : 'text-slate-500'}">${esc(h.pop ?? 0)}%</p></div>`).join('')}</div>
           <div class="flex items-center justify-between mt-2"><span role="button" tabindex="0" onclick="useMyPlace()" class="text-[11px] font-bold text-indigo-600 cursor-pointer">📍 지금 위치로</span>${p.name !== HOME.name ? `<span role="button" tabindex="0" onclick="resetPlace()" class="text-[11px] font-bold text-slate-500 cursor-pointer">하남시로</span>` : ''}<span class="text-[9px] text-slate-500">Open-Meteo · 미세먼지는 예측 모델 값</span></div>`;
       } catch (e) {
         box.innerHTML = head('🌤️ 날씨') + `<p class="text-xs text-slate-500">날씨를 불러오지 못했어요. 🔄 다시 시도해 보세요.</p>`;
@@ -119,8 +119,8 @@
         box.innerHTML = head(title, './subway.html', '전체') + `<div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">${Object.values(dirs).slice(0, 4).map(g => {
             g.sort((x, y) => String(x.order).localeCompare(String(y.order))); const a = g[0];
             return `<div class="bg-slate-50 rounded-lg px-2.5 py-2 flex items-center justify-between gap-2">
-                <span class="min-w-0"><span class="block text-[10px] font-extrabold truncate" style="color:${a.color}">${esc(a.lineName)} · ${esc(a.dir)}</span><span class="block text-xs font-bold text-slate-700 truncate">${esc(a.dest || '')}행${a.est != null && a.pos ? ` <span class="text-[10px] text-slate-500">· ${esc(a.pos)}</span>` : ''}</span></span>
-                <span class="text-xs font-extrabold num shrink-0 tick" data-sec="${a.sec || 0}" data-est="${a.est ?? ''}" data-msg="${esc(a.msg || '')}" data-at="${at}"></span></div>`;
+                <span class="min-w-0"><span class="block text-[10px] font-extrabold truncate" style="color:${/^#[0-9a-f]{6}$/i.test(a.color) ? a.color : '#64748b'}">${esc(a.lineName)} · ${esc(a.dir)}</span><span class="block text-xs font-bold text-slate-700 truncate">${esc(a.dest || '')}행${a.est != null && a.pos ? ` <span class="text-[10px] text-slate-500">· ${esc(a.pos)}</span>` : ''}</span></span>
+                <span class="text-xs font-extrabold num shrink-0 tick" data-sec="${esc(a.sec || 0)}" data-est="${esc(a.est ?? '')}" data-msg="${esc(a.msg || '')}" data-at="${at}"></span></div>`;
           }).join('')}</div>`;
         box.insertAdjacentHTML('beforeend', setup);
         tick();
@@ -295,7 +295,7 @@
       const soon = (st.items || []).filter(x => !x.used && left(x.exp) >= 0 && left(x.exp) <= 7).sort((a, b) => a.exp.localeCompare(b.exp));
       if (!soon.length) { box.classList.add('hidden'); return; }
       box.classList.remove('hidden');
-      box.innerHTML = head('🧧 곧 만료되는 기프티콘', './gift.html', '전체') + `<div class="space-y-1.5">${soon.map(x => { const n = left(x.exp); return `<a href="./gift.html?id=${x.id}" class="flex items-center gap-2"><span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-rose-100 text-rose-600 shrink-0">${n === 0 ? '오늘까지' : `D-${n}`}</span><span class="text-sm font-bold text-slate-800 truncate">${esc(x.name)}</span><span class="text-[11px] text-slate-500 shrink-0">${esc(x.store || '')}</span></a>`; }).join('')}</div>`;
+      box.innerHTML = head('🧧 곧 만료되는 기프티콘', './gift.html', '전체') + `<div class="space-y-1.5">${soon.map(x => { const n = left(x.exp); return `<a href="./gift.html?id=${encodeURIComponent(x.id)}" class="flex items-center gap-2"><span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-rose-100 text-rose-600 shrink-0">${n === 0 ? '오늘까지' : `D-${n}`}</span><span class="text-sm font-bold text-slate-800 truncate">${esc(x.name)}</span><span class="text-[11px] text-slate-500 shrink-0">${esc(x.store || '')}</span></a>`; }).join('')}</div>`;
     }
 
     // ---------- 여행 (30일 안에 출발하거나 여행 중) ----------
@@ -404,7 +404,7 @@
       const xs = c && c.top5 && Date.now() - c.at < 24 * 3600e3 ? c.top5 : [];
       if (!xs.length) { box.classList.add('hidden'); return; }
       box.classList.remove('hidden'); newsIdx = newsIdx % xs.length;
-      const show = () => { const i = xs[newsIdx], el = document.getElementById('newsRoll'); if (!el) return; el.style.opacity = 0; el.style.transform = 'translateY(6px)'; setTimeout(() => { el.innerHTML = `<span class="text-rose-600 font-black mr-1">${newsIdx + 1}</span>${esc(i.t)}<span class="block text-[11px] font-bold text-slate-500 mt-0.5">${esc(i.src || '')}${i.why ? ` · ${esc(i.why)}` : ''}</span>`; el.dataset.u = i.url; el.style.opacity = 1; el.style.transform = 'none'; document.getElementById('newsDots').innerHTML = xs.map((_, k) => `<span role="button" tabindex="0" onclick="newsGo(${k})" class="cursor-pointer p-1.5 -m-0.5"><span class="block ${k === newsIdx ? 'w-4 bg-rose-500' : 'w-1.5 bg-slate-300'} h-1.5 rounded-full transition-all"></span></span>`).join(''); }, 180); };
+      const show = () => { const i = xs[newsIdx], el = document.getElementById('newsRoll'); if (!el) return; el.style.opacity = 0; el.style.transform = 'translateY(6px)'; setTimeout(() => { el.innerHTML = `<span class="text-rose-600 font-black mr-1">${newsIdx + 1}</span>${esc(i.t)}<span class="block text-[11px] font-bold text-slate-500 mt-0.5">${esc(i.src || '')}${i.why ? ` · ${esc(i.why)}` : ''}</span>`; el.dataset.u = /^https?:\/\//i.test(i.url || '') ? i.url : ''; el.style.opacity = 1; el.style.transform = 'none'; document.getElementById('newsDots').innerHTML = xs.map((_, k) => `<span role="button" tabindex="0" onclick="newsGo(${k})" class="cursor-pointer p-1.5 -m-0.5"><span class="block ${k === newsIdx ? 'w-4 bg-rose-500' : 'w-1.5 bg-slate-300'} h-1.5 rounded-full transition-all"></span></span>`).join(''); }, 180); };
       box.innerHTML = head('📰 오늘의 뉴스 TOP 5', './headlines.html', '전체') + `<span role="button" tabindex="0" id="newsRoll" onclick="if (newsSwiped) return; this.dataset.u && window.open(this.dataset.u, '_blank', 'noopener')" style="touch-action:pan-y" class="cursor-pointer block text-sm font-extrabold text-slate-800 leading-snug min-h-[44px] transition-all duration-200"></span><div class="flex items-center justify-between mt-1"><span id="newsDots" class="flex gap-1"></span><span class="flex gap-1"><span role="button" tabindex="0" onclick="newsStep(-1)" class="cursor-pointer w-9 h-7 flex items-center justify-center rounded-lg bg-slate-100 text-slate-600 text-sm font-black" aria-label="이전 뉴스">‹</span><span role="button" tabindex="0" onclick="newsStep(1)" class="cursor-pointer w-9 h-7 flex items-center justify-center rounded-lg bg-slate-100 text-slate-600 text-sm font-black" aria-label="다음 뉴스">›</span></span></div>`;
       newsStep.show = show; newsStep.n = xs.length; show(); newsAuto();
       // 👆 손가락으로 밀면 다음/이전 (톡 누르면 기사 열기)
@@ -465,7 +465,7 @@
       const xs = c.outfits.filter(o => o.band === b).sort((x, y) => ((x.worn || []).at(-1) || '').localeCompare((y.worn || []).at(-1) || ''));
       if ((c.outfits || []).some(o => (o.worn || []).includes(today()))) { box.classList.add('hidden'); return; }
       box.classList.remove('hidden');
-      box.innerHTML = head('👔 오늘 뭐 입지?', './closet.html', '옷장') + `<p class="text-xs font-bold text-slate-600">체감 ${wx.feel}° (${wx.lo}°~${wx.hi}°) · ${b}</p>` + (xs.length ? `<div class="flex flex-wrap gap-1.5 mt-1.5">${xs.slice(0, 3).map(o => `<a href="./closet.html" class="px-2.5 py-1.5 rounded-xl bg-indigo-50 text-xs font-extrabold text-indigo-800">💾 ${esc(o.name)}</a>`).join('')}</div>` : `<p class="text-xs text-slate-500 mt-1">이 날씨에 맞는 코디가 아직 없어요 — 옷장에서 입혀 보고 저장해 봐요</p>`);
+      box.innerHTML = head('👔 오늘 뭐 입지?', './closet.html', '옷장') + `<p class="text-xs font-bold text-slate-600">체감 ${esc(wx.feel)}° (${esc(wx.lo)}°~${esc(wx.hi)}°) · ${b}</p>` + (xs.length ? `<div class="flex flex-wrap gap-1.5 mt-1.5">${xs.slice(0, 3).map(o => `<a href="./closet.html" class="px-2.5 py-1.5 rounded-xl bg-indigo-50 text-xs font-extrabold text-indigo-800">💾 ${esc(o.name)}</a>`).join('')}</div>` : `<p class="text-xs text-slate-500 mt-1">이 날씨에 맞는 코디가 아직 없어요 — 옷장에서 입혀 보고 저장해 봐요</p>`);
     }
     // 📅 일정·예약 + 🏥 진료 예약: 오늘(안 끝난 것)·내일(17시부터, 진료는 항상)
     function renderApptCard() {
@@ -479,7 +479,7 @@
       if (!xs.length) { box.classList.add('hidden'); return; }
       box.classList.remove('hidden');
       const tm = t => { if (!t) return ''; const [h, m] = t.split(':').map(Number); return ` ${h < 12 ? '오전' : '오후'} ${((h + 11) % 12) + 1}:${String(m).padStart(2, '0')}`; };
-      box.innerHTML = head('📅 오늘·내일 일정', './schedule.html', '일정') + xs.map(a => `<a href="${a.href}" class="block py-1"><span class="flex justify-between gap-2"><span class="text-sm font-extrabold text-slate-800 truncate">${a.e} ${esc(a.n)}${a.who && !['나', '우리 가족'].includes(a.who) ? ` · ${esc(a.who)}` : ''}</span><span class="text-sm font-extrabold whitespace-nowrap ${a.k ? 'text-indigo-600' : 'text-amber-600'}">${a.k ? '내일' : '오늘'}${tm(a.time)}</span></span>${a.sub ? `<span class="block text-[11px] font-bold text-slate-500 truncate">${esc(a.sub)}</span>` : ''}</a>`).join('');
+      box.innerHTML = head('📅 오늘·내일 일정', './schedule.html', '일정') + xs.map(a => `<a href="${esc(a.href)}" class="block py-1"><span class="flex justify-between gap-2"><span class="text-sm font-extrabold text-slate-800 truncate">${esc(a.e)} ${esc(a.n)}${a.who && !['나', '우리 가족'].includes(a.who) ? ` · ${esc(a.who)}` : ''}</span><span class="text-sm font-extrabold whitespace-nowrap ${a.k ? 'text-indigo-600' : 'text-amber-600'}">${a.k ? '내일' : '오늘'}${tm(a.time)}</span></span>${a.sub ? `<span class="block text-[11px] font-bold text-slate-500 truncate">${esc(a.sub)}</span>` : ''}</a>`).join('');
     }
     function renderCeremony() {
       const box = document.getElementById('ceremony'), items = (load('argon_ceremony_v1', {}).items || []), t0 = new Date(new Date().toDateString());
@@ -1173,7 +1173,7 @@
         const xs = P.left(P.year(), 'dec'); if (!xs.length) return box.classList.add('hidden');
         let adv = ''; try { const T = window.ArgonTax, s = T && T.loadSettings(); if (s && s.salary) { const a = T.analyze(s); adv = `<p class="text-xs text-slate-600 leading-relaxed mt-1">💳 ${esc(a.advice.text)}</p>`; } } catch (e) {}
         box.classList.remove('hidden');
-        box.innerHTML = head(`🧾 연말정산 · 12월 31일까지 ${32 - d}일`, './tax.html', '챙길 것') + xs.slice(0, 3).map(i => `<a href="./tax.html" class="block text-sm font-bold text-slate-800 py-0.5 truncate">${i.e} ${esc(i.t)}</a>`).join('') + (xs.length > 3 ? `<p class="text-[11px] font-bold text-slate-500">외 ${xs.length - 3}개</p>` : '') + adv;
+        box.innerHTML = head(`🧾 연말정산 · 12월 31일까지 ${32 - d}일`, './tax.html', '챙길 것') + xs.slice(0, 3).map(i => `<a href="./tax.html" class="block text-sm font-bold text-slate-800 py-0.5 truncate">${esc(i.e)} ${esc(i.t)}</a>`).join('') + (xs.length > 3 ? `<p class="text-[11px] font-bold text-slate-500">외 ${xs.length - 3}개</p>` : '') + adv;
         return;
       }
       if (m === 1 && d >= 15 && d <= 25 && P.left(P.year(), 'jan').length) {
@@ -1218,7 +1218,7 @@
       const all = DDWeek.collect(8).filter(x => dw !== 0 || x.d > ymd(n)), xs = all.slice(0, 4);
       if (!all.length) { box.classList.add('hidden'); return; }
       box.classList.remove('hidden'); const WK = '일월화수목금토';
-      box.innerHTML = head(`📆 이번 주 챙길 것 ${all.length}개`, './week.html', '한 장으로') + xs.map(x => { const d = new Date(+x.d.slice(0, 4), +x.d.slice(5, 7) - 1, +x.d.slice(8)); return `<a href="${x.href}" class="flex items-center gap-2 py-1"><span class="text-[11px] font-extrabold text-indigo-600 w-12 shrink-0">${d.getMonth() + 1}/${d.getDate()}(${WK[d.getDay()]})</span><span class="text-sm font-bold text-slate-800 truncate">${esc(x.icon)} ${esc(x.text)}</span></a>`; }).join('') + (all.length > 4 ? `<a href="./week.html" class="block text-[11px] font-bold text-slate-500 mt-1">외 ${all.length - 4}개 더 보기 →</a>` : '');
+      box.innerHTML = head(`📆 이번 주 챙길 것 ${all.length}개`, './week.html', '한 장으로') + xs.map(x => { const d = new Date(+x.d.slice(0, 4), +x.d.slice(5, 7) - 1, +x.d.slice(8)); return `<a href="${esc(x.href)}" class="flex items-center gap-2 py-1"><span class="text-[11px] font-extrabold text-indigo-600 w-12 shrink-0">${d.getMonth() + 1}/${d.getDate()}(${WK[d.getDay()]})</span><span class="text-sm font-bold text-slate-800 truncate">${esc(x.icon)} ${esc(x.text)}</span></a>`; }).join('') + (all.length > 4 ? `<a href="./week.html" class="block text-[11px] font-bold text-slate-500 mt-1">외 ${all.length - 4}개 더 보기 →</a>` : '');
     }
     function renderSavingsCard() {
       const box = document.getElementById('savingsCard'), endOf = i => { const d = new Date(+i.start.slice(0, 4), +i.start.slice(5, 7) - 1, +i.start.slice(8, 10)); d.setMonth(d.getMonth() + (i.months || 0)); return ymd(d); };
@@ -1264,7 +1264,7 @@
         ...(now.getHours() >= 17 ? st.items.filter(i => i.from === 'eve' && (i.days || []).includes(tm.getDay()) && !dn(nk).includes(i.id)).map(i => [i, nk, '오늘 밤']) : [])];
       if (!rows.length) { box.classList.add('hidden'); return; }
       box.classList.remove('hidden');
-      box.innerHTML = head('🗑️ 분리수거', './trash.html', '요일') + rows.map(([i, k, l]) => `<div class="flex items-center gap-2 py-1"><span class="text-xl">${String(i.name).split(' ')[0]}</span><span class="flex-1 min-w-0"><span class="block text-sm font-extrabold text-slate-800">${l} ${esc(String(i.name).replace(/^\S+\s/, ''))} 내놓기</span>${i.time ? `<span class="block text-[11px] font-bold text-slate-500">${esc(i.time)}</span>` : ''}</span><span role="button" tabindex="0" onclick="trashDone(${i.id}, '${k}')" class="cursor-pointer shrink-0 px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-[11px] font-extrabold">내놨어요</span></div>`).join('');
+      box.innerHTML = head('🗑️ 분리수거', './trash.html', '요일') + rows.map(([i, k, l]) => `<div class="flex items-center gap-2 py-1"><span class="text-xl">${esc(String(i.name).split(' ')[0])}</span><span class="flex-1 min-w-0"><span class="block text-sm font-extrabold text-slate-800">${l} ${esc(String(i.name).replace(/^\S+\s/, ''))} 내놓기</span>${i.time ? `<span class="block text-[11px] font-bold text-slate-500">${esc(i.time)}</span>` : ''}</span><span role="button" tabindex="0" onclick="trashDone(${i.id}, '${k}')" class="cursor-pointer shrink-0 px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-[11px] font-extrabold">내놨어요</span></div>`).join('');
     }
     function trashDone(id, k) { const st = load('argon_trash_v1', null); if (!st) return; st.done = st.done || {}; (st.done[k] = st.done[k] || []).push(id); save('argon_trash_v1', st); renderTrash(); }
     // ---------- 📰 이번 주 나: 일요일 17시~ 이번 주, 월요일 오전 지난주 ----------

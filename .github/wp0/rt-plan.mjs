@@ -5,7 +5,8 @@ import { differentKeys, startup, applyLimit } from './rt-sync.mjs';
 import { race, brief } from './rt-contracts.mjs';
 import { backup, corrupt, corruptKeys, fullStorage } from './rt-storage.mjs';
 import { offline, update, themeFromMenu, fallbackMenu, replaceOpenMenu } from './rt-screens.mjs';
-import { keyboard, lateResult, marker } from './rt-interactions.mjs';
+import { keyboard, lateResult } from './rt-interactions.mjs';
+import { outputCases } from './rt-output.mjs';
 
 export function plan(environment) {
   const cases = [];
@@ -30,7 +31,10 @@ export function plan(environment) {
     browser('RT-09.replace-open-' + theme, replaceOpenMenu, {dark});
   }
   for (const key of Object.keys(corruptKeys)) browser('RT-10.' + key, env => corrupt(env,key));
-  for (const view of ['index','search','today']) browser('RT-11.' + view, env => marker(env,view));
+  for (const [id, test] of Object.entries(outputCases)) {
+    browser('RT-11.' + id, test);
+    browser('RT-11.' + id + '-dark', test, { dark:true });
+  }
   for (const view of ['close','recipes','dict']) browser('RT-12.' + view, env => lateResult(env,view));
   for (const control of ['tab','chip','confirm']) for (const key of ['Enter','Space'])
     browser('RT-13.' + control + '-' + key, env => keyboard(env,control,key));
