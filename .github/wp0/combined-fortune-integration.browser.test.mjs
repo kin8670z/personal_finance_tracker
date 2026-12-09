@@ -43,12 +43,17 @@ for (const dark of [false, true]) {
       const order = await page.locator('#tarotCard, #sajuCard, #combinedFortuneCard')
         .evaluateAll(nodes => nodes.map(el => Number(getComputedStyle(el).order)));
       assert.deepEqual(order, [430, 440, 450]);
-      assert.match(await tile.textContent(), /한 가지에 힘을 모아.*오락용/s);
+      assert.match(await tile.textContent(), /흐름이 한곳으로 모여요.*해볼 행동.*행운의 아이템.*오락용/s);
       assert.deepEqual(await tile.getByRole('list', { name: '오늘의 키워드' }).locator('li').allTextContents(), ['한 가지에 집중', '같은 박자']);
       assert.doesNotMatch(await tile.textContent(), /★|기쁨|성공|활력/);
       assert.equal(await tile.evaluate(el => getComputedStyle(el).gridColumn), '1 / -1');
       assert.doesNotMatch(await tile.textContent(), /합성|2000-01-01|11:00/);
-      const link = tile.getByRole('link', { name: '종합운세 보기' });
+      assert.equal(await tile.getByRole('link').count(), 1);
+      const link = tile.getByRole('link', { name: '오늘의 종합운세 자세히' });
+      assert.equal(await link.textContent(), '자세히 →');
+      for (const neighbor of [tarot, saju]) {
+        assert.equal(await neighbor.locator('.tile-head a').getAttribute('class'), await link.getAttribute('class'));
+      }
       assert.equal(await link.getAttribute('href'), './saju.html#combinedFortune');
       assert.ok((await link.boundingBox()).height >= 44);
       assert.equal(await tile.evaluate(el => el.scrollWidth <= el.clientWidth), true);

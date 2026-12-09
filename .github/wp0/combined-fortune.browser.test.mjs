@@ -56,10 +56,16 @@ for (const dark of [false, true]) {
           const linear = rgb.map(x => x <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4);
           return .2126 * linear[0] + .7152 * linear[1] + .0722 * linear[2];
         };
-        const background = luminance(getComputedStyle(node).backgroundColor);
-        const contrast = [...node.querySelectorAll('p, dt, dd')].map(text => {
+        function background(el) {
+          if (!el) return [255, 255, 255];
+          const [r, g, b, alpha = 1] = getComputedStyle(el).backgroundColor.match(/[\d.]+/g).map(Number);
+          if (alpha === 1) return [r, g, b];
+          return background(el.parentElement).map((parent, i) => parent * (1 - alpha) + [r, g, b][i] * alpha);
+        }
+        const contrast = [...node.querySelectorAll('p, dt, dd')].filter(text => text.checkVisibility()).map(text => {
           const foreground = luminance(getComputedStyle(text).color);
-          return (Math.max(foreground, background) + .05) / (Math.min(foreground, background) + .05);
+          const backdrop = luminance('rgb(' + background(text).map(Math.round).join(',') + ')');
+          return (Math.max(foreground, backdrop) + .05) / (Math.min(foreground, backdrop) + .05);
         });
         return { overflow: document.documentElement.scrollWidth - innerWidth, contrast: Math.min(...contrast) };
       });

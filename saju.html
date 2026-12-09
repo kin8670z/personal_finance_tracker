@@ -73,9 +73,12 @@
     @media (prefers-reduced-motion: reduce) { #sideNav, #sideNavBackdrop, .tile, .skel, .live-dot, .flash-up, .flash-down { transition: none; animation: none; } }
       .line-dot { width: .6rem; height: .6rem; border-radius: 9999px; display: inline-block; flex-shrink: 0; }
     .tick { font-variant-numeric: tabular-nums; }
-    #combinedFortune { overflow-wrap: anywhere; }
+    #combinedFortune { word-break: keep-all; overflow-wrap: anywhere; }
     #combinedFortune summary { cursor: pointer; min-height: 44px; min-width: 44px; padding-block: .625rem; }
     #combinedFortune :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+    .fortune-lucky { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; max-width: 24rem; }
+    .fortune-lucky-wrap { container-type: inline-size; }
+    @container (max-width: 15rem) { .fortune-lucky { grid-template-columns: minmax(0, 1fr); } }
     .fortune-card-content { display: flex; flex-wrap: wrap; align-items: flex-start; gap: .75rem; }
     .fortune-card-art { flex: 0 0 4.5rem; max-width: 100%; aspect-ratio: 3 / 5; }
     .fortune-card-art svg { display: block; width: 100%; height: 100%; }
@@ -110,24 +113,25 @@
       <button type="button" onclick="addPerson(true)" class="mt-3 w-full py-2.5 rounded-xl bg-indigo-600 text-white font-extrabold">＋ 내 생일 넣기</button>
     </section>
     <details id="combinedFortune" class="card p-4">
-      <summary class="text-sm md:text-base font-extrabold text-slate-900">오늘의 종합운세</summary>
+      <summary class="text-sm md:text-base font-extrabold text-slate-900"><span aria-hidden="true">🪄</span> 오늘의 종합운세</summary>
       <div class="fortune-reveal mt-2 space-y-3">
         <p class="text-xs text-slate-600">오락용 · ‘나’의 오늘 사주와 이 기기에 저장된 오늘의 타로 한 장을 함께 봐요.</p>
         <p id="fortuneStatus" class="text-sm text-slate-700" role="status" hidden></p>
         <a id="fortuneTarotLink" href="./tarot.html?daily=1" class="inline-flex min-h-[44px] min-w-[44px] items-center text-sm font-bold text-indigo-700 underline" hidden>오늘의 타로 뽑기</a>
-        <div id="fortuneResult" class="space-y-4 rounded-xl bg-slate-50 p-3 text-slate-800" hidden>
-          <div id="fortuneTheme" aria-live="polite" hidden></div>
-          <section>
-            <h3 id="fortuneCardHeading" class="font-extrabold text-slate-900" tabindex="-1">함께 본 카드</h3>
+        <div id="fortuneResult" class="space-y-5 text-slate-800" hidden>
+          <section id="fortuneTheme" aria-live="polite" hidden></section>
+          <div id="fortuneAdvice" class="space-y-5" hidden></div>
+          <section class="border-t border-slate-200 pt-4">
+            <h3 id="fortuneCardHeading" class="font-extrabold text-slate-900" tabindex="-1">함께 볼 타로</h3>
             <div id="fortuneCardPreview" class="mt-2"></div>
-            <details id="fortunePicker" hidden>
+            <details id="fortunePicker" class="border-t border-slate-200" hidden>
               <summary class="text-sm font-bold text-indigo-700">카드 바꾸기</summary>
               <label for="fortuneCard" class="sr-only">함께 볼 카드</label>
               <select id="fortuneCard" class="w-full min-h-[44px] rounded-lg border border-slate-200 bg-white p-2 text-slate-900"></select>
             </details>
             <button id="fortuneChooseSingle" type="button" class="min-h-[44px] min-w-[44px] text-sm font-bold text-indigo-700 underline" hidden>이 카드로 종합운세 보기</button>
           </section>
-          <div id="fortuneAdvice" class="space-y-4" hidden></div>
+          <div id="fortuneExtra" class="space-y-5" hidden></div>
         </div>
       </div>
     </details>
@@ -283,12 +287,34 @@
       const cardPreview = document.getElementById('fortuneCardPreview');
       const chooseSingle = document.getElementById('fortuneChooseSingle');
       const advice = document.getElementById('fortuneAdvice');
+      const extra = document.getElementById('fortuneExtra');
       const pickerLabel = picker.querySelector('summary');
       const engine = window.DDCombinedFortune, tarot = window.DDTarot;
       const tarotKey = 'argon_tarot_v1';
-      let previousDate, previousProfile, selectedKey = null, requireChoice = false;
+      let previousDate, previousProfile, previousCard, selectedKey = null, requireChoice = false;
       let available = [], rollover, selectedResult = false, renderedOptions;
       const rendered = new Map();
+      // 문구는 조합 결과의 기존 관계를 풀어 쓰는 표시 전용이다.
+      const relationCopy = {
+        '같은 방향': {
+          caution: '한쪽으로 마음이 기울 때는 다른 선택지도 잠깐 살펴봐요.',
+          connection: '두 풀이가 비슷한 속도를 가리켜요. 같은 분위기가 오늘의 테마를 뒷받침해요.',
+          reading: '두 풀이를 함께 놓으면 여러 갈래보다 중심을 잡는 쪽으로 읽혀요.',
+          closing: '가짓수가 적어도 하루는 충분히 알찰 수 있어요.'
+        },
+        '서로 보완': {
+          caution: '한 가지 관점만으로 결론을 내리기 쉬운지 살펴봐요.',
+          connection: '두 풀이가 가리키는 속도에 조금 차이가 있어요. 한쪽의 시선으로 다른 쪽에서 놓친 부분을 살필 수 있어요.',
+          reading: '계획과 여건을 같이 놓고 보면, 어느 쪽에 여유를 더해도 좋을지 생각해 볼 수 있어요.',
+          closing: '빈칸 하나가 다른 시선을 들일 자리가 될 수 있어요.'
+        },
+        '속도 조절': {
+          caution: '마음이 급할 때는 눈앞의 단서를 빠뜨리지 않았는지 살펴봐요.',
+          connection: '한쪽은 움직이기, 다른 쪽은 살피기를 가리켜요. 두 시선은 다음 걸음을 정할 때 함께 참고할 수 있어요.',
+          reading: '의욕과 여건 사이에 간격이 있는지 돌아볼 만해요. 각자에게 편한 속도는 다를 수 있어요.',
+          closing: '느린 걸음에도 나름의 리듬이 있어요.'
+        }
+      };
 
       function updateContent(element, html) {
         if (rendered.get(element) === html) return;
@@ -296,53 +322,90 @@
         rendered.set(element, html);
       }
 
-      function renderCard(entry, reading) {
-        const illustration = tarot.art?.face?.(entry.id, 'fortune-');
+      function renderCard(entry, reading, result) {
+        let illustration;
+        try { illustration = tarot.art?.face?.(entry.id, 'fortune-'); } catch {}
         const direction = entry.rev ? '역방향' : '정방향';
+        const { c } = reading;
+        const cardType = c.major ? `메이저 아르카나 ${tarot.art?.roman?.(c.num) ?? c.num}` : `${c.theme} · ${c.tip}`;
         return `<div class="fortune-card-content">
           ${illustration ? `<div class="fortune-card-art" aria-hidden="true"${entry.rev ? ' style="transform: rotate(180deg)"' : ''}>${illustration}</div>` : ''}
-          <div class="fortune-card-copy text-sm">
+          <div class="fortune-card-copy space-y-1 text-sm leading-relaxed">
             <p class="font-extrabold text-slate-900">${esc(reading.c.n)} · ${direction}</p>
-            <p class="text-slate-700">${esc(reading.key)}</p>
+            <p class="text-slate-700"><b>기본 의미</b> ${esc(reading.kw)}</p>
+            ${result ? `<p class="text-slate-700"><b>함께 보는 이유</b> ${esc(result.reason)}</p>` : ''}
             ${illustration ? '' : '<p class="text-slate-700">카드 그림을 불러오지 못했어요.</p>'}
-            <a href="./tarot.html#card=${encodeURIComponent(entry.id)}" class="inline-flex min-h-[44px] min-w-[44px] items-center font-bold text-indigo-700 underline">타로 카드 상세 보기</a>
           </div>
-        </div>`;
+        </div>
+        <details class="fortune-tarot-details mt-3 border-t border-slate-200">
+          <summary class="text-sm font-bold text-indigo-700">타로 카드 상세 해석</summary>
+          <dl class="pb-3 space-y-2 text-sm leading-relaxed text-slate-700">
+            ${[['정방향', reading.c.up, !entry.rev], ['역방향', reading.c.rev, entry.rev]].map(([label, value, current]) =>
+              `<div><dt class="font-bold text-slate-900">${label}${current ? ' · 선택한 방향' : ''}</dt><dd>${esc(value)}</dd></div>`).join('')}
+            <div><dt class="font-bold text-slate-900">${c.major ? '카드 분류' : '카드 주제'}</dt><dd>${esc(cardType)}</dd></div>
+          </dl>
+        </details>`;
       }
 
       function renderTheme(result) {
-        return `<div class="rounded-lg bg-indigo-50 p-3">
-          <p class="text-xs font-bold text-indigo-700">${esc(result.label)}</p>
-          <h3 class="font-extrabold text-slate-900">${esc(result.keyword)}</h3>
-        </div>
-        <h3 class="mt-4 font-extrabold text-slate-900">오늘 해볼 행동</h3>
-        <p class="text-sm text-slate-700">${esc(result.mission)}</p>`;
+        const { keywords } = engine.preview(result);
+        return `<div class="rounded-xl bg-indigo-50 px-4 py-3.5">
+          <h3 class="text-xs font-bold text-indigo-700">오늘의 테마</h3>
+          <p class="mt-1 text-xl leading-snug font-extrabold text-slate-900">${esc(result.label)}</p>
+          <ul class="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-sm font-bold text-slate-700" aria-label="핵심 키워드">
+            ${[result.keyword, ...keywords.filter(keyword => keyword !== result.keyword)].map(keyword => `<li>${esc(keyword)}</li>`).join('')}
+          </ul>
+        </div>`;
       }
 
-      function renderAdvice(result, sajuReading, reading) {
+      function renderAdvice(result, copy) {
         const rows = [['💼', '업무', result.work], ['💰', '금전', result.money],
           ['💬', '관계', result.love], ['🍀', '컨디션', result.health]];
+        const lucky = [['🎨', '행운의 색', result.color], ['🔢', '행운의 숫자', result.number], ['🎁', '행운의 아이템', result.item]]
+          .filter(([, , value]) => value != null && String(value).trim());
         return `<section>
-          <h3 class="font-extrabold text-slate-900">사주·타로를 함께 본 이유</h3>
-          <p class="mt-1 text-sm text-slate-700">${esc(result.reason)} ${esc(engine.preview?.(result)?.connection ?? '')}</p>
-        </section>
-        <section>
           <h3 class="font-extrabold text-slate-900">분야별 조언</h3>
-          <dl class="mt-2 grid gap-2 sm:grid-cols-2 text-sm">${rows.map(([icon, label, value]) =>
-            `<div class="rounded-lg border border-slate-200 p-2.5"><dt class="font-bold"><span aria-hidden="true">${icon}</span> ${label}</dt><dd class="text-slate-700">${esc(value)}</dd></div>`).join('')}</dl>
+          <dl class="mt-1 divide-y divide-slate-100 text-sm leading-relaxed">${rows.map(([icon, label, value]) =>
+            `<div class="flex flex-wrap items-baseline gap-x-3 py-2"><dt class="w-[5.25rem] font-bold text-slate-900"><span aria-hidden="true">${icon}</span> ${label}</dt>
+              <dd class="fortune-card-copy text-slate-700">${esc(value)}</dd></div>`).join('')}</dl>
         </section>
-        <details class="border-t border-slate-200">
-          <summary class="text-sm font-bold">행운 정보와 추가 해석</summary>
-          <p class="text-sm text-slate-700"><b>행운의 색</b> ${esc(result.color)} · <b>숫자</b> ${esc(result.number)} · <b>아이템</b> ${esc(result.item)}</p>
-          <p class="mt-2 text-sm text-slate-700"><b>사주</b> ${esc(sajuReading.all)}</p>
-          <p class="mt-2 text-sm text-slate-700"><b>타로</b> ${esc(reading.kw)}</p>
-        </details>`;
+        <section class="border-t border-slate-200 pt-4">
+          <h3 class="font-extrabold text-slate-900">추천 행동과 주의</h3>
+          <dl class="mt-2 space-y-2 text-sm leading-relaxed">
+            <div><dt class="font-bold text-slate-900"><span aria-hidden="true">✅</span> 해볼 행동</dt><dd class="text-slate-700">${esc(result.mission)}</dd></div>
+            <div><dt class="font-bold text-slate-900"><span aria-hidden="true">💡</span> 주의할 점</dt><dd class="text-slate-700">${esc(copy.caution)}</dd></div>
+          </dl>
+        </section>
+        ${lucky.length ? `<section class="fortune-lucky-wrap border-t border-slate-200 pt-4">
+          <h3 class="font-extrabold text-slate-900">행운 정보</h3>
+          <dl class="fortune-lucky mt-2">${lucky.map(([icon, label, value]) =>
+            `<div class="rounded-lg border border-slate-200 px-3 py-2">
+              <dt class="text-xs font-bold text-slate-700"><span aria-hidden="true">${icon}</span> ${label}</dt>
+              <dd class="mt-1 text-sm font-extrabold text-slate-900">${esc(value)}</dd>
+            </div>`).join('')}</dl>
+        </section>` : ''}`;
+      }
+
+      function renderExtra(copy, sajuReading, reading) {
+        const rows = [['🀄', '사주 메시지', sajuReading.all], ['🔮', '타로 메시지', reading.kw],
+          ['🔗', '두 결과의 접점', copy.connection], ['🪄', '종합 해석', copy.reading]];
+        return `<section class="border-t border-slate-200 pt-4">
+          <h3 class="font-extrabold text-slate-900">종합운세 추가 해석</h3>
+          <div class="mt-1 divide-y divide-slate-100">${rows.map(([icon, label, value]) =>
+            `<div class="py-2 text-sm leading-relaxed"><h4 class="font-bold text-slate-900"><span aria-hidden="true">${icon}</span> ${label}</h4>
+              <p class="text-slate-700">${esc(value)}</p></div>`).join('')}</div>
+        </section>
+        <section class="border-t border-slate-200 pt-4">
+          <h3 class="text-sm font-bold text-slate-700">오늘의 한마디</h3>
+          <p class="mt-1 font-extrabold text-slate-900">${esc(copy.closing)}</p>
+        </section>`;
       }
 
       function refreshFortune() {
         clearTimeout(rollover);
         if (!panel.open) return;
         const now = new Date(), date = ymd(now);
+        const dateChanged = previousDate !== date;
         const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
         rollover = setTimeout(refreshFortune, next - now);
         const person = engine?.personalProfile(load(KEY, {})?.people);
@@ -395,12 +458,17 @@
         const sajuReading = S && person && card ? S.daily(person, date) : null;
         const result = sajuReading ? engine.combine(date, person.id, sajuReading, card, reading) : null;
         resultBox.hidden = !person || !available.length;
-        theme.hidden = advice.hidden = !result;
-        const heading = result ? '함께 본 카드' : '함께 볼 카드';
-        if (cardHeading.textContent !== heading) cardHeading.textContent = heading;
+        theme.hidden = advice.hidden = extra.hidden = !result;
+        if (dateChanged || previousCard !== candidate?.key) {
+          const details = cardPreview.querySelector('.fortune-tarot-details');
+          if (details) details.open = false;
+          previousCard = candidate?.key;
+        }
+        const copy = result && relationCopy[result.label];
         updateContent(theme, result ? renderTheme(result) : '');
-        updateContent(cardPreview, reading ? renderCard(candidate, reading) : '');
-        updateContent(advice, result ? renderAdvice(result, sajuReading, reading) : '');
+        updateContent(advice, result ? renderAdvice(result, copy) : '');
+        updateContent(cardPreview, reading ? renderCard(candidate, reading, result) : '');
+        updateContent(extra, result ? renderExtra(copy, sajuReading, reading) : '');
         selectedResult = !!result;
       }
 

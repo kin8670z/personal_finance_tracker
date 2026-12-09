@@ -48,7 +48,7 @@ async function checkLayout(region, zoom = 1) {
     }
     const rect = root.getBoundingClientRect();
     const lowContrast = [], smallTargets = [], overflow = [];
-    for (const el of root.querySelectorAll('h1, h2, h3, p, li, dt, dd, a, button, select, summary')) {
+    for (const el of root.querySelectorAll('h1, h2, h3, h4, p, li, dt, dd, a, button, select, summary')) {
       const bounds = el.getBoundingClientRect();
       if (!el.checkVisibility() || !bounds.width || !bounds.height) continue;
       const label = el.textContent.trim().slice(0, 50);
@@ -80,21 +80,34 @@ for (const dark of [false, true]) {
           await page.evaluate(value => { document.documentElement.style.zoom = value; }, zoom);
           await checkLayout(tile, zoom);
         }
-        await tile.getByRole('link', { name: '종합운세 보기' }).press('Enter');
+        await tile.getByRole('link', { name: '오늘의 종합운세 자세히' }).press('Enter');
         const fortune = page.locator('#combinedFortune');
         const result = page.locator('#fortuneResult');
         await result.waitFor();
         assert.equal(await fortune.locator('.fortune-reveal').evaluate(el => getComputedStyle(el).animationName), 'none');
-        const order = await result.locator('h3').allTextContents();
-        assert.deepEqual(order.slice(1), ['오늘 해볼 행동', '함께 본 카드', '사주·타로를 함께 본 이유', '분야별 조언']);
-        assert.deepEqual(await result.locator('dt').allTextContents(), ['💼 업무', '💰 금전', '💬 관계', '🍀 컨디션']);
+        assert.deepEqual(await result.locator('h3').allTextContents(), [
+          '오늘의 테마', '분야별 조언', '추천 행동과 주의', '행운 정보',
+          '함께 볼 타로', '종합운세 추가 해석', '오늘의 한마디'
+        ]);
+        assert.deepEqual((await result.locator('dt').allTextContents()).slice(0, 4), ['💼 업무', '💰 금전', '💬 관계', '🍀 컨디션']);
+        assert.deepEqual(await result.locator('h4').allTextContents(), ['🀄 사주 메시지', '🔮 타로 메시지', '🔗 두 결과의 접점', '🪄 종합 해석']);
+        const original = await page.evaluate(({ date, me }) =>
+          DDCombinedFortune.combine(date, me.id, DDSaju.daily(me, date), { id: 'M19', rev: false }, DDTarot.daily('M19', false)), { date, me });
+        const luck = result.locator('.fortune-lucky');
+        assert.deepEqual(await luck.locator('dd').allTextContents(), [original.color, String(original.number), original.item]);
+        assert.equal(await luck.evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length), 2);
         const reason = await page.evaluate(({ date, me }) =>
           DDCombinedFortune.combine(date, me.id, DDSaju.daily(me, date), { id: 'M19', rev: false }, DDTarot.daily('M19', false)).reason, { date, me });
         assert.ok((await result.textContent()).includes(reason));
         const picker = page.locator('#fortunePicker');
-        const extra = fortune.getByText('행운 정보와 추가 해석', { exact: true });
+        const accordion = result.locator('.fortune-tarot-details');
+        const summary = accordion.locator('summary');
         assert.equal(await picker.getAttribute('open'), null);
-        assert.equal(await extra.evaluate(el => el.parentElement.open), false);
+        assert.equal(await accordion.getAttribute('open'), null);
+        await summary.press('Enter');
+        assert.equal(await accordion.evaluate(el => el.open), true);
+        assert.equal(await summary.evaluate(el => el === document.activeElement && el.matches(':focus-visible')), true);
+        assert.match(await accordion.innerText(), /정방향 · 선택한 방향.*기쁨/s);
         if (width === 390 && process.env.FORTUNE_SCREENSHOT_DIR) {
           await fortune.screenshot({ path: join(process.env.FORTUNE_SCREENSHOT_DIR, `saju-ux-${dark ? 'dark' : 'light'}.png`) });
         }
@@ -108,35 +121,21 @@ for (const dark of [false, true]) {
         assert.match(await result.locator('#fortuneCardPreview').textContent(), /완드 3 · 역방향.*지연/s);
         assert.equal(await result.locator('svg').count(), 1);
         assert.equal(await result.locator('.fortune-card-art').evaluate(el => getComputedStyle(el).transform), 'matrix(-1, 0, 0, -1, 0, 0)');
-        await extra.press('Enter');
+        assert.equal(await accordion.getAttribute('open'), null);
+        assert.doesNotMatch(await accordion.textContent(), /태양|기쁨/);
+        const currentUrl = page.url();
+        await summary.press('Space');
+        assert.equal(await accordion.evaluate(el => el.open), true);
+        assert.match(await accordion.innerText(), /역방향 · 선택한 방향.*지연/s);
         for (const zoom of [1, 2]) {
           await page.evaluate(value => { document.documentElement.style.zoom = value; }, zoom);
           await checkLayout(fortune, zoom);
+          assert.equal(await luck.evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length), zoom === 1 ? 2 : 1);
         }
+        await summary.press('Enter');
+        assert.equal(await accordion.getAttribute('open'), null);
+        assert.equal(page.url(), currentUrl);
         assert.deepEqual(await page.evaluate(() => window.fortuneRecordWrites), []);
-
-        const link = result.getByRole('link', { name: '타로 카드 상세 보기' });
-        assert.equal(await link.getAttribute('href'), './tarot.html#card=w2');
-        await link.press('Enter');
-        const detail = page.locator('#linkedTarotCard');
-        await detail.waitFor();
-        assert.match(await detail.textContent(), /완드 3.*정방향.*역방향/s);
-        assert.equal(await detail.locator('svg').count(), 1);
-        await page.waitForFunction(() => document.activeElement === document.querySelector('#linkedTarotCard h1'));
-        if (width === 390 && process.env.FORTUNE_SCREENSHOT_DIR) {
-          await detail.screenshot({ path: join(process.env.FORTUNE_SCREENSHOT_DIR, `tarot-detail-${dark ? 'dark' : 'light'}.png`) });
-        }
-        assert.equal(await page.locator('#tarotApp').isVisible(), false);
-        for (const zoom of [1, 2]) {
-          await page.evaluate(value => { document.documentElement.style.zoom = value; }, zoom);
-          await checkLayout(detail, zoom);
-        }
-        assert.deepEqual(await page.evaluate(() => window.fortuneRecordWrites), []);
-        await page.keyboard.press('Tab');
-        const back = detail.getByRole('link', { name: '종합운세로 돌아가기' });
-        assert.equal(await back.evaluate(el => el === document.activeElement), true);
-        await back.press('Enter');
-        await page.waitForFunction(() => document.activeElement === document.querySelector('#combinedFortune > summary'));
       }, { dark });
     });
   }
@@ -161,16 +160,16 @@ test('한 장이면 그림과 상세가 보이고 일일 카드가 아닌 경우
         await theme.waitFor();
         assert.equal(await page.locator('#fortuneCardHeading').evaluate(el => el === document.activeElement), true);
       }
-      const link = page.getByRole('link', { name: '타로 카드 상세 보기' });
-      assert.equal(await link.getAttribute('href'), './tarot.html#card=' + entry.cards[0].id);
-      await link.press('Enter');
-      await page.locator('#linkedTarotCard svg').waitFor();
+      const accordion = page.locator('.fortune-tarot-details');
+      assert.equal(await accordion.getAttribute('open'), null);
+      await accordion.locator('summary').press('Enter');
+      assert.match(await accordion.innerText(), /정방향.*역방향/s);
       assert.deepEqual(await page.evaluate(() => window.fortuneRecordWrites), []);
     });
   }
 });
 
-test('SVG가 없을 때 텍스트와 상세 링크로 확인하고 유효하지 않은 카드 주소는 무시한다', async () => {
+test('SVG가 없을 때 텍스트와 내부 상세로 확인하고 유효하지 않은 카드 주소는 무시한다', async () => {
   await env.withPage(async context => {
     const { page, go, base } = context;
     await seed(context, [daily]);
@@ -187,7 +186,10 @@ test('SVG가 없을 때 텍스트와 상세 링크로 확인하고 유효하지 
     const preview = page.locator('#fortuneCardPreview');
     await preview.getByText('카드 그림을 불러오지 못했어요.').waitFor();
     assert.match(await preview.textContent(), /태양 · 정방향.*기쁨/s);
-    await preview.getByRole('link', { name: '타로 카드 상세 보기' }).press('Enter');
+    await preview.locator('summary').press('Enter');
+    assert.match(await preview.locator('details').innerText(), /정방향.*역방향/s);
+    assert.equal(await preview.getByRole('link').count(), 0);
+    await go('tarot.html#card=M19');
     await page.locator('#linkedTarotCard svg').waitFor();
     await page.goto(base + 'tarot.html#card=unknown');
     await page.locator('#tarotApp').waitFor();
@@ -249,7 +251,7 @@ test('오늘 재미 탭은 현지 자정에 갱신되고 일일 카드가 없는
     await go('today.html');
     await page.locator('#tileChips').getByRole('button', { name: /재미/ }).click();
     const tile = page.locator('#combinedFortuneCard');
-    await tile.getByRole('link', { name: '종합운세 보기' }).waitFor();
+    await tile.getByRole('link', { name: '오늘의 종합운세 자세히' }).waitFor();
     await page.clock.fastForward(31_000);
     await tile.getByRole('link', { name: '종합운세에서 카드 고르기' }).press('Enter');
     const picker = page.locator('#fortunePicker');
