@@ -17,3 +17,43 @@ jobs:
           node-version: 20
       - run: npm run check
       - run: npm run check:docs
+  wp0-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      WP0_SOURCE_SHA: 8f368b7e7f725ec8888c835b01cd9b920200d8d2
+    steps:
+      # Keep checkout's default PR merge ref: test the tree that would land in main.
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      # Bring only the reviewed harness, not any dev application files.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.WP0_SOURCE_SHA }}
+          path: _wp0-source
+          sparse-checkout: .github/wp0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify candidate and stage the pinned harness
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C _wp0-source rev-parse HEAD)" = "$WP0_SOURCE_SHA"
+          test ! -e .github/wp0
+          test -f _wp0-source/.github/wp0/package-lock.json
+          cp -R _wp0-source/.github/wp0 .github/wp0
+          echo "Checked application tree: $GITHUB_SHA"
+          echo "Pinned WP-0 test suite: $WP0_SOURCE_SHA"
+      - name: Install test dependencies
+        working-directory: .github/wp0
+        run: npm ci --no-audit --no-fund
+      - name: Install Chromium
+        working-directory: .github/wp0
+        run: npx --no-install playwright install --with-deps chromium
+      - name: Run full WP-0 regression
+        working-directory: .github/wp0
+        run: npm test

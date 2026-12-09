@@ -477,6 +477,9 @@
 
   <script>
     const APP_VERSION = '16.0';
+    const ledgerText = value => String(value ?? '').replace(/[&<>"']/g, char =>
+      ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
+    const ledgerArg = value => ledgerText(JSON.stringify(value ?? null));
     const releaseNotesData = [
       { version: 'v16.0.1', date: '2026.12.08 (최신)', badge: '🛠️ 레시피 화면 고침', isLatest: true, items: [
         '🍳 레시피 화면이 안 열리던 문제를 고쳤어요'
@@ -1867,15 +1870,15 @@
       const f = document.getElementById('logFilter')?.value || 'IMPORTANT', kw = (document.getElementById('logSearchInput')?.value || '').toLowerCase();
       document.getElementById('logCountBadge').textContent = `총 ${changeLogs.length}건`;
       const mb = document.getElementById('menuLogCount'); if (mb) mb.textContent = `${changeLogs.length}건`;
-      const sumEl = document.getElementById('latestLogSummary'); if (changeLogs[0]) sumEl.innerHTML = `<b>[${changeLogs[0].action}]</b> ${changeLogs[0].detail}`;
+      const sumEl = document.getElementById('latestLogSummary'); if (changeLogs[0]) sumEl.innerHTML = `<b>[${ledgerText(changeLogs[0].action)}]</b> ${ledgerText(changeLogs[0].detail)}`;
       const filtered = changeLogs.filter(l => (f === 'IMPORTANT' ? l.category !== '등록' : (f === 'ALL' || l.category === f)) && (!kw || l.detail.toLowerCase().includes(kw) || l.action.toLowerCase().includes(kw)));
       const listEl = document.getElementById('changeLogList'), emptyEl = document.getElementById('emptyLogMsg');
       if (!filtered.length) { listEl.innerHTML = ''; emptyEl.classList.remove('hidden'); return; }
       emptyEl.classList.add('hidden');
       listEl.innerHTML = filtered.map(log => `
         <div class="flex items-center justify-between gap-2 bg-white dark:bg-slate-800 px-3 py-2 rounded-xl border border-slate-200/70 dark:border-slate-700 text-xs">
-          <div class="truncate"><span class="font-extrabold text-indigo-600 dark:text-indigo-400 mr-1.5">[${log.action}]</span><span>${log.detail}</span></div>
-          <div class="flex items-center gap-1.5 shrink-0">${log.undoData && !log.undone ? `<button onclick="undoFromLog(${log.id})" class="px-2 py-0.5 bg-indigo-50 text-indigo-600 rounded font-bold text-[11px]">↩️ 복구</button>` : ''}<span class="text-[10px] text-slate-400 font-mono">${log.time}</span></div>
+          <div class="truncate"><span class="font-extrabold text-indigo-600 dark:text-indigo-400 mr-1.5">[${ledgerText(log.action)}]</span><span>${ledgerText(log.detail)}</span></div>
+          <div class="flex items-center gap-1.5 shrink-0">${log.undoData && !log.undone ? `<button onclick="undoFromLog(${ledgerArg(log.id)})" class="px-2 py-0.5 bg-indigo-50 text-indigo-600 rounded font-bold text-[11px]">↩️ 복구</button>` : ''}<span class="text-[10px] text-slate-400 font-mono">${ledgerText(log.time)}</span></div>
         </div>`).join('');
     }
 
@@ -2211,7 +2214,7 @@
         if (!r || !r.length) throw new Error('이 설정으로는 샘플을 읽지 못했어요. 사용처나 알아보는 글자를 확인해 주세요.');
         const x = r[0];
         box.className = 'text-xs rounded-xl p-3 border border-emerald-200 bg-emerald-50/60 text-slate-700';
-        box.innerHTML = `✅ 이렇게 읽어요: <b>[${x.cardCompany}]</b> ${x.merchant} · <b>${x.amount.toLocaleString()}원</b> · ${x.date.slice(5).replace('-', '/')} · ${x.installmentMonths > 1 ? x.installmentMonths + '개월' : '일시불'} · ${x.category}`;
+        box.innerHTML = `✅ 이렇게 읽어요: <b>[${ledgerText(x.cardCompany)}]</b> ${ledgerText(x.merchant)} · <b>${x.amount.toLocaleString()}원</b> · ${x.date.slice(5).replace('-', '/')} · ${x.installmentMonths > 1 ? x.installmentMonths + '개월' : '일시불'} · ${ledgerText(x.category)}`;
       } catch (e) {
         box.className = 'text-xs rounded-xl p-3 border border-rose-200 bg-rose-50 text-rose-700';
         box.textContent = '⚠️ ' + e.message;
@@ -2299,7 +2302,7 @@
       parsedSMSResults = parseBulkSMS(document.getElementById('smsInput').value);
       const area = document.getElementById('smsPreviewArea'); if (!parsedSMSResults.length) { area.classList.add('hidden'); return; }
       area.classList.remove('hidden'); document.getElementById('smsCountText').textContent = `🔍 자동 분석 완료 (${parsedSMSResults.length}건)`;
-      document.getElementById('smsPreviewList').innerHTML = parsedSMSResults.map(i => `<div class="flex justify-between bg-white dark:bg-slate-900 border border-indigo-100 rounded-lg p-2 text-xs"><span><b>[${i.cardCompany}]</b> ${i.merchant} (${i.category})</span><b class="${i.type === 'income' ? 'text-emerald-600' : 'text-rose-600'}">${i.amount.toLocaleString()}원</b></div>`).join('');
+      document.getElementById('smsPreviewList').innerHTML = parsedSMSResults.map(i => `<div class="flex justify-between bg-white dark:bg-slate-900 border border-indigo-100 rounded-lg p-2 text-xs"><span><b>[${ledgerText(i.cardCompany)}]</b> ${ledgerText(i.merchant)} (${ledgerText(i.category)})</span><b class="${i.type === 'income' ? 'text-emerald-600' : 'text-rose-600'}">${i.amount.toLocaleString()}원</b></div>`).join('');
     }
     async function pasteAndRegisterClipboard() { try { const t = await navigator.clipboard.readText(); if (!t.trim()) return alert('클립보드가 비어있습니다.'); document.getElementById('smsInput').value = t; previewSMS(); if (parsedSMSResults.length) registerAllSMS(); } catch (e) { alert('아래 입력창에 직접 붙여넣기 해주세요.'); } }
     function checkIncomingSharedSMS() { const p = new URLSearchParams(window.location.search), txt = p.get('sms') || p.get('text'); if (txt) { document.getElementById('smsInput').value = txt; previewSMS(); window.history.replaceState({}, document.title, window.location.pathname); if (parsedSMSResults.length) setTimeout(() => registerAllSMS(), 250); } }
@@ -2387,7 +2390,7 @@
 
     function renderFixedExpenseList() {
       const el = document.getElementById('fixedExpenseList'); if (!fixedExpenses.length) { el.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">등록된 고정 지출이 없습니다.</p>`; return; }
-      el.innerHTML = fixedExpenses.map(i => `<div class="flex justify-between items-center bg-slate-50 dark:bg-slate-900 px-3 py-2 rounded-xl border border-slate-200/70 text-xs"><div><b>${i.name}</b> (${i.category}) · 매월 ${i.day}일 · <b class="text-indigo-600">${i.amount.toLocaleString()}원</b></div><button onclick="deleteFixedExpenseItem(${i.id})" class="text-slate-400 hover:text-rose-600 font-bold px-2">✕</button></div>`).join('');
+      el.innerHTML = fixedExpenses.map(i => `<div class="flex justify-between items-center bg-slate-50 dark:bg-slate-900 px-3 py-2 rounded-xl border border-slate-200/70 text-xs"><div><b>${ledgerText(i.name)}</b> (${ledgerText(i.category)}) · 매월 ${ledgerText(i.day)}일 · <b class="text-indigo-600">${i.amount.toLocaleString()}원</b></div><button onclick="deleteFixedExpenseItem(${ledgerArg(i.id)})" class="text-slate-400 hover:text-rose-600 font-bold px-2">✕</button></div>`).join('');
     }
     function addFixedExpenseItem() {
       const name = document.getElementById('feName').value.trim(), category = document.getElementById('feCategory').value, day = Number(document.getElementById('feDay').value), amount = Number(document.getElementById('feAmount').value);
@@ -2517,7 +2520,7 @@
       document.getElementById('instNextMonthText').textContent = nextInst.reduce((a, b) => a + b.amount, 0).toLocaleString() + '원';
       document.getElementById('instTotalRemainText').textContent = remInst.reduce((a, b) => a + b.amount, 0).toLocaleString() + '원';
       document.getElementById('installmentActiveBadge').textContent = `이번 달 ${thisInst.length}건`;
-      document.getElementById('instMiniList').innerHTML = thisInst.length ? thisInst.map(t => `<div class="flex justify-between bg-indigo-50/60 dark:bg-indigo-950/50 px-2.5 py-1 rounded"><span>💳 [${t.cardCompany}] ${t.merchant} (${t.installmentCurrent}/${t.installmentMonths})</span><b class="text-rose-600">${t.amount.toLocaleString()}원</b></div>`).join('') : `<p class="text-slate-400">할부 내역이 없습니다.</p>`;
+      document.getElementById('instMiniList').innerHTML = thisInst.length ? thisInst.map(t => `<div class="flex justify-between bg-indigo-50/60 dark:bg-indigo-950/50 px-2.5 py-1 rounded"><span>💳 [${ledgerText(t.cardCompany)}] ${ledgerText(t.merchant)} (${ledgerText(t.installmentCurrent)}/${ledgerText(t.installmentMonths)})</span><b class="text-rose-600">${t.amount.toLocaleString()}원</b></div>`).join('') : `<p class="text-slate-400">할부 내역이 없습니다.</p>`;
 
       const filteredTx = monthTx.filter(t => {
         const mKw = (t.merchant || '').toLowerCase().includes(keyword) || (t.memo || '').toLowerCase().includes(keyword) || (t.category || '').toLowerCase().includes(keyword) || (t.cardCompany || '').toLowerCase().includes(keyword);
@@ -2597,22 +2600,22 @@
               </tr>`;
           }
           const isEd = editingTxId === t.id, cleanCat = (t.category || '').replace(/^[^\w가-힣]+\s*/, '') + (t.sub ? ` · ${t.sub}` : '');
-          const instTxt = t.installmentMonths > 1 ? ` · 할부 ${t.installmentCurrent}/${t.installmentMonths}` : '';
+          const instTxt = t.installmentMonths > 1 ? ` · 할부 ${ledgerText(t.installmentCurrent)}/${ledgerText(t.installmentMonths)}` : '';
           html += `
-            <tr onclick="enterEditMode(${t.id})" class="${isEd ? 'bg-indigo-50/90 dark:bg-indigo-950/80' : 'hover:bg-slate-50 dark:hover:bg-slate-800/40'} cursor-pointer transition">
+            <tr onclick="enterEditMode(${ledgerArg(t.id)})" class="${isEd ? 'bg-indigo-50/90 dark:bg-indigo-950/80' : 'hover:bg-slate-50 dark:hover:bg-slate-800/40'} cursor-pointer transition">
               <td class="py-3 px-2.5 align-top">
                 <div class="text-xs sm:text-sm text-slate-900 dark:text-slate-100 leading-snug">
-                  <span class="font-extrabold">${t.merchant || '-'}</span>
-                  ${t.memo ? `<span class="text-slate-400 mx-1">·</span><span class="text-slate-600 dark:text-slate-300 font-medium">${t.memo}</span>` : ''}
+                  <span class="font-extrabold">${ledgerText(t.merchant || '-')}</span>
+                  ${t.memo ? `<span class="text-slate-400 mx-1">·</span><span class="text-slate-600 dark:text-slate-300 font-medium">${ledgerText(t.memo)}</span>` : ''}
                 </div>
-                <div class="text-[11px] text-slate-400 mt-0.5">${cleanCat} · ${t.type === 'income' ? (t.cardCompany && t.cardCompany !== '-' ? t.cardCompany : (t.method || '계좌이체')) : (t.cardCompany || t.method)}${instTxt}</div>
+                <div class="text-[11px] text-slate-400 mt-0.5">${ledgerText(cleanCat)} · ${ledgerText(t.type === 'income' ? (t.cardCompany && t.cardCompany !== '-' ? t.cardCompany : (t.method || '계좌이체')) : (t.cardCompany || t.method))}${instTxt}</div>
               </td>
               <td class="py-3 px-1.5 text-right font-bold text-emerald-600 dark:text-emerald-400 whitespace-nowrap align-top font-mono">${t.type === 'income' ? t.amount.toLocaleString() : ''}</td>
               <td class="py-3 px-1.5 text-right font-bold text-rose-500 dark:text-rose-400 whitespace-nowrap align-top font-mono">${t.type === 'expense' ? t.amount.toLocaleString() : ''}</td>
               <td class="py-3 px-2 text-right font-bold text-slate-700 dark:text-slate-200 whitespace-nowrap align-top font-mono">${(balMap[t.id] || 0).toLocaleString()}</td>
               <td class="py-3 px-1.5 text-center whitespace-nowrap align-top">
-                <button type="button" onclick="event.stopPropagation(); enterEditMode(${t.id})" class="text-[11px] text-sky-500 hover:underline font-bold mr-1">수정</button>
-                <button type="button" onclick="event.stopPropagation(); deleteTx(${t.id})" class="text-[11px] text-slate-300 hover:text-rose-500 font-bold">✕</button>
+                <button type="button" onclick="event.stopPropagation(); enterEditMode(${ledgerArg(t.id)})" class="text-[11px] text-sky-500 hover:underline font-bold mr-1">수정</button>
+                <button type="button" onclick="event.stopPropagation(); deleteTx(${ledgerArg(t.id)})" class="text-[11px] text-slate-300 hover:text-rose-500 font-bold">✕</button>
               </td>
             </tr>`;
         });
