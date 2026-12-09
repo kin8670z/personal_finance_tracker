@@ -38,6 +38,18 @@
     }
   };
   const MODES = { daily: '오늘의 한 장', three: '과거·현재·미래', ask: '질문하고 뽑기' };
+  // 계산 결과의 관계와 기존 미션을 오늘 카드에서 짧게 풀어 쓴다.
+  const PREVIEW = {
+    aligned: ['오늘은 한 가지에 힘을 모아 봐요.', '사주와 타로가 같은 박자를 가리켜요.', '마음에 둔 일의 첫걸음에 집중하기 좋은 흐름이에요.'],
+    complementary: ['미뤄 둔 일에서 가장 쉬운 첫걸음을 찾아봐요.', '사주와 타로가 가리키는 박자가 조금 달라요.', '하나가 놓친 부분을 다른 쪽에서 살펴볼 수 있어요.'],
+    conflicting: ['서두르고 싶은 일일수록 한 박자 쉬어 봐요.', '사주와 타로가 가리키는 박자가 서로 달라요.', '바로 움직이기 전에 한 번 더 살펴볼 여지를 남겨요.']
+  };
+
+  function preview(result) {
+    const relation = Object.keys(RULES).find(key => RULES[key].label === result.label);
+    const [headline, connection, interpretation] = PREVIEW[relation];
+    return { headline, connection, interpretation, keywords: RULES[relation].keywords };
+  }
 
   function personalProfile(people) {
     if (!Array.isArray(people)) return null;
@@ -98,5 +110,5 @@
     };
   }
 
-  root.DDCombinedFortune = { personalProfile, dailyCards, resolveCard, combine };
+  root.DDCombinedFortune = { personalProfile, dailyCards, resolveCard, combine, preview };
 })(globalThis);

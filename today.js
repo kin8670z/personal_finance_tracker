@@ -1229,7 +1229,7 @@
       const person = engine.personalProfile(sajuState?.people);
       const cards = engine.dailyCards(tarotState?.journal, date, tarot.DECK);
       const card = engine.resolveCard(cards, null, false);
-      let summary, href = './saju.html#combinedFortune', action = '종합운세 보기';
+      let summary, preview, href = './saju.html#combinedFortune', action = '종합운세 보기';
       if (!person) {
         summary = '사주에서 본인을 ‘나’로 지정해 주세요.';
         action = '사주 프로필 설정 안내';
@@ -1242,11 +1242,19 @@
         action = '종합운세에서 카드 고르기';
       } else {
         const result = engine.combine(date, person.id, saju.daily(person, date), card, tarot.daily(card.id, card.rev));
+        preview = engine.preview?.(result);
         summary = `${result.label} · ${result.keyword}`;
       }
 
-      const html = head('오늘의 종합운세') + `<p class="text-xs text-slate-700">오락용 · ${esc(summary)}</p>
-        <a href="${esc(href)}" class="mt-1 inline-flex items-center min-h-[44px] text-sm font-bold text-indigo-700 underline">${esc(action)}</a>`;
+      const content = preview ? `<p class="font-extrabold text-slate-900">${esc(preview.headline)}</p>
+        <ul aria-label="오늘의 키워드" class="mt-2 flex flex-wrap gap-2 text-xs font-bold text-indigo-700">
+          ${preview.keywords.map(keyword => `<li class="rounded-full bg-indigo-50 px-2.5 py-1">${esc(keyword)}</li>`).join('')}
+        </ul>
+        <p class="mt-2 text-sm leading-relaxed text-slate-700">${esc(preview.interpretation)}</p>`
+        : `<p class="text-sm text-slate-700">${esc(summary)}</p>`;
+      const html = head('<span aria-hidden="true">🪄</span> 오늘의 종합운세') + content
+        + `<p class="mt-2 text-xs text-slate-600">오락용</p>
+        <a href="${esc(href)}" class="mt-1 inline-flex items-center min-h-[44px] min-w-[44px] text-sm font-bold text-indigo-700 underline">${esc(action)}</a>`;
       if (box.innerHTML !== html) box.innerHTML = html;
       box.classList.remove('hidden');
     }

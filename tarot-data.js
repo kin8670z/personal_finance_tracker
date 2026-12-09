@@ -51,5 +51,30 @@
     const c = info(id), kw = (r ? c.rev : c.up), msg = c.major ? (r ? `오늘은 '${c.n}'의 힘이 잘 안 풀릴 수 있어요. ${c.rev.split('·').slice(-1)[0]}에 주의!` : c.work) : SUITS[c.suit].tip;
     return { c, kw, key: kw.split('·')[0], msg };
   }
-  window.DDTarot = { MAJ, SUITS, RANKS, MIN, NEGF, DECK, info, daily };
+  // ---------- 카드 그림 (직접 그린 SVG) ----------
+  const star5 = (r, r2) => [...Array(10)].map((_, i) => { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r2 : r; return `${(Math.cos(a) * rr).toFixed(1)},${(Math.sin(a) * rr).toFixed(1)}`; }).join(' ');
+  const ICON = {
+    w: '<rect x="-2.6" y="-15" width="5.2" height="30" rx="2.4" fill="#92400e" stroke="#451a03" stroke-width=".8"/><ellipse cx="-4.5" cy="-8" rx="3.2" ry="1.8" fill="#22c55e" transform="rotate(-30 -4.5 -8)"/><ellipse cx="4.5" cy="-1" rx="3.2" ry="1.8" fill="#16a34a" transform="rotate(30 4.5 -1)"/>',
+    c: '<path d="M-9 -13 L9 -13 Q8.5 2 0 4.5 Q-8.5 2 -9 -13 Z" fill="#fbbf24" stroke="#92400e" stroke-width="1"/><path d="M-6 -10 Q0 -7 6 -10" stroke="#fff7" stroke-width="1.4" fill="none"/><rect x="-1.6" y="4" width="3.2" height="7" fill="#f59e0b"/><rect x="-7" y="10.5" width="14" height="3.2" rx="1.4" fill="#fbbf24" stroke="#92400e" stroke-width=".8"/>',
+    s: '<path d="M0 -17 L2.8 -12 L2.8 7 L-2.8 7 L-2.8 -12 Z" fill="#f1f5f9" stroke="#475569" stroke-width=".9"/><path d="M0 -14 L0 6" stroke="#cbd5e1" stroke-width=".8"/><rect x="-8" y="7" width="16" height="3.2" rx="1.2" fill="#ca8a04" stroke="#713f12" stroke-width=".6"/><rect x="-1.6" y="10" width="3.2" height="6.5" rx="1" fill="#78350f"/><circle cy="17.5" r="2" fill="#ca8a04"/>',
+    p: `<circle r="11.5" fill="#facc15" stroke="#a16207" stroke-width="1.6"/><circle r="8.6" fill="none" stroke="#a16207" stroke-width=".8"/><polygon points="${star5(7.6, 3)}" fill="none" stroke="#a16207" stroke-width="1.1"/>`
+  };
+  const PIPS = { 1: [[60, 98]], 2: [[60, 62], [60, 134]], 3: [[60, 54], [60, 98], [60, 142]], 4: [[38, 62], [82, 62], [38, 134], [82, 134]], 5: [[38, 60], [82, 60], [60, 98], [38, 136], [82, 136]], 6: [[38, 54], [82, 54], [38, 98], [82, 98], [38, 142], [82, 142]], 7: [[38, 54], [82, 54], [60, 76], [38, 98], [82, 98], [38, 142], [82, 142]], 8: [[38, 54], [82, 54], [60, 76], [38, 98], [82, 98], [60, 120], [38, 142], [82, 142]], 9: [[38, 50], [82, 50], [38, 82], [82, 82], [60, 98], [38, 114], [82, 114], [38, 146], [82, 146]], 10: [[38, 50], [82, 50], [60, 66], [38, 84], [82, 84], [38, 112], [82, 112], [60, 130], [38, 146], [82, 146]] };
+  const ROMAN = n => n === 0 ? '0' : ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI', 'XVII', 'XVIII', 'XIX', 'XX', 'XXI'][n];
+  const COURT = ['🧒', '🏇', '👸', '🤴'];
+  function face(id, prefix = 'g') {
+    if (!DECK.includes(id)) return '';
+    const c = info(id), uid = prefix + id; let bg, body;
+    if (c.major) {
+      bg = `<linearGradient id="${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#312e81"/><stop offset="1" stop-color="#6d28d9"/></linearGradient>`;
+      const stars = [[22, 40], [98, 52], [30, 130], [94, 140], [60, 30], [18, 90], [102, 96]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${i % 2 ? 1 : 1.5}" fill="#fde68a" opacity=".8"/>`).join('');
+      body = `${stars}<circle cx="60" cy="92" r="34" fill="#fde68a" opacity=".18"/><circle cx="60" cy="92" r="26" fill="none" stroke="#fde68a" stroke-width="1" opacity=".6"/><text x="60" y="108" font-size="42" text-anchor="middle">${c.e}</text><text x="60" y="30" font-size="13" font-weight="700" text-anchor="middle" fill="#fde68a" font-family="Georgia,serif">${ROMAN(c.num)}</text>`;
+    } else {
+      const S = SUITS[c.suit]; bg = `<linearGradient id="${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffbeb"/><stop offset="1" stop-color="${S.col[0]}"/></linearGradient>`;
+      if (c.rank >= 10) body = `<circle cx="60" cy="84" r="30" fill="${S.col[1]}" opacity=".25"/><text x="60" y="100" font-size="44" text-anchor="middle">${COURT[c.rank - 10]}</text><g transform="translate(60 138) scale(1.3)">${ICON[c.suit]}</g><text x="60" y="30" font-size="11" font-weight="800" text-anchor="middle" fill="#78350f">${RANKS[c.rank]}</text>`;
+      else { const n = c.rank + 1, sc = n === 1 ? 2.6 : n <= 3 ? 1.35 : n <= 6 ? 1.15 : 1; body = PIPS[n].map(([x, y]) => `<g transform="translate(${x} ${y}) scale(${sc})">${ICON[c.suit]}</g>`).join('') + `<text x="14" y="26" font-size="12" font-weight="900" fill="#78350f">${n === 1 ? 'A' : n}</text>`; }
+    }
+    return `<svg viewBox="0 0 120 200" class="w-full h-full block"><defs>${bg}</defs><rect x="1" y="1" width="118" height="198" rx="9" fill="url(#${uid})" stroke="#b45309" stroke-width="2"/><rect x="6" y="6" width="108" height="188" rx="6" fill="none" stroke="${c.major ? '#fde68a' : '#d97706'}" stroke-width=".8" opacity=".8"/>${body}<rect x="6" y="166" width="108" height="26" rx="4" fill="${c.major ? '#1e1b4b' : '#78350f'}" opacity=".85"/><text x="60" y="183.5" font-size="${c.n.length > 7 ? 10 : 12}" font-weight="800" text-anchor="middle" fill="#fef3c7">${c.n}</text></svg>`;
+  }
+  window.DDTarot = { MAJ, SUITS, RANKS, MIN, NEGF, DECK, info, daily, art: { face, roman: ROMAN } };
 })();
