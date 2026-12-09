@@ -74,6 +74,14 @@
     #journalCalendar button { min-height:44px; border-radius:.5rem; line-height:1.1; }
     #journalCalendar small { display:block; font-size:10px; }
     #journalCalendar [aria-pressed="true"] { background:#6d28d9; color:white; }
+    .journal-toggle { min-height:44px; padding:.25rem .5rem; border-radius:.5rem; }
+    .journal-toggle:focus-visible { outline:2px solid #7c3aed; outline-offset:2px; }
+    .journal-toggle[aria-expanded="true"] { background:#ede9fe; }
+    .journal-toggle[aria-expanded="true"] .journal-arrow { transform:rotate(180deg); }
+    .dark .journal-toggle[aria-expanded="true"] { background:#312e81; }
+    .dark .journal-toggle:focus-visible { outline-color:#c4b5fd; }
+    .dark .journal-toggle[aria-expanded="true"] .text-slate-500, .dark .journal-toggle[aria-expanded="true"] .text-slate-600,
+    .dark .journal-reading .text-slate-600, .dark .journal-reading .text-slate-700 { color:#cbd5e1 !important; }
     [aria-controls="journalCalendar"] { min-width:44px; min-height:44px; }
     @media (prefers-reduced-motion: reduce) { #sideNav, #sideNavBackdrop, .tile, .skel, .live-dot, .flash-up, .flash-down { transition: none; animation: none; } }
       .line-dot { width: .6rem; height: .6rem; border-radius: 9999px; display: inline-block; flex-shrink: 0; }
@@ -118,7 +126,6 @@
       <div id="journalCalendar"></div>
       <h3 id="journalDate" class="mt-3 text-sm font-bold text-slate-900"></h3>
       <div id="journal" class="mt-1"></div>
-      <div id="journalDetail"></div>
     </section>
     <section class="card p-4">
       <h2 class="text-sm font-extrabold text-slate-900">📖 카드 사전</h2>
@@ -168,8 +175,8 @@
     const PIPS = { 1: [[60, 98]], 2: [[60, 62], [60, 134]], 3: [[60, 54], [60, 98], [60, 142]], 4: [[38, 62], [82, 62], [38, 134], [82, 134]], 5: [[38, 60], [82, 60], [60, 98], [38, 136], [82, 136]], 6: [[38, 54], [82, 54], [38, 98], [82, 98], [38, 142], [82, 142]], 7: [[38, 54], [82, 54], [60, 76], [38, 98], [82, 98], [38, 142], [82, 142]], 8: [[38, 54], [82, 54], [60, 76], [38, 98], [82, 98], [60, 120], [38, 142], [82, 142]], 9: [[38, 50], [82, 50], [38, 82], [82, 82], [60, 98], [38, 114], [82, 114], [38, 146], [82, 146]], 10: [[38, 50], [82, 50], [60, 66], [38, 84], [82, 84], [38, 112], [82, 112], [60, 130], [38, 146], [82, 146]] };
     const ROMAN = n => n === 0 ? '0' : ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI', 'XVII', 'XVIII', 'XIX', 'XX', 'XXI'][n];
     const COURT = ['🧒', '🏇', '👸', '🤴'];
-    function face(id) {
-      const c = info(id), uid = 'g' + id; let bg, body;
+    function face(id, prefix = 'g') {
+      const c = info(id), uid = prefix + id; let bg, body;
       if (c.major) {
         bg = `<linearGradient id="${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#312e81"/><stop offset="1" stop-color="#6d28d9"/></linearGradient>`;
         const stars = [[22, 40], [98, 52], [30, 130], [94, 140], [60, 30], [18, 90], [102, 96]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${i % 2 ? 1 : 1.5}" fill="#fde68a" opacity=".8"/>`).join('');
@@ -185,7 +192,8 @@
     // ---------- 상태 ----------
     const KEY = 'argon_tarot_v1';
     let st = Object.assign({ journal: [], today: true, deck: 'full' }, load(KEY, {})), mode = 'daily', picks = [], pile = [], phase = 'idle', curQ = '', viewEntry = null;
-    let journalDate = today(), journalEntry = null;
+    let journalDate = today();
+    const openJournalEntries = new Set();
     const persist = () => save(KEY, st);
     const MODES = { daily: ['🌅 오늘의 한 장', 1, ['오늘']], three: ['🕰️ 과거·현재·미래', 3, ['과거', '현재', '미래']], ask: ['❓ 질문하고 뽑기', 3, ['지금 상황', '조언', '결과']] };
     const todayEntry = () => st.journal.find(j => j.mode === 'daily' && j.d === today());
@@ -211,10 +219,10 @@
     function toast(t) { const el = document.getElementById('toast'); el.textContent = t; el.classList.remove('hidden'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.add('hidden'), 2200); }
     // ---------- 해석 ----------
     const ynTxt = (c, rev) => { const v = rev ? -c.yn || -1 * (c.yn === 0 ? 0 : 1) : c.yn; return v > 0 ? '🟢 예 쪽' : v < 0 ? '🔴 아니오 쪽' : '🟡 글쎄, 상황에 따라'; };
-    function cardBlock(cid, rev, label) {
+    function cardBlock(cid, rev, label, prefix) {
       const c = info(cid);
-      return `<div class="flex gap-3 py-3 border-b border-slate-100 last:border-0"><span role="button" tabindex="0" onclick="showCard('${cid}')" class="cursor-pointer w-16 shrink-0 rounded-lg overflow-hidden shadow" style="aspect-ratio:3/5${rev ? ';transform:rotate(180deg)' : ''}">${face(cid)}</span>
-        <div class="min-w-0"><p class="text-[11px] font-extrabold text-violet-700">${label}</p><p class="text-sm font-black text-slate-900">${c.n}${rev ? ' <span class="text-rose-600 text-xs">(역방향)</span>' : ''}</p><p class="text-xs font-bold text-slate-700 mt-0.5">${rev ? c.rev : c.up}</p>
+      return `<div class="flex gap-3 py-3 border-b border-slate-100 last:border-0"><span role="button" tabindex="0" onclick="showCard('${cid}')" class="cursor-pointer w-16 shrink-0 rounded-lg overflow-hidden shadow" style="aspect-ratio:3/5${rev ? ';transform:rotate(180deg)' : ''}">${face(cid, prefix)}</span>
+        <div class="min-w-0"><p class="text-[11px] font-extrabold text-violet-700">${label}</p><p class="text-sm font-black text-slate-900">${c.n}${rev ? ' <span class="text-rose-600 text-xs">(역방향)</span>' : prefix ? ' <span class="text-slate-600 text-xs">(정방향)</span>' : ''}</p><p class="text-xs font-bold text-slate-700 mt-0.5">${rev ? c.rev : c.up}</p>
           ${c.major ? `<p class="text-[11px] text-slate-600 mt-1">💕 ${c.love}<br>💼 ${c.work}<br>💰 ${c.money}</p>` : `<p class="text-[11px] text-slate-600 mt-1">${c.el} · ${c.theme} — ${c.tip}</p>`}</div></div>`;
     }
     function summary(e) {
@@ -228,10 +236,11 @@
       return out;
     }
     function readingHTML(e, elementId = 'reading') {
+      const journal = elementId !== 'reading';
       const labels = MODES[e.mode][2];
-      return `<div id="${elementId}" class="mt-3 rounded-2xl bg-violet-50 p-3"><div class="flex items-center justify-between"><p class="text-sm font-black text-violet-900">🔮 ${MODES[e.mode][0]} · ${md(e.d)}</p><span role="button" tabindex="0" onclick="editEntry('${e.id}')" class="cursor-pointer px-2 py-1 rounded-lg bg-white text-[11px] font-extrabold text-slate-700">✏️ 메모</span></div>
+      return `<div id="${elementId}" class="mt-3 rounded-2xl bg-violet-50 p-3${journal ? ' journal-reading break-words' : ''}"><div class="flex items-center justify-between"><p class="text-sm font-black text-violet-900">🔮 ${MODES[e.mode][0]} · ${md(e.d)}</p><span role="button" tabindex="0" onclick="editEntry('${e.id}')" class="cursor-pointer px-2 py-1 rounded-lg bg-white text-[11px] font-extrabold text-slate-700">✏️ 메모</span></div>
         ${e.q ? `<p class="text-xs font-bold text-slate-700 mt-1">❓ "${esc(e.q)}"</p>` : ''}
-        <div class="mt-1">${e.cards.map((x, k) => cardBlock(x.id, x.rev, labels[k])).join('')}</div>
+        <div class="mt-1">${e.cards.map((x, k) => cardBlock(x.id, x.rev, labels[k], journal ? `${elementId}-${k}-` : undefined)).join('')}</div>
         <div class="mt-2 p-2.5 rounded-xl bg-white text-xs text-slate-700 space-y-1">${summary(e).map(s => `<p>${s}</p>`).join('')}</div>
         ${e.note ? `<p class="text-[11px] text-slate-600 mt-2 whitespace-pre-line">📝 ${esc(e.note)}</p>` : ''}</div>`;
     }
@@ -271,15 +280,29 @@
       document.getElementById('journalMonth').textContent = `${year}년 ${month + 1}월`;
       document.getElementById('journalDate').textContent = `${md(journalDate)} · 뽑기 목록`;
       const xs = st.journal.filter(e => e.d === journalDate).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-      const entry = xs.find(e => e.id === journalEntry);
-      document.getElementById('journalDetail').innerHTML = entry ? readingHTML(entry, 'journalReading') : '';
-      document.getElementById('journal').innerHTML = xs.length ? xs.map(e => `<div class="py-2 border-b border-slate-100 last:border-0"><div class="flex items-center gap-2"><button type="button" onclick="openEntry('${e.id}')" class="cursor-pointer text-left min-w-0 flex-1"><span class="block text-[11px] font-bold text-slate-500">${md(e.d)} · ${MODES[e.mode][0]}</span><span class="block text-sm font-extrabold text-slate-900 truncate">${e.q ? `❓ ${esc(e.q)} — ` : ''}${e.cards.map(x => info(x.id).n + (x.rev ? '(역)' : '')).join(' · ')}</span>${e.note ? `<span class="block text-[11px] text-slate-600 truncate">📝 ${esc(e.note)}</span>` : ''}</button><span role="button" tabindex="0" onclick="editEntry('${e.id}')" class="cursor-pointer shrink-0 px-2 py-1 rounded-lg bg-slate-100 text-[11px] font-extrabold text-slate-700">✏️ 수정</span></div></div>`).join('') : '<p class="text-xs text-slate-500">이 날짜에는 뽑은 기록이 없어요</p>';
+      document.getElementById('journal').innerHTML = xs.length ? xs.map((e, index) => {
+        const detailId = `journal-detail-${index}`, expanded = openJournalEntries.has(e.id);
+        return `<div class="py-2 border-b border-slate-100 last:border-0">
+          <div class="flex items-center gap-2">
+            <button type="button" data-entry-id="${esc(e.id)}" onclick="toggleJournalEntry(this)" aria-expanded="${expanded}" aria-controls="${detailId}" class="journal-toggle flex items-center gap-2 cursor-pointer text-left min-w-0 flex-1">
+              <span class="min-w-0 flex-1">
+                <span class="block text-[11px] font-bold text-slate-500">${md(e.d)} · ${MODES[e.mode][0]}</span>
+                <span class="block text-sm font-extrabold text-slate-900 truncate">${e.q ? `❓ ${esc(e.q)} — ` : ''}${e.cards.map(x => info(x.id).n + (x.rev ? '(역)' : '')).join(' · ')}</span>
+                ${e.note ? `<span class="block text-[11px] text-slate-600 truncate">📝 ${esc(e.note)}</span>` : ''}
+              </span>
+              <span class="journal-arrow shrink-0" aria-hidden="true">▾</span>
+            </button>
+            <span role="button" tabindex="0" onclick="editEntry('${e.id}')" class="cursor-pointer shrink-0 px-2 py-1 rounded-lg bg-slate-100 text-[11px] font-extrabold text-slate-700">✏️ 수정</span>
+          </div>
+          <div id="${detailId}"${expanded ? '' : ' hidden'}>${expanded ? readingHTML(e, `${detailId}-reading`) : ''}</div>
+        </div>`;
+      }).join('') : '<p class="text-xs text-slate-500">이 날짜에는 뽑은 기록이 없어요</p>';
       document.getElementById('jCount').textContent = st.journal.length ? `${st.journal.length}번` : '';
       document.getElementById('optToday').checked = st.today !== false; document.getElementById('optDeck').value = st.deck;
     }
     function selectJournalDate(date) {
+      if (date !== journalDate) openJournalEntries.clear();
       journalDate = date;
-      journalEntry = null;
       renderJournal();
     }
     function moveJournalMonth(delta) {
@@ -287,14 +310,39 @@
       date.setMonth(date.getMonth() + delta, 1);
       selectJournalDate(ymd(date));
     }
-    function openEntry(id) {
-      journalEntry = id;
-      renderJournal();
-      document.getElementById('journalDetail').scrollIntoView({ block: 'nearest' });
+    function toggleJournalEntry(button) {
+      const id = button.dataset.entryId;
+      const entry = st.journal.find(e => e.id === id && e.d === journalDate);
+      if (!entry) return;
+      const detail = document.getElementById(button.getAttribute('aria-controls'));
+      const expanded = !openJournalEntries.has(id);
+      if (expanded) openJournalEntries.add(id);
+      else openJournalEntries.delete(id);
+      button.setAttribute('aria-expanded', String(expanded));
+      detail.hidden = !expanded;
+      detail.innerHTML = expanded ? readingHTML(entry, `${detail.id}-reading`) : '';
     }
     function editEntry(id) { const e = st.journal.find(j => j.id === id); if (!e) return;
       editSheet({ title: '✏️ 타로 기록 고치기', fields: [...(e.mode === 'ask' ? [{ k: 'q', label: '질문', value: e.q || '' }] : []), { k: 'd', label: '날짜', type: 'date', value: e.d }, { k: 'note', label: '메모 — 실제로 어땠나요?', type: 'textarea', value: e.note || '', placeholder: '예: 진짜 좋은 소식이 왔다!' }],
-        onSave: v => { if (e.mode === 'ask') e.q = v.q.trim(); e.d = v.d || e.d; journalDate = e.d; e.note = v.note.trim(); persist(); render(); }, onDelete: () => { st.journal = st.journal.filter(j => j.id !== id); if (journalEntry === id) journalEntry = null; if (viewEntry === id) { phase = 'idle'; viewEntry = null; } persist(); render(); } }); }
+        onSave: v => {
+          if (e.mode === 'ask') e.q = v.q.trim();
+          const date = v.d || e.d;
+          if (date !== e.d) openJournalEntries.delete(id);
+          if (date !== journalDate) openJournalEntries.clear();
+          e.d = journalDate = date;
+          e.note = v.note.trim();
+          persist();
+          render();
+        },
+        onDelete: () => {
+          st.journal = st.journal.filter(j => j.id !== id);
+          openJournalEntries.delete(id);
+          if (viewEntry === id) { phase = 'idle'; viewEntry = null; }
+          persist();
+          render();
+        }
+      });
+    }
     function setToday(v) { st.today = v; persist(); }
     function setDeck(v) { st.deck = v; persist(); phase = 'idle'; picks = []; render(); }
     // ---------- 카드 사전 ----------
