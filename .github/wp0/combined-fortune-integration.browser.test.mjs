@@ -43,12 +43,17 @@ for (const dark of [false, true]) {
       const order = await page.locator('#tarotCard, #sajuCard, #combinedFortuneCard')
         .evaluateAll(nodes => nodes.map(el => Number(getComputedStyle(el).order)));
       assert.deepEqual(order, [430, 440, 450]);
-      assert.match(await tile.textContent(), /한 가지에 힘을 모아.*오락용/s);
+      assert.match(await tile.textContent(), /흐름이 한곳으로 모여요.*해볼 행동.*행운의 아이템.*오락용/s);
       assert.deepEqual(await tile.getByRole('list', { name: '오늘의 키워드' }).locator('li').allTextContents(), ['한 가지에 집중', '같은 박자']);
       assert.doesNotMatch(await tile.textContent(), /★|기쁨|성공|활력/);
       assert.equal(await tile.evaluate(el => getComputedStyle(el).gridColumn), '1 / -1');
       assert.doesNotMatch(await tile.textContent(), /합성|2000-01-01|11:00/);
-      const link = tile.getByRole('link', { name: '종합운세 보기' });
+      assert.equal(await tile.getByRole('link').count(), 1);
+      const link = tile.getByRole('link', { name: '오늘의 종합운세 자세히' });
+      assert.equal(await link.textContent(), '자세히 →');
+      for (const neighbor of [tarot, saju]) {
+        assert.equal(await neighbor.locator('.tile-head a').getAttribute('class'), await link.getAttribute('class'));
+      }
       assert.equal(await link.getAttribute('href'), './saju.html#combinedFortune');
       assert.ok((await link.boundingBox()).height >= 44);
       assert.equal(await tile.evaluate(el => el.scrollWidth <= el.clientWidth), true);
@@ -96,9 +101,9 @@ test('사주·타로 숨김 토글이 각각 종합운세를 숨기고 반대쪽
 
 test('본인 프로필 부재, 지난 카드만 있음, 당일 선택만 가능을 각각 안내한다', async () => {
   for (const fixture of [
-    { people: [{ ...me, me: false }], notice: /‘나’로 지정/, name: '사주 프로필 설정 안내', href: './saju.html#combinedFortune' },
-    { journal: [{ ...daily, d: '2026-12-08' }], notice: /오늘 저장한 타로 카드가 없어요/, name: '오늘의 타로 뽑기', href: './tarot.html?daily=1' },
-    { journal: [three], notice: /한 장을 골라 주세요/, name: '종합운세에서 카드 고르기', href: './saju.html#combinedFortune' }
+    { people: [{ ...me, me: false }], notice: /‘나’로 지정/, state: 'profile' },
+    { journal: [{ ...daily, d: '2026-12-08' }], notice: /오늘 저장한 타로 카드가 없어요/, state: 'empty' },
+    { journal: [three], notice: /한 장을 골라 주세요/, state: 'choice' }
   ]) {
     await env.withPage(async context => {
       await seed(context, { ...fixture, fun: true });
@@ -106,7 +111,17 @@ test('본인 프로필 부재, 지난 카드만 있음, 당일 선택만 가능�
       const tile = context.page.locator('#combinedFortuneCard');
       await tile.waitFor();
       assert.match(await tile.textContent(), fixture.notice);
-      assert.equal(await tile.getByRole('link', { name: fixture.name }).getAttribute('href'), fixture.href);
+      const link = tile.getByRole('link', { name: '오늘의 종합운세 자세히' });
+      assert.equal(await tile.getByRole('link').count(), 1);
+      assert.equal(await link.textContent(), '자세히 →');
+      assert.equal(await link.getAttribute('href'), './saju.html#combinedFortune');
+      await link.press('Enter');
+      await context.page.waitForURL('**/saju.html#combinedFortune');
+      await context.page.locator('#fortuneStatus').waitFor();
+      if (fixture.state === 'empty') {
+        await context.page.getByRole('link', { name: '오늘의 타로 뽑기' }).press('Enter');
+        await context.page.waitForURL('**/tarot.html?daily=1');
+      }
     });
   }
 });

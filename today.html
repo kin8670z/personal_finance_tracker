@@ -36,7 +36,12 @@
     .dark .pill-up { background: #4c0519; color: #fda4af; } .dark .pill-down { background: #172554; color: #93c5fd; } .dark .pill-flat { background: #334155; color: #cbd5e1; }
     .tile { transition: transform .12s ease, box-shadow .12s ease; }
     .tile:active { transform: scale(.98); }
-    #combinedFortuneCard { overflow-wrap: anywhere; }
+    #combinedFortuneCard { word-break: keep-all; overflow-wrap: anywhere; }
+    #combinedFortuneCard .tile-head { flex-wrap: wrap; }
+    #combinedFortuneCard .tile-head a {
+      display: inline-flex; align-items: center; justify-content: flex-end;
+      flex-shrink: 1; min-width: 44px; min-height: 44px; margin: -.75rem 0 -.75rem auto;
+    }
     #combinedFortuneCard a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
     .tile.sel { box-shadow: 0 0 0 2px #6366f1 inset; }
     .row:active { background: #f8fafc; }
