@@ -119,7 +119,7 @@
     const navLabel = {}; const fillNavLabel = () => document.querySelectorAll('#sideNav a[href^="./"]').forEach(a => { const f = a.getAttribute('href').slice(2); if (f && !navLabel[f]) navLabel[f] = a.textContent.replace(/\s+/g, ' ').trim(); }); fillNavLabel();
     window.addEventListener('dd:sidenav-ready', () => { fillNavLabel(); try { run(); } catch (e) {} });
     const norm = s => String(s ?? '').toLowerCase().replace(/\s+/g, '');
-    const pageOf = k => { const n = k.replace(/^argon_/, '').replace(/_v\d+$/, ''); return PAGE[n] || n + '.html'; };
+    const pageOf = k => { const n = k.replace(/^argon_/, '').replace(/_v\d+$/, ''); return Object.hasOwn(PAGE, n) ? PAGE[n] : n + '.html'; };
     function strs(o, depth = 0, out = []) {
       if (o == null || depth > 2) return out;
       if (typeof o === 'string') { if (o.length < 400 && !/^data:|^https?:\/\//.test(o)) out.push(o); }
@@ -143,7 +143,7 @@
       const v = norm(qs); if (!v) return [];
       const res = [];
       for (let i = 0; i < localStorage.length; i++) {
-        const k = localStorage.key(i); if (!k || !k.startsWith('argon_') || SKIP.test(k)) continue;
+        const k = localStorage.key(i); if (!k || !/^argon_[a-z0-9_-]+$/i.test(k) || SKIP.test(k)) continue;
         let data; try { data = JSON.parse(localStorage.getItem(k)); } catch (e) { continue; }
         if (!data || typeof data !== 'object') continue;
         walk(data, (rec, dk) => {
@@ -170,7 +170,7 @@
       history.replaceState(null, '', qs ? '?q=' + encodeURIComponent(qs) : location.pathname);
       let rec = load(RECENT, []);
       if (save && qs) { rec = [qs, ...rec.filter(x => x !== qs)].slice(0, 8); save !== 'skip' && localStorage.setItem(RECENT, JSON.stringify(rec)); }
-      document.getElementById('chips').innerHTML = !qs && rec.length ? '<span class="text-[11px] font-bold text-slate-400 self-center">최근</span>' + rec.map(x => `<span role="button" tabindex="0" onclick='go(${JSON.stringify(x).replace(/'/g, "&#39;")})' class="cursor-pointer px-2.5 py-1 rounded-full bg-slate-100 text-xs font-bold text-slate-600">${esc(x)}</span>`).join('') + `<span role="button" tabindex="0" onclick="localStorage.removeItem('${RECENT}');run()" class="cursor-pointer text-[11px] text-slate-300 self-center">지우기</span>` : '';
+      document.getElementById('chips').innerHTML = !qs && rec.length ? '<span class="text-[11px] font-bold text-slate-400 self-center">최근</span>' + rec.map(x => `<span role="button" tabindex="0" onclick='go(${esc(JSON.stringify(x))})' class="cursor-pointer px-2.5 py-1 rounded-full bg-slate-100 text-xs font-bold text-slate-600">${esc(x)}</span>`).join('') + `<span role="button" tabindex="0" onclick="localStorage.removeItem('${RECENT}');run()" class="cursor-pointer text-[11px] text-slate-300 self-center">지우기</span>` : '';
       if (!qs) { out.innerHTML = '<section class="card p-4 text-xs font-bold text-slate-500 leading-6">가계부·일기·어록·콘텐츠·여행·위시리스트·장소·물건 위치… 든든에 적은 모든 기록에서 찾아요.<br>🔒 이 기기 안에서만 찾아요 (서버로 안 보내요).</section>'; document.getElementById('sub').textContent = '모든 화면의 기록을 한 번에 찾아요'; return; }
       const rs = search(qs), by = {};
       rs.forEach(r => (by[r.page] = by[r.page] || []).push(r));
