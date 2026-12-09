@@ -73,6 +73,9 @@
     #journalCalendar { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:2px; text-align:center; margin-top:.5rem; }
     #journalCalendar button { min-height:44px; border-radius:.5rem; line-height:1.1; }
     #journalCalendar small { display:block; font-size:10px; }
+    #linkedTarotMeaning > div { flex-wrap: wrap; }
+    #linkedTarotMeaning .min-w-0 { flex: 1 1 9rem; }
+    #linkedTarotCard a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
     #journalCalendar [aria-pressed="true"] { background:#6d28d9; color:white; }
     [aria-controls="journalCalendar"] { min-width:44px; min-height:44px; }
     @media (prefers-reduced-motion: reduce) { #sideNav, #sideNavBackdrop, .tile, .skel, .live-dot, .flash-up, .flash-down { transition: none; animation: none; } }
@@ -94,7 +97,12 @@
     [aria-controls="journalCalendar"] { min-width:44px; min-height:44px; }
     @media (prefers-reduced-motion: reduce) { .tc-in { transition: none; } .tShuf { animation: none; } }
   </style>
-  <div class="w-full max-w-3xl mx-auto space-y-3 md:space-y-4">
+  <main id="linkedTarotCard" class="card p-4 w-full max-w-3xl mx-auto break-words" hidden>
+    <h1 class="font-extrabold text-slate-900" tabindex="-1">타로 카드 상세</h1>
+    <div id="linkedTarotMeaning" class="my-3"></div>
+    <a href="./saju.html#combinedFortune" class="inline-flex items-center min-h-[44px] min-w-[44px] text-sm font-bold text-violet-700 underline">종합운세로 돌아가기</a>
+  </main>
+  <div id="tarotApp" class="w-full max-w-3xl mx-auto space-y-3 md:space-y-4">
     <header class="card p-4">
       <div class="flex items-center gap-2 min-w-0">
         <button type="button" onclick="openSideNav()" aria-label="메뉴 열기" class="w-9 h-9 flex items-center justify-center rounded-xl bg-white/70 border border-slate-200 text-slate-700 font-bold shrink-0">☰</button>
@@ -155,33 +163,11 @@
     const inp = 'border border-slate-200 rounded-lg px-2.5 py-1.5 bg-white text-sm';
     // ---------- 78장 ----------
     // 메이저: [이름, 상징, 정방향, 역방향, 연애, 일, 돈, 예/아니오(1 예 · 0 글쎄 · -1 아니오)]
-    const { MAJ, SUITS, RANKS, MIN, NEGF, DECK, info } = window.DDTarot;
+    const { MAJ, SUITS, RANKS, MIN, NEGF, DECK, info, art } = window.DDTarot;
+    // 캐시에 이전 타로 데이터가 남아 있어도 카드 이름과 기존 기능은 표시한다.
+    const face = (id, prefix) => art?.face(id, prefix) || `<span class="grid h-full place-items-center rounded-lg bg-violet-50 p-1 text-center text-xs text-slate-900">${esc(info(id).n)}</span>`;
 
-    // ---------- 카드 그림 (직접 그린 SVG) ----------
-    const star5 = (r, r2) => [...Array(10)].map((_, i) => { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r2 : r; return `${(Math.cos(a) * rr).toFixed(1)},${(Math.sin(a) * rr).toFixed(1)}`; }).join(' ');
-    const ICON = {
-      w: '<rect x="-2.6" y="-15" width="5.2" height="30" rx="2.4" fill="#92400e" stroke="#451a03" stroke-width=".8"/><ellipse cx="-4.5" cy="-8" rx="3.2" ry="1.8" fill="#22c55e" transform="rotate(-30 -4.5 -8)"/><ellipse cx="4.5" cy="-1" rx="3.2" ry="1.8" fill="#16a34a" transform="rotate(30 4.5 -1)"/>',
-      c: '<path d="M-9 -13 L9 -13 Q8.5 2 0 4.5 Q-8.5 2 -9 -13 Z" fill="#fbbf24" stroke="#92400e" stroke-width="1"/><path d="M-6 -10 Q0 -7 6 -10" stroke="#fff7" stroke-width="1.4" fill="none"/><rect x="-1.6" y="4" width="3.2" height="7" fill="#f59e0b"/><rect x="-7" y="10.5" width="14" height="3.2" rx="1.4" fill="#fbbf24" stroke="#92400e" stroke-width=".8"/>',
-      s: '<path d="M0 -17 L2.8 -12 L2.8 7 L-2.8 7 L-2.8 -12 Z" fill="#f1f5f9" stroke="#475569" stroke-width=".9"/><path d="M0 -14 L0 6" stroke="#cbd5e1" stroke-width=".8"/><rect x="-8" y="7" width="16" height="3.2" rx="1.2" fill="#ca8a04" stroke="#713f12" stroke-width=".6"/><rect x="-1.6" y="10" width="3.2" height="6.5" rx="1" fill="#78350f"/><circle cy="17.5" r="2" fill="#ca8a04"/>',
-      p: `<circle r="11.5" fill="#facc15" stroke="#a16207" stroke-width="1.6"/><circle r="8.6" fill="none" stroke="#a16207" stroke-width=".8"/><polygon points="${star5(7.6, 3)}" fill="none" stroke="#a16207" stroke-width="1.1"/>`
-    };
-    const PIPS = { 1: [[60, 98]], 2: [[60, 62], [60, 134]], 3: [[60, 54], [60, 98], [60, 142]], 4: [[38, 62], [82, 62], [38, 134], [82, 134]], 5: [[38, 60], [82, 60], [60, 98], [38, 136], [82, 136]], 6: [[38, 54], [82, 54], [38, 98], [82, 98], [38, 142], [82, 142]], 7: [[38, 54], [82, 54], [60, 76], [38, 98], [82, 98], [38, 142], [82, 142]], 8: [[38, 54], [82, 54], [60, 76], [38, 98], [82, 98], [60, 120], [38, 142], [82, 142]], 9: [[38, 50], [82, 50], [38, 82], [82, 82], [60, 98], [38, 114], [82, 114], [38, 146], [82, 146]], 10: [[38, 50], [82, 50], [60, 66], [38, 84], [82, 84], [38, 112], [82, 112], [60, 130], [38, 146], [82, 146]] };
-    const ROMAN = n => n === 0 ? '0' : ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI', 'XVII', 'XVIII', 'XIX', 'XX', 'XXI'][n];
-    const COURT = ['🧒', '🏇', '👸', '🤴'];
-    function face(id) {
-      const c = info(id), uid = 'g' + id; let bg, body;
-      if (c.major) {
-        bg = `<linearGradient id="${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#312e81"/><stop offset="1" stop-color="#6d28d9"/></linearGradient>`;
-        const stars = [[22, 40], [98, 52], [30, 130], [94, 140], [60, 30], [18, 90], [102, 96]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${i % 2 ? 1 : 1.5}" fill="#fde68a" opacity=".8"/>`).join('');
-        body = `${stars}<circle cx="60" cy="92" r="34" fill="#fde68a" opacity=".18"/><circle cx="60" cy="92" r="26" fill="none" stroke="#fde68a" stroke-width="1" opacity=".6"/><text x="60" y="108" font-size="42" text-anchor="middle">${c.e}</text><text x="60" y="30" font-size="13" font-weight="700" text-anchor="middle" fill="#fde68a" font-family="Georgia,serif">${ROMAN(c.num)}</text>`;
-      } else {
-        const S = SUITS[c.suit]; bg = `<linearGradient id="${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffbeb"/><stop offset="1" stop-color="${S.col[0]}"/></linearGradient>`;
-        if (c.rank >= 10) body = `<circle cx="60" cy="84" r="30" fill="${S.col[1]}" opacity=".25"/><text x="60" y="100" font-size="44" text-anchor="middle">${COURT[c.rank - 10]}</text><g transform="translate(60 138) scale(1.3)">${ICON[c.suit]}</g><text x="60" y="30" font-size="11" font-weight="800" text-anchor="middle" fill="#78350f">${RANKS[c.rank]}</text>`;
-        else { const n = c.rank + 1, sc = n === 1 ? 2.6 : n <= 3 ? 1.35 : n <= 6 ? 1.15 : 1; body = PIPS[n].map(([x, y]) => `<g transform="translate(${x} ${y}) scale(${sc})">${ICON[c.suit]}</g>`).join('') + `<text x="14" y="26" font-size="12" font-weight="900" fill="#78350f">${n === 1 ? 'A' : n}</text>`; }
-      }
-      return `<svg viewBox="0 0 120 200" class="w-full h-full block"><defs>${bg}</defs><rect x="1" y="1" width="118" height="198" rx="9" fill="url(#${uid})" stroke="#b45309" stroke-width="2"/><rect x="6" y="6" width="108" height="188" rx="6" fill="none" stroke="${c.major ? '#fde68a' : '#d97706'}" stroke-width=".8" opacity=".8"/>${body}<rect x="6" y="166" width="108" height="26" rx="4" fill="${c.major ? '#1e1b4b' : '#78350f'}" opacity=".85"/><text x="60" y="183.5" font-size="${c.n.length > 7 ? 10 : 12}" font-weight="800" text-anchor="middle" fill="#fef3c7">${c.n}</text></svg>`;
-    }
-    const BACK = `<svg viewBox="0 0 120 200" class="w-full h-full block"><rect x="1" y="1" width="118" height="198" rx="9" fill="#1e1b4b" stroke="#b45309" stroke-width="2"/><rect x="7" y="7" width="106" height="186" rx="6" fill="none" stroke="#fbbf24" stroke-width="1" opacity=".7"/>${[...Array(18)].map((_, i) => `<circle cx="${16 + (i * 37) % 90}" cy="${18 + (i * 53) % 165}" r="${i % 3 ? .9 : 1.6}" fill="#fde68a" opacity=".7"/>`).join('')}<circle cx="60" cy="100" r="26" fill="none" stroke="#fbbf24" stroke-width="1.2"/><path d="M60 78 A22 22 0 1 0 60 122 A16 16 0 1 1 60 78 Z" fill="#fde68a"/><polygon points="${star5(7, 3).split(' ').map(p => p.split(',').map((v, j) => +v + (j ? 100 : 66)).join(',')).join(' ')}" fill="#fbbf24"/></svg>`;
+    const BACK = `<svg viewBox="0 0 120 200" class="w-full h-full block"><rect x="1" y="1" width="118" height="198" rx="9" fill="#1e1b4b" stroke="#b45309" stroke-width="2"/><rect x="7" y="7" width="106" height="186" rx="6" fill="none" stroke="#fbbf24" stroke-width="1" opacity=".7"/>${[...Array(18)].map((_, i) => `<circle cx="${16 + (i * 37) % 90}" cy="${18 + (i * 53) % 165}" r="${i % 3 ? .9 : 1.6}" fill="#fde68a" opacity=".7"/>`).join('')}<circle cx="60" cy="100" r="26" fill="none" stroke="#fbbf24" stroke-width="1.2"/><path d="M60 78 A22 22 0 1 0 60 122 A16 16 0 1 1 60 78 Z" fill="#fde68a"/><polygon points="66,93 67.8,97.6 72.7,97.8 68.9,100.9 70.1,105.7 66,103 61.9,105.7 63.1,100.9 59.3,97.8 64.2,97.6" fill="#fbbf24"/></svg>`;
     // ---------- 상태 ----------
     const KEY = 'argon_tarot_v1';
     let st = Object.assign({ journal: [], today: true, deck: 'full' }, load(KEY, {})), mode = 'daily', picks = [], pile = [], phase = 'idle', curQ = '', viewEntry = null;
@@ -299,9 +285,26 @@
     function setToday(v) { st.today = v; persist(); }
     function setDeck(v) { st.deck = v; persist(); phase = 'idle'; picks = []; render(); }
     // ---------- 카드 사전 ----------
-    function showCard(id) { const c = info(id), box = document.getElementById('cardInfo');
-      box.innerHTML = `<div class="flex gap-3"><div class="w-24 shrink-0 rounded-lg overflow-hidden shadow" style="aspect-ratio:3/5">${face(id)}</div><div class="min-w-0"><p class="text-sm font-black text-slate-900">${c.n}</p><p class="text-[11px] font-bold text-violet-700">${c.major ? `메이저 아르카나 ${ROMAN(c.num)}` : `${c.el} · ${c.theme}`}</p><p class="text-xs text-slate-700 mt-1">⬆️ <b>정방향</b> ${c.up}</p><p class="text-xs text-slate-700">⬇️ <b>역방향</b> ${c.rev}</p>${c.major ? `<p class="text-[11px] text-slate-600 mt-1">💕 ${c.love}<br>💼 ${c.work}<br>💰 ${c.money}</p>` : `<p class="text-[11px] text-slate-600 mt-1">💡 ${c.tip}</p>`}</div></div>`;
-      box.classList.remove('hidden'); box.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+    function cardMeaning(id, prefix) {
+      const c = info(id);
+      return `<div class="flex gap-3"><div class="w-24 shrink-0 rounded-lg overflow-hidden shadow" style="aspect-ratio:3/5">${face(id, prefix)}</div><div class="min-w-0"><p class="text-sm font-black text-slate-900">${c.n}</p><p class="text-[11px] font-bold text-violet-700">${c.major ? `메이저 아르카나 ${art?.roman(c.num) ?? c.num}` : `${c.el} · ${c.theme}`}</p><p class="text-xs text-slate-700 mt-1">⬆️ <b>정방향</b> ${c.up}</p><p class="text-xs text-slate-700">⬇️ <b>역방향</b> ${c.rev}</p>${c.major ? `<p class="text-[11px] text-slate-600 mt-1">💕 ${c.love}<br>💼 ${c.work}<br>💰 ${c.money}</p>` : `<p class="text-[11px] text-slate-600 mt-1">💡 ${c.tip}</p>`}</div></div>`;
+    }
+    function showCard(id) {
+      const box = document.getElementById('cardInfo');
+      box.innerHTML = cardMeaning(id);
+      box.classList.remove('hidden'); box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    function showLinkedCard() {
+      const id = location.hash.startsWith('#card=') ? location.hash.slice(6) : '';
+      const card = document.getElementById('linkedTarotCard');
+      const valid = DECK.includes(id);
+      card.hidden = !valid;
+      document.getElementById('tarotApp').hidden = valid;
+      if (valid) {
+        document.getElementById('linkedTarotMeaning').innerHTML = cardMeaning(id, 'linked-');
+        card.querySelector('h1').focus();
+      }
+    }
     let dexTab = 'M';
     function setDex(t) { dexTab = t; renderDex(); }
     function renderDex() {
@@ -320,6 +323,8 @@
     (document.getElementById('darkBtn') || {}).textContent = isDark() ? '☀️ 라이트 모드' : '🌙 다크 모드';
     if (new URLSearchParams(location.search).get('daily')) mode = 'daily';
     render(); renderDex();
+    showLinkedCard();
+    window.addEventListener('hashchange', showLinkedCard);
   </script>
 </body>
 </html>
