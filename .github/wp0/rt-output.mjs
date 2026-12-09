@@ -108,7 +108,17 @@ export const outputCases = {
   },
   async search({ page, ctx, go }) {
     await ledgerData(ctx);
-    await go('search.html');
+    await go('index.html');
+    const query = "봄 & 가을 '산책' · 2 < 3";
+    await page.locator('button[onclick="openSideNav()"]:visible').first().click();
+    await page.locator('#navQ').fill(query);
+    const link = page.locator('#navRes a').last();
+    const label = link.locator('span');
+    assert.equal(await label.textContent(), `기록에서 '${query}' 찾기`);
+    assert.equal(await label.locator('*').count(), 0);
+    assert.equal(await link.getAttribute('href'), './search.html?q=' + encodeURIComponent(query));
+    await Promise.all([page.waitForURL(url => url.pathname.endsWith('/search.html') && url.searchParams.get('q') === query), link.click()]);
+    assert.equal(await page.locator('#q').inputValue(), query);
     await page.locator('#q').fill(recordSearch);
     await page.locator('#q').press('Enter');
     const output = page.locator('#out');
