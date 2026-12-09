@@ -73,6 +73,12 @@
     @media (prefers-reduced-motion: reduce) { #sideNav, #sideNavBackdrop, .tile, .skel, .live-dot, .flash-up, .flash-down { transition: none; animation: none; } }
       .line-dot { width: .6rem; height: .6rem; border-radius: 9999px; display: inline-block; flex-shrink: 0; }
     .tick { font-variant-numeric: tabular-nums; }
+    #combinedFortune summary { cursor: pointer; }
+    #combinedFortune [hidden] { display: none; }
+    @media (prefers-reduced-motion: no-preference) {
+      #combinedFortune[open] .fortune-reveal { animation: fortune-reveal .18s ease-out; }
+      @keyframes fortune-reveal { from { opacity: .65; transform: translateY(3px); } }
+    }
   </style>
 </head>
 <body class="text-slate-800">
@@ -97,6 +103,19 @@
       <p class="text-xs text-slate-600 mt-1 leading-relaxed">양력 생년월일과 태어난 시각(모르면 비워 두기)만 있으면 돼요. 계산은 이 폰 안에서만 해요.</p>
       <button type="button" onclick="addPerson(true)" class="mt-3 w-full py-2.5 rounded-xl bg-indigo-600 text-white font-extrabold">＋ 내 생일 넣기</button>
     </section>
+    <details id="combinedFortune" class="card p-4">
+      <summary class="text-sm md:text-base font-extrabold text-slate-900">오늘의 종합운세</summary>
+      <div class="fortune-reveal mt-3 space-y-3">
+        <p class="text-xs text-slate-600">오락용 · ‘나’의 오늘 사주와 이 기기에 저장된 오늘의 타로 한 장을 함께 봐요.</p>
+        <p id="fortuneStatus" class="text-sm text-slate-700" role="status" hidden></p>
+        <a id="fortuneTarotLink" href="./tarot.html?daily=1" class="inline-block text-sm font-bold text-indigo-700 underline" hidden>오늘의 타로 뽑기</a>
+        <div id="fortunePicker" hidden>
+          <label for="fortuneCard" class="block text-sm font-bold text-slate-800">함께 볼 카드</label>
+          <select id="fortuneCard" class="mt-1 w-full rounded-lg border border-slate-200 bg-white p-2 text-slate-900"></select>
+        </div>
+        <div id="fortuneResult" class="rounded-xl bg-slate-50 p-3 text-slate-800" aria-live="polite" hidden></div>
+      </div>
+    </details>
     <div id="main" class="space-y-3 md:space-y-4 hidden">
       <section class="card p-4">
         <div class="flex items-center gap-2"><span role="button" tabindex="0" onclick="shiftDay(-1)" class="cursor-pointer w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center font-extrabold text-slate-600">‹</span>
@@ -126,6 +145,8 @@
   </div>
   <script src="vendor/astronomy.min.js"></script>
   <script src="saju.js"></script>
+  <script src="tarot-data.js"></script>
+  <script src="combined-fortune.js"></script>
   <script>
     const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const isDark = () => document.documentElement.classList.contains('dark');
@@ -146,6 +167,7 @@
     const inp = 'border border-slate-200 rounded-lg px-2.5 py-1.5 bg-white text-sm';
     const KEY = 'argon_saju_v1', S = window.DDSaju;
     let st = Object.assign({ people: [], cur: null, today: true }, load(KEY, {})), off = 0;
+    let refreshCombinedFortune = () => {};
     const persist = () => save(KEY, st);
     const P = () => st.people.find(p => p.id === st.cur) || st.people[0] || null;
     // ---------- 네 기둥 계산 (KST, 30분 보정) ----------
@@ -190,6 +212,7 @@
       document.getElementById('main').classList.toggle('hidden', !p);
       document.getElementById('who').innerHTML = st.people.map(x => chip(p && x.id === p.id, `${x.me ? '⭐ ' : ''}${esc(x.name)}`, `pickP(${x.id})`)).join('') + (st.people.length ? chip(false, '＋ 가족', 'addPerson(false)') + chip(false, '✏️', 'editPerson()') : '');
       document.getElementById('todayOn').checked = st.today !== false;
+      refreshCombinedFortune();
       if (!p) return;
       // 오늘의 운세
       const dt = new Date(); dt.setDate(dt.getDate() + off); const ds = ymd(dt), r = S.daily(p, ds);
@@ -230,6 +253,111 @@
       (document.getElementById('darkBtn') || {}).textContent = on ? '☀️ 라이트 모드' : '🌙 다크 모드';
     }
     (document.getElementById('darkBtn') || {}).textContent = isDark() ? '☀️ 라이트 모드' : '🌙 다크 모드';
+  </script>
+  <script>
+    // 종합운세의 입력 경계. 두 기존 기록은 읽기 전용으로 다룬다.
+    {
+      const panel = document.getElementById('combinedFortune');
+      const status = document.getElementById('fortuneStatus');
+      const link = document.getElementById('fortuneTarotLink');
+      const picker = document.getElementById('fortunePicker');
+      const select = document.getElementById('fortuneCard');
+      const resultBox = document.getElementById('fortuneResult');
+      const engine = window.DDCombinedFortune, tarot = window.DDTarot;
+      const tarotKey = 'argon_tarot_v1';
+      let previousDate, previousProfile, selectedKey = null, requireChoice = false;
+      let available = [], rollover;
+
+      function renderFortuneResult(result) {
+        const rows = [['재물', result.money], ['직장', result.work], ['애정', result.love], ['건강', result.health]];
+        return `<p class="text-xs font-bold text-indigo-700">${esc(result.label)}</p>
+          <p class="mt-1 font-extrabold">${esc(result.keyword)}</p>
+          <p class="mt-1 text-sm">${esc(result.reason)}</p>
+          <dl class="mt-3 space-y-2 text-sm">${rows.map(([label, value]) =>
+            `<div><dt class="font-bold">${label}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl>
+          <p class="mt-3 text-sm"><b>행운의 색</b> ${esc(result.color)} · <b>숫자</b> ${esc(result.number)} · <b>아이템</b> ${esc(result.item)}</p>
+          <p class="mt-2 text-sm"><b>작은 미션</b> ${esc(result.mission)}</p>`;
+      }
+
+      function refreshFortune() {
+        clearTimeout(rollover);
+        if (!panel.open) return;
+        const now = new Date(), date = ymd(now);
+        const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+        rollover = setTimeout(refreshFortune, next - now);
+        const person = engine?.personalProfile(load(KEY, {})?.people);
+        if (previousProfile !== person?.id) {
+          selectedKey = null;
+          requireChoice = false;
+        } else if (previousDate !== date && selectedKey !== null) {
+          selectedKey = null;
+          requireChoice = true;
+        }
+        previousProfile = person?.id;
+        previousDate = date;
+        available = engine && tarot ? engine.dailyCards(load(tarotKey, {})?.journal, date, tarot.DECK) : [];
+        if (selectedKey !== null && !available.some(card => card.key === selectedKey)) {
+          selectedKey = null;
+          requireChoice = true;
+        }
+        const card = engine?.resolveCard(available, selectedKey, requireChoice);
+        picker.hidden = !person || !available.length;
+        link.hidden = !!available.length && !!person;
+
+        const options = ['<option value="" disabled="">카드 한 장을 골라 주세요</option>', ...available.map((entry, index) => {
+          const reading = tarot.daily(entry.id, entry.rev);
+          return `<option value="${index}">${esc(entry.label)} · ${esc(reading.c.n)} · ${entry.rev ? '역방향' : '정방향'}</option>`;
+        })].join('');
+        if (select.innerHTML !== options) select.innerHTML = options;
+        select.value = card ? String(available.indexOf(card)) : '';
+
+        let message = '';
+        if (!engine || !tarot || !S) message = '종합운세를 불러오지 못했어요.';
+        else if (!person) message = '사주에서 내 생일을 넣거나, 프로필 수정에서 본인을 ‘나’로 지정해 주세요.';
+        else if (requireChoice) message = available.length ? '이전 카드가 만료되었거나 삭제됐어요. 오늘 카드 한 장을 다시 골라 주세요.' : '이전 카드를 사용할 수 없어요. 오늘의 타로를 뽑은 뒤 다시 골라 주세요.';
+        else if (!available.length) message = '이 기기에 오늘 저장한 카드가 없어요.';
+        else if (!card) message = '오늘 저장한 카드 중 한 장을 골라 주세요.';
+        status.hidden = !message;
+        if (status.textContent !== message) status.textContent = message;
+
+        const html = S && person && card ? renderFortuneResult(
+          engine.combine(date, person.id, S.daily(person, date), card, tarot.daily(card.id, card.rev))
+        ) : '';
+        resultBox.hidden = !html;
+        if (resultBox.innerHTML !== html) resultBox.innerHTML = html;
+      }
+
+      panel.addEventListener('toggle', refreshFortune);
+      select.addEventListener('change', () => {
+        const card = available[select.value];
+        if (!card) return;
+        selectedKey = card.key;
+        requireChoice = false;
+        refreshFortune();
+      });
+      window.addEventListener('storage', e => {
+        if (e.key === KEY || e.key === tarotKey || e.key === null) refreshFortune();
+      });
+      window.addEventListener('pageshow', refreshFortune);
+      window.addEventListener('focus', refreshFortune);
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) refreshFortune();
+      });
+      refreshCombinedFortune = refreshFortune;
+      function openFortuneFromLink() {
+        if (location.hash !== '#combinedFortune') return;
+        panel.open = true;
+      }
+      function focusFortuneFromLink() {
+        if (location.hash !== '#combinedFortune') return;
+        openFortuneFromLink();
+        panel.querySelector('summary').focus({ preventScroll: true });
+      }
+      window.addEventListener('hashchange', focusFortuneFromLink);
+      window.addEventListener('pageshow', e => { if (!e.persisted) focusFortuneFromLink(); });
+      openFortuneFromLink();
+      refreshFortune();
+    }
   </script>
 </body>
 </html>
