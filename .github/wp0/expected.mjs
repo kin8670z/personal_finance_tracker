@@ -28,7 +28,6 @@ baselineCases(['RT-06.full'],'phantom-save');
 baselineCases(['RT-07.update'],'old-caches-removed');
 baselineCases(['RT-08.cold'],'offline-other-document');
 baselineCases(['todo','diary','recipes','fridge','goals','kid','books','places','meds','wish'].map(k => 'RT-10.'+k),'silent-fallback');
-baselineCases(['RT-11.index'],'literal-markup');
 baselineCases(['RT-12.close'],'closed-detail-loading');
 baselineCases(['RT-12.recipes','RT-12.dict'],'stale-detail');
 baselineCases(['RT-13.tab-Enter','RT-13.chip-Enter','RT-13.chip-Space','RT-13.confirm-Enter','RT-13.confirm-Space'],'key-inactive');

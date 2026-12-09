@@ -477,6 +477,9 @@
 
   <script>
     const APP_VERSION = '16.0';
+    const ledgerText = value => String(value ?? '').replace(/[&<>"']/g, char =>
+      ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
+    const ledgerArg = value => ledgerText(JSON.stringify(value ?? null));
     const releaseNotesData = [
       { version: 'v16.0.1', date: '2026.12.08 (최신)', badge: '🛠️ 레시피 화면 고침', isLatest: true, items: [
         '🍳 레시피 화면이 안 열리던 문제를 고쳤어요'
@@ -1867,15 +1870,15 @@
       const f = document.getElementById('logFilter')?.value || 'IMPORTANT', kw = (document.getElementById('logSearchInput')?.value || '').toLowerCase();
       document.getElementById('logCountBadge').textContent = `총 ${changeLogs.length}건`;
       const mb = document.getElementById('menuLogCount'); if (mb) mb.textContent = `${changeLogs.length}건`;
-      const sumEl = document.getElementById('latestLogSummary'); if (changeLogs[0]) sumEl.innerHTML = `<b>[${changeLogs[0].action}]</b> ${changeLogs[0].detail}`;
+      const sumEl = document.getElementById('latestLogSummary'); if (changeLogs[0]) sumEl.innerHTML = `<b>[${ledgerText(changeLogs[0].action)}]</b> ${ledgerText(changeLogs[0].detail)}`;
       const filtered = changeLogs.filter(l => (f === 'IMPORTANT' ? l.category !== '등록' : (f === 'ALL' || l.category === f)) && (!kw || l.detail.toLowerCase().includes(kw) || l.action.toLowerCase().includes(kw)));
       const listEl = document.getElementById('changeLogList'), emptyEl = document.getElementById('emptyLogMsg');
       if (!filtered.length) { listEl.innerHTML = ''; emptyEl.classList.remove('hidden'); return; }
       emptyEl.classList.add('hidden');
       listEl.innerHTML = filtered.map(log => `
         <div class="flex items-center justify-between gap-2 bg-white dark:bg-slate-800 px-3 py-2 rounded-xl border border-slate-200/70 dark:border-slate-700 text-xs">
-          <div class="truncate"><span class="font-extrabold text-indigo-600 dark:text-indigo-400 mr-1.5">[${log.action}]</span><span>${log.detail}</span></div>
-          <div class="flex items-center gap-1.5 shrink-0">${log.undoData && !log.undone ? `<button onclick="undoFromLog(${log.id})" class="px-2 py-0.5 bg-indigo-50 text-indigo-600 rounded font-bold text-[11px]">↩️ 복구</button>` : ''}<span class="text-[10px] text-slate-400 font-mono">${log.time}</span></div>
+          <div class="truncate"><span class="font-extrabold text-indigo-600 dark:text-indigo-400 mr-1.5">[${ledgerText(log.action)}]</span><span>${ledgerText(log.detail)}</span></div>
+          <div class="flex items-center gap-1.5 shrink-0">${log.undoData && !log.undone ? `<button onclick="undoFromLog(${ledgerArg(log.id)})" class="px-2 py-0.5 bg-indigo-50 text-indigo-600 rounded font-bold text-[11px]">↩️ 복구</button>` : ''}<span class="text-[10px] text-slate-400 font-mono">${ledgerText(log.time)}</span></div>
         </div>`).join('');
     }
 
@@ -1980,7 +1983,6 @@
     function renderCardPerf() {
       const el = document.getElementById('cardPerfList'); if (!el) return;
       const ym = document.getElementById('monthFilter').value, prevYm = addMonthsToYM(ym, -1), nextYm = addMonthsToYM(ym, 1);
-      const esc = x => String(x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
       document.getElementById('cardPerfPeriod').textContent = `${Number(ym.slice(5))}월 실적 → ${Number(nextYm.slice(5))}월 혜택`;
       const perfList = cardPerfs.filter(cp => (cp.tiers || []).length);
       if (!perfList.length) { el.innerHTML = `<button type="button" onclick="openCardPerfModal()" class="text-xs text-slate-500 bg-slate-50 dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-600 rounded-xl py-4">➕ 쓰는 카드의 <b>전월 실적 기준</b>(예: 30만원)을 등록하면 얼마 남았는지 알려드려요</button>`; return; }
@@ -1994,8 +1996,8 @@
         if (!tiers.length) msg = '실적 기준을 넣어주세요';
         else if (next) msg = `<b class="text-rose-600 dark:text-rose-400">${man(next)}까지 ${man(next - cur.sum)} 남음</b>${reached ? ` <span class="text-emerald-600">(${man(reached)} 달성)</span>` : ''}${daysLeft ? ` · ${daysLeft}일 남음 · 하루 ${Math.ceil((next - cur.sum) / daysLeft).toLocaleString()}원` : (ym < currentYearMonth ? ' · 기간 종료' : '')}`;
         else msg = `<b class="text-emerald-600 dark:text-emerald-400">✅ 최고 구간 ${man(top)} 달성!</b>`;
-        const title = esc(cp.name ? `${cp.company} ${cp.name}` : cp.company) + (cp.method !== 'ALL' ? ` <span class="text-[10px] text-slate-400">${cp.method === '체크카드' ? '체크' : '신용'}</span>` : '');
-        return `<div onclick="filterByPerfCard('${esc(cp.company)}')" title="이 카드 내역만 보기" class="cursor-pointer bg-slate-50 dark:bg-slate-900 hover:bg-emerald-50/60 dark:hover:bg-slate-900/70 px-3 py-2.5 rounded-xl border border-slate-100 dark:border-slate-700">`
+        const title = ledgerText(cp.name ? `${cp.company} ${cp.name}` : cp.company) + (cp.method !== 'ALL' ? ` <span class="text-[10px] text-slate-400">${cp.method === '체크카드' ? '체크' : '신용'}</span>` : '');
+        return `<div onclick="filterByPerfCard(${ledgerArg(cp.company)})" title="이 카드 내역만 보기" class="cursor-pointer bg-slate-50 dark:bg-slate-900 hover:bg-emerald-50/60 dark:hover:bg-slate-900/70 px-3 py-2.5 rounded-xl border border-slate-100 dark:border-slate-700">`
           + `<div class="flex justify-between items-baseline gap-2 text-xs mb-1.5"><b class="truncate">${title}</b><span class="shrink-0"><b class="text-sm ${next ? 'text-slate-900 dark:text-slate-100' : 'text-emerald-600'}">${man(cur.sum)}</b><span class="text-slate-400"> / ${tiers.map(man).join(' · ') || '-'}</span></span></div>`
           + `<div class="relative w-full bg-slate-200 dark:bg-slate-700 rounded-full h-2 overflow-hidden"><div class="absolute inset-y-0 left-0 rounded-full ${next ? 'bg-emerald-500' : 'bg-emerald-600'}" style="width:${pct}%"></div>${ticks}</div>`
           + `<p class="text-[11px] mt-1.5 text-slate-600 dark:text-slate-300">${msg}</p>`
@@ -2023,7 +2025,7 @@
       // 카테고리: 변화 큰 순
       const cats = [...new Set([...Object.keys(cur.cats), ...Object.keys(base.cats)])].map(c => ({ c, a: cur.cats[c] || 0, b: base.cats[c] || 0 })).map(x => ({ ...x, d: x.a - x.b })).filter(x => x.d).sort((x, y) => Math.abs(y.d) - Math.abs(x.d));
       const maxAbs = Math.max(1, ...cats.map(x => Math.abs(x.d)));
-      box.innerHTML = cats.length ? cats.slice(0, 8).map(x => `<div class="bg-slate-50 dark:bg-slate-900 px-3 py-1.5 rounded-xl border border-slate-100 dark:border-slate-700"><div class="flex justify-between items-baseline gap-2 text-xs"><b class="truncate">${x.c}</b><span class="shrink-0 font-extrabold ${x.d > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}">${x.d > 0 ? '▲' : '▼'} ${Math.abs(x.d).toLocaleString()}원 <span class="text-[10px] font-semibold">(${pctTxt(x.a, x.b)})</span></span></div>`
+      box.innerHTML = cats.length ? cats.slice(0, 8).map(x => `<div class="bg-slate-50 dark:bg-slate-900 px-3 py-1.5 rounded-xl border border-slate-100 dark:border-slate-700"><div class="flex justify-between items-baseline gap-2 text-xs"><b class="truncate">${ledgerText(x.c)}</b><span class="shrink-0 font-extrabold ${x.d > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}">${x.d > 0 ? '▲' : '▼'} ${Math.abs(x.d).toLocaleString()}원 <span class="text-[10px] font-semibold">(${pctTxt(x.a, x.b)})</span></span></div>`
         + `<div class="flex items-center gap-2 mt-0.5"><div class="flex-1 bg-slate-200 dark:bg-slate-700 rounded-full h-1"><div class="h-1 rounded-full ${x.d > 0 ? 'bg-rose-400' : 'bg-emerald-400'}" style="width:${Math.round(Math.abs(x.d) / maxAbs * 100)}%"></div></div><span class="text-[10px] text-slate-400 shrink-0">${x.b.toLocaleString()} → ${x.a.toLocaleString()}</span></div></div>`).join('')
         + (cats.length > 8 ? `<p class="text-[10px] text-slate-400 px-1">외 ${cats.length - 8}개 카테고리</p>` : '')
         : `<p class="text-xs text-slate-400 text-center py-6">${base.total || cur.total ? '카테고리별 변화가 없어요.' : '비교할 지출 내역이 아직 없어요.'}</p>`;
@@ -2063,7 +2065,6 @@
     function renderCardBill() {
       const el = document.getElementById('cardBillList'); if (!el) return;
       const sumEl = document.getElementById('cardBillSummary'), list = cardPerfs.filter(cp => cp.payDay > 0);
-      const esc = x => String(x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
       const f = d => `${Number(d.slice(5, 7))}/${Number(d.slice(8))}`;
       if (!list.length) { sumEl.classList.add('hidden'); el.innerHTML = `<button type="button" onclick="openCardPerfModal()" class="text-xs text-slate-500 bg-slate-50 dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-600 rounded-xl py-4">➕ 카드의 <b>결제일</b>과 <b>이용기간</b>을 등록하면 다음 카드값을 미리 알려드려요</button>`; return; }
       // 오늘 이후 가장 가까운 결제일과 그 다음 결제일
@@ -2071,8 +2072,8 @@
       const rows = list.map(cp => {
         const firstYm = today <= payDateOf(cp, currentYearMonth) ? currentYearMonth : addMonthsToYM(currentYearMonth, 1);
         const bills = [firstYm, addMonthsToYM(firstYm, 1)].map(ym => { const b = billAmount(cp, ym); monthsTotal[ym] = (monthsTotal[ym] || 0) + b.sum; return { ym, ...b }; });
-        const title = esc(cp.name ? `${cp.company} ${cp.name}` : cp.company);
-        return `<div onclick="filterByPerfCard('${esc(cp.company)}')" title="이 카드 내역만 보기" class="cursor-pointer bg-slate-50 dark:bg-slate-900 hover:bg-rose-50/50 dark:hover:bg-slate-900/70 px-3 py-2.5 rounded-xl border border-slate-100 dark:border-slate-700">`
+        const title = ledgerText(cp.name ? `${cp.company} ${cp.name}` : cp.company);
+        return `<div onclick="filterByPerfCard(${ledgerArg(cp.company)})" title="이 카드 내역만 보기" class="cursor-pointer bg-slate-50 dark:bg-slate-900 hover:bg-rose-50/50 dark:hover:bg-slate-900/70 px-3 py-2.5 rounded-xl border border-slate-100 dark:border-slate-700">`
           + `<div class="flex justify-between items-baseline text-xs mb-1.5"><b class="truncate">${title}</b><span class="text-[10px] text-slate-400 shrink-0">매월 ${cp.payDay}일 결제</span></div>`
           + bills.map((b, i) => {
             const done = b.to < today, dLeft = Math.round((new Date(b.payDate) - new Date(today)) / 86400000);
@@ -2086,13 +2087,13 @@
     }
     function filterByPerfCard(company) {
       const sel = document.getElementById('cardFilter');
-      if (![...sel.options].some(o => o.value === company)) sel.insertAdjacentHTML('beforeend', `<option value="${company}">${company}</option>`);
+      if (![...sel.options].some(o => o.value === company)) sel.insertAdjacentHTML('beforeend', `<option value="${ledgerText(company)}">${ledgerText(company)}</option>`);
       sel.value = company; render(); document.getElementById('budgetSectionSub').scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
     function perfCompanies() { const set = new Set(['신한카드', '현대카드', '삼성카드', 'KB국민카드', '우리카드', '하나카드', '롯데카드', 'NH농협카드', '카카오뱅크', '토스뱅크']); transactions.forEach(t => { if (t.cardCompany && !['-', '기타', '자동이체'].includes(t.cardCompany)) set.add(t.cardCompany); }); return [...set]; }
     function resetCardPerfForm() {
       editingPerfId = null;
-      document.getElementById('cpCompany').innerHTML = perfCompanies().map(c => `<option>${c}</option>`).join('');
+      document.getElementById('cpCompany').innerHTML = perfCompanies().map(c => `<option>${ledgerText(c)}</option>`).join('');
       document.getElementById('cpStartDay').innerHTML = `<option value="1">매달 1일 ~ 말일</option>` + Array.from({ length: 27 }, (_, i) => i + 2).map(d => `<option value="${d}">전월 ${d}일 ~ 당월 ${d - 1}일</option>`).join('');
       document.getElementById('cpExclude').innerHTML = categories.expense.map(c => `<label class="flex items-center gap-1 text-[11px] bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1"><input type="checkbox" value="${c}" class="accent-emerald-600"> ${c}</label>`).join('');
       ['cpName', 'cpTiers'].forEach(id => document.getElementById(id).value = '');
@@ -2106,7 +2107,7 @@
     function closeCardPerfModal() { const m = document.getElementById('cardPerfModal'); m.classList.add('hidden'); m.classList.remove('flex'); }
     function editCardPerf(id) {
       const cp = cardPerfs.find(x => x.id === id); if (!cp) return; resetCardPerfForm(); editingPerfId = id;
-      const sel = document.getElementById('cpCompany'); if (![...sel.options].some(o => o.value === cp.company)) sel.insertAdjacentHTML('beforeend', `<option>${cp.company}</option>`);
+      const sel = document.getElementById('cpCompany'); if (![...sel.options].some(o => o.value === cp.company)) sel.insertAdjacentHTML('beforeend', `<option>${ledgerText(cp.company)}</option>`);
       sel.value = cp.company; document.getElementById('cpName').value = cp.name || ''; document.getElementById('cpMethod').value = cp.method || 'ALL';
       document.getElementById('cpTiers').value = (cp.tiers || []).join(', '); document.getElementById('cpStartDay').value = String(cp.startDay || 1); document.getElementById('cpInst').value = cp.inst || 'total';
       document.querySelectorAll('#cpExclude input').forEach(i => i.checked = (cp.exclude || []).includes(i.value));
@@ -2128,7 +2129,7 @@
     function renderCardPerfSettingList() {
       const el = document.getElementById('cardPerfSettingList'); saveCardPerfsLS();
       const sd = d => d > 1 ? `전월 ${d}일~당월 ${d - 1}일` : '매달 1일~말일';
-      el.innerHTML = cardPerfs.length ? cardPerfs.map(cp => `<div class="flex justify-between items-center gap-2 bg-slate-50 dark:bg-slate-900 px-3 py-2 rounded-xl border border-slate-200/70 text-xs"><button type="button" onclick="editCardPerf(${cp.id})" class="text-left min-w-0"><b>${cp.company}${cp.name ? ' ' + cp.name : ''}</b> <span class="text-slate-400">${cp.method === 'ALL' ? '' : '· ' + cp.method}</span><div class="text-[10px] text-slate-500">${(cp.tiers || []).length ? cp.tiers.join(' / ') + '만원 · ' + sd(cp.startDay) : '실적 안 봄'} · 할부 ${cp.inst === 'none' ? '제외' : cp.inst === 'total' ? '총액' : '월 납부액'}${(cp.exclude || []).length ? ' · 제외: ' + cp.exclude.join(', ') : ''}${cp.payDay ? ` · 💸 ${cp.payDay}일 결제` : ''}</div></button><button onclick="deleteCardPerf(${cp.id})" class="text-slate-400 hover:text-rose-600 font-bold px-2 shrink-0">✕</button></div>`).join('')
+      el.innerHTML = cardPerfs.length ? cardPerfs.map(cp => `<div class="flex justify-between items-center gap-2 bg-slate-50 dark:bg-slate-900 px-3 py-2 rounded-xl border border-slate-200/70 text-xs"><button type="button" onclick="editCardPerf(${ledgerArg(cp.id)})" class="text-left min-w-0"><b>${ledgerText(cp.company)}${cp.name ? ' ' + ledgerText(cp.name) : ''}</b> <span class="text-slate-400">${cp.method === 'ALL' ? '' : '· ' + ledgerText(cp.method)}</span><div class="text-[10px] text-slate-500">${(cp.tiers || []).length ? ledgerText(cp.tiers.join(' / ')) + '만원 · ' + sd(cp.startDay) : '실적 안 봄'} · 할부 ${cp.inst === 'none' ? '제외' : cp.inst === 'total' ? '총액' : '월 납부액'}${(cp.exclude || []).length ? ' · 제외: ' + ledgerText(cp.exclude.join(', ')) : ''}${cp.payDay ? ` · 💸 ${ledgerText(cp.payDay)}일 결제` : ''}</div></button><button onclick="deleteCardPerf(${ledgerArg(cp.id)})" class="text-slate-400 hover:text-rose-600 font-bold px-2 shrink-0">✕</button></div>`).join('')
         : `<p class="text-xs text-slate-400 text-center py-3">아직 등록한 카드가 없어요.</p>`;
     }
 
@@ -2211,7 +2212,7 @@
         if (!r || !r.length) throw new Error('이 설정으로는 샘플을 읽지 못했어요. 사용처나 알아보는 글자를 확인해 주세요.');
         const x = r[0];
         box.className = 'text-xs rounded-xl p-3 border border-emerald-200 bg-emerald-50/60 text-slate-700';
-        box.innerHTML = `✅ 이렇게 읽어요: <b>[${x.cardCompany}]</b> ${x.merchant} · <b>${x.amount.toLocaleString()}원</b> · ${x.date.slice(5).replace('-', '/')} · ${x.installmentMonths > 1 ? x.installmentMonths + '개월' : '일시불'} · ${x.category}`;
+        box.innerHTML = `✅ 이렇게 읽어요: <b>[${ledgerText(x.cardCompany)}]</b> ${ledgerText(x.merchant)} · <b>${x.amount.toLocaleString()}원</b> · ${x.date.slice(5).replace('-', '/')} · ${x.installmentMonths > 1 ? x.installmentMonths + '개월' : '일시불'} · ${ledgerText(x.category)}`;
       } catch (e) {
         box.className = 'text-xs rounded-xl p-3 border border-rose-200 bg-rose-50 text-rose-700';
         box.textContent = '⚠️ ' + e.message;
@@ -2229,8 +2230,7 @@
     function deleteSmsTemplate(id) { const t = smsTemplates.find(x => x.id === id); if (!t || !confirm(`[${t.card}] 문자 형식을 지울까요?`)) return; smsTemplates = smsTemplates.filter(x => x.id !== id); saveSmsTemplatesLS(); renderSmsTemplateList(); }
     function renderSmsTemplateList() {
       const el = document.getElementById('smsTemplateList'); saveSmsTemplatesLS();
-      const esc = x => String(x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-      el.innerHTML = smsTemplates.length ? smsTemplates.map(t => `<div class="flex justify-between items-start gap-2 bg-slate-50 dark:bg-slate-900 px-3 py-2 rounded-xl border border-slate-200/70 text-xs"><div class="min-w-0"><b>${esc(t.card)}</b> <span class="text-slate-400">· '${esc(t.key)}' 포함 문자</span><pre class="mt-1 text-[10px] text-slate-500 whitespace-pre-wrap break-all font-sans">${esc(t.sample)}</pre></div><button onclick="deleteSmsTemplate(${t.id})" class="text-slate-400 hover:text-rose-600 font-bold px-2 shrink-0">✕</button></div>`).join('')
+      el.innerHTML = smsTemplates.length ? smsTemplates.map(t => `<div class="flex justify-between items-start gap-2 bg-slate-50 dark:bg-slate-900 px-3 py-2 rounded-xl border border-slate-200/70 text-xs"><div class="min-w-0"><b>${ledgerText(t.card)}</b> <span class="text-slate-400">· '${ledgerText(t.key)}' 포함 문자</span><pre class="mt-1 text-[10px] text-slate-500 whitespace-pre-wrap break-all font-sans">${ledgerText(t.sample)}</pre></div><button onclick="deleteSmsTemplate(${ledgerArg(t.id)})" class="text-slate-400 hover:text-rose-600 font-bold px-2 shrink-0">✕</button></div>`).join('')
         : `<p class="text-xs text-slate-400 text-center py-3">아직 등록한 형식이 없어요. (하나카드·KB국민카드는 기본으로 읽어요)</p>`;
     }
 
@@ -2299,11 +2299,9 @@
       parsedSMSResults = parseBulkSMS(document.getElementById('smsInput').value);
       const area = document.getElementById('smsPreviewArea'); if (!parsedSMSResults.length) { area.classList.add('hidden'); return; }
       area.classList.remove('hidden'); document.getElementById('smsCountText').textContent = `🔍 자동 분석 완료 (${parsedSMSResults.length}건)`;
-      document.getElementById('smsPreviewList').innerHTML = parsedSMSResults.map(i => `<div class="flex justify-between bg-white dark:bg-slate-900 border border-indigo-100 rounded-lg p-2 text-xs"><span><b>[${i.cardCompany}]</b> ${i.merchant} (${i.category})</span><b class="${i.type === 'income' ? 'text-emerald-600' : 'text-rose-600'}">${i.amount.toLocaleString()}원</b></div>`).join('');
+      document.getElementById('smsPreviewList').innerHTML = parsedSMSResults.map(i => `<div class="flex justify-between bg-white dark:bg-slate-900 border border-indigo-100 rounded-lg p-2 text-xs"><span><b>[${ledgerText(i.cardCompany)}]</b> ${ledgerText(i.merchant)} (${ledgerText(i.category)})</span><b class="${i.type === 'income' ? 'text-emerald-600' : 'text-rose-600'}">${i.amount.toLocaleString()}원</b></div>`).join('');
     }
     async function pasteAndRegisterClipboard() { try { const t = await navigator.clipboard.readText(); if (!t.trim()) return alert('클립보드가 비어있습니다.'); document.getElementById('smsInput').value = t; previewSMS(); if (parsedSMSResults.length) registerAllSMS(); } catch (e) { alert('아래 입력창에 직접 붙여넣기 해주세요.'); } }
-    function checkIncomingSharedSMS() { const p = new URLSearchParams(window.location.search), txt = p.get('sms') || p.get('text'); if (txt) { document.getElementById('smsInput').value = txt; previewSMS(); window.history.replaceState({}, document.title, window.location.pathname); if (parsedSMSResults.length) setTimeout(() => registerAllSMS(), 250); } }
-    function testUrlAutoRegister() { closeGalaxyAutoModal(); const u = `${window.location.pathname}?sms=${encodeURIComponent(`[Web발신] 현대카드 승인 ${today.slice(5,7)}/${today.slice(8,10)} 15:20 18,900원 일시불 쿠팡이츠`)}&auto=1`; window.history.replaceState({}, document.title, u); checkIncomingSharedSMS(); }
     function fillSampleSMS() { const m = today.slice(5, 7), d = today.slice(8, 10); document.getElementById('smsInput').value = `[Web발신] 삼성카드 승인 ${m}/${d} 13:10 450,000원 3개월 무신사스토어\n[Web발신] 신한카드 승인 ${m}/${d} 12:30 14,500원 일시불 버거킹강남점 누적 520,000원`; previewSMS(); }
     function fillFormFromSMS() { if (!parsedSMSResults.length) return; exitEditMode(); const f = parsedSMSResults[0]; setType(f.type); document.getElementById('txDate').value = f.date; document.getElementById('txCategory').value = f.category; document.getElementById('txMethod').value = f.method; document.getElementById('txCardCompany').value = f.cardCompany; document.getElementById('txInstallment').value = String(f.installmentMonths); document.getElementById('txMerchant').value = f.merchant; document.getElementById('txMemo').value = f.memo; document.getElementById('txAmount').value = f.amount; toggleCardOptions(); updateInstallmentNotice(); }
     function registerAllSMS() { if (!parsedSMSResults.length) return; parsedSMSResults.forEach(i => transactions.push(...createTransactionsWithInstallment(i))); addChangeLog('등록', '문자 자동등록', `${parsedSMSResults.length}건 자동 등록`); document.getElementById('monthFilter').value = parsedSMSResults[0].date.slice(0, 7); document.getElementById('smsInput').value = ''; document.getElementById('smsPreviewArea').classList.add('hidden'); parsedSMSResults = []; saveAndRender(); showToast('⚡ 결제문자 자동 등록 완료!'); }
@@ -2316,7 +2314,7 @@
       const on = document.getElementById('txCategory').value === '✈️ 여행';
       document.getElementById('tripRow').classList.toggle('hidden', !on); if (!on) return;
       const ts = tripList(), d = document.getElementById('txDate').value, near = ts.find(t => t.start && t.end && d >= t.start && d <= t.end) || ts.filter(t => t.start && t.start >= d).sort((a, b) => a.start.localeCompare(b.start))[0] || null;   // 여행 중이면 그 여행, 아니면 다가오는 여행(미리 예약)
-      document.getElementById('txTrip').innerHTML = `<option value="">(여행 선택 안 함)</option>` + ts.map(t => `<option value="${t.id}">${t.emoji || '✈️'} ${String(t.name).replace(/</g, '&lt;')}</option>`).join('');
+      document.getElementById('txTrip').innerHTML = `<option value="">(여행 선택 안 함)</option>` + ts.map(t => `<option value="${ledgerText(t.id)}">${ledgerText(t.emoji || '✈️')} ${ledgerText(t.name)}</option>`).join('');
       document.getElementById('txTrip').value = trip != null ? String(trip || '') : (near ? String(near.id) : '');
       const g = sub || guessTripSub(document.getElementById('txMerchant').value); if (g) document.getElementById('txSub').value = g;
     }
@@ -2387,7 +2385,7 @@
 
     function renderFixedExpenseList() {
       const el = document.getElementById('fixedExpenseList'); if (!fixedExpenses.length) { el.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">등록된 고정 지출이 없습니다.</p>`; return; }
-      el.innerHTML = fixedExpenses.map(i => `<div class="flex justify-between items-center bg-slate-50 dark:bg-slate-900 px-3 py-2 rounded-xl border border-slate-200/70 text-xs"><div><b>${i.name}</b> (${i.category}) · 매월 ${i.day}일 · <b class="text-indigo-600">${i.amount.toLocaleString()}원</b></div><button onclick="deleteFixedExpenseItem(${i.id})" class="text-slate-400 hover:text-rose-600 font-bold px-2">✕</button></div>`).join('');
+      el.innerHTML = fixedExpenses.map(i => `<div class="flex justify-between items-center bg-slate-50 dark:bg-slate-900 px-3 py-2 rounded-xl border border-slate-200/70 text-xs"><div><b>${ledgerText(i.name)}</b> (${ledgerText(i.category)}) · 매월 ${ledgerText(i.day)}일 · <b class="text-indigo-600">${i.amount.toLocaleString()}원</b></div><button onclick="deleteFixedExpenseItem(${ledgerArg(i.id)})" class="text-slate-400 hover:text-rose-600 font-bold px-2">✕</button></div>`).join('');
     }
     function addFixedExpenseItem() {
       const name = document.getElementById('feName').value.trim(), category = document.getElementById('feCategory').value, day = Number(document.getElementById('feDay').value), amount = Number(document.getElementById('feAmount').value);
@@ -2517,7 +2515,7 @@
       document.getElementById('instNextMonthText').textContent = nextInst.reduce((a, b) => a + b.amount, 0).toLocaleString() + '원';
       document.getElementById('instTotalRemainText').textContent = remInst.reduce((a, b) => a + b.amount, 0).toLocaleString() + '원';
       document.getElementById('installmentActiveBadge').textContent = `이번 달 ${thisInst.length}건`;
-      document.getElementById('instMiniList').innerHTML = thisInst.length ? thisInst.map(t => `<div class="flex justify-between bg-indigo-50/60 dark:bg-indigo-950/50 px-2.5 py-1 rounded"><span>💳 [${t.cardCompany}] ${t.merchant} (${t.installmentCurrent}/${t.installmentMonths})</span><b class="text-rose-600">${t.amount.toLocaleString()}원</b></div>`).join('') : `<p class="text-slate-400">할부 내역이 없습니다.</p>`;
+      document.getElementById('instMiniList').innerHTML = thisInst.length ? thisInst.map(t => `<div class="flex justify-between bg-indigo-50/60 dark:bg-indigo-950/50 px-2.5 py-1 rounded"><span>💳 [${ledgerText(t.cardCompany)}] ${ledgerText(t.merchant)} (${ledgerText(t.installmentCurrent)}/${ledgerText(t.installmentMonths)})</span><b class="text-rose-600">${t.amount.toLocaleString()}원</b></div>`).join('') : `<p class="text-slate-400">할부 내역이 없습니다.</p>`;
 
       const filteredTx = monthTx.filter(t => {
         const mKw = (t.merchant || '').toLowerCase().includes(keyword) || (t.memo || '').toLowerCase().includes(keyword) || (t.category || '').toLowerCase().includes(keyword) || (t.cardCompany || '').toLowerCase().includes(keyword);
@@ -2541,25 +2539,24 @@
           + `<div class="relative w-full bg-slate-200 dark:bg-slate-700 rounded-full h-1.5"><div class="absolute inset-y-0 left-0 rounded-full ${over ? 'bg-rose-300' : 'bg-indigo-200'}" style="width:${base}%"></div><div class="absolute inset-y-0 left-0 rounded-full bg-indigo-600" style="width:${fpct}%"></div></div>`
           + `<p class="text-[10px] mt-1 text-slate-500">${s ? `이 카테고리 지출의 ${Math.round(fs / s * 100)}%` : ''}${b ? ` · ${over ? `<span class="text-rose-600 font-bold">전체 ${fmtW(s - b)} 초과</span>` : `전체 남은 예산 ${fmtW(b - s)}`}` : ''}</p></div>`;
       };
-      const escH = x => String(x).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
       const byMerchant = list => { const m = {}; list.forEach(t => { const k = t.merchant || t.category; (m[k] = m[k] || { n: 0, sum: 0 }); m[k].n++; m[k].sum += t.amount; }); return Object.entries(m).sort((x, y) => y[1].sum - x[1].sum); };
-      const merchantRows = (rows, total, color) => rows.slice(0, 10).map(([k, v]) => `<div class="px-1"><div class="flex justify-between text-[11px]"><span class="truncate min-w-0">${escH(k)} <span class="text-slate-400">· ${v.n}건</span></span><b class="shrink-0 ml-2">${v.sum.toLocaleString()}원</b></div><div class="w-full bg-slate-100 dark:bg-slate-700 rounded-full h-1 mt-0.5"><div class="${color} h-1 rounded-full" style="width:${total ? Math.round(v.sum / total * 100) : 0}%"></div></div></div>`).join('') + (rows.length > 10 ? `<p class="text-[10px] text-slate-400 px-1">외 ${rows.length - 10}곳</p>` : '');
+      const merchantRows = (rows, total, color) => rows.slice(0, 10).map(([k, v]) => `<div class="px-1"><div class="flex justify-between text-[11px]"><span class="truncate min-w-0">${ledgerText(k)} <span class="text-slate-400">· ${v.n}건</span></span><b class="shrink-0 ml-2">${v.sum.toLocaleString()}원</b></div><div class="w-full bg-slate-100 dark:bg-slate-700 rounded-full h-1 mt-0.5"><div class="${color} h-1 rounded-full" style="width:${total ? Math.round(v.sum / total * 100) : 0}%"></div></div></div>`).join('') + (rows.length > 10 ? `<p class="text-[10px] text-slate-400 px-1">외 ${rows.length - 10}곳</p>` : '');
       const budgetSub = document.getElementById('budgetSectionSub');
       const cardLabel = cardFilter === 'INSTALLMENT' ? '할부 내역' : cardFilter;
       const activeF = [catFilter !== 'ALL' && catFilter, cardFilter !== 'ALL' && cardLabel, keyword && `'${keyword}' 검색`].filter(Boolean);
-      budgetSub.innerHTML = activeF.length ? `🔍 <b class="text-indigo-600">${activeF.map(escH).join(' · ')}</b> 필터 적용 중 · <button type="button" onclick="clearListFilters()" class="underline font-bold">전체 보기</button>` : '사용 금액과 설정된 예산 금액을 비교하세요.';
+      budgetSub.innerHTML = activeF.length ? `🔍 <b class="text-indigo-600">${activeF.map(ledgerText).join(' · ')}</b> 필터 적용 중 · <button type="button" onclick="clearListFilters()" class="underline font-bold">전체 보기</button>` : '사용 금액과 설정된 예산 금액을 비교하세요.';
       if (catFilter === 'ALL' && !listFiltered) {
         document.getElementById('categoryBudgetList').innerHTML = categories.expense.map(c => budgetCard(c)).join('');
       } else if (catFilter === 'ALL') {
         const cats = categories.expense.filter(c => filtSpent[c]).sort((x, y) => filtSpent[y] - filtSpent[x]);
         const fTotal = cats.reduce((x, c) => x + filtSpent[c], 0), fCount = filteredTx.filter(t => t.type === 'expense').length;
         document.getElementById('categoryBudgetList').innerHTML = cats.length
-          ? `<div class="bg-indigo-50 dark:bg-slate-900 px-3 py-2 rounded-xl border border-indigo-100 dark:border-slate-700 text-xs"><b>${escH(activeF.join(' · '))}</b> 지출 <b class="text-indigo-600">${fmtW(fTotal)}</b> <span class="text-slate-500">(${fCount}건 · 이 달 전체 지출의 ${expense ? Math.round(fTotal / expense * 100) : 0}%)</span></div>` + cats.map(c => budgetCard(c, filtSpent[c])).join('')
+          ? `<div class="bg-indigo-50 dark:bg-slate-900 px-3 py-2 rounded-xl border border-indigo-100 dark:border-slate-700 text-xs"><b>${ledgerText(activeF.join(' · '))}</b> 지출 <b class="text-indigo-600">${fmtW(fTotal)}</b> <span class="text-slate-500">(${fCount}건 · 이 달 전체 지출의 ${expense ? Math.round(fTotal / expense * 100) : 0}%)</span></div>` + cats.map(c => budgetCard(c, filtSpent[c])).join('')
           : `<p class="text-[11px] text-slate-400 text-center py-3">이 달에는 필터에 맞는 지출이 없어요.</p>`;
       } else {
         const list = filteredTx.filter(t => t.type === (catIsExpense ? 'expense' : 'income')), total = list.reduce((x, t) => x + t.amount, 0), rows = byMerchant(list);
         const head = catIsExpense ? budgetCard(catFilter, listFiltered ? (filtSpent[catFilter] || 0) : null)
-          : `<div class="bg-emerald-50 dark:bg-slate-900 px-3 py-2 rounded-xl border border-emerald-100 dark:border-slate-700 text-xs"><b>${escH(catFilter)}</b> <span class="text-slate-500">· 수입 카테고리는 예산이 없어요</span><div class="mt-1">이번 달 <b class="text-emerald-600">${fmtW(total)}</b> (${list.length}건)</div></div>`;
+          : `<div class="bg-emerald-50 dark:bg-slate-900 px-3 py-2 rounded-xl border border-emerald-100 dark:border-slate-700 text-xs"><b>${ledgerText(catFilter)}</b> <span class="text-slate-500">· 수입 카테고리는 예산이 없어요</span><div class="mt-1">이번 달 <b class="text-emerald-600">${fmtW(total)}</b> (${list.length}건)</div></div>`;
         document.getElementById('categoryBudgetList').innerHTML = head + (rows.length
           ? `<p class="text-[11px] font-bold text-slate-500 mt-2 px-1">사용처별 ${catIsExpense ? '지출' : '수입'}</p>` + merchantRows(rows, total, catIsExpense ? 'bg-indigo-400' : 'bg-emerald-400')
           : `<p class="text-[11px] text-slate-400 text-center py-3">이 달에는 필터에 맞는 내역이 없어요.</p>`);
@@ -2597,22 +2594,22 @@
               </tr>`;
           }
           const isEd = editingTxId === t.id, cleanCat = (t.category || '').replace(/^[^\w가-힣]+\s*/, '') + (t.sub ? ` · ${t.sub}` : '');
-          const instTxt = t.installmentMonths > 1 ? ` · 할부 ${t.installmentCurrent}/${t.installmentMonths}` : '';
+          const instTxt = t.installmentMonths > 1 ? ` · 할부 ${ledgerText(t.installmentCurrent)}/${ledgerText(t.installmentMonths)}` : '';
           html += `
-            <tr onclick="enterEditMode(${t.id})" class="${isEd ? 'bg-indigo-50/90 dark:bg-indigo-950/80' : 'hover:bg-slate-50 dark:hover:bg-slate-800/40'} cursor-pointer transition">
+            <tr onclick="enterEditMode(${ledgerArg(t.id)})" class="${isEd ? 'bg-indigo-50/90 dark:bg-indigo-950/80' : 'hover:bg-slate-50 dark:hover:bg-slate-800/40'} cursor-pointer transition">
               <td class="py-3 px-2.5 align-top">
                 <div class="text-xs sm:text-sm text-slate-900 dark:text-slate-100 leading-snug">
-                  <span class="font-extrabold">${t.merchant || '-'}</span>
-                  ${t.memo ? `<span class="text-slate-400 mx-1">·</span><span class="text-slate-600 dark:text-slate-300 font-medium">${t.memo}</span>` : ''}
+                  <span class="font-extrabold">${ledgerText(t.merchant || '-')}</span>
+                  ${t.memo ? `<span class="text-slate-400 mx-1">·</span><span class="text-slate-600 dark:text-slate-300 font-medium">${ledgerText(t.memo)}</span>` : ''}
                 </div>
-                <div class="text-[11px] text-slate-400 mt-0.5">${cleanCat} · ${t.type === 'income' ? (t.cardCompany && t.cardCompany !== '-' ? t.cardCompany : (t.method || '계좌이체')) : (t.cardCompany || t.method)}${instTxt}</div>
+                <div class="text-[11px] text-slate-400 mt-0.5">${ledgerText(cleanCat)} · ${ledgerText(t.type === 'income' ? (t.cardCompany && t.cardCompany !== '-' ? t.cardCompany : (t.method || '계좌이체')) : (t.cardCompany || t.method))}${instTxt}</div>
               </td>
               <td class="py-3 px-1.5 text-right font-bold text-emerald-600 dark:text-emerald-400 whitespace-nowrap align-top font-mono">${t.type === 'income' ? t.amount.toLocaleString() : ''}</td>
               <td class="py-3 px-1.5 text-right font-bold text-rose-500 dark:text-rose-400 whitespace-nowrap align-top font-mono">${t.type === 'expense' ? t.amount.toLocaleString() : ''}</td>
               <td class="py-3 px-2 text-right font-bold text-slate-700 dark:text-slate-200 whitespace-nowrap align-top font-mono">${(balMap[t.id] || 0).toLocaleString()}</td>
               <td class="py-3 px-1.5 text-center whitespace-nowrap align-top">
-                <button type="button" onclick="event.stopPropagation(); enterEditMode(${t.id})" class="text-[11px] text-sky-500 hover:underline font-bold mr-1">수정</button>
-                <button type="button" onclick="event.stopPropagation(); deleteTx(${t.id})" class="text-[11px] text-slate-300 hover:text-rose-500 font-bold">✕</button>
+                <button type="button" onclick="event.stopPropagation(); enterEditMode(${ledgerArg(t.id)})" class="text-[11px] text-sky-500 hover:underline font-bold mr-1">수정</button>
+                <button type="button" onclick="event.stopPropagation(); deleteTx(${ledgerArg(t.id)})" class="text-[11px] text-slate-300 hover:text-rose-500 font-bold">✕</button>
               </td>
             </tr>`;
         });
