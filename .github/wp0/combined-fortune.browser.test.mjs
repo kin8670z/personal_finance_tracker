@@ -44,7 +44,7 @@ for (const dark of [false, true]) {
       const saju = page.locator('#daily');
       const before = await saju.textContent();
       assert.match(await page.locator('#dTitle').textContent(), /합성 가족/);
-      await section.locator('summary').click();
+      await section.locator(':scope > summary').click();
       await result.waitFor();
       assert.match(await section.textContent(), /오락용/);
       assert.match(await result.textContent(), /태양.*정방향/);
@@ -71,6 +71,7 @@ for (const dark of [false, true]) {
 
       const defaultResult = await result.textContent();
       const choice = page.locator('#fortuneCard');
+      await page.getByText('카드 바꾸기', { exact: true }).press('Enter');
       await choice.selectOption({ label: '질문하고 뽑기 · 여사제 · 역방향' });
       assert.match(await result.textContent(), /여사제.*역방향/);
       await choice.selectOption({ label: '오늘의 한 장 · 태양 · 정방향' });
@@ -87,7 +88,7 @@ test('본인 프로필이나 당일 카드가 없으면 기존 링크로 안내�
       await seed(context, { people, journal: [{ ...draw, d: '2026-12-08' }] });
       await context.go('saju.html');
       const { page } = context;
-      await page.locator('#combinedFortune summary').click();
+      await page.locator('#combinedFortune > summary').click();
       await page.locator('#fortuneStatus').waitFor();
       assert.match(await page.locator('#fortuneStatus').textContent(), people[0].me ? /오늘 저장한 카드가 없어요/ : /‘나’로 지정/);
       assert.equal(await page.locator('#fortuneResult').isVisible(), false);
@@ -107,7 +108,8 @@ test('다른 탭에서 지운 카드와 자정에 만료된 카드는 다시 선
     const choice = page.locator('#fortuneCard');
     const status = page.locator('#fortuneStatus');
     const result = page.locator('#fortuneResult');
-    await page.locator('#combinedFortune summary').click();
+    await page.locator('#combinedFortune > summary').click();
+    await page.getByText('카드 바꾸기', { exact: true }).click();
     await choice.selectOption('0');
 
     const second = await ctx.newPage();
@@ -118,14 +120,14 @@ test('다른 탭에서 지운 카드와 자정에 만료된 카드는 다시 선
 
     await status.waitFor();
     assert.match(await status.textContent(), /삭제됐어요/);
-    assert.equal(await result.isVisible(), false);
-    await choice.selectOption('0');
+    assert.equal(await page.locator('#fortuneTheme').isVisible(), false);
+    await page.getByRole('button', { name: '이 카드로 종합운세 보기' }).click();
     await result.waitFor();
     await page.clock.fastForward(185_000);
     await status.waitFor();
     assert.match(await status.textContent(), /만료되었거나/);
-    assert.equal(await result.isVisible(), false);
-    await choice.selectOption('0');
+    assert.equal(await page.locator('#fortuneTheme').isVisible(), false);
+    await page.getByRole('button', { name: '이 카드로 종합운세 보기' }).click();
     await result.waitFor();
     assert.match(await result.textContent(), /태양/);
     assert.deepEqual(await page.evaluate(() => window.testStorageWrites), initialWrites);

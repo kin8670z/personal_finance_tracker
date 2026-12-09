@@ -43,7 +43,10 @@ for (const dark of [false, true]) {
       const order = await page.locator('#tarotCard, #sajuCard, #combinedFortuneCard')
         .evaluateAll(nodes => nodes.map(el => Number(getComputedStyle(el).order)));
       assert.deepEqual(order, [430, 440, 450]);
-      assert.match(await tile.textContent(), /오락용 · 같은 방향 ·/);
+      assert.match(await tile.textContent(), /한 가지에 힘을 모아.*오락용/s);
+      assert.deepEqual(await tile.getByRole('list', { name: '오늘의 키워드' }).locator('li').allTextContents(), ['한 가지에 집중', '같은 박자']);
+      assert.doesNotMatch(await tile.textContent(), /★|기쁨|성공|활력/);
+      assert.equal(await tile.evaluate(el => getComputedStyle(el).gridColumn), '1 / -1');
       assert.doesNotMatch(await tile.textContent(), /합성|2000-01-01|11:00/);
       const link = tile.getByRole('link', { name: '종합운세 보기' });
       assert.equal(await link.getAttribute('href'), './saju.html#combinedFortune');
@@ -59,7 +62,7 @@ for (const dark of [false, true]) {
       await link.press('Enter');
       await page.locator('#fortuneResult').waitFor();
       assert.match(await page.locator('#fortuneResult').textContent(), /태양.*정방향/);
-      await page.waitForFunction(() => document.activeElement === document.querySelector('#combinedFortune summary'));
+      await page.waitForFunction(() => document.activeElement === document.querySelector('#combinedFortune > summary'));
     }, { dark });
   });
 }
@@ -162,7 +165,8 @@ for (const dark of [false, true]) {
           .replace('<script src="https://cdn.tailwindcss.com"></script>', '<link rel="stylesheet" href="/wp0.css">');
         await page.route('**/tarot.html?baseline=1', route => route.fulfill({ status: 200, contentType: 'text/html', body }));
         await go('tarot.html?baseline=1');
-        assert.equal(await page.getByRole('link', { name: '오늘의 종합운세 보기' }).count(), 0);
+        assert.equal(await page.getByRole('link', { name: '오늘의 종합운세 보기' }).count(),
+          process.env.FORTUNE_TAROT_BASELINE_WITH_LINK ? 1 : 0);
         baseline = await tarotSnapshot(page);
       }
       await go('tarot.html');
