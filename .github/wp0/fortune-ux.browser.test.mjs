@@ -98,7 +98,10 @@ for (const dark of [false, true]) {
         assert.equal(await luck.evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length), 2);
         const reason = await page.evaluate(({ date, me }) =>
           DDCombinedFortune.combine(date, me.id, DDSaju.daily(me, date), { id: 'M19', rev: false }, DDTarot.daily('M19', false)).reason, { date, me });
-        assert.ok((await result.textContent()).includes(reason));
+        assert.ok((await result.textContent()).includes(reason.replace('(정방향, 기쁨)', '(정방향)')));
+        assert.equal(await result.locator('#fortuneCardPreview .rounded-full').textContent(), '기쁨');
+        assert.match(await result.locator('#fortuneCardPreview').innerText(), /기본 의미 성공·활력/);
+        assert.equal(await result.getByRole('heading', { name: /타로 메시지/ }).locator('..').locator('p').textContent(), '성과가 빛나요');
         const picker = page.locator('#fortunePicker');
         const accordion = result.locator('.fortune-tarot-details');
         const summary = accordion.locator('summary');
@@ -253,7 +256,7 @@ test('오늘 재미 탭은 현지 자정에 갱신되고 일일 카드가 없는
     const tile = page.locator('#combinedFortuneCard');
     await tile.getByRole('link', { name: '오늘의 종합운세 자세히' }).waitFor();
     await page.clock.fastForward(31_000);
-    await tile.getByRole('link', { name: '종합운세에서 카드 고르기' }).press('Enter');
+    await tile.getByRole('link', { name: '오늘의 종합운세 자세히' }).press('Enter');
     const picker = page.locator('#fortunePicker');
     await picker.locator('select').waitFor();
     assert.equal(await picker.locator('select').inputValue(), '');

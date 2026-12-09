@@ -326,14 +326,16 @@
         let illustration;
         try { illustration = tarot.art?.face?.(entry.id, 'fortune-'); } catch {}
         const direction = entry.rev ? '역방향' : '정방향';
-        const { c } = reading;
+        const { c, key, kw } = reading;
+        const otherMeanings = kw.split('·').slice(1).join('·');
+        const reason = result?.reason.replace(`(${direction}, ${key})`, `(${direction})`);
         const cardType = c.major ? `메이저 아르카나 ${tarot.art?.roman?.(c.num) ?? c.num}` : `${c.theme} · ${c.tip}`;
         return `<div class="fortune-card-content">
           ${illustration ? `<div class="fortune-card-art" aria-hidden="true"${entry.rev ? ' style="transform: rotate(180deg)"' : ''}>${illustration}</div>` : ''}
           <div class="fortune-card-copy space-y-1 text-sm leading-relaxed">
-            <p class="font-extrabold text-slate-900">${esc(reading.c.n)} · ${direction}</p>
-            <p class="text-slate-700"><b>기본 의미</b> ${esc(reading.kw)}</p>
-            ${result ? `<p class="text-slate-700"><b>함께 보는 이유</b> ${esc(result.reason)}</p>` : ''}
+            <p class="font-extrabold text-slate-900">${esc(c.n)} · ${direction} <span class="ml-1 inline-block rounded-full border border-slate-200 px-2 text-xs font-bold text-indigo-700">${esc(key)}</span></p>
+            ${otherMeanings ? `<p class="text-slate-700"><b>기본 의미</b> ${esc(otherMeanings)}</p>` : ''}
+            ${result ? `<p class="text-slate-700"><b>함께 보는 이유</b> ${esc(reason)}</p>` : ''}
             ${illustration ? '' : '<p class="text-slate-700">카드 그림을 불러오지 못했어요.</p>'}
           </div>
         </div>
@@ -387,7 +389,7 @@
       }
 
       function renderExtra(copy, sajuReading, reading) {
-        const rows = [['🀄', '사주 메시지', sajuReading.all], ['🔮', '타로 메시지', reading.kw],
+        const rows = [['🀄', '사주 메시지', sajuReading.all], ['🔮', '타로 메시지', reading.msg || reading.kw],
           ['🔗', '두 결과의 접점', copy.connection], ['🪄', '종합 해석', copy.reading]];
         return `<section class="border-t border-slate-200 pt-4">
           <h3 class="font-extrabold text-slate-900">종합운세 추가 해석</h3>

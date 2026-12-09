@@ -1218,15 +1218,15 @@
       '속도 조절': ['마음의 속도와 실제 속도', '사주와 타로가 가리키는 박자가 서로 달라요. 하고 싶은 마음과 지금의 여건을 함께 살펴보면 균형을 잡는 데 도움이 될 수 있어요.']
     };
 
-    function combinedFortuneHead(href, action) {
+    function combinedFortuneHead() {
       const template = document.createElement('template');
-      template.innerHTML = head('<span aria-hidden="true">🪄</span> 오늘의 종합운세', href);
+      template.innerHTML = head('<span aria-hidden="true">🪄</span> 오늘의 종합운세', './saju.html#combinedFortune');
       const link = template.content.querySelector('a');
-      // 이 타일의 링크는 메뉴 전체가 아닌 섹션이나 바로 할 일로 연결된다.
+      // 이 타일의 링크는 사주의 종합운세 섹션을 연다.
       link.removeAttribute('data-menu-name-href');
       link.removeAttribute('data-menu-name-fallback');
-      link.textContent = `${action || '자세히'} →`;
-      link.setAttribute('aria-label', action || '오늘의 종합운세 자세히');
+      link.textContent = '자세히 →';
+      link.setAttribute('aria-label', '오늘의 종합운세 자세히');
       return link.parentElement.outerHTML;
     }
 
@@ -1249,17 +1249,13 @@
       const person = engine.personalProfile(sajuState?.people);
       const cards = engine.dailyCards(tarotState?.journal, date, tarot.DECK);
       const card = engine.resolveCard(cards, null, false);
-      let summary, result, href = './saju.html#combinedFortune', action;
+      let summary, result;
       if (!person) {
         summary = '사주에서 본인을 ‘나’로 지정해 주세요.';
-        action = '사주 프로필 설정 안내';
       } else if (!card && !cards.length) {
         summary = '오늘 저장한 타로 카드가 없어요.';
-        href = './tarot.html?daily=1';
-        action = '오늘의 타로 뽑기';
       } else if (!card) {
         summary = '오늘 저장한 카드 중 한 장을 골라 주세요.';
-        action = '종합운세에서 카드 고르기';
       } else {
         result = engine.combine(date, person.id, saju.daily(person, date), card, tarot.daily(card.id, card.rev));
       }
@@ -1281,7 +1277,7 @@
             ${lucky ? `<p><span aria-hidden="true">${lucky[0]}</span> <b class="text-slate-900">행운의 ${lucky[1]}</b> ${esc(lucky[2])}</p>` : ''}
           </div>`;
       }
-      const html = combinedFortuneHead(href, action) + content + '<p class="mt-2 text-xs text-slate-600">오락용</p>';
+      const html = combinedFortuneHead() + content + '<p class="mt-2 text-xs text-slate-600">오락용</p>';
       if (combinedFortuneMarkup !== html) {
         box.innerHTML = html;
         combinedFortuneMarkup = html;
