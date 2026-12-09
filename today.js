@@ -1210,6 +1210,50 @@
       box.classList.remove('hidden');
       box.innerHTML = card1('🀄 오늘의 운세', './saju.html', '', `<span class="block text-sm font-extrabold text-amber-500">${st(r.st.all)}</span><span class="block text-xs font-bold text-slate-600 truncate">${esc(r.title)} · 💰${r.st.money} 💼${r.st.work} 💗${r.st.love} 🍀${r.st.health} · 🎨${esc(r.lucky.color)}</span>`);
     }
+    let combinedFortuneRollover;
+    function renderCombinedFortuneCard() {
+      const box = document.getElementById('combinedFortuneCard');
+      if (!box) return;
+      const sajuState = load('argon_saju_v1', {}), tarotState = load('argon_tarot_v1', {});
+      const engine = window.DDCombinedFortune, saju = window.DDSaju, tarot = window.DDTarot;
+      clearTimeout(combinedFortuneRollover);
+      if (sajuState?.today === false || tarotState?.today === false || !engine || !saju || !tarot) {
+        box.classList.add('hidden');
+        box.replaceChildren();
+        return;
+      }
+
+      const now = new Date(), date = ymd(now);
+      combinedFortuneRollover = setTimeout(renderCombinedFortuneCard,
+        new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1) - now);
+      const person = engine.personalProfile(sajuState?.people);
+      const cards = engine.dailyCards(tarotState?.journal, date, tarot.DECK);
+      const card = engine.resolveCard(cards, null, false);
+      let summary, href = './saju.html#combinedFortune', action = '종합운세 보기';
+      if (!person) {
+        summary = '사주에서 본인을 ‘나’로 지정해 주세요.';
+        action = '사주 프로필 설정 안내';
+      } else if (!card && !cards.length) {
+        summary = '오늘 저장한 타로 카드가 없어요.';
+        href = './tarot.html?daily=1';
+        action = '오늘의 타로 뽑기';
+      } else if (!card) {
+        summary = '오늘 저장한 카드 중 한 장을 골라 주세요.';
+        action = '종합운세에서 카드 고르기';
+      } else {
+        const result = engine.combine(date, person.id, saju.daily(person, date), card, tarot.daily(card.id, card.rev));
+        summary = `${result.label} · ${result.keyword}`;
+      }
+
+      const html = head('오늘의 종합운세') + `<p class="text-xs text-slate-700">오락용 · ${esc(summary)}</p>
+        <a href="${esc(href)}" class="mt-1 inline-flex items-center min-h-[44px] text-sm font-bold text-indigo-700 underline">${esc(action)}</a>`;
+      if (box.innerHTML !== html) box.innerHTML = html;
+      box.classList.remove('hidden');
+    }
+    window.addEventListener('storage', e => {
+      if (e.key === 'argon_saju_v1' || e.key === 'argon_tarot_v1' || e.key === null) renderCombinedFortuneCard();
+    });
+    window.addEventListener('pageshow', renderCombinedFortuneCard);
     // ---------- 📆 이번 주 챙길 것: 일요일 17시~·월요일 오전, 앞으로 7일 날짜 있는 것 (week.js) ----------
     function renderWeekCard() {
       const box = document.getElementById('weekCard'), n = new Date(), dw = n.getDay(), h = n.getHours();
@@ -1513,13 +1557,14 @@
     async function refreshAll() {
       if (busy) return; busy = true; document.getElementById('refreshBtn').style.opacity = '.5';
       renderHello(); renderStreak(); renderWrapCard(); renderMindCard(); renderCommuteCard(); renderWeekCard(); renderSeasonCard(); renderTermCard(); renderExploreCard(); renderTrendCard(); renderTaxCard(); renderSajuCard(); renderIvCard(); renderMandalCard(); renderHeadCard(); renderApptCard(); renderClosetCard(); renderCapsuleCard(); renderRipenCard(); renderSerialCard(); renderTarotCard(); renderPetCard(); renderNewsCard(); renderMailCard(); renderReelCard(); renderDocsCard(); renderMedsCard(); renderPackCard(); renderLendCard(); renderCheckupCard(); renderFridayCard(); renderDayCard(); renderBossCard(); renderWeekendCard(); renderBingoCard(); renderCountryCard(); renderDdays(); if (quoteIdx == null) renderQuote(); renderLunch(); renderGifts(); renderTrip(); renderParking(); renderGames(); renderFever(); renderSticker(); renderKidsay(); renderDaycare(); renderGoalsCard(); renderWishCard(); renderFridgeCard(); renderRenewCard(); renderParcelCard(); renderVoiceCard(); renderRecapCard(); renderBackupCard(); renderBillsCard(); renderSantaCard(); renderWorklogCard(); renderOtakuCard(); renderTicketCard(); renderLoanCard(); renderMealCard(); renderPhotodayCard(); renderAllowCard(); renderSkyCard(); renderRoutineCard(); renderWorkoutCard(); renderMkEvents(); renderSubs(); renderSupplies(); renderWarranty(); renderBadgeCard(); renderConquerCard(); renderDevqCard(); renderAwardsCard(); renderSavingsCard(); renderPointsCard(); renderBenefitCard(); renderLeave(); renderTrash(); renderWeekly(); renderTimer(); renderHealth(); renderSleep(); renderMood(); renderCeremony(); renderGroupbuy(); renderFood(); renderHabits(); renderTodo(); if (!document.activeElement || document.activeElement.id !== 'diaryText') renderDiary(); renderPhrase(); renderMoney();
+      renderCombinedFortuneCard();
       tileize();
       await Promise.all([loadWeather(), loadSubway(), loadMarket(), loadLotto(), loadLottoWin(), loadPension()]);
       busy = false; tileize(); document.getElementById('refreshBtn').style.opacity = '';
     }
     setInterval(tick, 1000);
     setInterval(() => { if (document.visibilityState === 'visible') loadSubway(); }, 30000);
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { renderHello(); renderStreak(); renderMoney(); loadSubway(); } });
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { renderHello(); renderStreak(); renderMoney(); renderCombinedFortuneCard(); loadSubway(); } });
 
     function openSideNav() { document.getElementById('sideNav').classList.add('open'); document.getElementById('sideNavBackdrop').classList.add('open'); }
     function closeSideNav() { document.getElementById('sideNav').classList.remove('open'); document.getElementById('sideNavBackdrop').classList.remove('open'); }

@@ -3,18 +3,18 @@
     const TILE_CAT = {
       money: ['lendCard', 'gifts', 'subs', 'warranty', 'savingsCard', 'pointsCard', 'benefitCard', 'money', 'billsCard', 'loanCard', 'lotto', 'pension', 'taxCard', 'groupbuy', 'wishCard', 'renewCard', 'market', 'mkev'],
       kid: ['checkupCard', 'reelCard', 'fever', 'sticker', 'kidsay', 'daycare', 'voiceCard', 'santaCard', 'allowCard', 'countryCard', 'bingoCard', 'ivCard', 'mailCard'],
-      fun: ['bossCard', 'games', 'badgeCard', 'conquerCard', 'devqCard', 'awardsCard', 'serialCard', 'tarotCard', 'sajuCard', 'petCard', 'otakuCard', 'ticketCard', 'weekendCard', 'exploreCard'],
+      fun: ['bossCard', 'games', 'badgeCard', 'conquerCard', 'devqCard', 'awardsCard', 'serialCard', 'tarotCard', 'sajuCard', 'combinedFortuneCard', 'petCard', 'otakuCard', 'ticketCard', 'weekendCard', 'exploreCard'],
       world: ['medsCard', 'lottoWin', 'lunch', 'fridayCard', 'dayCard', 'ddays', 'headCard', 'weather', 'subway', 'newsCard', 'skyCard', 'trendCard', 'termCard']
     };
     const CAT_OF = {}; Object.entries(TILE_CAT).forEach(([c, ids]) => ids.forEach(id => { CAT_OF[id] = c; }));
     // (2026-12-04) '전체'는 빼고 탭처럼 하나씩 — 맨 앞 📰 브리핑(뉴스·날씨·D-Day·명언·점심·지하철)이 기본
     const TILE_CHIPS = [['world', '📰 브리핑'], ['life', '🏠 생활'], ['money', '💰 돈'], ['kid', '👶 아이'], ['fun', '🎮 재미']];
-    const TILE_WIDE = new Set(['lottoWin', 'fridayCard', 'dayCard', 'routineCard', 'timer', 'lunch', 'headCard', 'ddays', 'quote', 'weather', 'subway', 'phrase', 'habits', 'todo', 'diary', 'money', 'market', 'mkev', 'commuteCard', 'weekCard', 'seasonCard', 'apptCard', 'termCard']);
+    const TILE_WIDE = new Set(['lottoWin', 'fridayCard', 'dayCard', 'routineCard', 'timer', 'lunch', 'headCard', 'ddays', 'quote', 'weather', 'subway', 'phrase', 'habits', 'todo', 'diary', 'money', 'market', 'mkev', 'commuteCard', 'weekCard', 'seasonCard', 'apptCard', 'termCard', 'combinedFortuneCard']);
     // 중요한 순서: 1 지금 할 것 → 2 오늘 알림·마감 → 3 기록·정보 → 4 매일 같은 것·재미 (같은 단계 안에선 원래 순서)
     const TILE_P = {
       1: ['commuteCard', 'wrapCard', 'apptCard', 'timer', 'subway', 'daycare', 'trash', 'fever', 'mindCard', 'parking', 'mood', 'sleep', 'weekCard', 'worklogCard', 'mealCard', 'photodayCard', 'allowCard', 'ticketCard', 'parcelCard', 'leave', 'ceremony', 'todo'],
       3: ['headCard', 'weather', 'habits', 'diary', 'money', 'ddays'],
-      4: ['serialCard', 'tarotCard', 'sajuCard', 'countryCard', 'devqCard', 'conquerCard', 'lunch', 'sticker', 'quote', 'phrase', 'lotto', 'pension', 'workoutCard', 'food', 'kidsay', 'market', 'mkev', 'games', 'otakuCard', 'skyCard', 'bingoCard', 'petCard', 'badgeCard']
+      4: ['serialCard', 'tarotCard', 'sajuCard', 'combinedFortuneCard', 'countryCard', 'devqCard', 'conquerCard', 'lunch', 'sticker', 'quote', 'phrase', 'lotto', 'pension', 'workoutCard', 'food', 'kidsay', 'market', 'mkev', 'games', 'otakuCard', 'skyCard', 'bingoCard', 'petCard', 'badgeCard']
     };
     // 사용자 요청(2026-12-04): 맨 위 뉴스 → 날씨, 지하철은 출근 준비(6:00~9:30)·퇴근 무렵(17:00~20:00) 평일에만 위로(아니면 기록 아래), 구독은 가계부 바로 아래
     function subwayHot() { const n = new Date(), m = n.getHours() * 60 + n.getMinutes(); return !!(window.ArgonTT && ArgonTT.dayType() === '1' && !leaveToday() && ((m >= 360 && m < 570) || (m >= 1020 && m < 1200))); }
@@ -30,6 +30,7 @@
       if (id === 'dayCard') { const b = document.getElementById('dayCard'); return b && b.dataset.ok ? 36 : 0.6; } // 요일 컨셉: 해내면 아래로
       if (id === 'quote') return 1;
       if (id in TILE_PAIR_ORD) return TILE_PAIR_ORD[id];
+      if (id === 'combinedFortuneCard') return TILE_PAIR_ORD.sajuCard + 1;
       if (id === 'headCard') return 2;
       if (id === 'weather') return 3;
       if (id === 'termCard') return 1.5; // 절기: 명언 아래·뉴스·날씨 위 — 눈에 띄게 (사용자 요청 2026-12-07)

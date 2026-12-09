@@ -344,6 +344,18 @@
         if (!document.hidden) refreshFortune();
       });
       refreshCombinedFortune = refreshFortune;
+      function openFortuneFromLink() {
+        if (location.hash !== '#combinedFortune') return;
+        panel.open = true;
+      }
+      function focusFortuneFromLink() {
+        if (location.hash !== '#combinedFortune') return;
+        openFortuneFromLink();
+        panel.querySelector('summary').focus({ preventScroll: true });
+      }
+      window.addEventListener('hashchange', focusFortuneFromLink);
+      window.addEventListener('pageshow', e => { if (!e.persisted) focusFortuneFromLink(); });
+      openFortuneFromLink();
       refreshFortune();
     }
   </script>
