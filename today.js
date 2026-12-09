@@ -1211,6 +1211,25 @@
       box.innerHTML = card1('🀄 오늘의 운세', './saju.html', '', `<span class="block text-sm font-extrabold text-amber-500">${st(r.st.all)}</span><span class="block text-xs font-bold text-slate-600 truncate">${esc(r.title)} · 💰${r.st.money} 💼${r.st.work} 💗${r.st.love} 🍀${r.st.health} · 🎨${esc(r.lucky.color)}</span>`);
     }
     let combinedFortuneRollover;
+    let combinedFortuneMarkup;
+    const combinedFortuneCopy = {
+      '같은 방향': ['흐름이 한곳으로 모여요', '사주와 타로가 같은 박자를 가리켜요. 여기저기 힘을 나누기보다 우선순위가 또렷한 편으로 읽혀요.'],
+      '서로 보완': ['두 시선으로 보는 하루', '사주와 타로가 조금 다른 면을 비춰요. 한쪽에서 놓친 부분을 다른 쪽에서 살펴볼 수 있어요.'],
+      '속도 조절': ['마음의 속도와 실제 속도', '사주와 타로가 가리키는 박자가 서로 달라요. 하고 싶은 마음과 지금의 여건을 함께 살펴보면 균형을 잡는 데 도움이 될 수 있어요.']
+    };
+
+    function combinedFortuneHead() {
+      const template = document.createElement('template');
+      template.innerHTML = head('<span aria-hidden="true">🪄</span> 오늘의 종합운세', './saju.html#combinedFortune');
+      const link = template.content.querySelector('a');
+      // 이 타일의 링크는 사주의 종합운세 섹션을 연다.
+      link.removeAttribute('data-menu-name-href');
+      link.removeAttribute('data-menu-name-fallback');
+      link.textContent = '자세히 →';
+      link.setAttribute('aria-label', '오늘의 종합운세 자세히');
+      return link.parentElement.outerHTML;
+    }
+
     function renderCombinedFortuneCard() {
       const box = document.getElementById('combinedFortuneCard');
       if (!box) return;
@@ -1220,6 +1239,7 @@
       if (sajuState?.today === false || tarotState?.today === false || !engine || !saju || !tarot) {
         box.classList.add('hidden');
         box.replaceChildren();
+        combinedFortuneMarkup = undefined;
         return;
       }
 
@@ -1229,33 +1249,39 @@
       const person = engine.personalProfile(sajuState?.people);
       const cards = engine.dailyCards(tarotState?.journal, date, tarot.DECK);
       const card = engine.resolveCard(cards, null, false);
-      let summary, preview, href = './saju.html#combinedFortune', action = '종합운세 보기';
+      let summary, result;
       if (!person) {
         summary = '사주에서 본인을 ‘나’로 지정해 주세요.';
-        action = '사주 프로필 설정 안내';
       } else if (!card && !cards.length) {
         summary = '오늘 저장한 타로 카드가 없어요.';
-        href = './tarot.html?daily=1';
-        action = '오늘의 타로 뽑기';
       } else if (!card) {
         summary = '오늘 저장한 카드 중 한 장을 골라 주세요.';
-        action = '종합운세에서 카드 고르기';
       } else {
-        const result = engine.combine(date, person.id, saju.daily(person, date), card, tarot.daily(card.id, card.rev));
-        preview = engine.preview?.(result);
-        summary = `${result.label} · ${result.keyword}`;
+        result = engine.combine(date, person.id, saju.daily(person, date), card, tarot.daily(card.id, card.rev));
       }
 
-      const content = preview ? `<p class="font-extrabold text-slate-900">${esc(preview.headline)}</p>
-        <ul aria-label="오늘의 키워드" class="mt-2 flex flex-wrap gap-2 text-xs font-bold text-indigo-700">
-          ${preview.keywords.map(keyword => `<li class="rounded-full bg-indigo-50 px-2.5 py-1">${esc(keyword)}</li>`).join('')}
-        </ul>
-        <p class="mt-2 text-sm leading-relaxed text-slate-700">${esc(preview.interpretation)}</p>`
-        : `<p class="text-sm text-slate-700">${esc(summary)}</p>`;
-      const html = head('<span aria-hidden="true">🪄</span> 오늘의 종합운세') + content
-        + `<p class="mt-2 text-xs text-slate-600">오락용</p>
-        <a href="${esc(href)}" class="mt-1 inline-flex items-center min-h-[44px] min-w-[44px] text-sm font-bold text-indigo-700 underline">${esc(action)}</a>`;
-      if (box.innerHTML !== html) box.innerHTML = html;
+      let content = `<p class="text-sm text-slate-700">${esc(summary || '')}</p>`;
+      if (result) {
+        const [headline, interpretation] = combinedFortuneCopy[result.label];
+        const { keywords } = engine.preview(result);
+        // 행운의 대표 값은 이미 계산된 값 중 하나만 고른다.
+        const lucky = [['🎁', '아이템', result.item], ['🎨', '색', result.color], ['🔢', '숫자', result.number]]
+          .find(([, , value]) => value != null && String(value).trim());
+        content = `<p class="text-lg leading-snug font-extrabold text-slate-900">${esc(headline)}</p>
+          <ul aria-label="오늘의 키워드" class="mt-2 flex flex-wrap gap-1.5 text-xs font-bold text-slate-700">
+            ${keywords.map(keyword => `<li class="rounded-full border border-slate-200 px-2.5 py-1">${esc(keyword)}</li>`).join('')}
+          </ul>
+          <p class="mt-2 text-sm leading-relaxed text-slate-700">${esc(interpretation)}</p>
+          <div class="mt-3 pt-3 border-t border-slate-200 space-y-2 text-sm leading-relaxed text-slate-700">
+            <p><span aria-hidden="true">✅</span> <b class="text-slate-900">해볼 행동</b> <span>${esc(result.mission)}</span></p>
+            ${lucky ? `<p><span aria-hidden="true">${lucky[0]}</span> <b class="text-slate-900">행운의 ${lucky[1]}</b> ${esc(lucky[2])}</p>` : ''}
+          </div>`;
+      }
+      const html = combinedFortuneHead() + content + '<p class="mt-2 text-xs text-slate-600">오락용</p>';
+      if (combinedFortuneMarkup !== html) {
+        box.innerHTML = html;
+        combinedFortuneMarkup = html;
+      }
       box.classList.remove('hidden');
     }
     window.addEventListener('storage', e => {
