@@ -12,7 +12,7 @@
 - 작업 전 Git 상태와 현재 브랜치를 확인한다.
 - 관련 기획서와 개발 문서를 확인한다.
 - 기존 기능의 안정성을 최우선으로 한다.
-- 승인 없이 소스를 수정하지 않는다.
+- 승인 없이 소스를 수정하지 않는다. 단, [Fast Track 시범 범위](docs/WORKFLOW.md#21-fast-track--safe-track-시범)에서 구체적인 수정 요청은 착수 승인으로 본다.
 - 승인 없이 외부 라이브러리를 추가하지 않는다.
 - 일반 작업의 커밋, 푸시, main 병합, 운영 배포는 사용자가 승인한 범위에서 진행한다.
 - 다른 AI가 작업 중인 변경사항을 임의로 삭제하지 않는다.
@@ -25,19 +25,19 @@ Codex는 프로젝트의 메인 개발자다.
 - 수정 대상 파일 확인
 - 영향 범위 분석
 - 개발 계획 작성
-- 사용자 승인 대기
+- Safe Track 또는 승인 범위가 불명확하면 사용자 승인 대기
 
 ### 개발 단계
 - 기능별 브랜치 사용
 - 승인된 요구사항 구현
-- Gemini 설계 검토 결과 확인
+- Safe Track의 설계 검토 결과 확인. Fast Track은 필요한 경우만 독립 검토한다.
 - 모바일 화면 및 PWA 동작 검증
 - Service Worker 캐시 영향 확인
 
 ### 검증 단계
 - 정상 및 예외 상황 테스트
 - 기존 기능 회귀 테스트
-- Claude 리뷰 결과 검증 및 반영
+- 리뷰를 실시한 경우 결과 검증 및 반영
 
 ### 완료 보고
 1. 작업 ID
@@ -61,15 +61,15 @@ Codex는 프로젝트의 메인 개발자다.
 
 ## 🤝 AI 역할 (자세히 → docs/WORKFLOW.md)
 - 사용자: 최종 의사결정 · Dots: 총괄 PM(TASKS·ROADMAP) · ChatGPT: 기획(SPEC) · **Codex: 메인 개발·테스트(이 파일 아래 'Codex 전용 역할')** · Gemini Antigravity: 설계 검증([GEMINI.md](GEMINI.md)) · Claude Opus: 코드 리뷰·품질 개선 + 예약 콘텐츠 작업([CLAUDE.md](CLAUDE.md)).
-- 흐름: 요청 → SPEC → DEV_PLAN → DESIGN_REVIEW → **사용자 승인** → 구현·TEST_REPORT → CODE_REVIEW → 반영 → dev 머지 → **사용자 배포 승인** → main.
+- 기본 승인 흐름(Safe Track): 요청 → SPEC → DEV_PLAN → DESIGN_REVIEW → **사용자 승인** → 구현·TEST_REPORT → CODE_REVIEW → 반영 → dev 머지 → **사용자 배포 승인** → main.
 
 ## 🚀 배포 규칙 요약 (2026-12-08 사용자 결정)
-- 운영 배포(`dev` → `main` 머지)는 **사용자 승인제**. 승인 전에는 `dev`까지만.
-- 예외: Claude 예약 콘텐츠 작업(연재·월간 브리핑·트렌드 코리아)은 정해진 콘텐츠 파일만 바꿔 main에 바로 머지 — 원문 규칙은 CLAUDE.md.
-- 브랜치: Codex `codex/*`, Claude 리뷰 수정 `claude/review-*` (둘 다 Vercel 자동 배포 꺼 둠). 시작 전 `origin/main`을 dev에 먼저 합친다.
-- 검사: `npm run check` (필수) · `npm run check:docs` (문서를 바꿨으면 필수) · `npm run audit` (화면을 바꿨으면 권장, Playwright 필요).
+- 운영 배포는 **사용자 승인제**. 사전 승인된 Fast Track 시범 대상만 [배포 조건](docs/WORKFLOW.md#21-fast-track--safe-track-시범)에 따라 단일 운영 PR을 사용할 수 있다.
+- 예약 콘텐츠는 기존 개별 승인·보류를 따른다. 과거 Claude 연재 자동 배포 예외는 재활성화하지 않는다.
+- 브랜치: Codex `codex/*`, Claude 리뷰 수정 `claude/review-*` (둘 다 Vercel 자동 배포 꺼 둠). 별도 승인 없이 `main`과 `dev`를 동기화하지 않는다.
+- 검사: `npm run check` (필수) · `npm run check:docs` 및 GitHub 필수 전체 회귀 · `npm run audit` (화면을 바꿨으면 권장, Playwright 필요).
 
 ## ✍️ Codex 추가 규칙 (2026-12-08)
 - 기능을 추가·변경하면 해당 `docs/features/*.md`에 항목을 추가/갱신하고, 필요하면 `docs/features/INDEX.md`에 화면을 넣는다. (예전엔 CLAUDE.md에 적었지만 이제 기능 문서가 기준)
-- 신규 작업은 [작업 등록 프롬프트](docs/prompts/00-task-registration.md)에서 시작한다. 개발 계획은 작업 폴더의 `analysis.md`, 테스트 결과는 `development.md`에 기록한다.
+- Safe Track은 [작업 등록 프롬프트](docs/prompts/00-task-registration.md)에서 시작하고 기존 작업 기록을 사용한다. Fast Track 시범은 기존 PR에 요약만 남긴다.
 - Claude 리뷰(신규 작업의 `code-review.md` 또는 기존 `docs/CODE_REVIEW.md`)의 🔴 차단·🟠 필수 항목은 반영하거나, 반영하지 않는 이유를 남긴다.
