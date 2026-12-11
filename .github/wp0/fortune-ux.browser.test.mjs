@@ -33,12 +33,17 @@ async function seed({ page, go, ctx }, journal = [daily, minor]) {
   });
 }
 
-async function checkLayout(region, zoom = 1) {
-  const measured = await region.evaluate((root, zoom) => {
+async function checkLayout(region, zoom = 1, dark = false) {
+  const measured = await region.evaluate((root, { zoom, dark }) => {
     const rgba = css => css.match(/[\d.]+/g).map(Number);
     const luminance = channels => {
       const linear = value => value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4;
       return channels.reduce((sum, value, i) => sum + linear(value / 255) * [.2126, .7152, .0722][i], 0);
+    };
+    const isNearWhite = css => {
+      if (!css || css === 'none') return false;
+      const [r, g, b, alpha = 1] = rgba(css);
+      return alpha >= 0.5 && r > 210 && g > 210 && b > 210;
     };
     function background(el) {
       if (!el) return [255, 255, 255];
@@ -47,7 +52,7 @@ async function checkLayout(region, zoom = 1) {
       return background(el.parentElement).map((base, i) => [r, g, b][i] * alpha + base * (1 - alpha));
     }
     const rect = root.getBoundingClientRect();
-    const lowContrast = [], smallTargets = [], overflow = [];
+    const lowContrast = [], smallTargets = [], overflow = [], whiteBorders = [];
     for (const el of root.querySelectorAll('h1, h2, h3, h4, p, li, dt, dd, a, button, select, summary')) {
       const bounds = el.getBoundingClientRect();
       if (!el.checkVisibility() || !bounds.width || !bounds.height) continue;
@@ -59,13 +64,28 @@ async function checkLayout(region, zoom = 1) {
       const ratio = (Math.max(bg, fg) + .05) / (Math.min(bg, fg) + .05);
       if (ratio < 4.5) lowContrast.push([label, ratio.toFixed(2)]);
     }
-    return { lowContrast, smallTargets, overflow, fitsViewport: rect.left >= 0 && rect.right <= innerWidth + 1 };
-  }, zoom);
-  assert.deepEqual(measured, { lowContrast: [], smallTargets: [], overflow: [], fitsViewport: true });
+    if (dark) {
+      for (const el of [root, ...root.querySelectorAll('*')]) {
+        if (!el.checkVisibility()) continue;
+        const style = getComputedStyle(el);
+        for (const side of ['Top', 'Right', 'Bottom', 'Left']) {
+          if (parseFloat(style[`border${side}Width`]) > 0 && style[`border${side}Style`] !== 'none' && isNearWhite(style[`border${side}Color`])) {
+            whiteBorders.push([el.tagName, el.className.toString().slice(0, 40), `border${side}`, style[`border${side}Color`]]);
+            break;
+          }
+        }
+        if (parseFloat(style.outlineWidth) > 0 && style.outlineStyle !== 'none' && isNearWhite(style.outlineColor)) {
+          whiteBorders.push([el.tagName, el.className.toString().slice(0, 40), 'outline', style.outlineColor]);
+        }
+      }
+    }
+    return { lowContrast, smallTargets, overflow, whiteBorders, fitsViewport: rect.left >= 0 && rect.right <= innerWidth + 1 };
+  }, { zoom, dark });
+  assert.deepEqual(measured, { lowContrast: [], smallTargets: [], overflow: [], whiteBorders: [], fitsViewport: true });
 }
 
 for (const dark of [false, true]) {
-  for (const width of [360, 390, 430]) {
+  for (const width of [320, 360, 390, 430]) {
     test(`${width}px ${dark ? '다크' : '라이트'}에서 재미 탭부터 카드 상세까지 100%·200% 표시 확인`, async () => {
       await env.withPage(async context => {
         const { page, go } = context;
@@ -76,18 +96,23 @@ for (const dark of [false, true]) {
         await page.locator('#tileChips').getByRole('button', { name: /재미/ }).click();
         const tile = page.locator('#combinedFortuneCard');
         await tile.waitFor();
+        assert.doesNotMatch(await tile.textContent(), /오락용/);
+        if ((width === 320 || width === 390) && process.env.FORTUNE_SCREENSHOT_DIR) {
+          await tile.screenshot({ path: join(process.env.FORTUNE_SCREENSHOT_DIR, `today-${width}-${dark ? 'dark' : 'light'}.png`) });
+        }
         for (const zoom of [1, 2]) {
           await page.evaluate(value => { document.documentElement.style.zoom = value; }, zoom);
-          await checkLayout(tile, zoom);
+          await checkLayout(tile, zoom, dark);
         }
         await tile.getByRole('link', { name: '오늘의 종합운세 자세히' }).press('Enter');
         const fortune = page.locator('#combinedFortune');
         const result = page.locator('#fortuneResult');
         await result.waitFor();
+        assert.doesNotMatch(await fortune.textContent(), /오락용/);
         assert.equal(await fortune.locator('.fortune-reveal').evaluate(el => getComputedStyle(el).animationName), 'none');
         assert.deepEqual(await result.locator('h3').allTextContents(), [
-          '오늘의 테마', '분야별 조언', '추천 행동과 주의', '행운 정보',
-          '함께 볼 타로', '종합운세 추가 해석', '오늘의 한마디'
+          '✨ 오늘의 테마', '💬 오늘의 한마디', '🧭 분야별 종합운세', '✅ 추천 행동과 주의',
+          '🍀 행운 정보', '🔮 함께 볼 타로', '🪄 종합운세 추가 해석'
         ]);
         assert.deepEqual((await result.locator('dt').allTextContents()).slice(0, 4), ['💼 업무', '💰 금전', '💬 관계', '🍀 컨디션']);
         assert.deepEqual(await result.locator('h4').allTextContents(), ['🀄 사주 메시지', '🔮 타로 메시지', '🔗 두 결과의 접점', '🪄 종합 해석']);
@@ -95,7 +120,7 @@ for (const dark of [false, true]) {
           DDCombinedFortune.combine(date, me.id, DDSaju.daily(me, date), { id: 'M19', rev: false }, DDTarot.daily('M19', false)), { date, me });
         const luck = result.locator('.fortune-lucky');
         assert.deepEqual(await luck.locator('dd').allTextContents(), [original.color, String(original.number), original.item]);
-        assert.equal(await luck.evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length), 2);
+        assert.equal(await luck.evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length), 3);
         const reason = await page.evaluate(({ date, me }) =>
           DDCombinedFortune.combine(date, me.id, DDSaju.daily(me, date), { id: 'M19', rev: false }, DDTarot.daily('M19', false)).reason, { date, me });
         assert.ok((await result.textContent()).includes(reason.replace('(정방향, 기쁨)', '(정방향)')));
@@ -111,8 +136,9 @@ for (const dark of [false, true]) {
         assert.equal(await accordion.evaluate(el => el.open), true);
         assert.equal(await summary.evaluate(el => el === document.activeElement && el.matches(':focus-visible')), true);
         assert.match(await accordion.innerText(), /정방향 · 선택한 방향.*기쁨/s);
-        if (width === 390 && process.env.FORTUNE_SCREENSHOT_DIR) {
-          await fortune.screenshot({ path: join(process.env.FORTUNE_SCREENSHOT_DIR, `saju-ux-${dark ? 'dark' : 'light'}.png`) });
+        if ((width === 320 || width === 390) && process.env.FORTUNE_SCREENSHOT_DIR) {
+          const name = width === 390 ? `saju-ux-${dark ? 'dark' : 'light'}.png` : `saju-320-${dark ? 'dark' : 'light'}.png`;
+          await fortune.screenshot({ path: join(process.env.FORTUNE_SCREENSHOT_DIR, name) });
         }
 
         await picker.locator('summary').press('Enter');
@@ -132,8 +158,8 @@ for (const dark of [false, true]) {
         assert.match(await accordion.innerText(), /역방향 · 선택한 방향.*지연/s);
         for (const zoom of [1, 2]) {
           await page.evaluate(value => { document.documentElement.style.zoom = value; }, zoom);
-          await checkLayout(fortune, zoom);
-          assert.equal(await luck.evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length), zoom === 1 ? 2 : 1);
+          await checkLayout(fortune, zoom, dark);
+          assert.equal(await luck.evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length), zoom === 1 ? 3 : 1);
         }
         await summary.press('Enter');
         assert.equal(await accordion.getAttribute('open'), null);
