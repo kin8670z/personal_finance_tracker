@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#f1f5f9">
+  <title>안드로이드 게임 포팅 정보 · 든든</title>
+  <script>
+    try {
+      if (localStorage.getItem('argon_dark_mode') === 'true') {
+        document.documentElement.classList.add('dark');
+      }
+    } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="card">
+      <div class="top-head">
+        <div class="title-box">
+          <h1>🎮 안드로이드 게임 포팅 정보</h1>
+          <p>공식 출처가 확인된 정식 포팅·비공식 네이티브 포팅·엔진 재구현 안내</p>
+        </div>
+        <button id="themeToggle" type="button" class="btn" aria-pressed="false">🌙 다크 모드</button>
+      </div>
+      <p id="policyBanner" class="policy-note">
+        일반 에뮬레이션(Winlator·GameHub·범용 콘솔 에뮬레이터 등)은 네이티브 포팅과 구분해 카탈로그에서 제외합니다. APK·ROM·원본 파일은 제공하거나 재배포하지 않으며 공식 배포 링크만 안내합니다. 근거가 없는 한국어·게임패드·RP6 항목은 ‘미확인’으로 표기합니다.
+      </p>
+    </header>
+
+    <section class="card controls" aria-label="검색 및 필터">
+      <div class="search-row">
+        <div class="field">
+          <label for="searchInput">게임·프로젝트 검색</label>
+          <input id="searchInput" type="search" class="input" placeholder="예: 디아블로, DevilutionX, 문명, 롤러코스터" autocomplete="off">
+        </div>
+      </div>
+
+      <div class="field">
+        <span id="typeLabel" style="font-size:.8125rem;font-weight:700;color:var(--text-sub)">포팅 유형</span>
+        <div id="typeChips" class="chip-row" role="group" aria-labelledby="typeLabel">
+          <button type="button" class="chip" data-type="all" aria-pressed="true">전체</button>
+          <button type="button" class="chip" data-type="official_port" aria-pressed="false">정식 안드로이드 포팅</button>
+          <button type="button" class="chip" data-type="unofficial_native" aria-pressed="false">비공식 네이티브 포팅</button>
+          <button type="button" class="chip" data-type="engine_reimpl" aria-pressed="false">엔진 재구현</button>
+        </div>
+      </div>
+
+      <div class="filter-grid">
+        <div class="field">
+          <label for="koreanFilter">한국어 지원</label>
+          <select id="koreanFilter" class="select">
+            <option value="all">전체</option>
+            <option value="supported">지원 확인</option>
+            <option value="partial">부분 지원</option>
+            <option value="unsupported">미지원</option>
+            <option value="unknown">미확인</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="gamepadFilter">게임패드 지원</label>
+          <select id="gamepadFilter" class="select">
+            <option value="all">전체</option>
+            <option value="supported">지원 확인</option>
+            <option value="partial">부분 지원</option>
+            <option value="unsupported">미지원</option>
+            <option value="unknown">미확인</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="rp6Filter">RP6 호환성</label>
+          <select id="rp6Filter" class="select">
+            <option value="all">전체</option>
+            <option value="verified">실기 확인</option>
+            <option value="playable">구동 가능</option>
+            <option value="issues">이슈 있음</option>
+            <option value="unsupported">미지원</option>
+            <option value="unknown">미확인</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="originFilter">원본 게임 데이터</label>
+          <select id="originFilter" class="select">
+            <option value="all">전체</option>
+            <option value="required">원본 필요</option>
+            <option value="standalone">원본 불필요</option>
+            <option value="unknown">미확인</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="sortSelect">정렬</label>
+          <select id="sortSelect" class="select">
+            <option value="updated">최근 업데이트순</option>
+            <option value="name">이름순</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="meta-bar">
+        <span id="resultCount" role="status" aria-live="polite">불러오는 중...</span>
+        <button id="resetBtn" type="button" class="btn">필터 초기화</button>
+      </div>
+    </section>
+
+    <main id="mainContent">
+      <section id="loadingState" class="card state-box" aria-live="polite">
+        <h2>카탈로그를 불러오는 중이에요</h2>
+        <p>공식 출처 기준 안드로이드 게임 포팅 데이터를 확인하고 있습니다.</p>
+      </section>
+
+      <section id="errorState" class="card state-box" role="alert" hidden>
+        <h2>포팅 정보를 불러오지 못했어요</h2>
+        <p id="errorMessage">카탈로그 데이터를 읽는 중 오류가 발생했습니다.</p>
+        <button id="retryBtn" type="button" class="btn btn-primary">다시 불러오기</button>
+      </section>
+
+      <section id="emptyState" class="card state-box" hidden>
+        <h2>조건에 맞는 게임이 없어요</h2>
+        <p>검색어나 필터 조건을 넓히거나 초기화해서 전체 목록을 확인해 보세요.</p>
+        <button id="emptyResetBtn" type="button" class="btn btn-primary">필터 초기화</button>
+      </section>
+
+      <section id="portList" class="grid" aria-label="안드로이드 게임 포팅 목록" hidden></section>
+    </main>
+  </div>
+
+  <div id="detailBackdrop" class="backdrop" hidden>
+    <div id="detailDialog" class="modal" role="dialog" aria-modal="true" aria-labelledby="detailTitle" tabindex="-1">
+      <div class="modal-head">
+        <div>
+          <h2 id="detailTitle"></h2>
+          <p id="detailSub" class="port-sub"></p>
+        </div>
+        <button id="closeDetailBtn" type="button" class="btn" aria-label="상세 창 닫기">✕ 닫기</button>
+      </div>
+      <div id="detailBody" style="display:flex;flex-direction:column;gap:.75rem;"></div>
+    </div>
+  </div>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>
