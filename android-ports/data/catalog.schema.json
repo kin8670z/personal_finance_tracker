@@ -75,11 +75,23 @@
           "koreanSupport": { "type": "string", "enum": ["supported", "partial", "unsupported", "unknown"] },
           "gamepadSupport": { "type": "string", "enum": ["supported", "partial", "unsupported", "unknown"] },
           "rp6Compat": { "type": "string", "enum": ["verified", "playable", "issues", "unsupported", "unknown"] },
-          "requiresOriginalData": { "type": "boolean" },
+          "requiresOriginalData": { "type": "string", "enum": ["required", "standalone", "unknown"] },
           "originalDataNote": { "type": "string", "minLength": 1 },
           "installGuide": { "type": "string", "minLength": 1 },
           "officialUrl": { "type": "string", "pattern": "^https://" },
           "releaseUrl": { "type": "string", "pattern": "^https://" },
+          "androidInstallUrls": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["label", "url"],
+              "properties": {
+                "label": { "type": "string", "minLength": 1 },
+                "url": { "type": "string", "pattern": "^https://" }
+              }
+            }
+          },
           "sourceRepo": { "type": ["string", "null"], "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$" },
           "evidence": {
             "type": "array",

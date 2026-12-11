@@ -9,7 +9,9 @@
       "portType": "engine_reimpl",
       "projectName": "DevilutionX",
       "developer": "Diasurgical",
-      "distributionChannel": "github_releases"
+      "distributionChannel": "github_releases",
+      "androidDistribution": "github_release_asset",
+      "requiresOriginalData": "required"
     },
     {
       "gameId": "heroes-of-might-and-magic-3",
@@ -18,7 +20,9 @@
       "portType": "engine_reimpl",
       "projectName": "VCMI",
       "developer": "VCMI Team",
-      "distributionChannel": "github_releases"
+      "distributionChannel": "github_releases",
+      "androidDistribution": "github_release_asset",
+      "requiresOriginalData": "required"
     },
     {
       "gameId": "heroes-of-might-and-magic-2",
@@ -27,7 +31,9 @@
       "portType": "engine_reimpl",
       "projectName": "fheroes2",
       "developer": "ihhub / fheroes2 Team",
-      "distributionChannel": "github_releases"
+      "distributionChannel": "github_releases",
+      "androidDistribution": "github_release_asset",
+      "requiresOriginalData": "required"
     },
     {
       "gameId": "rollercoaster-tycoon-2",
@@ -36,7 +42,9 @@
       "portType": "engine_reimpl",
       "projectName": "OpenRCT2",
       "developer": "OpenRCT2 Team",
-      "distributionChannel": "github_releases"
+      "distributionChannel": "github_releases",
+      "androidDistribution": "github_release_asset",
+      "requiresOriginalData": "required"
     },
     {
       "gameId": "supertuxkart",
@@ -45,7 +53,9 @@
       "portType": "official_port",
       "projectName": "SuperTuxKart",
       "developer": "SuperTuxKart Team",
-      "distributionChannel": "github_releases"
+      "distributionChannel": "github_releases",
+      "androidDistribution": "github_release_asset",
+      "requiresOriginalData": "standalone"
     },
     {
       "gameId": "civilization-5-reimpl-unciv",
@@ -54,7 +64,9 @@
       "portType": "engine_reimpl",
       "projectName": "Unciv",
       "developer": "Yair Morgenstern & Contributors",
-      "distributionChannel": "github_releases"
+      "distributionChannel": "github_releases",
+      "androidDistribution": "github_release_asset",
+      "requiresOriginalData": "standalone"
     },
     {
       "gameId": "morrowind",
@@ -62,8 +74,10 @@
       "repo": "sisah2/openmw-android",
       "portType": "unofficial_native",
       "projectName": "openmw-android (sisah2)",
-      "developer": "sisah2 (커뮤니티 포크)",
-      "distributionChannel": "github_releases"
+      "developer": "sisah2 (OpenMW 커뮤니티 안드로이드 포크)",
+      "distributionChannel": "github_releases",
+      "androidDistribution": "github_release_asset",
+      "requiresOriginalData": "required"
     },
     {
       "gameId": "mindustry",
@@ -72,16 +86,20 @@
       "portType": "official_port",
       "projectName": "Mindustry",
       "developer": "Anuken",
-      "distributionChannel": "official_site"
+      "distributionChannel": "itch_io",
+      "androidDistribution": "external_official_channel",
+      "requiresOriginalData": "standalone"
     },
     {
       "gameId": "jagged-alliance-2",
       "portId": "ja2-stracciatella-android",
       "repo": "ja2-stracciatella/ja2-stracciatella",
-      "portType": "engine_reimpl",
+      "portType": "unofficial_native",
       "projectName": "JA2 Stracciatella",
       "developer": "JA2 Stracciatella Team",
-      "distributionChannel": "github_releases"
+      "distributionChannel": "github_releases",
+      "androidDistribution": "github_release_asset",
+      "requiresOriginalData": "required"
     }
   ]
 }

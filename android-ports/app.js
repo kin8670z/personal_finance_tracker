@@ -22,12 +22,25 @@
     unknown: '미확인 (실기 미검증)'
   };
 
+  const ORIGIN_LABELS = {
+    required: '필요 (정품 보유)',
+    standalone: '불필요 (독립)',
+    unknown: '미확인'
+  };
+
   const CHANNEL_LABELS = {
     github_releases: 'GitHub Releases',
     google_play: 'Google Play',
     itch_io: 'itch.io',
     official_site: '공식 웹사이트 / 스토어'
   };
+
+  const GH_PROJECT_PATH_RE = /^\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+\/?$/;
+  const GH_RELEASE_PATH_RE = /^\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+\/releases(?:\/tag\/[^/?#]+)?\/?$/;
+  const GH_EVIDENCE_PATH_RE = /^\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+(?:\/(?:releases(?:\/tag\/[^/?#]+)?|blob\/[^/?#]+\/.+))?\/?$/;
+  const ITCH_HOST_RE = /^[a-z0-9-]+\.itch\.io$/;
+  const ITCH_PATH_RE = /^\/[a-z0-9-]+\/?$/;
+  const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
   const state = {
     catalog: null,
@@ -47,11 +60,27 @@
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   }[ch]));
 
-  function safeHref(url) {
+  function safeOfficialHref(url, kind = 'evidence') {
     if (typeof url !== 'string' || !url.startsWith('https://')) return '';
     try {
       const parsed = new URL(url);
-      return parsed.protocol === 'https:' ? parsed.href : '';
+      if (parsed.protocol !== 'https:' || parsed.username || parsed.password) return '';
+      const host = parsed.hostname.toLowerCase();
+      const path = parsed.pathname;
+      if (host === 'github.com') {
+        if (kind === 'project') return GH_PROJECT_PATH_RE.test(path) ? parsed.href : '';
+        if (kind === 'release') return GH_RELEASE_PATH_RE.test(path) ? parsed.href : '';
+        return GH_EVIDENCE_PATH_RE.test(path) ? parsed.href : '';
+      }
+      if (host === 'play.google.com') {
+        return (kind === 'install' || kind === 'evidence') && path === '/store/apps/details' && /^[A-Za-z0-9_.-]+$/.test(parsed.searchParams.get('id') || '')
+          ? parsed.href
+          : '';
+      }
+      if (ITCH_HOST_RE.test(host)) {
+        return (kind === 'install' || kind === 'evidence') && ITCH_PATH_RE.test(path) ? parsed.href : '';
+      }
+      return '';
     } catch {
       return '';
     }
@@ -72,15 +101,45 @@
   }
 
   function validateClientCatalog(data) {
-    if (!data || typeof data !== 'object' || data.schemaVersion !== '1.0.0' || !Array.isArray(data.ports)) {
+    if (!data || typeof data !== 'object' || Array.isArray(data) || data.schemaVersion !== '1.0.0' || !Array.isArray(data.ports) || !data.ports.length) {
       return '카탈로그 스키마 형식이 올바르지 않습니다.';
     }
+    if (!DATE_RE.test(String(data.updatedAt || ''))) {
+      return '카탈로그 기준 날짜 형식이 올바르지 않습니다.';
+    }
+    const seenIds = new Set();
     for (const item of data.ports) {
-      if (!item || typeof item !== 'object' || !item.portId || !item.title || !TYPE_LABELS[item.portType]) {
-        return '유효하지 않은 게임 포팅 항목이 포함되어 있습니다.';
+      if (!item || typeof item !== 'object' || Array.isArray(item)) {
+        return '유효하지 않은 카탈로그 항목 구조입니다.';
       }
-      if (!safeHref(item.officialUrl) || !safeHref(item.releaseUrl)) {
-        return '허용되지 않은 출처 URL이 포함되어 있습니다.';
+      if (!item.portId || typeof item.portId !== 'string' || seenIds.has(item.portId)) {
+        return '중복되거나 누락된 portId가 포함되어 있습니다.';
+      }
+      seenIds.add(item.portId);
+      if (!item.title || !TYPE_LABELS[item.portType] || !SUPPORT_LABELS[item.koreanSupport] || !SUPPORT_LABELS[item.gamepadSupport] || !RP6_LABELS[item.rp6Compat] || !ORIGIN_LABELS[item.requiresOriginalData]) {
+        return '허용되지 않은 분류·지원 값이 포함되어 있습니다.';
+      }
+      if (!DATE_RE.test(String(item.updatedAt || '')) || !DATE_RE.test(String(item.verifiedAt || ''))) {
+        return '항목 날짜 형식이 올바르지 않습니다.';
+      }
+      if (!safeOfficialHref(item.officialUrl, 'project') || !safeOfficialHref(item.releaseUrl, 'release')) {
+        return '검증된 공식 호스트·경로가 아닌 프로젝트/릴리스 URL이 포함되어 있습니다.';
+      }
+      if (item.androidInstallUrls !== undefined) {
+        if (!Array.isArray(item.androidInstallUrls)) return '설치 링크 목록 형식이 올바르지 않습니다.';
+        for (const link of item.androidInstallUrls) {
+          if (!link || typeof link.label !== 'string' || !safeOfficialHref(link.url, 'install')) {
+            return '허용되지 않은 공식 설치 URL이 포함되어 있습니다.';
+          }
+        }
+      }
+      if (!Array.isArray(item.evidence) || !item.evidence.length) {
+        return '공식 출처 근거 목록이 누락되어 있습니다.';
+      }
+      for (const ev of item.evidence) {
+        if (!ev || typeof ev.label !== 'string' || !safeOfficialHref(ev.url, 'evidence')) {
+          return '검증된 공식 호스트·경로가 아닌 출처 근거 URL이 포함되어 있습니다.';
+        }
       }
     }
     return '';
@@ -93,8 +152,7 @@
       if (state.korean !== 'all' && item.koreanSupport !== state.korean) return false;
       if (state.gamepad !== 'all' && item.gamepadSupport !== state.gamepad) return false;
       if (state.rp6 !== 'all' && item.rp6Compat !== state.rp6) return false;
-      if (state.origin === 'required' && !item.requiresOriginalData) return false;
-      if (state.origin === 'standalone' && item.requiresOriginalData) return false;
+      if (state.origin !== 'all' && item.requiresOriginalData !== state.origin) return false;
       if (q) {
         const hay = [
           item.title, item.originalTitle, item.projectName, item.developer, item.originalPlatform
@@ -127,10 +185,16 @@
     emptyEl.hidden = true;
     listEl.hidden = false;
     listEl.innerHTML = items.map(item => {
-      const releaseHref = safeHref(item.releaseUrl);
+      const releaseHref = safeOfficialHref(item.releaseUrl, 'release');
+      const primaryInstall = Array.isArray(item.androidInstallUrls) && item.androidInstallUrls.length
+        ? { label: item.androidInstallUrls[0].label, href: safeOfficialHref(item.androidInstallUrls[0].url, 'install') }
+        : null;
+      const actionHref = primaryInstall && primaryInstall.href ? primaryInstall.href : releaseHref;
+      const actionLabel = primaryInstall && primaryInstall.href ? 'Android 설치 ↗' : '공식 릴리스 ↗';
       const koText = SUPPORT_LABELS[item.koreanSupport] || '미확인';
       const padText = SUPPORT_LABELS[item.gamepadSupport] || '미확인';
       const rp6Text = item.rp6Compat === 'unknown' ? '미확인' : (RP6_LABELS[item.rp6Compat] || '미확인');
+      const originText = ORIGIN_LABELS[item.requiresOriginalData] || '미확인';
       return `<article class="card port-card" data-port-id="${esc(item.portId)}">
         <div class="port-head">
           <div class="badges">
@@ -144,16 +208,23 @@
         </div>
         <dl class="port-meta">
           <div><dt>최신 버전</dt><dd>${esc(item.latestVersion)}</dd></div>
-          <div><dt>업데이트</dt><dd>${esc(item.updatedAt)}</dd></div>
-          <div><dt>원본 데이터</dt><dd>${item.requiresOriginalData ? '필요 (정품 보유)' : '불필요 (독립)'}</dd></div>
+          <div><dt>출시일</dt><dd>${esc(item.updatedAt)}</dd></div>
+          <div><dt>원본 데이터</dt><dd>${esc(originText)}</dd></div>
           <div><dt>안드로이드 요구</dt><dd>${esc(item.androidRequirement)}</dd></div>
         </dl>
         <div class="port-actions">
           <button type="button" class="btn btn-primary detail-open" data-port-id="${esc(item.portId)}">상세 정보</button>
-          ${releaseHref ? `<a class="btn" href="${esc(releaseHref)}" target="_blank" rel="noopener noreferrer">공식 릴리스 ↗</a>` : ''}
+          ${actionHref ? `<a class="btn" href="${esc(actionHref)}" target="_blank" rel="noopener noreferrer">${actionLabel}</a>` : ''}
         </div>
       </article>`;
     }).join('');
+  }
+
+  function getFocusableInModal() {
+    const dialog = $('detailDialog');
+    if (!dialog) return [];
+    return [...dialog.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')]
+      .filter(el => el.offsetParent !== null);
   }
 
   function openDetail(portId, trigger) {
@@ -164,10 +235,13 @@
     $('detailTitle').textContent = item.title;
     $('detailSub').textContent = `${item.originalTitle} · ${item.originalPlatform}`;
 
-    const officialHref = safeHref(item.officialUrl);
-    const releaseHref = safeHref(item.releaseUrl);
+    const officialHref = safeOfficialHref(item.officialUrl, 'project');
+    const releaseHref = safeOfficialHref(item.releaseUrl, 'release');
+    const installLinks = (item.androidInstallUrls || [])
+      .map(link => ({ label: link.label, href: safeOfficialHref(link.url, 'install') }))
+      .filter(link => Boolean(link.href));
     const evidenceHtml = (item.evidence || []).map(ev => {
-      const href = safeHref(ev.url);
+      const href = safeOfficialHref(ev.url, 'evidence');
       return href
         ? `<li><a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(ev.label)} ↗</a></li>`
         : `<li>${esc(ev.label)}</li>`;
@@ -182,10 +256,10 @@
       </div>
       <dl class="detail-grid">
         <div class="detail-item"><dt>개발자 / 프로젝트</dt><dd>${esc(item.projectName)} · ${esc(item.developer)}</dd></div>
-        <div class="detail-item"><dt>최신 버전 / 업데이트</dt><dd>${esc(item.latestVersion)} (${esc(item.updatedAt)})</dd></div>
+        <div class="detail-item"><dt>최신 버전 / 출시일</dt><dd>${esc(item.latestVersion)} (${esc(item.updatedAt)})</dd></div>
         <div class="detail-item"><dt>배포 채널 / Android 자산</dt><dd>${esc(CHANNEL_LABELS[item.distributionChannel] || item.distributionChannel)} · ${item.androidAssetObserved ? 'GitHub 안드로이드 파일 확인' : '별도 공식 채널 배포'}</dd></div>
         <div class="detail-item"><dt>안드로이드 요구 사항</dt><dd>${esc(item.androidRequirement)}</dd></div>
-        <div class="detail-item"><dt>원본 게임 데이터</dt><dd>${item.requiresOriginalData ? '필요 (정품 직접 준비)' : '불필요 (독립 실행)'}</dd></div>
+        <div class="detail-item"><dt>원본 게임 데이터</dt><dd>${esc(ORIGIN_LABELS[item.requiresOriginalData] || '미확인')}</dd></div>
         <div class="detail-item"><dt>출처 확인 날짜</dt><dd>${esc(item.verifiedAt)}</dd></div>
       </dl>
       <section class="detail-sec">
@@ -196,19 +270,23 @@
         <h3>설치 방법 (공식 배포 기준)</h3>
         <p>${esc(item.installGuide)}</p>
       </section>
+      ${installLinks.length ? `<section class="detail-sec">
+        <h3>공식 Android 설치 링크 (GitHub 버전 근거와 분리)</h3>
+        <div class="port-actions">${installLinks.map(link => `<a class="btn btn-primary" href="${esc(link.href)}" target="_blank" rel="noopener noreferrer">${esc(link.label)} ↗</a>`).join('')}</div>
+      </section>` : ''}
       ${item.notes ? `<section class="detail-sec"><h3>확인 메모</h3><p>${esc(item.notes)}</p></section>` : ''}
       <section class="detail-sec">
         <h3>공식 출처 및 근거</h3>
         <ul class="evidence-list">${evidenceHtml}</ul>
       </section>
       <div class="port-actions">
-        ${officialHref ? `<a class="btn btn-primary" href="${esc(officialHref)}" target="_blank" rel="noopener noreferrer">공식 프로젝트 페이지 ↗</a>` : ''}
-        ${releaseHref ? `<a class="btn" href="${esc(releaseHref)}" target="_blank" rel="noopener noreferrer">공식 릴리스 안내 ↗</a>` : ''}
+        ${officialHref ? `<a class="btn${installLinks.length ? '' : ' btn-primary'}" href="${esc(officialHref)}" target="_blank" rel="noopener noreferrer">공식 프로젝트 페이지 ↗</a>` : ''}
+        ${releaseHref ? `<a class="btn" href="${esc(releaseHref)}" target="_blank" rel="noopener noreferrer">공식 GitHub 릴리스 ↗</a>` : ''}
       </div>
     `;
 
     $('detailBackdrop').hidden = false;
-    $('detailDialog').focus();
+    $('closeDetailBtn').focus();
   }
 
   function closeDetail() {
@@ -218,6 +296,34 @@
       state.lastTrigger.focus();
     }
     state.lastTrigger = null;
+  }
+
+  function handleModalKeydown(e) {
+    if ($('detailBackdrop').hidden) return;
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      closeDetail();
+      return;
+    }
+    if (e.key !== 'Tab') return;
+    const focusables = getFocusableInModal();
+    if (!focusables.length) {
+      e.preventDefault();
+      $('detailDialog').focus();
+      return;
+    }
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    const active = document.activeElement;
+    if (e.shiftKey) {
+      if (active === first || !$('detailDialog').contains(active)) {
+        e.preventDefault();
+        last.focus();
+      }
+    } else if (active === last || !$('detailDialog').contains(active)) {
+      e.preventDefault();
+      first.focus();
+    }
   }
 
   function resetFilters() {
@@ -305,9 +411,7 @@
     $('detailBackdrop').addEventListener('click', e => {
       if (e.target === $('detailBackdrop')) closeDetail();
     });
-    window.addEventListener('keydown', e => {
-      if (e.key === 'Escape') closeDetail();
-    });
+    window.addEventListener('keydown', handleModalKeydown);
 
     loadCatalog();
   }

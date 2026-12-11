@@ -14,26 +14,27 @@
       "developer": "Diasurgical",
       "distributionChannel": "github_releases",
       "latestVersion": "1.5.5",
-      "updatedAt": "2026-08-15",
+      "updatedAt": "2025-10-30",
       "releaseChannel": "stable",
       "androidAssetObserved": true,
       "androidRequirement": "미확인",
       "koreanSupport": "supported",
       "gamepadSupport": "unknown",
       "rp6Compat": "unknown",
-      "requiresOriginalData": true,
-      "originalDataNote": "정품 구매한 원작 Diablo의 DIABDAT.MPQ 파일(확장팩 Hellfire 선택)을 사용자가 직접 복사해야 합니다.",
-      "installGuide": "공식 GitHub Releases 페이지에서 안내된 안드로이드 배포판을 설치한 뒤, 보유 중인 정품 Diablo 원본 데이터(DIABDAT.MPQ)를 앱 데이터 폴더에 배치합니다.",
-      "officialUrl": "https://github.com/diasurgical/devilutionX",
-      "releaseUrl": "https://github.com/diasurgical/devilutionX/releases/tag/1.5.5",
+      "requiresOriginalData": "required",
+      "originalDataNote": "정품 전체판 플레이에는 보유 중인 Diablo 원본 데이터(DIABDAT.MPQ, 확장팩 Hellfire 선택)가 필요합니다. 단, 공식 1.5.5 안내에 따라 합법적 셰어웨어 데모(spawn.mpq)로도 체험 실행을 공식 지원합니다.",
+      "installGuide": "공식 GitHub Releases 1.5.5 페이지에서 안내된 안드로이드 배포판을 설치한 뒤, 정품 전체판(DIABDAT.MPQ) 또는 공식 지원 셰어웨어(spawn.mpq) 파일을 앱 데이터 폴더에 배치합니다.",
+      "officialUrl": "https://github.com/diasurgical/DevilutionX",
+      "releaseUrl": "https://github.com/diasurgical/DevilutionX/releases/tag/1.5.5",
       "sourceRepo": "diasurgical/devilutionX",
       "evidence": [
-        { "label": "공식 GitHub Releases 1.5.5 (devilutionx-android.apk 확인)", "url": "https://github.com/diasurgical/devilutionX/releases/tag/1.5.5" },
-        { "label": "공식 저장소 한국어 번역 파일 (Translations/ko.po)", "url": "https://github.com/diasurgical/devilutionX/blob/master/Translations/ko.po" }
+        { "label": "공식 GitHub Releases 1.5.5 (2025-10-30 출시, devilutionx-android.apk 확인)", "url": "https://github.com/diasurgical/DevilutionX/releases/tag/1.5.5" },
+        { "label": "1.5.5 릴리스 고정 README (DIABDAT.MPQ 정품 전체판 / spawn.mpq 셰어웨어 구분)", "url": "https://github.com/diasurgical/DevilutionX/blob/1.5.5/README.md" },
+        { "label": "1.5.5 릴리스 고정 한국어 번역 파일 (Translations/ko.po)", "url": "https://github.com/diasurgical/DevilutionX/blob/1.5.5/Translations/ko.po" }
       ],
       "verifiedAt": "2026-12-11",
       "manualVerified": { "koreanSupport": true, "gamepadSupport": false, "rp6Compat": false },
-      "notes": "게임패드·안드로이드 최소 버전 및 실물 RP6 구동은 공식 출처 재확인 또는 실기 검증 전까지 미확인으로 유지합니다."
+      "notes": "게임패드·안드로이드 최소 버전 및 실물 RP6 구동은 해당 릴리스 공식 근거 확인 또는 실기 검증 전까지 미확인으로 유지합니다."
     },
     {
       "gameId": "heroes-of-might-and-magic-3",
@@ -53,18 +54,18 @@
       "koreanSupport": "unknown",
       "gamepadSupport": "unknown",
       "rp6Compat": "unknown",
-      "requiresOriginalData": true,
+      "requiresOriginalData": "required",
       "originalDataNote": "정품 구매한 Heroes of Might and Magic III Complete(GOG 등) 원본 데이터 파일이 필요합니다.",
       "installGuide": "공식 GitHub Releases에서 기기 아키텍처(arm64-v8a 등)에 맞는 VCMI 안드로이드 배포판을 설치하고, 런처 안내에 따라 보유한 정품 HoMM3 데이터를 가져옵니다.",
       "officialUrl": "https://github.com/vcmi/vcmi",
       "releaseUrl": "https://github.com/vcmi/vcmi/releases/tag/1.7.5",
       "sourceRepo": "vcmi/vcmi",
       "evidence": [
-        { "label": "공식 GitHub Releases 1.7.5 (VCMI-Android-arm64-v8a.apk 확인)", "url": "https://github.com/vcmi/vcmi/releases/tag/1.7.5" }
+        { "label": "공식 GitHub Releases 1.7.5 (2026-08-15 출시, VCMI-Android-arm64-v8a.apk 확인)", "url": "https://github.com/vcmi/vcmi/releases/tag/1.7.5" }
       ],
       "verifiedAt": "2026-12-11",
       "manualVerified": { "koreanSupport": false, "gamepadSupport": false, "rp6Compat": false },
-      "notes": "한국어·게임패드·RP6 호환 여부는 공식 근거 또는 실기 확인 전까지 미확인으로 표시합니다."
+      "notes": "한국어·게임패드·안드로이드 최소 버전 및 실물 RP6 호환 여부는 릴리스 고정 근거 또는 실기 확인 전까지 미확인으로 표시합니다."
     },
     {
       "gameId": "heroes-of-might-and-magic-2",
@@ -80,23 +81,25 @@
       "updatedAt": "2026-11-08",
       "releaseChannel": "stable",
       "androidAssetObserved": true,
-      "androidRequirement": "미확인",
+      "androidRequirement": "Android 5.1+ (API 22)",
       "koreanSupport": "unknown",
       "gamepadSupport": "supported",
       "rp6Compat": "unknown",
-      "requiresOriginalData": true,
-      "originalDataNote": "정품 Heroes of Might and Magic II 원본 데이터(또는 공식 데모 데이터)가 필요합니다.",
-      "installGuide": "공식 GitHub Releases의 안드로이드 배포 패키지를 설치한 뒤, 앱 내 안내에 따라 보유 중인 정품 HoMM2 원본 데이터 파일을 배치합니다.",
+      "requiresOriginalData": "required",
+      "originalDataNote": "정품 Heroes of Might and Magic II 원본 데이터(또는 공식 설치 문서에서 안내하는 합법 데모 데이터)가 필요합니다.",
+      "installGuide": "1.1.18 릴리스 고정 공식 설치 문서(docs/INSTALL.md#android)를 참고해 fheroes2_android.zip의 안드로이드 빌드를 설치하고, 보유 중인 정품 HoMM2 원본 데이터 파일을 배치합니다.",
       "officialUrl": "https://github.com/ihhub/fheroes2",
       "releaseUrl": "https://github.com/ihhub/fheroes2/releases/tag/1.1.18",
       "sourceRepo": "ihhub/fheroes2",
       "evidence": [
-        { "label": "공식 GitHub Releases 1.1.18 (fheroes2_android.zip 확인)", "url": "https://github.com/ihhub/fheroes2/releases/tag/1.1.18" },
-        { "label": "공식 AndroidManifest 게임패드 선언 확인", "url": "https://github.com/ihhub/fheroes2/blob/master/android/app/src/main/AndroidManifest.xml" }
+        { "label": "공식 GitHub Releases 1.1.18 (2026-11-08 출시, fheroes2_android.zip 확인)", "url": "https://github.com/ihhub/fheroes2/releases/tag/1.1.18" },
+        { "label": "1.1.18 릴리스 고정 공식 안드로이드 설치 문서 (docs/INSTALL.md)", "url": "https://github.com/ihhub/fheroes2/blob/1.1.18/docs/INSTALL.md#android" },
+        { "label": "1.1.18 릴리스 고정 Android 최소 SDK 근거 (minSdk 22 / Android 5.1+)", "url": "https://github.com/ihhub/fheroes2/blob/1.1.18/android/app/build.gradle" },
+        { "label": "1.1.18 릴리스 고정 AndroidManifest 게임패드 선언 확인", "url": "https://github.com/ihhub/fheroes2/blob/1.1.18/android/app/src/main/AndroidManifest.xml" }
       ],
       "verifiedAt": "2026-12-11",
       "manualVerified": { "koreanSupport": false, "gamepadSupport": true, "rp6Compat": false },
-      "notes": "공식 매니페스트에서 게임패드 지원을 확인했으며, 한국어와 실물 RP6 호환은 미확인 상태입니다."
+      "notes": "1.1.18 태그 고정 공식 빌드 설정(minSdk 22)과 매니페스트(게임패드)를 확인했으며, 한국어와 실물 RP6 호환은 미확인 상태입니다."
     },
     {
       "gameId": "rollercoaster-tycoon-2",
@@ -116,19 +119,19 @@
       "koreanSupport": "supported",
       "gamepadSupport": "unknown",
       "rp6Compat": "unknown",
-      "requiresOriginalData": true,
+      "requiresOriginalData": "required",
       "originalDataNote": "정품 RollerCoaster Tycoon 2(GOG / Steam 등) 원본 에셋 파일이 필요합니다.",
-      "installGuide": "공식 GitHub Releases의 OpenRCT2 안드로이드 배포판을 설치하고, 공식 위키 안내에 따라 정품 RCT2 원본 파일 폴더를 지정합니다.",
+      "installGuide": "공식 GitHub Releases의 OpenRCT2 v0.5.8 안드로이드 배포판을 설치하고, 공식 안내에 따라 정품 RCT2 원본 파일 폴더를 지정합니다.",
       "officialUrl": "https://github.com/OpenRCT2/OpenRCT2",
       "releaseUrl": "https://github.com/OpenRCT2/OpenRCT2/releases/tag/v0.5.8",
       "sourceRepo": "OpenRCT2/OpenRCT2",
       "evidence": [
-        { "label": "공식 GitHub Releases v0.5.8 (OpenRCT2-v0.5.8-android.apk 확인)", "url": "https://github.com/OpenRCT2/OpenRCT2/releases/tag/v0.5.8" },
-        { "label": "공식 Localisation 저장소 한국어 파일 (ko-KR.txt)", "url": "https://github.com/OpenRCT2/Localisation/blob/master/data/language/ko-KR.txt" }
+        { "label": "공식 GitHub Releases v0.5.8 (2026-12-06 출시, OpenRCT2-v0.5.8-android.apk 확인)", "url": "https://github.com/OpenRCT2/OpenRCT2/releases/tag/v0.5.8" },
+        { "label": "v0.5.8 릴리스 고정 한국어(ko-KR) 언어 등록 근거 (Language.cpp)", "url": "https://github.com/OpenRCT2/OpenRCT2/blob/v0.5.8/src/openrct2/localisation/Language.cpp" }
       ],
       "verifiedAt": "2026-12-11",
       "manualVerified": { "koreanSupport": true, "gamepadSupport": false, "rp6Compat": false },
-      "notes": "게임패드 조작성 및 실물 RP6 화면 배율은 미확인입니다."
+      "notes": "게임패드 조작성·안드로이드 최소 버전 및 실물 RP6 구동은 미확인입니다."
     },
     {
       "gameId": "supertuxkart",
@@ -141,27 +144,27 @@
       "developer": "SuperTuxKart Team",
       "distributionChannel": "github_releases",
       "latestVersion": "1.5",
-      "updatedAt": "2025-11-13",
+      "updatedAt": "2025-10-20",
       "releaseChannel": "stable",
       "androidAssetObserved": true,
-      "androidRequirement": "Android 5.0+",
+      "androidRequirement": "미확인",
       "koreanSupport": "supported",
       "gamepadSupport": "supported",
       "rp6Compat": "unknown",
-      "requiresOriginalData": false,
+      "requiresOriginalData": "standalone",
       "originalDataNote": "오픈소스 독립 배포판으로 별도 원본 게임 파일이 필요하지 않습니다.",
-      "installGuide": "공식 GitHub Releases 또는 공식 웹사이트 안내 링크에서 안드로이드 버전을 설치해 바로 실행합니다.",
+      "installGuide": "공식 GitHub Releases 1.5 페이지의 안드로이드 배포판 안내에 따라 설치해 바로 실행합니다.",
       "officialUrl": "https://github.com/supertuxkart/stk-code",
       "releaseUrl": "https://github.com/supertuxkart/stk-code/releases/tag/1.5",
       "sourceRepo": "supertuxkart/stk-code",
       "evidence": [
-        { "label": "공식 GitHub Releases 1.5 (SuperTuxKart-1.5.apk 확인)", "url": "https://github.com/supertuxkart/stk-code/releases/tag/1.5" },
-        { "label": "공식 저장소 한국어 번역 (data/po/ko.po)", "url": "https://github.com/supertuxkart/stk-code/blob/master/data/po/ko.po" },
-        { "label": "공식 AndroidManifest 게임패드 선언 확인", "url": "https://github.com/supertuxkart/stk-code/blob/master/android/AndroidManifest.xml" }
+        { "label": "공식 GitHub Releases 1.5 (2025-10-20 출시, SuperTuxKart-1.5.apk 확인)", "url": "https://github.com/supertuxkart/stk-code/releases/tag/1.5" },
+        { "label": "1.5 릴리스 고정 한국어 번역 파일 (data/po/ko.po)", "url": "https://github.com/supertuxkart/stk-code/blob/1.5/data/po/ko.po" },
+        { "label": "1.5 릴리스 고정 AndroidManifest 게임패드 선언 확인", "url": "https://github.com/supertuxkart/stk-code/blob/1.5/android/AndroidManifest.xml" }
       ],
       "verifiedAt": "2026-12-11",
       "manualVerified": { "koreanSupport": true, "gamepadSupport": true, "rp6Compat": false },
-      "notes": "공식 문서에 Android 5.0 이상 표기가 있으나 실물 RP6 구동은 미확인입니다."
+      "notes": "1.5 태그의 Android 빌드 설정은 min_sdk_version을 외부 빌드 변수로 주입하므로 안드로이드 최소 버전 및 실물 RP6 구동은 미확인으로 표시합니다."
     },
     {
       "gameId": "civilization-5-reimpl-unciv",
@@ -181,29 +184,29 @@
       "koreanSupport": "supported",
       "gamepadSupport": "unknown",
       "rp6Compat": "unknown",
-      "requiresOriginalData": false,
+      "requiresOriginalData": "standalone",
       "originalDataNote": "독자 에셋을 포함한 오픈소스 재구현으로 원작 PC 게임 파일 없이 실행됩니다.",
-      "installGuide": "공식 GitHub Releases(또는 공식 스토어 안내)에서 안드로이드 버전을 설치하고 설정 메뉴에서 한국어를 선택합니다.",
+      "installGuide": "공식 GitHub Releases 5.0.6 페이지의 안드로이드 배포 안내에 따라 설치하고 설정 메뉴에서 한국어를 선택합니다.",
       "officialUrl": "https://github.com/yairm210/Unciv",
       "releaseUrl": "https://github.com/yairm210/Unciv/releases/tag/5.0.6",
       "sourceRepo": "yairm210/Unciv",
       "evidence": [
-        { "label": "공식 GitHub Releases 5.0.6 (Unciv-signed.apk 확인)", "url": "https://github.com/yairm210/Unciv/releases/tag/5.0.6" },
-        { "label": "공식 저장소 한국어 번역 파일 (Korean.properties)", "url": "https://github.com/yairm210/Unciv/blob/master/android/assets/jsons/translations/Korean.properties" }
+        { "label": "공식 GitHub Releases 5.0.6 (2026-12-06 출시, Unciv-signed.apk 확인)", "url": "https://github.com/yairm210/Unciv/releases/tag/5.0.6" },
+        { "label": "5.0.6 릴리스 고정 한국어 번역 파일 (Korean.properties)", "url": "https://github.com/yairm210/Unciv/blob/5.0.6/android/assets/jsons/translations/Korean.properties" }
       ],
       "verifiedAt": "2026-12-11",
       "manualVerified": { "koreanSupport": true, "gamepadSupport": false, "rp6Compat": false },
-      "notes": "턴제 터치 중심 UI이며 게임패드 지원과 실물 RP6 호환성은 미확인입니다."
+      "notes": "게임패드 지원·안드로이드 최소 버전 및 실물 RP6 호환성은 미확인입니다."
     },
     {
       "gameId": "morrowind",
       "portId": "openmw-android-sisah2",
-      "title": "OpenMW Android (모로윈드 비공식 안드로이드 포트)",
+      "title": "OpenMW Android (모로윈드 엔진 재구현 · 커뮤니티 안드로이드 포팅)",
       "originalTitle": "The Elder Scrolls III: Morrowind",
       "originalPlatform": "PC (Windows)",
       "portType": "unofficial_native",
       "projectName": "openmw-android (sisah2)",
-      "developer": "sisah2 (커뮤니티 포크)",
+      "developer": "sisah2 (OpenMW 커뮤니티 안드로이드 포크)",
       "distributionChannel": "github_releases",
       "latestVersion": "V0.51-stable",
       "updatedAt": "2026-06-27",
@@ -213,18 +216,18 @@
       "koreanSupport": "unknown",
       "gamepadSupport": "unknown",
       "rp6Compat": "unknown",
-      "requiresOriginalData": true,
+      "requiresOriginalData": "required",
       "originalDataNote": "정품 구매한 Morrowind(Data Files 폴더) 원본 게임 데이터가 반드시 필요합니다.",
-      "installGuide": "공식 프로젝트 GitHub Releases에서 안드로이드 포팅 빌드를 설치한 뒤, 보유한 정품 Morrowind 원본 데이터 폴더 경로를 지정합니다.",
-      "officialUrl": "https://github.com/sisah2/openmw-android",
-      "releaseUrl": "https://github.com/sisah2/openmw-android/releases/tag/V0.51-stable",
+      "installGuide": "원작 Morrowind의 오픈소스 엔진 재구현인 OpenMW를 안드로이드로 이식한 커뮤니티 프로젝트(sisah2/openmw-android)의 GitHub Releases에서 배포판을 설치한 뒤, 보유한 정품 Morrowind 원본 데이터 폴더를 지정합니다.",
+      "officialUrl": "https://github.com/Sisah2/openmw-android",
+      "releaseUrl": "https://github.com/Sisah2/openmw-android/releases/tag/V0.51-stable",
       "sourceRepo": "sisah2/openmw-android",
       "evidence": [
-        { "label": "프로젝트 GitHub Releases V0.51-stable (omw-debug-e0932bb-arm64.apk 확인)", "url": "https://github.com/sisah2/openmw-android/releases/tag/V0.51-stable" }
+        { "label": "커뮤니티 포팅 GitHub Releases V0.51-stable (2026-06-27 출시, omw-debug-e0932bb-arm64.apk 확인)", "url": "https://github.com/Sisah2/openmw-android/releases/tag/V0.51-stable" }
       ],
       "verifiedAt": "2026-12-11",
       "manualVerified": { "koreanSupport": false, "gamepadSupport": false, "rp6Compat": false },
-      "notes": "원작 OpenMW의 커뮤니티 비공식 네이티브 안드로이드 포팅입니다. 한국어·게임패드·RP6 실기 동작은 미확인입니다."
+      "notes": "두 층위 구조: (1) 기반 엔진 OpenMW는 Morrowind의 오픈소스 엔진 재구현이며, (2) 본 항목(sisah2/openmw-android)은 그 엔진의 커뮤니티 비공식 네이티브 안드로이드 포팅입니다. 한국어·게임패드·RP6 실기 동작은 미확인입니다."
     },
     {
       "gameId": "mindustry",
@@ -235,7 +238,7 @@
       "portType": "official_port",
       "projectName": "Mindustry",
       "developer": "Anuken",
-      "distributionChannel": "official_site",
+      "distributionChannel": "itch_io",
       "latestVersion": "v160.8",
       "updatedAt": "2026-11-18",
       "releaseChannel": "stable",
@@ -244,19 +247,24 @@
       "koreanSupport": "supported",
       "gamepadSupport": "unknown",
       "rp6Compat": "unknown",
-      "requiresOriginalData": false,
+      "requiresOriginalData": "standalone",
       "originalDataNote": "독립 배포 게임으로 별도 PC 원본 파일이 필요하지 않습니다.",
-      "installGuide": "공식 GitHub Releases에는 데스크톱·서버 빌드가 게시되며, 안드로이드 정식 빌드는 공식 itch.io 또는 Google Play 링크를 통해 설치합니다.",
+      "installGuide": "GitHub Releases(v160.8)는 버전·변경 이력 근거이며 안드로이드 APK 자산이 포함되지 않습니다. 안드로이드 정식 빌드는 아래 분리된 공식 itch.io 또는 Google Play 링크에서 설치합니다.",
       "officialUrl": "https://github.com/Anuken/Mindustry",
       "releaseUrl": "https://github.com/Anuken/Mindustry/releases/tag/v160.8",
+      "androidInstallUrls": [
+        { "label": "공식 itch.io Android 설치 페이지", "url": "https://anuke.itch.io/mindustry" },
+        { "label": "공식 Google Play 스토어", "url": "https://play.google.com/store/apps/details?id=io.anuke.mindustry" }
+      ],
       "sourceRepo": "Anuken/Mindustry",
       "evidence": [
-        { "label": "공식 GitHub Releases v160.8 (안드로이드 APK 미포함, 별도 스토어/itch.io 배포)", "url": "https://github.com/Anuken/Mindustry/releases/tag/v160.8" },
-        { "label": "공식 저장소 한국어 번들 (bundle_ko.properties)", "url": "https://github.com/Anuken/Mindustry/blob/master/core/assets/bundles/bundle_ko.properties" }
+        { "label": "공식 GitHub Releases v160.8 (2026-11-18 출시, 버전 근거 · GitHub 내 안드로이드 APK 미포함)", "url": "https://github.com/Anuken/Mindustry/releases/tag/v160.8" },
+        { "label": "v160.8 릴리스 고정 README (공식 itch.io / Google Play 배포 링크 근거)", "url": "https://github.com/Anuken/Mindustry/blob/v160.8/README.md" },
+        { "label": "v160.8 릴리스 고정 한국어 번들 (bundle_ko.properties)", "url": "https://github.com/Anuken/Mindustry/blob/v160.8/core/assets/bundles/bundle_ko.properties" }
       ],
       "verifiedAt": "2026-12-11",
       "manualVerified": { "koreanSupport": true, "gamepadSupport": false, "rp6Compat": false },
-      "notes": "GitHub Releases에 안드로이드 APK 자산이 직접 올라오지 않아 별도 공식 배포 채널 확인이 필요합니다."
+      "notes": "안드로이드 설치 링크(itch.io·Google Play)와 GitHub 버전 근거(v160.8)를 분리 표기했습니다. 게임패드·실물 RP6 구동은 미확인입니다."
     }
   ]
 }

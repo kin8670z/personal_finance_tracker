@@ -1,10 +1,12 @@
 #!/usr/bin/env node
-import { readFile, writeFile } from 'node:fs/promises';
-import { resolve, dirname } from 'node:path';
+import { readFile, writeFile, realpath } from 'node:fs/promises';
+import { resolve, dirname, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   SCHEMA_VERSION,
+  ORIGIN_DATA_STATES,
   isSafeHttpsUrl,
+  isOfficialUrl,
   normalizeUrl,
   validateCatalog,
   validatePortEntry
@@ -12,10 +14,13 @@ import {
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, '..');
-const DEFAULT_CATALOG = resolve(ROOT, 'android-ports/data/catalog.json');
-const DEFAULT_SOURCES = resolve(ROOT, 'android-ports/data/sources.json');
+const DATA_DIR = resolve(ROOT, 'android-ports/data');
+const DEFAULT_CATALOG = resolve(DATA_DIR, 'catalog.json');
+const DEFAULT_SOURCES = resolve(DATA_DIR, 'sources.json');
+const DEFAULT_SCHEMA = resolve(DATA_DIR, 'catalog.schema.json');
 const DEFAULT_ALLOWED_HOSTS = new Set(['api.github.com', 'github.com']);
 const ANDROID_ASSET_RE = /(?:android|\.apk(?:\b|$))/i;
+const PRERELEASE_TAG_RE = /(?:^|[-_.])(?:alpha|beta|rc\d*|pre|preview|nightly|dev)(?:$|[.\d_-])/i;
 
 function assertAllowedUrl(rawUrl, allowedHosts) {
   if (!isSafeHttpsUrl(rawUrl)) throw new Error(`disallowed_url:${rawUrl}`);
@@ -26,38 +31,63 @@ function assertAllowedUrl(rawUrl, allowedHosts) {
   return parsed.href;
 }
 
+async function readBodyWithLimit(res, maxBytes, signal) {
+  if (res.body && typeof res.body.getReader === 'function') {
+    const reader = res.body.getReader();
+    const chunks = [];
+    let total = 0;
+    try {
+      while (true) {
+        if (signal?.aborted) throw Object.assign(new Error('response_timeout'), { name: 'AbortError' });
+        const { done, value } = await reader.read();
+        if (done) break;
+        total += value.byteLength;
+        if (total > maxBytes) {
+          try { await reader.cancel(); } catch {}
+          throw new Error('response_too_large');
+        }
+        chunks.push(Buffer.from(value));
+      }
+      return Buffer.concat(chunks).toString('utf8');
+    } finally {
+      try { reader.releaseLock(); } catch {}
+    }
+  }
+  const text = await res.text();
+  if (signal?.aborted) throw Object.assign(new Error('response_timeout'), { name: 'AbortError' });
+  if (Buffer.byteLength(text, 'utf8') > maxBytes) throw new Error('response_too_large');
+  return text;
+}
+
 async function safeFetchText(rawUrl, { fetchImpl, allowedHosts, timeoutMs, maxBytes, headers }) {
   let current = assertAllowedUrl(rawUrl, allowedHosts);
   for (let hop = 0; hop < 3; hop++) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
-    let res;
     try {
-      res = await fetchImpl(current, {
+      const res = await fetchImpl(current, {
         method: 'GET',
         redirect: 'manual',
-        headers: { 'User-Agent': 'deundeun-gp1a-collector/1.0', ...headers },
+        headers: { 'User-Agent': 'deundeun-gp1a-collector/1.1', ...headers },
         signal: controller.signal
       });
+      if (res.status >= 300 && res.status < 400 && res.headers?.get?.('location')) {
+        const nextUrl = new URL(res.headers.get('location'), current).href;
+        current = assertAllowedUrl(nextUrl, allowedHosts);
+        continue;
+      }
+      const text = await readBodyWithLimit(res, maxBytes, controller.signal);
+      return { status: res.status, headers: res.headers, text, url: current };
     } finally {
       clearTimeout(timer);
     }
-    if (res.status >= 300 && res.status < 400 && res.headers?.get?.('location')) {
-      const nextUrl = new URL(res.headers.get('location'), current).href;
-      current = assertAllowedUrl(nextUrl, allowedHosts);
-      continue;
-    }
-    const text = await res.text();
-    if (Buffer.byteLength(text, 'utf8') > maxBytes) {
-      throw new Error(`response_too_large:${current}`);
-    }
-    return { status: res.status, headers: res.headers, text, url: current };
   }
   throw new Error(`too_many_redirects:${rawUrl}`);
 }
 
-function parseAtomLatestRelease(xml, repo) {
+function parseAtomCandidates(xml, repo) {
   const entries = [...xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)].map(m => m[1]);
+  const parsed = [];
   for (const entry of entries) {
     const link = entry.match(/<link[^>]+href="([^"]+)"/)?.[1] || '';
     const tagMatch = link.match(/\/releases\/tag\/([^/?#]+)/);
@@ -66,19 +96,29 @@ function parseAtomLatestRelease(xml, repo) {
     const updated = (entry.match(/<updated>([^<]+)<\/updated>/)?.[1] || '').slice(0, 10);
     const title = (entry.match(/<title[^>]*>([^<]+)<\/title>/)?.[1] || tag).trim();
     const releaseId = (entry.match(/<id>([^<]+)<\/id>/)?.[1] || `${repo}@${tag}`).trim();
-    const isPre = /(?:alpha|beta|rc\d*|pre|preview|nightly|dev)/i.test(tag);
-    return {
+    const releaseUrl = link.startsWith('https://') ? link : `https://github.com/${repo}/releases/tag/${encodeURIComponent(tag)}`;
+    parsed.push({
       releaseId,
       tag,
       title,
-      updatedAt: /^\d{4}-\d{2}-\d{2}$/.test(updated) ? updated : null,
-      releaseUrl: link.startsWith('https://') ? link : `https://github.com/${repo}/releases/tag/${encodeURIComponent(tag)}`,
-      prerelease: isPre,
+      feedUpdatedAt: /^\d{4}-\d{2}-\d{2}$/.test(updated) ? updated : null,
+      updatedAt: null,
+      releaseUrl,
+      prerelease: PRERELEASE_TAG_RE.test(tag),
       draft: false,
       assets: []
-    };
+    });
   }
-  return null;
+  return parsed;
+}
+
+function parseReleaseTagMetadata(html) {
+  const dt = html.match(/<relative-time[^>]+datetime="([^"]+)"/)?.[1]?.slice(0, 10) || null;
+  const isPre = />\s*Pre-release\s*</i.test(html.slice(0, 80_000));
+  return {
+    publishedAt: dt && /^\d{4}-\d{2}-\d{2}$/.test(dt) ? dt : null,
+    prerelease: isPre
+  };
 }
 
 function parseExpandedAssets(html) {
@@ -110,7 +150,7 @@ function pickReleaseFromApi(releases) {
 
 async function fetchRepoRelease(source, opts) {
   const { fetchImpl, allowedHosts, timeoutMs, maxBytes, allowFeedFallback } = opts;
-  const apiUrl = `https://api.github.com/repos/${source.repo}/releases?per_page=5`;
+  const apiUrl = `https://api.github.com/repos/${source.repo}/releases?per_page=10`;
   let apiRateLimited = false;
   let apiFailure = null;
 
@@ -147,7 +187,7 @@ async function fetchRepoRelease(source, opts) {
     return { ok: false, failure: { repo: source.repo, portId: source.portId, ...apiFailure } };
   }
 
-  // Fallback to official public GitHub Releases Atom feed + expanded_assets metadata (no token, no APK download)
+  // Fallback to official public GitHub Releases Atom feed with matching stable-first policy + tag page publish date + asset metadata
   const atomUrl = `https://github.com/${source.repo}/releases.atom`;
   try {
     const atomRes = await safeFetchText(atomUrl, {
@@ -160,19 +200,82 @@ async function fetchRepoRelease(source, opts) {
     if (atomRes.status < 200 || atomRes.status >= 300) {
       return { ok: false, failure: { repo: source.repo, portId: source.portId, reason: 'http_error', status: atomRes.status, endpoint: atomUrl, apiFailure } };
     }
-    const picked = parseAtomLatestRelease(atomRes.text, source.repo);
-    if (!picked) {
+    const candidates = parseAtomCandidates(atomRes.text, source.repo);
+    if (!candidates.length) {
       return { ok: false, failure: { repo: source.repo, portId: source.portId, reason: 'no_published_release', status: atomRes.status, endpoint: atomUrl } };
     }
+
+    // Align selection policy with REST API: prefer first stable release over prereleases
+    let picked = null;
+    for (const entry of candidates.slice(0, 5)) {
+      const tagUrl = `https://github.com/${source.repo}/releases/tag/${encodeURIComponent(entry.tag)}`;
+      const tagRes = await safeFetchText(tagUrl, { fetchImpl, allowedHosts, timeoutMs, maxBytes, headers: { Accept: 'text/html' } });
+      if (tagRes.status >= 200 && tagRes.status < 300) {
+        const meta = parseReleaseTagMetadata(tagRes.text);
+        entry.updatedAt = meta.publishedAt || entry.feedUpdatedAt;
+        entry.prerelease = entry.prerelease || meta.prerelease;
+      } else {
+        entry.updatedAt = entry.feedUpdatedAt;
+      }
+      if (!entry.prerelease) {
+        picked = entry;
+        break;
+      }
+      if (!picked) picked = entry;
+    }
+
     const assetsUrl = `https://github.com/${source.repo}/releases/expanded_assets/${encodeURIComponent(picked.tag)}`;
     const assetRes = await safeFetchText(assetsUrl, { fetchImpl, allowedHosts, timeoutMs, maxBytes, headers: { Accept: 'text/html' } });
-    if (assetRes.status >= 200 && assetRes.status < 300) {
-      picked.assets = parseExpandedAssets(assetRes.text);
+    if (assetRes.status < 200 || assetRes.status >= 300) {
+      return {
+        ok: false,
+        failure: {
+          repo: source.repo,
+          portId: source.portId,
+          reason: 'asset_fetch_failed',
+          status: assetRes.status,
+          endpoint: assetsUrl,
+          androidAssetStatus: 'unknown',
+          tagObserved: picked.tag,
+          apiFailure
+        }
+      };
     }
+    picked.assets = parseExpandedAssets(assetRes.text);
     return { ok: true, via: 'github_public_feed', rateLimitedFallback: true, release: picked };
   } catch (err) {
-    return { ok: false, failure: { repo: source.repo, portId: source.portId, reason: err.name === 'AbortError' ? 'timeout' : 'network_error', message: err.message, endpoint: atomUrl, apiFailure } };
+    return {
+      ok: false,
+      failure: {
+        repo: source.repo,
+        portId: source.portId,
+        reason: err.name === 'AbortError' ? 'timeout' : 'network_error',
+        message: err.message,
+        endpoint: atomUrl,
+        apiFailure
+      }
+    };
   }
+}
+
+export async function assertSafeOutputPath(outPath, protectedPaths = [DEFAULT_CATALOG, DEFAULT_SOURCES, DEFAULT_SCHEMA]) {
+  const absOut = resolve(process.cwd(), outPath);
+  const relToData = relative(DATA_DIR, absOut);
+  if (relToData === '' || (!relToData.startsWith('..') && !resolve(DATA_DIR, relToData).startsWith('..'))) {
+    throw new Error(`unsafe_output_path: dry-run 출력 경로는 android-ports/data/ 내부를 덮어쓸 수 없습니다 (${outPath})`);
+  }
+  let realOut = absOut;
+  try { realOut = await realpath(absOut); } catch {}
+  for (const p of protectedPaths) {
+    if (!p) continue;
+    const absProtected = resolve(p);
+    let realProtected = absProtected;
+    try { realProtected = await realpath(absProtected); } catch {}
+    if (absOut === absProtected || realOut === realProtected) {
+      throw new Error(`unsafe_output_path: dry-run 출력이 입력 파일(${absProtected})을 덮어쓸 수 없습니다.`);
+    }
+  }
+  return absOut;
 }
 
 export async function collectAndroidPorts(options = {}) {
@@ -208,19 +311,45 @@ export async function collectAndroidPorts(options = {}) {
     if (p.releaseUrl) byReleaseUrl.set(normalizeUrl(p.releaseUrl), p);
   }
 
-  const seenSourceKeys = new Set();
+  // Detect source-level conflicts vs exact duplicates before fetching
+  const seenExact = new Set();
+  const portIdToRepo = new Map();
+  const repoToPortId = new Map();
+  const uniqueSources = [];
+  const conflicts = [];
+
+  for (const source of rawSources) {
+    const portId = String(source.portId || '');
+    const repoKey = String(source.repo || '').toLowerCase();
+    const exactKey = `${portId}::${repoKey}`;
+    if (seenExact.has(exactKey)) continue;
+    const prevRepo = portIdToRepo.get(portId);
+    const prevPort = repoToPortId.get(repoKey);
+    if (prevRepo && prevRepo !== repoKey) {
+      conflicts.push({ reason: 'conflicting_portId_source', portId, repos: [prevRepo, repoKey] });
+      continue;
+    }
+    if (prevPort && prevPort !== portId) {
+      conflicts.push({ reason: 'conflicting_repo_source', repo: source.repo, portIds: [prevPort, portId] });
+      continue;
+    }
+    seenExact.add(exactKey);
+    portIdToRepo.set(portId, repoKey);
+    repoToPortId.set(repoKey, portId);
+    uniqueSources.push(source);
+  }
+
   const inspected = [];
   const candidates = [];
   const unchanged = [];
+  const skippedDesktopOnly = [];
   const failures = [];
   const rejected = [];
+  const emittedPortIds = new Set();
+  const emittedReleaseUrls = new Set();
 
-  for (const source of rawSources) {
+  for (const source of uniqueSources) {
     const repoKey = String(source.repo || '').toLowerCase();
-    const dedupeKey = `${source.portId}::${repoKey}`;
-    if (seenSourceKeys.has(dedupeKey)) continue;
-    seenSourceKeys.add(dedupeKey);
-
     const fetched = await fetchRepoRelease(source, { fetchImpl, allowedHosts, timeoutMs, maxBytes, allowFeedFallback });
     if (!fetched.ok) {
       failures.push(fetched.failure);
@@ -228,14 +357,24 @@ export async function collectAndroidPorts(options = {}) {
     }
 
     const rel = fetched.release;
+    if (!isOfficialUrl(rel.releaseUrl, 'release')) {
+      rejected.push({ kind: 'source_release', portId: source.portId, repo: source.repo, errors: [`허용되지 않은 공식 릴리스 URL: ${rel.releaseUrl}`] });
+      continue;
+    }
+
     const androidAssets = rel.assets.filter(name => ANDROID_ASSET_RE.test(name));
     const androidAssetObserved = androidAssets.length > 0;
     const normReleaseUrl = normalizeUrl(rel.releaseUrl);
     const releaseChannel = rel.prerelease ? 'prerelease' : 'stable';
+    const hasExternalAndroidChannel = source.androidDistribution === 'external_official_channel';
     const uncertainties = [];
-    if (!androidAssetObserved) uncertainties.push('GitHub 릴리스에서 안드로이드 배포 자산(.apk/android)이 관찰되지 않아 별도 공식 배포 채널 확인이 필요합니다.');
+    if (!androidAssetObserved) {
+      uncertainties.push(hasExternalAndroidChannel
+        ? 'GitHub 릴리스에는 안드로이드 APK 자산이 없으며 별도 공식 채널(itch.io/Google Play 등) 배포 확인이 필요합니다.'
+        : 'GitHub 릴리스에서 안드로이드 배포 자산(.apk/android)이 관찰되지 않았습니다.');
+    }
     if (rel.prerelease) uncertainties.push('프리릴리스(prerelease)로 표시된 릴리스입니다.');
-    if (!rel.updatedAt) uncertainties.push('릴리스 날짜를 파싱하지 못해 확인 날짜로 대체했습니다.');
+    if (!rel.updatedAt) uncertainties.push('릴리스 출시 날짜를 파싱하지 못했습니다.');
 
     inspected.push({
       repo: source.repo,
@@ -249,26 +388,55 @@ export async function collectAndroidPorts(options = {}) {
       releaseChannel
     });
 
-    const existing = byPortId.get(source.portId) || byRepo.get(repoKey) || (normReleaseUrl ? byReleaseUrl.get(normReleaseUrl) : null);
+    // Check cross-source releaseUrl / portId conflict against catalog and already-emitted candidates
+    const matchByPort = byPortId.get(source.portId) || null;
+    const matchByRepo = byRepo.get(repoKey) || null;
+    const matchByUrl = normReleaseUrl ? byReleaseUrl.get(normReleaseUrl) || null : null;
+    const distinctMatches = new Set([matchByPort, matchByRepo, matchByUrl].filter(Boolean).map(x => x.portId));
+    if (distinctMatches.size > 1) {
+      conflicts.push({ reason: 'catalog_identity_conflict', portId: source.portId, repo: source.repo, matchedPortIds: [...distinctMatches], releaseUrl: normReleaseUrl });
+      continue;
+    }
+    if (emittedPortIds.has(source.portId) || (normReleaseUrl && emittedReleaseUrls.has(normReleaseUrl))) {
+      conflicts.push({ reason: 'duplicate_candidate_release', portId: source.portId, repo: source.repo, releaseUrl: normReleaseUrl });
+      continue;
+    }
+
+    const existing = matchByPort || matchByRepo || matchByUrl;
 
     if (existing) {
-      const sameVersion = existing.latestVersion === rel.tag;
-      const sameUrl = normalizeUrl(existing.releaseUrl) === normReleaseUrl;
-      const sameAssetFlag = existing.androidAssetObserved === androidAssetObserved;
-      const sameChannel = existing.releaseChannel === releaseChannel;
-      if (sameVersion && sameUrl && sameAssetFlag && sameChannel) {
-        unchanged.push({ portId: existing.portId, repo: source.repo, version: existing.latestVersion });
+      // Do NOT overwrite an Android release version with a desktop-only release unless external official Android channel is explicitly declared
+      const expectsAndroidAsset = existing.androidAssetObserved || source.androidDistribution === 'github_release_asset';
+      if (!androidAssetObserved && expectsAndroidAsset && !hasExternalAndroidChannel) {
+        skippedDesktopOnly.push({
+          portId: existing.portId,
+          repo: source.repo,
+          preservedVersion: existing.latestVersion,
+          ignoredReleaseTag: rel.tag,
+          reason: 'desktop_only_release_without_android_asset'
+        });
         continue;
       }
 
-      // Preserve ALL manually curated fields!
+      const changeReasons = [];
+      if (existing.latestVersion !== rel.tag) changeReasons.push('version');
+      if (normalizeUrl(existing.releaseUrl) !== normReleaseUrl) changeReasons.push('releaseUrl');
+      if (existing.androidAssetObserved !== androidAssetObserved) changeReasons.push('androidAssetObserved');
+      if (existing.releaseChannel !== releaseChannel) changeReasons.push('releaseChannel');
+      if (rel.updatedAt && existing.updatedAt !== rel.updatedAt) changeReasons.push('updatedAt');
+
+      if (!changeReasons.length) {
+        unchanged.push({ portId: existing.portId, repo: source.repo, version: existing.latestVersion, updatedAt: existing.updatedAt });
+        continue;
+      }
+
       const proposed = {
         ...existing,
         latestVersion: rel.tag,
         updatedAt: rel.updatedAt || existing.updatedAt,
         releaseChannel,
         androidAssetObserved,
-        releaseUrl: rel.releaseUrl || existing.releaseUrl,
+        releaseUrl: rel.releaseUrl,
         verifiedAt: checkedDate,
         manualVerified: { ...existing.manualVerified }
       };
@@ -277,14 +445,18 @@ export async function collectAndroidPorts(options = {}) {
         rejected.push({ kind: 'update', portId: existing.portId, repo: source.repo, errors });
         continue;
       }
+      emittedPortIds.add(existing.portId);
+      if (normReleaseUrl) emittedReleaseUrls.add(normReleaseUrl);
       candidates.push({
         kind: 'update',
         portId: existing.portId,
         gameId: existing.gameId,
         repo: source.repo,
         releaseId: rel.releaseId,
+        changeReasons,
         previousVersion: existing.latestVersion,
         newVersion: rel.tag,
+        dateMismatch: rel.updatedAt && existing.updatedAt !== rel.updatedAt ? { catalogDate: existing.updatedAt, sourceDate: rel.updatedAt } : null,
         androidAssets,
         androidAssetObserved,
         releaseChannel,
@@ -299,8 +471,8 @@ export async function collectAndroidPorts(options = {}) {
         proposedEntry: proposed
       });
     } else {
-      const releaseUrl = rel.releaseUrl || `https://github.com/${source.repo}/releases/tag/${encodeURIComponent(rel.tag)}`;
       const officialUrl = `https://github.com/${source.repo}`;
+      const originDataState = ORIGIN_DATA_STATES.includes(source.requiresOriginalData) ? source.requiresOriginalData : 'unknown';
       const proposed = {
         gameId: source.gameId,
         portId: source.portId,
@@ -319,16 +491,20 @@ export async function collectAndroidPorts(options = {}) {
         koreanSupport: 'unknown',
         gamepadSupport: 'unknown',
         rp6Compat: 'unknown',
-        requiresOriginalData: true,
-        originalDataNote: '원본 게임 데이터 필요 여부 및 준비 방법은 공식 안내 문서를 검토해 확정해야 합니다.',
+        requiresOriginalData: originDataState,
+        originalDataNote: originDataState === 'required'
+          ? '정품 원본 게임 데이터 파일 준비가 필요합니다. 세부 파일 경로는 공식 설치 문서를 확인하세요.'
+          : originDataState === 'standalone'
+            ? '별도 원본 게임 데이터 없이 독립 실행 가능한 배포판입니다.'
+            : '원본 게임 데이터 필요 여부는 공식 설치 문서를 검토해 확정해야 합니다(미확인).',
         installGuide: '공식 GitHub Releases 페이지의 설치 안내를 확인한 뒤 기기에 설치합니다.',
         officialUrl,
-        releaseUrl,
+        releaseUrl: rel.releaseUrl,
         sourceRepo: source.repo,
         evidence: [
           {
             label: `공식 GitHub Releases ${rel.tag}${androidAssetObserved ? ` (${androidAssets[0]} 확인)` : ' (안드로이드 자산 미관찰)'}`,
-            url: releaseUrl
+            url: rel.releaseUrl
           }
         ],
         verifiedAt: checkedDate,
@@ -340,6 +516,8 @@ export async function collectAndroidPorts(options = {}) {
         rejected.push({ kind: 'new_port', portId: source.portId, repo: source.repo, errors });
         continue;
       }
+      emittedPortIds.add(source.portId);
+      if (normReleaseUrl) emittedReleaseUrls.add(normReleaseUrl);
       candidates.push({
         kind: 'new_port',
         portId: source.portId,
@@ -362,11 +540,13 @@ export async function collectAndroidPorts(options = {}) {
     catalogMutated: false,
     checkedDate,
     summary: {
-      totalSources: seenSourceKeys.size,
+      totalSources: uniqueSources.length,
       inspected: inspected.length,
       newCandidates: candidates.filter(c => c.kind === 'new_port').length,
       updateCandidates: candidates.filter(c => c.kind === 'update').length,
       unchanged: unchanged.length,
+      skippedDesktopOnly: skippedDesktopOnly.length,
+      conflicts: conflicts.length,
       failures: failures.length,
       rejected: rejected.length,
       partialRun: failures.length > 0
@@ -374,6 +554,8 @@ export async function collectAndroidPorts(options = {}) {
     inspected,
     candidates,
     unchanged,
+    skippedDesktopOnly,
+    conflicts,
     failures,
     rejected
   };
@@ -389,11 +571,15 @@ async function main() {
     else if (args[i] === '--no-feed-fallback') allowFeedFallback = false;
     else if (args[i] === '--limit' && args[i + 1]) limit = Math.max(1, Number(args[++i]) || 20);
   }
+  let safeOut = '';
+  if (outPath) {
+    safeOut = await assertSafeOutputPath(outPath, [DEFAULT_CATALOG, DEFAULT_SOURCES, DEFAULT_SCHEMA]);
+  }
   const report = await collectAndroidPorts({ allowFeedFallback, maxSources: limit });
   const serialized = JSON.stringify(report, null, 2) + '\n';
-  if (outPath) {
-    await writeFile(resolve(process.cwd(), outPath), serialized, 'utf8');
-    console.log(`dry-run candidate report written to ${outPath}`);
+  if (safeOut) {
+    await writeFile(safeOut, serialized, 'utf8');
+    console.log(`dry-run candidate report written to ${safeOut}`);
   } else {
     process.stdout.write(serialized);
   }
