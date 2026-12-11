@@ -566,10 +566,15 @@
       return `<label class="block">${lab}<input id="${id}" type="${ty}" ${f.type === 'number' ? `inputmode="decimal" step="${f.step || 'any'}"` : ''} ${f.min != null ? `min="${f.min}"` : ''} ${f.max != null && f.type !== 'text' ? `max="${f.max}"` : ''} ${f.type === 'text' || !f.type ? `maxlength="${f.max || 120}"` : ''} placeholder="${e2(f.placeholder || '')}" value="${e2(f.value)}" class="${inp}"></label>`;
     };
     wrap.innerHTML = `<div class="card bg-white w-full max-w-md p-4 max-h-[90vh] overflow-y-auto rounded-2xl" role="dialog" aria-modal="true" aria-label="${e2(o.title || '고치기')}">
-      <div class="flex items-center justify-between mb-3"><p class="text-base font-extrabold text-slate-900">✏️ ${e2(o.title || '고치기')}</p><button type="button" data-x class="text-slate-500 text-sm font-bold px-1">닫기</button></div>
+      <div class="flex items-center justify-between mb-3"><p data-dd-sheet-title class="text-base font-extrabold text-slate-900">✏️ ${e2(o.title || '고치기')}</p><button type="button" data-x class="text-slate-500 text-sm font-bold px-1">닫기</button></div>
       <div class="space-y-3">${o.fields.map((f, i) => `<div data-fi="${i}">${field(f, i)}</div>`).join('')}</div>
       <p data-err class="hidden text-xs font-bold text-rose-500 mt-2"></p>
-      <div class="flex gap-2 mt-4">${o.onDelete ? '<button type="button" data-del class="px-4 py-2.5 rounded-xl bg-slate-100 text-sm font-bold text-rose-500">삭제</button>' : ''}<button type="button" data-save class="flex-1 py-2.5 rounded-xl bg-indigo-600 text-white font-extrabold">저장</button></div></div>`;
+      <div class="flex gap-2 mt-4">${o.onDelete ? '<button type="button" data-del class="px-4 py-2.5 rounded-xl bg-slate-100 text-sm font-bold text-rose-500">삭제</button>' : ''}<button type="button" data-save class="flex-1 py-2.5 rounded-xl bg-indigo-600 text-white font-extrabold">저장</button></div></div>
+      <style>
+        html.dark #ddEditSheet [role="dialog"] { background-color: #1e293b !important; }
+        html.dark #ddEditSheet [data-dd-sheet-title] { color: #f8fafc !important; }
+        html.dark #ddEditSheet [data-del] { background-color: #4c1d28 !important; color: #fda4af !important; }
+      </style>`;
     document.body.appendChild(wrap);
     const close = () => { wrap.remove(); document.removeEventListener('keydown', esc); };
     const esc = ev => { if (ev.key === 'Escape') close(); };
