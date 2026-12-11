@@ -42,6 +42,7 @@ html.dark .fasting input{color-scheme:dark}
 .fasting .fast-log-row button{flex:0 0 44px}
 .fasting .fast-head-button{flex:0 0 44px}
 .fasting #hubHead{border-radius:16px}
+.fasting header.hub-sub h1{display:block!important}
 .fasting #hubHead .hh-btn{width:44px;height:44px}
 .fasting #hubTabs{gap:8px}
 .fasting #hubTabs a{display:inline-flex;align-items:center;min-height:44px}
@@ -143,7 +144,7 @@ function showStartEdit(){
  if(open){byId('startAt').value=localInput(st.cur?st.cur.start:Date.now());byId('startAt').focus();}
 }
 function saveStartEdit(){if(fixStart()){justSaved=false;setStartEdit(false);render();byId('editBtn').focus();}}
-function fixStart(){const t=new Date(document.getElementById('startAt').value).getTime();if(!Number.isFinite(t)||t>Date.now())return toast('시작 시각을 확인해 주세요');if(st.cur){st.cur.start=t}else{st.cur={start:t,goal:Number(st.goal)||12}}persist();return true;}
+function fixStart(){const t=new Date(document.getElementById('startAt').value).getTime();if(!Number.isFinite(t)||t>Date.now())return toast('시작 시각을 확인해 주세요');if(!st.cur&&customSelected&&!applyCustomGoal())return false;if(st.cur){st.cur.start=t}else{st.cur={start:t,goal:Number(st.goal)||12}}persist();return true;}
 function elapsedFmt(ms){const s=Math.max(0,Math.floor(ms/1000));return `${pad(Math.floor(s/3600))}:${pad(Math.floor(s/60)%60)}:${pad(s%60)}`}
 function tick(){clearTimeout(tickTimer);tickTimer=null;if(!st.cur)return;const ms=Date.now()-st.cur.start,target=st.cur.goal*3600000,p=Math.min(1,ms/target);document.getElementById('elapsed').textContent=elapsedFmt(ms);document.getElementById('remaining').textContent=ms>=target?'목표 시간 채움':`남은 시간 ${elapsedFmt(target-ms)}`;document.getElementById('arc').style.strokeDashoffset=276*(1-p);const label=ms>=target?'목표 달성':'진행 중';if(byId('timerState').textContent!==label)byId('timerState').textContent=label;tickTimer=setTimeout(tick,1000)}
 function moveMonth(n){monthAt.setDate(1);monthAt.setMonth(monthAt.getMonth()+n);renderCalendar()}function ymd(y,m,d){return `${y}-${pad(m)}-${pad(d)}`}
