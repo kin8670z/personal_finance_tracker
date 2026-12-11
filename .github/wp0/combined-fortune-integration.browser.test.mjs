@@ -43,7 +43,8 @@ for (const dark of [false, true]) {
       const order = await page.locator('#tarotCard, #sajuCard, #combinedFortuneCard')
         .evaluateAll(nodes => nodes.map(el => Number(getComputedStyle(el).order)));
       assert.deepEqual(order, [430, 440, 450]);
-      assert.match(await tile.textContent(), /흐름이 한곳으로 모여요.*해볼 행동.*행운의 아이템.*오락용/s);
+      assert.match(await tile.textContent(), /같은 방향.*흐름이 한곳으로 모여요.*오늘의 한마디.*가짓수가 적어도 하루는 충분히 알찰 수 있어요\..*해볼 행동.*행운의 아이템/s);
+      assert.doesNotMatch(await tile.textContent(), /오락용/);
       assert.deepEqual(await tile.getByRole('list', { name: '오늘의 키워드' }).locator('li').allTextContents(), ['한 가지에 집중', '같은 박자']);
       assert.doesNotMatch(await tile.textContent(), /★|기쁨|성공|활력/);
       assert.equal(await tile.evaluate(el => getComputedStyle(el).gridColumn), '1 / -1');

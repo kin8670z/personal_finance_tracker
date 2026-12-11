@@ -46,7 +46,7 @@ for (const dark of [false, true]) {
       assert.match(await page.locator('#dTitle').textContent(), /합성 가족/);
       await section.locator(':scope > summary').click();
       await result.waitFor();
-      assert.match(await section.textContent(), /오락용/);
+      assert.doesNotMatch(await section.textContent(), /오락용/);
       assert.match(await result.textContent(), /태양.*정방향/);
       assert.doesNotMatch(await section.textContent(), /합성 본인|합성 가족|2000-01-01|11:00|합성 타로 질문|합성 타로 일기/);
       assert.equal(await result.evaluate(node => getComputedStyle(node.parentElement).animationName), dark ? 'none' : 'fortune-reveal');
