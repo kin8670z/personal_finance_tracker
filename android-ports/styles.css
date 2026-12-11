@@ -193,7 +193,8 @@ html, body {
 
 .controls { display: flex; flex-direction: column; gap: .75rem; }
 .search-row { display: flex; gap: .5rem; flex-wrap: wrap; }
-.field { display: flex; flex-direction: column; gap: .3rem; min-width: 0; flex: 1 1 11rem; }
+.field { display: flex; flex-direction: column; gap: .3rem; min-width: 0; }
+.search-row .field { flex: 1 1 11rem; }
 .field label { font-size: .8125rem; font-weight: 700; color: var(--text-sub); }
 .input, .select {
   width: 100%;
@@ -332,6 +333,7 @@ html, body {
   gap: .75rem;
 }
 .modal-head h2 { margin: 0; font-size: 1.1875rem; font-weight: 800; }
+.modal-head .btn { white-space: nowrap; flex-shrink: 0; }
 .detail-grid {
   margin: 0;
   display: grid;
@@ -354,8 +356,16 @@ html, body {
 }
 .detail-sec h3 { margin: 0 0 .35rem; font-size: .875rem; font-weight: 800; color: var(--text); }
 .detail-sec p { margin: 0; font-size: .875rem; color: var(--text-sub); }
-.evidence-list { margin: 0; padding-left: 1.1rem; display: flex; flex-direction: column; gap: .35rem; font-size: .875rem; }
-.evidence-list a { color: var(--accent-soft-text); font-weight: 700; }
+.evidence-list { margin: 0; padding-left: 1.1rem; display: flex; flex-direction: column; gap: .25rem; font-size: .875rem; }
+.evidence-list a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: .25rem 0;
+  color: var(--accent-soft-text);
+  font-weight: 700;
+}
 html.dark .evidence-list a { color: #a5b4fc; }
 
 [hidden] { display: none !important; }

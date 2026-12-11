@@ -24,8 +24,17 @@ export function normalizeUrl(value) {
   if (!isSafeHttpsUrl(value)) return '';
   const u = new URL(value);
   u.hash = '';
-  const pathname = u.pathname.replace(/\/+$/, '') || '/';
-  return `${u.protocol}//${u.hostname.toLowerCase()}${pathname}${u.search}`;
+  const host = u.hostname.toLowerCase();
+  let pathname = u.pathname.replace(/\/+$/, '') || '/';
+  if (host === 'github.com') {
+    const parts = pathname.split('/');
+    if (parts.length >= 3) {
+      parts[1] = parts[1].toLowerCase();
+      parts[2] = parts[2].toLowerCase();
+      pathname = parts.join('/');
+    }
+  }
+  return `${u.protocol}//${host}${pathname}${u.search}`;
 }
 
 export function validatePortEntry(entry, index = 0) {
