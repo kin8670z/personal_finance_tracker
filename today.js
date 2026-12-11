@@ -1212,6 +1212,15 @@
     }
     let combinedFortuneRollover;
     let combinedFortuneMarkup;
+    document.getElementById('combinedFortuneCard')?.addEventListener('click', e => {
+      const link = e.target.closest('a[href="./saju.html#combinedFortune"]');
+      if (!link || !e.isTrusted || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      try {
+        const key = 'dd:combined-fortune-pointer';
+        if (e.detail > 0) sessionStorage.setItem(key, String(Date.now()));
+        else sessionStorage.removeItem(key);
+      } catch {}
+    });
     const combinedFortuneCopy = {
       '같은 방향': ['✨', '흐름이 한곳으로 모여요', '사주와 타로가 같은 박자를 가리켜요. 여기저기 힘을 나누기보다 우선순위가 또렷한 편으로 읽혀요.', '가짓수가 적어도 하루는 충분히 알찰 수 있어요.'],
       '서로 보완': ['🧩', '두 시선으로 보는 하루', '사주와 타로가 조금 다른 면을 비춰요. 한쪽에서 놓친 부분을 다른 쪽에서 살펴볼 수 있어요.', '빈칸 하나가 다른 시선을 들일 자리가 될 수 있어요.'],
