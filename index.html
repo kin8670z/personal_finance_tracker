@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#f1f5f9">
+  <script data-dd-theme-boot>/* 🌗 첫 그림 전 테마 (pwa.js DDTheme과 같은 규칙) */(function(){var d=document.documentElement,m='system',v,l,k=false;try{v=localStorage.getItem('dd_theme_mode_v1');l=localStorage.getItem('argon_dark_mode')}catch(e){}if(v==='system'||v==='light'||v==='dark')m=v;else if(l==='true'||l==='false')m=l==='true'?'dark':'light';try{k=m==='dark'||(m==='system'&&matchMedia('(prefers-color-scheme: dark)').matches)}catch(e){}d.classList.toggle('dark',k);d.style.colorScheme=k?'dark':'light';d.setAttribute('data-theme-mode',m);var t=document.querySelector('meta[name="theme-color"]');if(t&&/^#f1f5f9$/i.test(t.content)){t.setAttribute('data-dd-theme','');if(k)t.content='#0f172a'}})()</script>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -1797,12 +1798,14 @@
     function openGalaxyAutoModal() { closeHeaderMenu(); setTimeout(() => { const m = document.getElementById('galaxyAutoModal'); m.classList.remove('hidden'); m.classList.add('flex'); }, 50); }
     function closeGalaxyAutoModal() { const m = document.getElementById('galaxyAutoModal'); m.classList.add('hidden'); m.classList.remove('flex'); }
 
-    function initDarkMode() { if (localStorage.getItem('argon_dark_mode') === 'true') { document.documentElement.classList.add('dark'); const t = document.getElementById('darkModeMenuText'); if (t) t.textContent = '☀️ 라이트 모드로 전환'; } }
+    // 🌗 테마는 머리 스크립트(data-dd-theme-boot)·pwa.js DDTheme이 정함 — 여기선 메뉴 글자와 다시 그리기만 (공통 메뉴·다른 탭·기기 설정으로 색이 바뀌면 dd:themechange)
+    function syncDarkMenuText() { const t = document.getElementById('darkModeMenuText'); if (t) t.textContent = document.documentElement.classList.contains('dark') ? '☀️ 라이트 모드로 전환' : '🌙 다크 모드 켜기'; }
+    function initDarkMode() { syncDarkMenuText(); window.addEventListener('dd:themechange', () => { syncDarkMenuText(); render(); }); }
     function toggleDarkMode() {
-      closeHeaderMenu(); const h = document.documentElement, isD = h.classList.contains('dark'), t = document.getElementById('darkModeMenuText');
-      if (isD) { h.classList.remove('dark'); localStorage.setItem('argon_dark_mode', 'false'); if (t) t.textContent = '🌙 다크 모드 켜기'; showToast('☀️ 라이트 모드 전환'); }
-      else { h.classList.add('dark'); localStorage.setItem('argon_dark_mode', 'true'); if (t) t.textContent = '☀️ 라이트 모드로 전환'; showToast('🌙 다크 모드 켜짐'); }
-      render();
+      closeHeaderMenu(); const h = document.documentElement, on = !h.classList.contains('dark');
+      if (window.DDTheme) DDTheme.set(on ? 'dark' : 'light');   // 직접 고른 값으로 저장 → dd:themechange가 글자·render()
+      else { h.classList.toggle('dark', on); try { localStorage.setItem('dd_theme_mode_v1', on ? 'dark' : 'light'); localStorage.setItem('argon_dark_mode', String(on)); } catch (e) {} syncDarkMenuText(); render(); }
+      showToast(on ? '🌙 다크 모드 켜짐' : '☀️ 라이트 모드 전환');
     }
 
     function showToast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.remove('opacity-0'); setTimeout(() => t.classList.add('opacity-0'), 3000); }

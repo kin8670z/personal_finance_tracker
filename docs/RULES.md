@@ -31,6 +31,8 @@
 - 다크 모드 보정: `theme.css` (연한 배경·색 글자 → 다크 톤). 새 색 클래스를 쓰면 여기도 확인.
 <sub>출처: `docs/archive/CLAUDE_2026-12-08.md` 77번째 줄 (원문 그대로)</sub>
 
+- 🌗 화면 테마(2026-12-11, DNDN-UI-AUDIT-01 2단계): 새 화면 `<head>`에는 theme-color 메타 바로 뒤에 기존 화면과 같은 `<script data-dd-theme-boot>…</script>` 한 줄을 그대로 복사해 넣는다(CSS·CDN보다 먼저). `toggleDark()`는 이제 '색이 바뀌었을 때 다시 그리기' 역할(공통 메뉴 `DDTheme`이 색이 실제로 바뀔 때만 부름) — 차트·캔버스가 있으면 그 안에서 다시 그린다. 화면에 따로 테마 버튼을 두지 않는다(공통 메뉴 아래 🌗 화면 테마). 다크 확인은 `argon_dark_mode=true` 또는 `dd_theme_mode_v1=dark`. 자세히 → [features/menu-nav.md](features/menu-nav.md)
+
 
 ## 3. 데이터·저장 규칙
 - 기기 간 동기화할 기록은 `argon_*` 키. **기기마다 달라야 하는 값(화면 보정값·마지막 위치·이 기기 전용 비밀 정보)은 `argon_`을 붙이지 않는다** (예: `toolkit_cal_v1`, `memoradio_last_v1`, `codes_local_v1`, `lablog_local_v1`). 동기화 제외 규칙은 `sync.js`.
