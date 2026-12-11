@@ -36,13 +36,27 @@
     .dark .pill-up { background: #4c0519; color: #fda4af; } .dark .pill-down { background: #172554; color: #93c5fd; } .dark .pill-flat { background: #334155; color: #cbd5e1; }
     .tile { transition: transform .12s ease, box-shadow .12s ease; }
     .tile:active { transform: scale(.98); }
-    #combinedFortuneCard { word-break: keep-all; overflow-wrap: anywhere; }
+    #combinedFortuneCard { word-break: keep-all; overflow-wrap: anywhere; border: 1px solid rgba(245, 158, 11, .22); }
+    html.dark #combinedFortuneCard { border-color: rgba(251, 191, 36, .22) !important; }
     #combinedFortuneCard .tile-head { flex-wrap: wrap; }
     #combinedFortuneCard .tile-head a {
       display: inline-flex; align-items: center; justify-content: flex-end;
-      flex-shrink: 1; min-width: 44px; min-height: 44px; margin: -.75rem 0 -.75rem auto;
+      flex-shrink: 1; min-width: 44px; min-height: 44px; margin: -.75rem 0 -.75rem auto; padding: 0 .25rem; border-radius: .5rem;
     }
-    #combinedFortuneCard a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+    #combinedFortuneCard a:focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }
+    html.dark #combinedFortuneCard a:focus-visible { outline-color: #a5b4fc; }
+    #combinedFortuneCard .cf-hero { background: rgba(255, 255, 255, .82); border: 1px solid rgba(245, 158, 11, .26); border-radius: .875rem; padding: .875rem; }
+    html.dark #combinedFortuneCard .cf-hero { background: rgba(15, 23, 42, .48) !important; border-color: rgba(251, 191, 36, .24) !important; }
+    #combinedFortuneCard .cf-icon { display: inline-flex; align-items: center; justify-content: center; width: 2rem; height: 2rem; border-radius: .625rem; background: #fef3c7; font-size: 1rem; flex-shrink: 0; }
+    html.dark #combinedFortuneCard .cf-icon { background: rgba(245, 158, 11, .24) !important; }
+    #combinedFortuneCard .cf-rel { display: inline-block; padding: .125rem .5rem; border-radius: 9999px; background: #eef2ff; color: #3730a3; border: 1px solid #c7d2fe; font-size: .75rem; font-weight: 800; }
+    html.dark #combinedFortuneCard .cf-rel { background: rgba(99, 102, 241, .24) !important; color: #e0e7ff !important; border-color: rgba(129, 140, 248, .34) !important; }
+    #combinedFortuneCard .cf-chip { border-radius: 9999px; background: #fff7ed; color: #7c2d12; border: 1px solid #fed7aa; padding: .2rem .625rem; }
+    html.dark #combinedFortuneCard .cf-chip { background: rgba(251, 191, 36, .16) !important; color: #fde68a !important; border-color: rgba(251, 191, 36, .28) !important; }
+    #combinedFortuneCard .cf-quote { border-top: 1px solid rgba(245, 158, 11, .22); }
+    html.dark #combinedFortuneCard .cf-quote { border-top-color: rgba(251, 191, 36, .22) !important; }
+    #combinedFortuneCard .cf-foot { background: rgba(255, 255, 255, .64); border: 1px solid rgba(245, 158, 11, .2); border-radius: .875rem; padding: .75rem .875rem; }
+    html.dark #combinedFortuneCard .cf-foot { background: rgba(15, 23, 42, .36) !important; border-color: rgba(251, 191, 36, .2) !important; }
     .tile.sel { box-shadow: 0 0 0 2px #6366f1 inset; }
     .row:active { background: #f8fafc; }
     .dark .row:active { background: #0f172a; }

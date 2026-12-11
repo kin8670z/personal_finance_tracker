@@ -1213,9 +1213,9 @@
     let combinedFortuneRollover;
     let combinedFortuneMarkup;
     const combinedFortuneCopy = {
-      '같은 방향': ['흐름이 한곳으로 모여요', '사주와 타로가 같은 박자를 가리켜요. 여기저기 힘을 나누기보다 우선순위가 또렷한 편으로 읽혀요.'],
-      '서로 보완': ['두 시선으로 보는 하루', '사주와 타로가 조금 다른 면을 비춰요. 한쪽에서 놓친 부분을 다른 쪽에서 살펴볼 수 있어요.'],
-      '속도 조절': ['마음의 속도와 실제 속도', '사주와 타로가 가리키는 박자가 서로 달라요. 하고 싶은 마음과 지금의 여건을 함께 살펴보면 균형을 잡는 데 도움이 될 수 있어요.']
+      '같은 방향': ['✨', '흐름이 한곳으로 모여요', '사주와 타로가 같은 박자를 가리켜요. 여기저기 힘을 나누기보다 우선순위가 또렷한 편으로 읽혀요.', '가짓수가 적어도 하루는 충분히 알찰 수 있어요.'],
+      '서로 보완': ['🧩', '두 시선으로 보는 하루', '사주와 타로가 조금 다른 면을 비춰요. 한쪽에서 놓친 부분을 다른 쪽에서 살펴볼 수 있어요.', '빈칸 하나가 다른 시선을 들일 자리가 될 수 있어요.'],
+      '속도 조절': ['🧭', '마음의 속도와 실제 속도', '사주와 타로가 가리키는 박자가 서로 달라요. 하고 싶은 마음과 지금의 여건을 함께 살펴보면 균형을 잡는 데 도움이 될 수 있어요.', '느린 걸음에도 나름의 리듬이 있어요.']
     };
 
     function combinedFortuneHead() {
@@ -1260,24 +1260,33 @@
         result = engine.combine(date, person.id, saju.daily(person, date), card, tarot.daily(card.id, card.rev));
       }
 
-      let content = `<p class="text-sm text-slate-700">${esc(summary || '')}</p>`;
+      let content = `<div class="cf-hero"><p class="text-sm text-slate-700">${esc(summary || '')}</p></div>`;
       if (result) {
-        const [headline, interpretation] = combinedFortuneCopy[result.label];
+        const [icon, headline, interpretation, closing] = combinedFortuneCopy[result.label];
         const { keywords } = engine.preview(result);
         // 행운의 대표 값은 이미 계산된 값 중 하나만 고른다.
         const lucky = [['🎁', '아이템', result.item], ['🎨', '색', result.color], ['🔢', '숫자', result.number]]
           .find(([, , value]) => value != null && String(value).trim());
-        content = `<p class="text-lg leading-snug font-extrabold text-slate-900">${esc(headline)}</p>
-          <ul aria-label="오늘의 키워드" class="mt-2 flex flex-wrap gap-1.5 text-xs font-bold text-slate-700">
-            ${keywords.map(keyword => `<li class="rounded-full border border-slate-200 px-2.5 py-1">${esc(keyword)}</li>`).join('')}
-          </ul>
-          <p class="mt-2 text-sm leading-relaxed text-slate-700">${esc(interpretation)}</p>
-          <div class="mt-3 pt-3 border-t border-slate-200 space-y-2 text-sm leading-relaxed text-slate-700">
+        content = `<div class="cf-hero">
+            <div class="flex items-start gap-2.5">
+              <span class="cf-icon" aria-hidden="true">${icon}</span>
+              <div class="min-w-0 flex-1">
+                <span class="cf-rel">${esc(result.label)}</span>
+                <p class="mt-1 text-base leading-snug font-extrabold text-slate-900">${esc(headline)}</p>
+              </div>
+            </div>
+            <ul aria-label="오늘의 키워드" class="mt-2.5 flex flex-wrap gap-1.5 text-xs font-bold">
+              ${keywords.map(keyword => `<li class="cf-chip">${esc(keyword)}</li>`).join('')}
+            </ul>
+            <p class="mt-2.5 text-sm leading-relaxed text-slate-700">${esc(interpretation)}</p>
+            <p class="cf-quote mt-2.5 pt-2 text-xs leading-relaxed font-extrabold text-slate-900"><span aria-hidden="true">💬</span> 오늘의 한마디 · ${esc(closing)}</p>
+          </div>
+          <div class="cf-foot mt-2.5 space-y-1.5 text-sm leading-relaxed text-slate-700">
             <p><span aria-hidden="true">✅</span> <b class="text-slate-900">해볼 행동</b> <span>${esc(result.mission)}</span></p>
             ${lucky ? `<p><span aria-hidden="true">${lucky[0]}</span> <b class="text-slate-900">행운의 ${lucky[1]}</b> ${esc(lucky[2])}</p>` : ''}
           </div>`;
       }
-      const html = combinedFortuneHead() + content + '<p class="mt-2 text-xs text-slate-600">오락용</p>';
+      const html = combinedFortuneHead() + content;
       if (combinedFortuneMarkup !== html) {
         box.innerHTML = html;
         combinedFortuneMarkup = html;
