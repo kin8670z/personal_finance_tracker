@@ -120,3 +120,21 @@ html, body { width: 100%; max-width: 100vw; min-height: 100dvh; overflow-x: hidd
 body { padding: max(0.5rem, env(safe-area-inset-top)) max(0.5rem, env(safe-area-inset-right)) max(2rem, env(safe-area-inset-bottom)) max(0.5rem, env(safe-area-inset-left)); }
 @media (min-width: 768px) { body { padding: 1.25rem 2rem 2rem 2rem; } }
 .card { background: white; border-radius: 1rem; box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.05), 0 2px 4px -2px rgb(0 0 0 / 0.05); max-width: 100%; overflow: hidden; }
+
+/* DARK-01 P0-1 (2026-12-11): 다크 보조·선택 컨트롤 — 승인된 버튼에만 붙이는 opt-in 클래스.
+   dd-btn-soft = 비선택·보조 버튼, dd-btn-sel = 같은 그룹의 선택된 버튼(기존 bg-indigo-600 text-white 유지).
+   토큰은 이 두 클래스 안에서만 정의한다(:root·전역 유틸리티 변경 없음). 라이트 모드 규칙 없음.
+   글자/바탕 9.90:1 · 누름 7.24:1 · 포커스 윤곽 카드 대비 7.34:1 · 선택 안쪽 윤곽 #f8fafc: 남색 #4f46e5 대비 6.01:1, 카드 #1e293b 대비 13.98:1 */
+html.dark button.dd-btn-soft, html.dark button.dd-btn-sel {
+  --dd-dark-control-fg: #f8fafc;
+  --dd-dark-control-bg: #334155;
+  --dd-dark-control-pressed-bg: #475569;
+  --dd-dark-focus-ring: #a5b4fc;
+  --dd-dark-selected-ring: #f8fafc;
+}
+html.dark button.dd-btn-soft { background-color: var(--dd-dark-control-bg) !important; color: var(--dd-dark-control-fg) !important; }
+html.dark button.dd-btn-soft:active { background-color: var(--dd-dark-control-pressed-bg) !important; }
+/* 선택 표시: 색만으로 구분하지 않도록 안쪽 윤곽(box-shadow inset — 크기·배치 변화 없음) */
+html.dark button.dd-btn-sel { box-shadow: inset 0 0 0 2px var(--dd-dark-selected-ring) !important; }
+/* 키보드 포커스: 비선택 버튼은 바깥 윤곽. 선택 버튼은 브라우저 기본 포커스를 그대로 둔다(바깥 링이라 안쪽 선택 윤곽과 구별됨) */
+html.dark button.dd-btn-soft:focus-visible { outline: 2px solid var(--dd-dark-focus-ring); outline-offset: 2px; }
