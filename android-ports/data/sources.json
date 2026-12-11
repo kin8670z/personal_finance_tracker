@@ -1,0 +1,87 @@
+{
+  "schemaVersion": "1.0.0",
+  "allowedHosts": ["api.github.com", "github.com"],
+  "sources": [
+    {
+      "gameId": "diablo-1",
+      "portId": "devilutionx-android",
+      "repo": "diasurgical/devilutionX",
+      "portType": "engine_reimpl",
+      "projectName": "DevilutionX",
+      "developer": "Diasurgical",
+      "distributionChannel": "github_releases"
+    },
+    {
+      "gameId": "heroes-of-might-and-magic-3",
+      "portId": "vcmi-android",
+      "repo": "vcmi/vcmi",
+      "portType": "engine_reimpl",
+      "projectName": "VCMI",
+      "developer": "VCMI Team",
+      "distributionChannel": "github_releases"
+    },
+    {
+      "gameId": "heroes-of-might-and-magic-2",
+      "portId": "fheroes2-android",
+      "repo": "ihhub/fheroes2",
+      "portType": "engine_reimpl",
+      "projectName": "fheroes2",
+      "developer": "ihhub / fheroes2 Team",
+      "distributionChannel": "github_releases"
+    },
+    {
+      "gameId": "rollercoaster-tycoon-2",
+      "portId": "openrct2-android",
+      "repo": "OpenRCT2/OpenRCT2",
+      "portType": "engine_reimpl",
+      "projectName": "OpenRCT2",
+      "developer": "OpenRCT2 Team",
+      "distributionChannel": "github_releases"
+    },
+    {
+      "gameId": "supertuxkart",
+      "portId": "supertuxkart-android",
+      "repo": "supertuxkart/stk-code",
+      "portType": "official_port",
+      "projectName": "SuperTuxKart",
+      "developer": "SuperTuxKart Team",
+      "distributionChannel": "github_releases"
+    },
+    {
+      "gameId": "civilization-5-reimpl-unciv",
+      "portId": "unciv-android",
+      "repo": "yairm210/Unciv",
+      "portType": "engine_reimpl",
+      "projectName": "Unciv",
+      "developer": "Yair Morgenstern & Contributors",
+      "distributionChannel": "github_releases"
+    },
+    {
+      "gameId": "morrowind",
+      "portId": "openmw-android-sisah2",
+      "repo": "sisah2/openmw-android",
+      "portType": "unofficial_native",
+      "projectName": "openmw-android (sisah2)",
+      "developer": "sisah2 (커뮤니티 포크)",
+      "distributionChannel": "github_releases"
+    },
+    {
+      "gameId": "mindustry",
+      "portId": "mindustry-android",
+      "repo": "Anuken/Mindustry",
+      "portType": "official_port",
+      "projectName": "Mindustry",
+      "developer": "Anuken",
+      "distributionChannel": "official_site"
+    },
+    {
+      "gameId": "jagged-alliance-2",
+      "portId": "ja2-stracciatella-android",
+      "repo": "ja2-stracciatella/ja2-stracciatella",
+      "portType": "engine_reimpl",
+      "projectName": "JA2 Stracciatella",
+      "developer": "JA2 Stracciatella Team",
+      "distributionChannel": "github_releases"
+    }
+  ]
+}
