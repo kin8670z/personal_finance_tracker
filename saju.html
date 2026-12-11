@@ -74,11 +74,29 @@
       .line-dot { width: .6rem; height: .6rem; border-radius: 9999px; display: inline-block; flex-shrink: 0; }
     .tick { font-variant-numeric: tabular-nums; }
     #combinedFortune { word-break: keep-all; overflow-wrap: anywhere; }
-    #combinedFortune summary { cursor: pointer; min-height: 44px; min-width: 44px; padding-block: .625rem; }
-    #combinedFortune :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
-    .fortune-lucky { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; max-width: 24rem; }
+    #combinedFortune summary { cursor: pointer; min-height: 44px; min-width: 44px; padding-block: .625rem; border-radius: .5rem; }
+    #combinedFortune :focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; border-radius: .5rem; }
+    html.dark #combinedFortune :focus-visible { outline-color: #a5b4fc; }
+    html.dark #combinedFortune .border-slate-200, html.dark #combinedFortune .border-slate-100, html.dark #combinedFortune .divide-slate-100 > * + * { border-color: #334155 !important; }
+    .fortune-theme-card { background: #eef2ff; border: 1px solid #c7d2fe; border-radius: .875rem; padding: 1rem; }
+    html.dark #combinedFortune .fortune-theme-card { background: rgba(49, 46, 129, .36) !important; border-color: rgba(129, 140, 248, .32) !important; }
+    .fortune-chip { border-radius: 9999px; background: #fff; color: #3730a3; border: 1px solid #c7d2fe; padding: .2rem .625rem; }
+    html.dark #combinedFortune .fortune-chip { background: rgba(99, 102, 241, .24) !important; color: #e0e7ff !important; border-color: rgba(129, 140, 248, .35) !important; }
+    .fortune-quote-card { background: #fffbeb; border: 1px solid #fde68a; border-radius: .875rem; padding: .75rem 1rem; }
+    html.dark #combinedFortune .fortune-quote-card { background: rgba(120, 53, 15, .28) !important; border-color: rgba(251, 191, 36, .28) !important; }
+    .fortune-quote-label { color: #92400e; }
+    html.dark #combinedFortune .fortune-quote-label { color: #fcd34d !important; }
+    .fortune-panel { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: .875rem; padding: .875rem; }
+    html.dark #combinedFortune .fortune-panel { background: rgba(15, 23, 42, .52) !important; border-color: #334155 !important; }
+    .fortune-item { background: #fff; border: 1px solid #e2e8f0; border-radius: .75rem; padding: .625rem .75rem; }
+    html.dark #combinedFortune .fortune-item { background: #1e293b !important; border-color: #334155 !important; }
+    .fortune-tarot-badge { background: #eef2ff; color: #3730a3; border: 1px solid #c7d2fe; }
+    html.dark #combinedFortune .fortune-tarot-badge { background: rgba(99, 102, 241, .24) !important; color: #e0e7ff !important; border-color: rgba(129, 140, 248, .35) !important; }
+    .fortune-lucky { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
     .fortune-lucky-wrap { container-type: inline-size; }
-    @container (max-width: 15rem) { .fortune-lucky { grid-template-columns: minmax(0, 1fr); } }
+    @container (max-width: 14rem) { .fortune-lucky { grid-template-columns: minmax(0, 1fr); } }
+    .fortune-lucky-item { background: #fff; border: 1px solid #e2e8f0; border-radius: .75rem; padding: .625rem .5rem; text-align: center; }
+    html.dark #combinedFortune .fortune-lucky-item { background: #1e293b !important; border-color: #334155 !important; }
     .fortune-card-content { display: flex; flex-wrap: wrap; align-items: flex-start; gap: .75rem; }
     .fortune-card-art { flex: 0 0 4.5rem; max-width: 100%; aspect-ratio: 3 / 5; }
     .fortune-card-art svg { display: block; width: 100%; height: 100%; }
@@ -115,23 +133,23 @@
     <details id="combinedFortune" class="card p-4">
       <summary class="text-sm md:text-base font-extrabold text-slate-900"><span aria-hidden="true">🪄</span> 오늘의 종합운세</summary>
       <div class="fortune-reveal mt-2 space-y-3">
-        <p class="text-xs text-slate-600">오락용 · ‘나’의 오늘 사주와 이 기기에 저장된 오늘의 타로 한 장을 함께 봐요.</p>
+        <p class="text-xs text-slate-600">‘나’의 오늘 사주와 이 기기에 저장된 오늘의 타로 한 장을 함께 봐요.</p>
         <p id="fortuneStatus" class="text-sm text-slate-700" role="status" hidden></p>
         <a id="fortuneTarotLink" href="./tarot.html?daily=1" class="inline-flex min-h-[44px] min-w-[44px] items-center text-sm font-bold text-indigo-700 underline" hidden>오늘의 타로 뽑기</a>
-        <div id="fortuneResult" class="space-y-5 text-slate-800" hidden>
-          <section id="fortuneTheme" aria-live="polite" hidden></section>
-          <div id="fortuneAdvice" class="space-y-5" hidden></div>
-          <section class="border-t border-slate-200 pt-4">
-            <h3 id="fortuneCardHeading" class="font-extrabold text-slate-900" tabindex="-1">함께 볼 타로</h3>
-            <div id="fortuneCardPreview" class="mt-2"></div>
-            <details id="fortunePicker" class="border-t border-slate-200" hidden>
+        <div id="fortuneResult" class="space-y-3 text-slate-800" hidden>
+          <section id="fortuneTheme" class="space-y-2.5" aria-live="polite" hidden></section>
+          <div id="fortuneAdvice" class="space-y-3" hidden></div>
+          <section class="fortune-panel">
+            <h3 id="fortuneCardHeading" class="text-sm font-extrabold text-slate-900" tabindex="-1"><span aria-hidden="true">🔮</span> 함께 볼 타로</h3>
+            <div id="fortuneCardPreview" class="mt-2.5"></div>
+            <details id="fortunePicker" class="mt-2 border-t border-slate-200" hidden>
               <summary class="text-sm font-bold text-indigo-700">카드 바꾸기</summary>
               <label for="fortuneCard" class="sr-only">함께 볼 카드</label>
               <select id="fortuneCard" class="w-full min-h-[44px] rounded-lg border border-slate-200 bg-white p-2 text-slate-900"></select>
             </details>
             <button id="fortuneChooseSingle" type="button" class="min-h-[44px] min-w-[44px] text-sm font-bold text-indigo-700 underline" hidden>이 카드로 종합운세 보기</button>
           </section>
-          <div id="fortuneExtra" class="space-y-5" hidden></div>
+          <div id="fortuneExtra" class="space-y-3" hidden></div>
         </div>
       </div>
     </details>
@@ -333,7 +351,7 @@
         return `<div class="fortune-card-content">
           ${illustration ? `<div class="fortune-card-art" aria-hidden="true"${entry.rev ? ' style="transform: rotate(180deg)"' : ''}>${illustration}</div>` : ''}
           <div class="fortune-card-copy space-y-1 text-sm leading-relaxed">
-            <p class="font-extrabold text-slate-900">${esc(c.n)} · ${direction} <span class="ml-1 inline-block rounded-full border border-slate-200 px-2 text-xs font-bold text-indigo-700">${esc(key)}</span></p>
+            <p class="font-extrabold text-slate-900">${esc(c.n)} · ${direction} <span class="fortune-tarot-badge ml-1 inline-block rounded-full px-2 text-xs font-bold">${esc(key)}</span></p>
             ${otherMeanings ? `<p class="text-slate-700"><b>기본 의미</b> ${esc(otherMeanings)}</p>` : ''}
             ${result ? `<p class="text-slate-700"><b>함께 보는 이유</b> ${esc(reason)}</p>` : ''}
             ${illustration ? '' : '<p class="text-slate-700">카드 그림을 불러오지 못했어요.</p>'}
@@ -341,23 +359,27 @@
         </div>
         <details class="fortune-tarot-details mt-3 border-t border-slate-200">
           <summary class="text-sm font-bold text-indigo-700">타로 카드 상세 해석</summary>
-          <dl class="pb-3 space-y-2 text-sm leading-relaxed text-slate-700">
+          <dl class="pb-2 space-y-2 text-sm leading-relaxed text-slate-700">
             ${[['정방향', reading.c.up, !entry.rev], ['역방향', reading.c.rev, entry.rev]].map(([label, value, current]) =>
-              `<div><dt class="font-bold text-slate-900">${label}${current ? ' · 선택한 방향' : ''}</dt><dd>${esc(value)}</dd></div>`).join('')}
-            <div><dt class="font-bold text-slate-900">${c.major ? '카드 분류' : '카드 주제'}</dt><dd>${esc(cardType)}</dd></div>
+              `<div class="fortune-item"><dt class="font-bold text-slate-900">${label}${current ? ' · 선택한 방향' : ''}</dt><dd class="mt-0.5">${esc(value)}</dd></div>`).join('')}
+            <div class="fortune-item"><dt class="font-bold text-slate-900">${c.major ? '카드 분류' : '카드 주제'}</dt><dd class="mt-0.5">${esc(cardType)}</dd></div>
           </dl>
         </details>`;
       }
 
-      function renderTheme(result) {
+      function renderTheme(result, copy) {
         const { keywords } = engine.preview(result);
-        return `<div class="rounded-xl bg-indigo-50 px-4 py-3.5">
-          <h3 class="text-xs font-bold text-indigo-700">오늘의 테마</h3>
+        return `<div class="fortune-theme-card">
+          <h3 class="text-xs font-bold text-indigo-700"><span aria-hidden="true">✨</span> 오늘의 테마</h3>
           <p class="mt-1 text-xl leading-snug font-extrabold text-slate-900">${esc(result.label)}</p>
-          <ul class="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-sm font-bold text-slate-700" aria-label="핵심 키워드">
-            ${[result.keyword, ...keywords.filter(keyword => keyword !== result.keyword)].map(keyword => `<li>${esc(keyword)}</li>`).join('')}
+          <ul class="mt-2.5 flex flex-wrap gap-1.5 text-xs font-bold" aria-label="핵심 키워드">
+            ${[result.keyword, ...keywords.filter(keyword => keyword !== result.keyword)].map(keyword => `<li class="fortune-chip">${esc(keyword)}</li>`).join('')}
           </ul>
-        </div>`;
+        </div>
+        ${copy?.closing ? `<div class="fortune-quote-card">
+          <h3 class="fortune-quote-label text-xs font-extrabold"><span aria-hidden="true">💬</span> 오늘의 한마디</h3>
+          <p class="mt-1 text-sm leading-relaxed font-extrabold text-slate-900">${esc(copy.closing)}</p>
+        </div>` : ''}`;
       }
 
       function renderAdvice(result, copy) {
@@ -365,23 +387,23 @@
           ['💬', '관계', result.love], ['🍀', '컨디션', result.health]];
         const lucky = [['🎨', '행운의 색', result.color], ['🔢', '행운의 숫자', result.number], ['🎁', '행운의 아이템', result.item]]
           .filter(([, , value]) => value != null && String(value).trim());
-        return `<section>
-          <h3 class="font-extrabold text-slate-900">분야별 조언</h3>
-          <dl class="mt-1 divide-y divide-slate-100 text-sm leading-relaxed">${rows.map(([icon, label, value]) =>
-            `<div class="flex flex-wrap items-baseline gap-x-3 py-2"><dt class="w-[5.25rem] font-bold text-slate-900"><span aria-hidden="true">${icon}</span> ${label}</dt>
+        return `<section class="fortune-panel">
+          <h3 class="text-sm font-extrabold text-slate-900"><span aria-hidden="true">🧭</span> 분야별 종합운세</h3>
+          <dl class="mt-2.5 space-y-2 text-sm leading-relaxed">${rows.map(([icon, label, value]) =>
+            `<div class="fortune-item flex flex-wrap items-baseline gap-x-3 gap-y-1"><dt class="w-[5.25rem] font-bold text-slate-900"><span aria-hidden="true">${icon}</span> ${label}</dt>
               <dd class="fortune-card-copy text-slate-700">${esc(value)}</dd></div>`).join('')}</dl>
         </section>
-        <section class="border-t border-slate-200 pt-4">
-          <h3 class="font-extrabold text-slate-900">추천 행동과 주의</h3>
-          <dl class="mt-2 space-y-2 text-sm leading-relaxed">
-            <div><dt class="font-bold text-slate-900"><span aria-hidden="true">✅</span> 해볼 행동</dt><dd class="text-slate-700">${esc(result.mission)}</dd></div>
-            <div><dt class="font-bold text-slate-900"><span aria-hidden="true">💡</span> 주의할 점</dt><dd class="text-slate-700">${esc(copy.caution)}</dd></div>
+        <section class="fortune-panel">
+          <h3 class="text-sm font-extrabold text-slate-900"><span aria-hidden="true">✅</span> 추천 행동과 주의</h3>
+          <dl class="mt-2.5 space-y-2 text-sm leading-relaxed">
+            <div class="fortune-item"><dt class="font-bold text-slate-900"><span aria-hidden="true">✅</span> 해볼 행동</dt><dd class="mt-0.5 text-slate-700">${esc(result.mission)}</dd></div>
+            <div class="fortune-item"><dt class="font-bold text-slate-900"><span aria-hidden="true">💡</span> 주의할 점</dt><dd class="mt-0.5 text-slate-700">${esc(copy.caution)}</dd></div>
           </dl>
         </section>
-        ${lucky.length ? `<section class="fortune-lucky-wrap border-t border-slate-200 pt-4">
-          <h3 class="font-extrabold text-slate-900">행운 정보</h3>
-          <dl class="fortune-lucky mt-2">${lucky.map(([icon, label, value]) =>
-            `<div class="rounded-lg border border-slate-200 px-3 py-2">
+        ${lucky.length ? `<section class="fortune-panel fortune-lucky-wrap">
+          <h3 class="text-sm font-extrabold text-slate-900"><span aria-hidden="true">🍀</span> 행운 정보</h3>
+          <dl class="fortune-lucky mt-2.5">${lucky.map(([icon, label, value]) =>
+            `<div class="fortune-lucky-item">
               <dt class="text-xs font-bold text-slate-700"><span aria-hidden="true">${icon}</span> ${label}</dt>
               <dd class="mt-1 text-sm font-extrabold text-slate-900">${esc(value)}</dd>
             </div>`).join('')}</dl>
@@ -391,15 +413,11 @@
       function renderExtra(copy, sajuReading, reading) {
         const rows = [['🀄', '사주 메시지', sajuReading.all], ['🔮', '타로 메시지', reading.msg || reading.kw],
           ['🔗', '두 결과의 접점', copy.connection], ['🪄', '종합 해석', copy.reading]];
-        return `<section class="border-t border-slate-200 pt-4">
-          <h3 class="font-extrabold text-slate-900">종합운세 추가 해석</h3>
-          <div class="mt-1 divide-y divide-slate-100">${rows.map(([icon, label, value]) =>
-            `<div class="py-2 text-sm leading-relaxed"><h4 class="font-bold text-slate-900"><span aria-hidden="true">${icon}</span> ${label}</h4>
-              <p class="text-slate-700">${esc(value)}</p></div>`).join('')}</div>
-        </section>
-        <section class="border-t border-slate-200 pt-4">
-          <h3 class="text-sm font-bold text-slate-700">오늘의 한마디</h3>
-          <p class="mt-1 font-extrabold text-slate-900">${esc(copy.closing)}</p>
+        return `<section class="fortune-panel">
+          <h3 class="text-sm font-extrabold text-slate-900"><span aria-hidden="true">🪄</span> 종합운세 추가 해석</h3>
+          <div class="mt-2.5 space-y-2">${rows.map(([icon, label, value]) =>
+            `<div class="fortune-item text-sm leading-relaxed"><h4 class="font-bold text-slate-900"><span aria-hidden="true">${icon}</span> ${label}</h4>
+              <p class="mt-0.5 text-slate-700">${esc(value)}</p></div>`).join('')}</div>
         </section>`;
       }
 
@@ -467,7 +485,7 @@
           previousCard = candidate?.key;
         }
         const copy = result && relationCopy[result.label];
-        updateContent(theme, result ? renderTheme(result) : '');
+        updateContent(theme, result ? renderTheme(result, copy) : '');
         updateContent(advice, result ? renderAdvice(result, copy) : '');
         updateContent(cardPreview, reading ? renderCard(candidate, reading, result) : '');
         updateContent(extra, result ? renderExtra(copy, sajuReading, reading) : '');

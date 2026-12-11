@@ -21,7 +21,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      WP0_SOURCE_SHA: 8f368b7e7f725ec8888c835b01cd9b920200d8d2
+      WP0_SOURCE_SHA: c30259c87833af89b5504d8048dba99f26e342b9
     steps:
       # Keep checkout's default PR merge ref: test the tree that would land in main.
       - uses: actions/checkout@v4
