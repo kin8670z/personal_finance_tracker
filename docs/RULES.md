@@ -32,6 +32,8 @@
 <sub>출처: `docs/archive/CLAUDE_2026-12-08.md` 77번째 줄 (원문 그대로)</sub>
 
 
+- UI 수정은 기존 타이틀·이동 화살표·아이콘·카드·폰트·여백·테마를 우선 재사용한다. 정보 표현은 콘텐츠에 맞춰 카드, 그리드, 리스트, 캘린더 등을 선택한다. 모바일 320px·390px 각각 라이트·다크에서 실제 렌더링을 나란히 보고, 이동·펼침·잘림과 가로 스크롤을 확인한다.
+
 ## 3. 데이터·저장 규칙
 - 기기 간 동기화할 기록은 `argon_*` 키. **기기마다 달라야 하는 값(화면 보정값·마지막 위치·이 기기 전용 비밀 정보)은 `argon_`을 붙이지 않는다** (예: `toolkit_cal_v1`, `memoradio_last_v1`, `codes_local_v1`, `lablog_local_v1`). 동기화 제외 규칙은 `sync.js`.
 - 새 키를 만들면: `activity.js` `CATS`/`SKIP`, 날짜가 있으면 `timemachine.html` `build()`·`week.js`, 백업(`backup.html`), 연말 결산(`recap.html`) 포함 여부를 같이 정한다. 자세히 → [features/data-backup.md](features/data-backup.md)
@@ -40,6 +42,8 @@
 ## 4. 버전·배포·서버 제약 (원문)
 - 버전: index.html `APP_VERSION`·제목·릴리즈 노트, `pwa.js` `VERSION`, `sw.js` 캐시 이름을 같이 올린다.
 <sub>출처: `docs/archive/CLAUDE_2026-12-08.md` 78번째 줄 (원문 그대로)</sub>
+
+- Fast Track이라고 버전·캐시 갱신 규칙을 건너뛰지 않는다. 화면 변경의 안전한 갱신 범위가 검증돼 사용자가 별도 예외를 승인하기 전까지 공통 파일 변경이 필요한 작업은 자동 운영 배포에서 제외한다.
 
 - 비밀값(Upstash, 서울 지하철·열린데이터, STDICT_KEY, MFDS_KEY, FOODSAFETY_KEY, DATA_GO_KR_KEY, TMDB_KEY 등)은 Vercel 환경변수에만. 코드·응답에 노출 금지.
 <sub>출처: `docs/archive/CLAUDE_2026-12-08.md` 79번째 줄 (원문 그대로)</sub>
