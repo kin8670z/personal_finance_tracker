@@ -122,7 +122,7 @@ test('합성 테스트: 신규(원본 요구 미확인 유지), 업데이트(수
   assert.equal(added.proposedEntry.requiresOriginalData, 'unknown', '원본 데이터 요구 미확인은 true로 단정하지 않고 unknown 유지');
 });
 
-test('합성 테스트: 출처 충돌(동일 portId·저장소·정규화 릴리스 링크) 감지 및 합산 후보 중복 방지', async () => {
+test('합성 테스트: 출처 충돌(동일 portId·저장소·릴리스 URL 저장소 불일치) 감지 및 합산 후보 중복 방지', async () => {
   const syntheticCatalog = { schemaVersion: '1.0.0', updatedAt: '2026-12-10', ports: [catalogRaw.ports[0]] };
   const syntheticSources = {
     schemaVersion: '1.0.0',
@@ -147,7 +147,7 @@ test('합성 테스트: 출처 충돌(동일 portId·저장소·정규화 릴리
   assert.equal(report.summary.conflicts, 3);
   assert.ok(report.conflicts.some(c => c.reason === 'conflicting_portId_source'));
   assert.ok(report.conflicts.some(c => c.reason === 'conflicting_repo_source'));
-  assert.ok(report.conflicts.some(c => c.reason === 'duplicate_candidate_release'));
+  assert.ok(report.conflicts.some(c => c.reason === 'release_url_repo_mismatch'));
   assert.equal(report.candidates.length, 1, '합산 후보에 중복 릴리스가 남지 않아야 함');
 });
 
@@ -203,6 +203,7 @@ test('합성 테스트: 데스크톱 전용 릴리스로 Android 버전을 교�
   assert.equal(report.summary.skippedDesktopOnly, 1);
   assert.equal(report.skippedDesktopOnly[0].portId, 'vcmi-android');
   assert.equal(report.skippedDesktopOnly[0].preservedVersion, '1.7.5');
+  assert.equal(report.skippedDesktopOnly[0].androidSearchStatus, 'not_found_in_window');
 
   assert.equal(report.summary.updateCandidates, 1);
   assert.equal(report.candidates[0].portId, 'devilutionx-android');
@@ -227,4 +228,142 @@ test('dry-run --out 입력 파일 덮어쓰기 차단 및 응답 크기 상한·
   const redirReport = await collectAndroidPorts({ catalog: syntheticCatalog, sourcesConfig: syntheticSources, fetchImpl: redirFetch, allowFeedFallback: false });
   assert.equal(redirReport.summary.failures, 1);
   assert.match(redirReport.failures[0].message, /disallowed_host:evil\.example/);
+});
+
+test('재검수 회귀 1: 단일 기존 portId에 다른 GitHub 저장소를 지정하거나 응답 URL 저장소가 다르면 업데이트 대신 충돌로 보존한다', async () => {
+  const syntheticCatalog = { schemaVersion: '1.0.0', updatedAt: '2026-12-10', ports: [catalogRaw.ports[0], catalogRaw.ports[1]] };
+  const syntheticSources = {
+    schemaVersion: '1.0.0',
+    allowedHosts: ['api.github.com', 'github.com'],
+    sources: [
+      // 단일 기존 portId(devilutionx-android)를 다른 프로젝트(other/rehosted-port)로 설정 -> 충돌
+      { ...sourcesRaw.sources[0], repo: 'other/rehosted-port' },
+      // 기존 vcmi/vcmi지만 응답 릴리스 URL이 다른 owner/repo로 리다이렉트·이동 -> 충돌
+      sourcesRaw.sources[1]
+    ]
+  };
+  let fetchedOther = false;
+  const mockFetch = async url => {
+    if (url.includes('other/rehosted-port')) {
+      fetchedOther = true;
+      return makeMockResponse(200, [{ id: 1, tag_name: '9.9.9', draft: false, prerelease: false, published_at: '2026-12-10T00:00:00Z', html_url: 'https://github.com/other/rehosted-port/releases/tag/9.9.9', assets: [{ name: 'x-android.apk' }] }]);
+    }
+    if (url.includes('vcmi/vcmi')) {
+      return makeMockResponse(200, [{ id: 2, tag_name: '1.8.0', draft: false, prerelease: false, published_at: '2026-12-10T00:00:00Z', html_url: 'https://github.com/moved-org/vcmi-new/releases/tag/1.8.0', assets: [{ name: 'VCMI-Android-arm64-v8a.apk' }] }]);
+    }
+    return makeMockResponse(404, {});
+  };
+
+  const report = await collectAndroidPorts({ catalog: syntheticCatalog, sourcesConfig: syntheticSources, fetchImpl: mockFetch, checkedDate: '2026-12-11' });
+  assert.equal(fetchedOther, false, '기존 sourceRepo와 설정 repo가 다르면 조회 전 충돌로 차단해 혼합 방지');
+  assert.equal(report.candidates.length, 0, '프로젝트 불일치 시 기존 항목 업데이트 후보를 만들면 안 됨');
+  assert.equal(report.summary.conflicts, 2);
+  const cfgConflict = report.conflicts.find(c => c.reason === 'existing_port_repo_mismatch');
+  assert.equal(cfgConflict.portId, 'devilutionx-android');
+  assert.equal(cfgConflict.existingRepo, 'diasurgical/devilutionX');
+  assert.equal(cfgConflict.configuredRepo, 'other/rehosted-port');
+  assert.equal(cfgConflict.manualReviewRequired, true);
+
+  const urlConflict = report.conflicts.find(c => c.reason === 'release_url_repo_mismatch');
+  assert.equal(urlConflict.portId, 'vcmi-android');
+  assert.equal(urlConflict.releaseRepo, 'moved-org/vcmi-new');
+  assert.equal(urlConflict.manualReviewRequired, true);
+});
+
+test('재검수 회귀 2: 최신 안정 릴리스가 데스크톱 전용이어도 직전 공식 Android 릴리스를 REST/Atom 모두에서 찾고, 창 초과 미조회와 없음을 구분한다', async () => {
+  const syntheticCatalog = { schemaVersion: '1.0.0', updatedAt: '2026-12-10', ports: [catalogRaw.ports[1], catalogRaw.ports[2]] };
+  const syntheticSources = { schemaVersion: '1.0.0', allowedHosts: ['api.github.com', 'github.com'], sources: [sourcesRaw.sources[1], sourcesRaw.sources[2]] };
+
+  // (A) REST API: vcmi는 1.8.0(데스크톱 전용) -> 1.7.6(Android APK) 업데이트 감지, fheroes2는 제한 창(maxApiScan=2) 초과로 미조회 존재 구분
+  const restFetch = async url => {
+    if (url.includes('vcmi/vcmi')) {
+      return makeMockResponse(200, [
+        { id: 30, tag_name: '1.8.0-desktop', draft: false, prerelease: false, published_at: '2026-12-10T00:00:00Z', html_url: 'https://github.com/vcmi/vcmi/releases/tag/1.8.0-desktop', assets: [{ name: 'vcmi-win64.zip' }] },
+        { id: 29, tag_name: '1.7.6', draft: false, prerelease: false, published_at: '2026-12-01T00:00:00Z', html_url: 'https://github.com/vcmi/vcmi/releases/tag/1.7.6', assets: [{ name: 'VCMI-Android-arm64-v8a.apk' }] },
+        { id: 28, tag_name: '1.7.5', draft: false, prerelease: false, published_at: '2026-08-15T00:00:00Z', html_url: 'https://github.com/vcmi/vcmi/releases/tag/1.7.5', assets: [{ name: 'VCMI-Android-arm64-v8a.apk' }] }
+      ]);
+    }
+    if (url.includes('ihhub/fheroes2')) {
+      return makeMockResponse(200, [
+        { id: 40, tag_name: '1.1.20', draft: false, prerelease: false, published_at: '2026-12-10T00:00:00Z', html_url: 'https://github.com/ihhub/fheroes2/releases/tag/1.1.20', assets: [{ name: 'fheroes2_win.zip' }] },
+        { id: 39, tag_name: '1.1.19', draft: false, prerelease: false, published_at: '2026-12-05T00:00:00Z', html_url: 'https://github.com/ihhub/fheroes2/releases/tag/1.1.19', assets: [{ name: 'fheroes2_linux.tar.gz' }] },
+        { id: 38, tag_name: '1.1.18', draft: false, prerelease: false, published_at: '2026-11-08T00:00:00Z', html_url: 'https://github.com/ihhub/fheroes2/releases/tag/1.1.18', assets: [{ name: 'fheroes2_android.zip' }] }
+      ]);
+    }
+    return makeMockResponse(404, {});
+  };
+
+  const restReport = await collectAndroidPorts({ catalog: syntheticCatalog, sourcesConfig: syntheticSources, fetchImpl: restFetch, maxApiScan: 2, checkedDate: '2026-12-11' });
+  assert.equal(restReport.summary.updateCandidates, 1);
+  assert.equal(restReport.candidates[0].portId, 'vcmi-android');
+  assert.equal(restReport.candidates[0].newVersion, '1.7.6');
+  assert.deepEqual(restReport.candidates[0].skippedNewerDesktopReleases, ['1.8.0-desktop']);
+  assert.equal(restReport.summary.skippedDesktopOnly, 1);
+  assert.equal(restReport.skippedDesktopOnly[0].portId, 'fheroes2-android');
+  assert.equal(restReport.skippedDesktopOnly[0].androidSearchStatus, 'not_found_in_window_uninspected_older');
+  assert.equal(restReport.skippedDesktopOnly[0].windowExhausted, true);
+
+  // (B) Atom 폴백(429 후): 동일하게 1.8.0-desktop을 건너뛰고 직전 1.7.6 Android 릴리스를 선택
+  const atomXml = `<?xml version="1.0"?><feed>
+    <entry><id>r30</id><link href="https://github.com/vcmi/vcmi/releases/tag/1.8.0-desktop"/><updated>2026-12-10T00:00:00Z</updated><title>1.8.0-desktop</title></entry>
+    <entry><id>r29</id><link href="https://github.com/vcmi/vcmi/releases/tag/1.7.6"/><updated>2026-12-01T00:00:00Z</updated><title>1.7.6</title></entry>
+  </feed>`;
+  const atomFetch = async url => {
+    if (url.startsWith('https://api.github.com/')) return makeMockResponse(429, {}, { 'x-ratelimit-remaining': '0' });
+    if (url.endsWith('/releases.atom')) return makeMockResponse(200, atomXml);
+    if (url.includes('/releases/tag/1.8.0-desktop')) return makeMockResponse(200, '<relative-time datetime="2026-12-10T00:00:00Z"></relative-time>');
+    if (url.includes('/releases/tag/1.7.6')) return makeMockResponse(200, '<relative-time datetime="2026-12-01T00:00:00Z"></relative-time>');
+    if (url.includes('/expanded_assets/1.8.0-desktop')) return makeMockResponse(200, '<a href="/vcmi/vcmi/releases/download/1.8.0-desktop/vcmi-win64.zip">win</a>');
+    if (url.includes('/expanded_assets/1.7.6')) return makeMockResponse(200, '<a href="/vcmi/vcmi/releases/download/1.7.6/VCMI-Android-arm64-v8a.apk">apk</a>');
+    return makeMockResponse(404, '');
+  };
+
+  const atomReport = await collectAndroidPorts({
+    catalog: { schemaVersion: '1.0.0', updatedAt: '2026-12-10', ports: [catalogRaw.ports[1]] },
+    sourcesConfig: { schemaVersion: '1.0.0', allowedHosts: ['api.github.com', 'github.com'], sources: [sourcesRaw.sources[1]] },
+    fetchImpl: atomFetch,
+    allowFeedFallback: true,
+    checkedDate: '2026-12-11'
+  });
+  assert.equal(atomReport.summary.updateCandidates, 1);
+  assert.equal(atomReport.candidates[0].portId, 'vcmi-android');
+  assert.equal(atomReport.candidates[0].newVersion, '1.7.6');
+  assert.deepEqual(atomReport.candidates[0].skippedNewerDesktopReleases, ['1.8.0-desktop']);
+});
+
+test('재검수 회귀 3: sources 목록에 형식 오류 항목이 섞여도 전체 중단 없이 항목별 검증·부분 실패로 표시하고 유효 출처는 계속 처리한다', async () => {
+  const syntheticCatalog = { schemaVersion: '1.0.0', updatedAt: '2026-12-10', ports: [catalogRaw.ports[0]] };
+  const syntheticSources = {
+    schemaVersion: '1.0.0',
+    allowedHosts: ['api.github.com', 'github.com'],
+    sources: [
+      null,
+      { portId: 'BAD ID', gameId: 'g', repo: 'not-a-repo', portType: 'official_port', projectName: '', developer: '' },
+      { gameId: 'emul', portId: 'emul-port', repo: 'org/emul', portType: 'emulation', projectName: 'Emul', developer: 'Org' },
+      sourcesRaw.sources[0], // valid unchanged
+      sourcesRaw.sources[8]  // valid new_port (ja2-stracciatella)
+    ]
+  };
+  const mockFetch = async url => {
+    if (url.includes('diasurgical/devilutionX')) {
+      return makeMockResponse(200, [{ id: 1, tag_name: '1.5.5', draft: false, prerelease: false, published_at: '2025-10-30T00:00:00Z', html_url: 'https://github.com/diasurgical/DevilutionX/releases/tag/1.5.5', assets: [{ name: 'devilutionx-android.apk' }] }]);
+    }
+    if (url.includes('ja2-stracciatella/ja2-stracciatella')) {
+      return makeMockResponse(200, [{ id: 2, tag_name: 'v0.22.1', draft: false, prerelease: false, published_at: '2025-10-05T00:00:00Z', html_url: 'https://github.com/ja2-stracciatella/ja2-stracciatella/releases/tag/v0.22.1', assets: [{ name: 'ja2-stracciatella_android.apk' }] }]);
+    }
+    return makeMockResponse(404, {});
+  };
+
+  const report = await collectAndroidPorts({ catalog: syntheticCatalog, sourcesConfig: syntheticSources, fetchImpl: mockFetch, checkedDate: '2026-12-11' });
+  assert.equal(report.summary.invalidSources, 3);
+  assert.equal(report.summary.partialRun, true);
+  assert.equal(report.invalidSources.length, 3);
+  assert.equal(report.invalidSources[0].index, 0);
+  assert.equal(report.invalidSources[1].index, 1);
+  assert.equal(report.invalidSources[2].index, 2);
+  assert.equal(report.summary.totalSources, 2);
+  assert.equal(report.summary.inspected, 2);
+  assert.equal(report.summary.unchanged, 1);
+  assert.equal(report.summary.newCandidates, 1);
+  assert.equal(report.candidates[0].portId, 'ja2-stracciatella-android');
 });

@@ -4,7 +4,10 @@ import { resolve, dirname, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   SCHEMA_VERSION,
+  PORT_TYPES,
+  DISALLOWED_PORT_TYPES,
   ORIGIN_DATA_STATES,
+  CHANNELS,
   isSafeHttpsUrl,
   isOfficialUrl,
   normalizeUrl,
@@ -21,6 +24,55 @@ const DEFAULT_SCHEMA = resolve(DATA_DIR, 'catalog.schema.json');
 const DEFAULT_ALLOWED_HOSTS = new Set(['api.github.com', 'github.com']);
 const ANDROID_ASSET_RE = /(?:android|\.apk(?:\b|$))/i;
 const PRERELEASE_TAG_RE = /(?:^|[-_.])(?:alpha|beta|rc\d*|pre|preview|nightly|dev)(?:$|[.\d_-])/i;
+const SLUG_RE = /^[a-z0-9-]+$/;
+const REPO_RE = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
+
+function extractGitHubRepo(rawUrl) {
+  if (!isSafeHttpsUrl(rawUrl)) return null;
+  try {
+    const u = new URL(rawUrl);
+    if (u.hostname.toLowerCase() !== 'github.com') return null;
+    const parts = u.pathname.split('/').filter(Boolean);
+    if (parts.length < 2) return null;
+    return `${parts[0]}/${parts[1]}`.toLowerCase();
+  } catch {
+    return null;
+  }
+}
+
+export function validateSourceEntry(source, index = 0) {
+  const errors = [];
+  if (!source || typeof source !== 'object' || Array.isArray(source)) {
+    return [`sources[${index}]: 출처 항목은 객체여야 합니다.`];
+  }
+  if (typeof source.portId !== 'string' || !SLUG_RE.test(source.portId)) {
+    errors.push(`sources[${index}].portId: 유효한 슬러그가 아닙니다.`);
+  }
+  if (typeof source.gameId !== 'string' || !SLUG_RE.test(source.gameId)) {
+    errors.push(`sources[${index}].gameId: 유효한 슬러그가 아닙니다.`);
+  }
+  if (typeof source.repo !== 'string' || !REPO_RE.test(source.repo)) {
+    errors.push(`sources[${index}].repo: owner/repo 형식이어야 합니다.`);
+  }
+  if (DISALLOWED_PORT_TYPES.includes(source.portType)) {
+    errors.push(`sources[${index}].portType: 일반 에뮬레이션(emulation)은 허용되지 않습니다.`);
+  } else if (!PORT_TYPES.includes(source.portType)) {
+    errors.push(`sources[${index}].portType: 허용되지 않은 포팅 유형입니다.`);
+  }
+  if (typeof source.projectName !== 'string' || !source.projectName.trim()) {
+    errors.push(`sources[${index}].projectName: 비어 있을 수 없습니다.`);
+  }
+  if (typeof source.developer !== 'string' || !source.developer.trim()) {
+    errors.push(`sources[${index}].developer: 비어 있을 수 없습니다.`);
+  }
+  if (source.distributionChannel !== undefined && !CHANNELS.includes(source.distributionChannel)) {
+    errors.push(`sources[${index}].distributionChannel: 허용되지 않은 배포 채널입니다.`);
+  }
+  if (source.requiresOriginalData !== undefined && !ORIGIN_DATA_STATES.includes(source.requiresOriginalData)) {
+    errors.push(`sources[${index}].requiresOriginalData: required|standalone|unknown 중 하나여야 합니다.`);
+  }
+  return errors;
+}
 
 function assertAllowedUrl(rawUrl, allowedHosts) {
   if (!isSafeHttpsUrl(rawUrl)) throw new Error(`disallowed_url:${rawUrl}`);
@@ -68,7 +120,7 @@ async function safeFetchText(rawUrl, { fetchImpl, allowedHosts, timeoutMs, maxBy
       const res = await fetchImpl(current, {
         method: 'GET',
         redirect: 'manual',
-        headers: { 'User-Agent': 'deundeun-gp1a-collector/1.1', ...headers },
+        headers: { 'User-Agent': 'deundeun-gp1a-collector/1.2', ...headers },
         signal: controller.signal
       });
       if (res.status >= 300 && res.status < 400 && res.headers?.get?.('location')) {
@@ -129,28 +181,96 @@ function parseExpandedAssets(html) {
   return [...names];
 }
 
-function pickReleaseFromApi(releases) {
-  if (!Array.isArray(releases)) return null;
-  const nonDraft = releases.filter(r => r && !r.draft && r.tag_name);
-  if (!nonDraft.length) return null;
-  const stable = nonDraft.find(r => !r.prerelease);
-  const chosen = stable || nonDraft[0];
-  const updatedRaw = String(chosen.published_at || chosen.created_at || '').slice(0, 10);
+function normalizeApiRelease(r) {
+  const updatedRaw = String(r.published_at || r.created_at || '').slice(0, 10);
   return {
-    releaseId: String(chosen.id ?? chosen.tag_name),
-    tag: String(chosen.tag_name),
-    title: String(chosen.name || chosen.tag_name),
+    releaseId: String(r.id ?? r.tag_name),
+    tag: String(r.tag_name),
+    title: String(r.name || r.tag_name),
     updatedAt: /^\d{4}-\d{2}-\d{2}$/.test(updatedRaw) ? updatedRaw : null,
-    releaseUrl: String(chosen.html_url || ''),
-    prerelease: Boolean(chosen.prerelease),
-    draft: Boolean(chosen.draft),
-    assets: Array.isArray(chosen.assets) ? chosen.assets.map(a => String(a?.name || '')).filter(Boolean) : []
+    releaseUrl: String(r.html_url || ''),
+    prerelease: Boolean(r.prerelease),
+    draft: Boolean(r.draft),
+    assets: Array.isArray(r.assets) ? r.assets.map(a => String(a?.name || '')).filter(Boolean) : []
+  };
+}
+
+function pickReleaseFromApi(releases, { requireAndroidAsset = false, preferStable = true, maxScan = 10 } = {}) {
+  if (!Array.isArray(releases)) return null;
+  const nonDraft = releases.filter(r => r && !r.draft && r.tag_name).map(normalizeApiRelease);
+  if (!nonDraft.length) return null;
+
+  const bounded = nonDraft.slice(0, maxScan);
+  const stableList = bounded.filter(r => !r.prerelease);
+  const pool = stableList.length ? stableList : bounded;
+  const windowExhausted = nonDraft.length > maxScan;
+
+  if (!requireAndroidAsset) {
+    return {
+      release: pool[0],
+      androidSearch: {
+        status: pool[0].assets.some(n => ANDROID_ASSET_RE.test(n)) ? 'found' : 'external_or_unrequired',
+        scannedCount: 1,
+        skippedNewerDesktopReleases: [],
+        windowExhausted: false
+      }
+    };
+  }
+
+  const skippedNewerDesktopReleases = [];
+  for (let i = 0; i < pool.length; i++) {
+    const candidate = pool[i];
+    if (candidate.assets.some(n => ANDROID_ASSET_RE.test(n))) {
+      return {
+        release: candidate,
+        androidSearch: {
+          status: 'found',
+          scannedCount: i + 1,
+          skippedNewerDesktopReleases,
+          windowExhausted: false
+        }
+      };
+    }
+    skippedNewerDesktopReleases.push(candidate.tag);
+  }
+
+  // If no stable release in window had an Android asset, do NOT downgrade stable channel to prerelease
+  if (preferStable && stableList.length) {
+    return {
+      release: stableList[0],
+      androidSearch: {
+        status: windowExhausted ? 'not_found_in_window_uninspected_older' : 'not_found_in_window',
+        scannedCount: pool.length,
+        skippedNewerDesktopReleases,
+        windowExhausted
+      }
+    };
+  }
+
+  return {
+    release: pool[0],
+    androidSearch: {
+      status: windowExhausted ? 'not_found_in_window_uninspected_older' : 'not_found_in_window',
+      scannedCount: pool.length,
+      skippedNewerDesktopReleases,
+      windowExhausted
+    }
   };
 }
 
 async function fetchRepoRelease(source, opts) {
-  const { fetchImpl, allowedHosts, timeoutMs, maxBytes, allowFeedFallback } = opts;
-  const apiUrl = `https://api.github.com/repos/${source.repo}/releases?per_page=10`;
+  const {
+    fetchImpl,
+    allowedHosts,
+    timeoutMs,
+    maxBytes,
+    allowFeedFallback,
+    requireAndroidAsset = false,
+    preferStable = true,
+    maxApiScan = 10,
+    maxFeedScan = 5
+  } = opts;
+  const apiUrl = `https://api.github.com/repos/${source.repo}/releases?per_page=${maxApiScan}`;
   let apiRateLimited = false;
   let apiFailure = null;
 
@@ -171,11 +291,11 @@ async function fetchRepoRelease(source, opts) {
       try { json = JSON.parse(res.text); } catch {
         return { ok: false, failure: { repo: source.repo, portId: source.portId, reason: 'invalid_payload', status: res.status, endpoint: apiUrl } };
       }
-      const picked = pickReleaseFromApi(json);
+      const picked = pickReleaseFromApi(json, { requireAndroidAsset, preferStable, maxScan: maxApiScan });
       if (!picked) {
         return { ok: false, failure: { repo: source.repo, portId: source.portId, reason: 'no_published_release', status: res.status, endpoint: apiUrl } };
       }
-      return { ok: true, via: 'github_rest_api', rateLimitedFallback: false, release: picked };
+      return { ok: true, via: 'github_rest_api', rateLimitedFallback: false, release: picked.release, androidSearch: picked.androidSearch };
     } else {
       apiFailure = { reason: 'http_error', status: res.status, endpoint: apiUrl };
     }
@@ -187,7 +307,7 @@ async function fetchRepoRelease(source, opts) {
     return { ok: false, failure: { repo: source.repo, portId: source.portId, ...apiFailure } };
   }
 
-  // Fallback to official public GitHub Releases Atom feed with matching stable-first policy + tag page publish date + asset metadata
+  // Fallback to official public GitHub Releases Atom feed with matching stable-first & bounded Android-release discovery
   const atomUrl = `https://github.com/${source.repo}/releases.atom`;
   try {
     const atomRes = await safeFetchText(atomUrl, {
@@ -200,14 +320,15 @@ async function fetchRepoRelease(source, opts) {
     if (atomRes.status < 200 || atomRes.status >= 300) {
       return { ok: false, failure: { repo: source.repo, portId: source.portId, reason: 'http_error', status: atomRes.status, endpoint: atomUrl, apiFailure } };
     }
-    const candidates = parseAtomCandidates(atomRes.text, source.repo);
-    if (!candidates.length) {
+    const allCandidates = parseAtomCandidates(atomRes.text, source.repo);
+    if (!allCandidates.length) {
       return { ok: false, failure: { repo: source.repo, portId: source.portId, reason: 'no_published_release', status: atomRes.status, endpoint: atomUrl } };
     }
 
-    // Align selection policy with REST API: prefer first stable release over prereleases
-    let picked = null;
-    for (const entry of candidates.slice(0, 5)) {
+    const bounded = allCandidates.slice(0, maxFeedScan);
+    const windowExhausted = allCandidates.length > maxFeedScan;
+    const enriched = [];
+    for (const entry of bounded) {
       const tagUrl = `https://github.com/${source.repo}/releases/tag/${encodeURIComponent(entry.tag)}`;
       const tagRes = await safeFetchText(tagUrl, { fetchImpl, allowedHosts, timeoutMs, maxBytes, headers: { Accept: 'text/html' } });
       if (tagRes.status >= 200 && tagRes.status < 300) {
@@ -215,34 +336,78 @@ async function fetchRepoRelease(source, opts) {
         entry.updatedAt = meta.publishedAt || entry.feedUpdatedAt;
         entry.prerelease = entry.prerelease || meta.prerelease;
       } else {
-        entry.updatedAt = entry.feedUpdatedAt;
+        return {
+          ok: false,
+          failure: {
+            repo: source.repo,
+            portId: source.portId,
+            reason: 'tag_metadata_fetch_failed',
+            status: tagRes.status,
+            endpoint: tagUrl,
+            tagObserved: entry.tag,
+            apiFailure
+          }
+        };
       }
-      if (!entry.prerelease) {
-        picked = entry;
-        break;
-      }
-      if (!picked) picked = entry;
+      enriched.push(entry);
+      if (!requireAndroidAsset && !entry.prerelease) break;
     }
 
-    const assetsUrl = `https://github.com/${source.repo}/releases/expanded_assets/${encodeURIComponent(picked.tag)}`;
-    const assetRes = await safeFetchText(assetsUrl, { fetchImpl, allowedHosts, timeoutMs, maxBytes, headers: { Accept: 'text/html' } });
-    if (assetRes.status < 200 || assetRes.status >= 300) {
-      return {
-        ok: false,
-        failure: {
-          repo: source.repo,
-          portId: source.portId,
-          reason: 'asset_fetch_failed',
-          status: assetRes.status,
-          endpoint: assetsUrl,
-          androidAssetStatus: 'unknown',
-          tagObserved: picked.tag,
-          apiFailure
-        }
-      };
+    const stableList = enriched.filter(e => !e.prerelease);
+    const pool = stableList.length ? stableList : enriched;
+    const skippedNewerDesktopReleases = [];
+
+    for (let i = 0; i < pool.length; i++) {
+      const entry = pool[i];
+      const assetsUrl = `https://github.com/${source.repo}/releases/expanded_assets/${encodeURIComponent(entry.tag)}`;
+      const assetRes = await safeFetchText(assetsUrl, { fetchImpl, allowedHosts, timeoutMs, maxBytes, headers: { Accept: 'text/html' } });
+      if (assetRes.status < 200 || assetRes.status >= 300) {
+        return {
+          ok: false,
+          failure: {
+            repo: source.repo,
+            portId: source.portId,
+            reason: 'asset_fetch_failed',
+            status: assetRes.status,
+            endpoint: assetsUrl,
+            androidAssetStatus: 'unknown',
+            tagObserved: entry.tag,
+            skippedNewerDesktopReleases,
+            apiFailure
+          }
+        };
+      }
+      entry.assets = parseExpandedAssets(assetRes.text);
+      const hasAndroid = entry.assets.some(n => ANDROID_ASSET_RE.test(n));
+      if (!requireAndroidAsset || hasAndroid) {
+        return {
+          ok: true,
+          via: 'github_public_feed',
+          rateLimitedFallback: true,
+          release: entry,
+          androidSearch: {
+            status: hasAndroid ? 'found' : 'external_or_unrequired',
+            scannedCount: i + 1,
+            skippedNewerDesktopReleases,
+            windowExhausted: false
+          }
+        };
+      }
+      skippedNewerDesktopReleases.push(entry.tag);
     }
-    picked.assets = parseExpandedAssets(assetRes.text);
-    return { ok: true, via: 'github_public_feed', rateLimitedFallback: true, release: picked };
+
+    return {
+      ok: true,
+      via: 'github_public_feed',
+      rateLimitedFallback: true,
+      release: pool[0],
+      androidSearch: {
+        status: windowExhausted ? 'not_found_in_window_uninspected_older' : 'not_found_in_window',
+        scannedCount: pool.length,
+        skippedNewerDesktopReleases,
+        windowExhausted
+      }
+    };
   } catch (err) {
     return {
       ok: false,
@@ -289,6 +454,8 @@ export async function collectAndroidPorts(options = {}) {
     timeoutMs = 10_000,
     maxBytes = 1_048_576,
     maxSources = 20,
+    maxApiScan = 10,
+    maxFeedScan = 5,
     checkedDate = new Date().toISOString().slice(0, 10)
   } = options;
 
@@ -311,33 +478,46 @@ export async function collectAndroidPorts(options = {}) {
     if (p.releaseUrl) byReleaseUrl.set(normalizeUrl(p.releaseUrl), p);
   }
 
-  // Detect source-level conflicts vs exact duplicates before fetching
+  // Per-entry validation + source-level conflict/duplicate detection (never abort healthy sources due to one bad entry)
   const seenExact = new Set();
   const portIdToRepo = new Map();
   const repoToPortId = new Map();
   const uniqueSources = [];
+  const invalidSources = [];
   const conflicts = [];
 
-  for (const source of rawSources) {
-    const portId = String(source.portId || '');
-    const repoKey = String(source.repo || '').toLowerCase();
+  rawSources.forEach((source, idx) => {
+    const sourceErrors = validateSourceEntry(source, idx);
+    if (sourceErrors.length) {
+      invalidSources.push({
+        index: idx,
+        portId: source && typeof source === 'object' ? source.portId ?? null : null,
+        repo: source && typeof source === 'object' ? source.repo ?? null : null,
+        reason: 'invalid_source_entry',
+        errors: sourceErrors
+      });
+      return;
+    }
+    const portId = source.portId;
+    const repoKey = source.repo.toLowerCase();
     const exactKey = `${portId}::${repoKey}`;
-    if (seenExact.has(exactKey)) continue;
+    if (seenExact.has(exactKey)) return;
+
     const prevRepo = portIdToRepo.get(portId);
     const prevPort = repoToPortId.get(repoKey);
     if (prevRepo && prevRepo !== repoKey) {
-      conflicts.push({ reason: 'conflicting_portId_source', portId, repos: [prevRepo, repoKey] });
-      continue;
+      conflicts.push({ reason: 'conflicting_portId_source', portId, repos: [prevRepo, repoKey], manualReviewRequired: true });
+      return;
     }
     if (prevPort && prevPort !== portId) {
-      conflicts.push({ reason: 'conflicting_repo_source', repo: source.repo, portIds: [prevPort, portId] });
-      continue;
+      conflicts.push({ reason: 'conflicting_repo_source', repo: source.repo, portIds: [prevPort, portId], manualReviewRequired: true });
+      return;
     }
     seenExact.add(exactKey);
     portIdToRepo.set(portId, repoKey);
     repoToPortId.set(repoKey, portId);
     uniqueSources.push(source);
-  }
+  });
 
   const inspected = [];
   const candidates = [];
@@ -349,16 +529,74 @@ export async function collectAndroidPorts(options = {}) {
   const emittedReleaseUrls = new Set();
 
   for (const source of uniqueSources) {
-    const repoKey = String(source.repo || '').toLowerCase();
-    const fetched = await fetchRepoRelease(source, { fetchImpl, allowedHosts, timeoutMs, maxBytes, allowFeedFallback });
+    const repoKey = source.repo.toLowerCase();
+    const matchByPortPre = byPortId.get(source.portId) || null;
+    const matchByRepoPre = byRepo.get(repoKey) || null;
+
+    // Guard 1: Check existing catalog identity BEFORE fetching so a misconfigured source never mixes another project into an existing portId
+    if (matchByPortPre && matchByPortPre.sourceRepo && matchByPortPre.sourceRepo.toLowerCase() !== repoKey) {
+      conflicts.push({
+        reason: 'existing_port_repo_mismatch',
+        portId: matchByPortPre.portId,
+        existingRepo: matchByPortPre.sourceRepo,
+        configuredRepo: source.repo,
+        manualReviewRequired: true,
+        note: '기존 카탈로그의 sourceRepo와 설정 repo가 다릅니다. 기존 항목을 보존하며, 정당한 저장소 이동은 수동 검토가 필요합니다.'
+      });
+      continue;
+    }
+    if (matchByRepoPre && matchByRepoPre.portId !== source.portId) {
+      conflicts.push({
+        reason: 'existing_repo_portId_mismatch',
+        portId: source.portId,
+        existingPortId: matchByRepoPre.portId,
+        repo: source.repo,
+        manualReviewRequired: true
+      });
+      continue;
+    }
+
+    const existingPre = matchByPortPre || matchByRepoPre;
+    const hasExternalAndroidChannel = source.androidDistribution === 'external_official_channel';
+    const requireAndroidAsset = !hasExternalAndroidChannel && (Boolean(existingPre?.androidAssetObserved) || source.androidDistribution === 'github_release_asset');
+    const preferStable = !existingPre || existingPre.releaseChannel === 'stable';
+
+    const fetched = await fetchRepoRelease(source, {
+      fetchImpl,
+      allowedHosts,
+      timeoutMs,
+      maxBytes,
+      allowFeedFallback,
+      requireAndroidAsset,
+      preferStable,
+      maxApiScan,
+      maxFeedScan
+    });
     if (!fetched.ok) {
       failures.push(fetched.failure);
       continue;
     }
 
     const rel = fetched.release;
+    const androidSearch = fetched.androidSearch;
     if (!isOfficialUrl(rel.releaseUrl, 'release')) {
       rejected.push({ kind: 'source_release', portId: source.portId, repo: source.repo, errors: [`허용되지 않은 공식 릴리스 URL: ${rel.releaseUrl}`] });
+      continue;
+    }
+
+    // Guard 2: Verify response release URL's official GitHub owner/repo matches configured repo (and existing sourceRepo if any)
+    const releaseRepo = extractGitHubRepo(rel.releaseUrl);
+    if (!releaseRepo || releaseRepo !== repoKey) {
+      conflicts.push({
+        reason: 'release_url_repo_mismatch',
+        portId: source.portId,
+        configuredRepo: source.repo,
+        existingRepo: existingPre?.sourceRepo ?? null,
+        releaseRepo,
+        releaseUrl: normalizeUrl(rel.releaseUrl),
+        manualReviewRequired: true,
+        note: '응답 릴리스 URL의 GitHub owner/repo가 설정 저장소와 다릅니다. 저장소 이전·리다이렉트 여부를 수동 확인하세요.'
+      });
       continue;
     }
 
@@ -366,12 +604,14 @@ export async function collectAndroidPorts(options = {}) {
     const androidAssetObserved = androidAssets.length > 0;
     const normReleaseUrl = normalizeUrl(rel.releaseUrl);
     const releaseChannel = rel.prerelease ? 'prerelease' : 'stable';
-    const hasExternalAndroidChannel = source.androidDistribution === 'external_official_channel';
     const uncertainties = [];
     if (!androidAssetObserved) {
       uncertainties.push(hasExternalAndroidChannel
         ? 'GitHub 릴리스에는 안드로이드 APK 자산이 없으며 별도 공식 채널(itch.io/Google Play 등) 배포 확인이 필요합니다.'
-        : 'GitHub 릴리스에서 안드로이드 배포 자산(.apk/android)이 관찰되지 않았습니다.');
+        : '조회 범위 내 공식 릴리스에서 안드로이드 배포 자산(.apk/android)이 관찰되지 않았습니다.');
+    }
+    if (androidSearch?.skippedNewerDesktopReleases?.length) {
+      uncertainties.push(`최신 데스크톱 전용 릴리스(${androidSearch.skippedNewerDesktopReleases.join(', ')})를 건너뛰고 안드로이드 배포 자산이 있는 공식 릴리스를 선택했습니다.`);
     }
     if (rel.prerelease) uncertainties.push('프리릴리스(prerelease)로 표시된 릴리스입니다.');
     if (!rel.updatedAt) uncertainties.push('릴리스 출시 날짜를 파싱하지 못했습니다.');
@@ -385,34 +625,50 @@ export async function collectAndroidPorts(options = {}) {
       updatedAt: rel.updatedAt,
       androidAssets,
       androidAssetObserved,
-      releaseChannel
+      releaseChannel,
+      androidSearch
     });
 
-    // Check cross-source releaseUrl / portId conflict against catalog and already-emitted candidates
+    // Cross-source & catalog identity checks including normalized releaseUrl
     const matchByPort = byPortId.get(source.portId) || null;
     const matchByRepo = byRepo.get(repoKey) || null;
     const matchByUrl = normReleaseUrl ? byReleaseUrl.get(normReleaseUrl) || null : null;
     const distinctMatches = new Set([matchByPort, matchByRepo, matchByUrl].filter(Boolean).map(x => x.portId));
     if (distinctMatches.size > 1) {
-      conflicts.push({ reason: 'catalog_identity_conflict', portId: source.portId, repo: source.repo, matchedPortIds: [...distinctMatches], releaseUrl: normReleaseUrl });
+      conflicts.push({ reason: 'catalog_identity_conflict', portId: source.portId, repo: source.repo, matchedPortIds: [...distinctMatches], releaseUrl: normReleaseUrl, manualReviewRequired: true });
       continue;
     }
     if (emittedPortIds.has(source.portId) || (normReleaseUrl && emittedReleaseUrls.has(normReleaseUrl))) {
-      conflicts.push({ reason: 'duplicate_candidate_release', portId: source.portId, repo: source.repo, releaseUrl: normReleaseUrl });
+      conflicts.push({ reason: 'duplicate_candidate_release', portId: source.portId, repo: source.repo, releaseUrl: normReleaseUrl, manualReviewRequired: true });
       continue;
     }
 
     const existing = matchByPort || matchByRepo || matchByUrl;
 
     if (existing) {
-      // Do NOT overwrite an Android release version with a desktop-only release unless external official Android channel is explicitly declared
-      const expectsAndroidAsset = existing.androidAssetObserved || source.androidDistribution === 'github_release_asset';
-      if (!androidAssetObserved && expectsAndroidAsset && !hasExternalAndroidChannel) {
+      if (existing.sourceRepo && existing.sourceRepo.toLowerCase() !== releaseRepo) {
+        conflicts.push({
+          reason: 'existing_port_repo_mismatch',
+          portId: existing.portId,
+          existingRepo: existing.sourceRepo,
+          configuredRepo: source.repo,
+          releaseRepo,
+          releaseUrl: normReleaseUrl,
+          manualReviewRequired: true
+        });
+        continue;
+      }
+
+      if (!androidAssetObserved && requireAndroidAsset && !hasExternalAndroidChannel) {
         skippedDesktopOnly.push({
           portId: existing.portId,
           repo: source.repo,
           preservedVersion: existing.latestVersion,
           ignoredReleaseTag: rel.tag,
+          androidSearchStatus: androidSearch?.status || 'not_found_in_window',
+          scannedCount: androidSearch?.scannedCount || 1,
+          windowExhausted: Boolean(androidSearch?.windowExhausted),
+          skippedNewerDesktopReleases: androidSearch?.skippedNewerDesktopReleases || [rel.tag],
           reason: 'desktop_only_release_without_android_asset'
         });
         continue;
@@ -426,7 +682,13 @@ export async function collectAndroidPorts(options = {}) {
       if (rel.updatedAt && existing.updatedAt !== rel.updatedAt) changeReasons.push('updatedAt');
 
       if (!changeReasons.length) {
-        unchanged.push({ portId: existing.portId, repo: source.repo, version: existing.latestVersion, updatedAt: existing.updatedAt });
+        unchanged.push({
+          portId: existing.portId,
+          repo: source.repo,
+          version: existing.latestVersion,
+          updatedAt: existing.updatedAt,
+          skippedNewerDesktopReleases: androidSearch?.skippedNewerDesktopReleases || []
+        });
         continue;
       }
 
@@ -460,6 +722,7 @@ export async function collectAndroidPorts(options = {}) {
         androidAssets,
         androidAssetObserved,
         releaseChannel,
+        skippedNewerDesktopReleases: androidSearch?.skippedNewerDesktopReleases || [],
         uncertainties,
         preservedManualFields: {
           koreanSupport: existing.koreanSupport,
@@ -528,6 +791,7 @@ export async function collectAndroidPorts(options = {}) {
         androidAssets,
         androidAssetObserved,
         releaseChannel,
+        skippedNewerDesktopReleases: androidSearch?.skippedNewerDesktopReleases || [],
         uncertainties,
         proposedEntry: proposed
       });
@@ -541,6 +805,7 @@ export async function collectAndroidPorts(options = {}) {
     checkedDate,
     summary: {
       totalSources: uniqueSources.length,
+      invalidSources: invalidSources.length,
       inspected: inspected.length,
       newCandidates: candidates.filter(c => c.kind === 'new_port').length,
       updateCandidates: candidates.filter(c => c.kind === 'update').length,
@@ -549,12 +814,13 @@ export async function collectAndroidPorts(options = {}) {
       conflicts: conflicts.length,
       failures: failures.length,
       rejected: rejected.length,
-      partialRun: failures.length > 0
+      partialRun: failures.length > 0 || invalidSources.length > 0
     },
     inspected,
     candidates,
     unchanged,
     skippedDesktopOnly,
+    invalidSources,
     conflicts,
     failures,
     rejected
