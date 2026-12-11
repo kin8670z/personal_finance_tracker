@@ -85,10 +85,7 @@
     #combinedFortune > summary::-webkit-details-marker { display: none; }
     #combinedFortune > summary:active { background-color: rgba(15, 23, 42, .05); }
     html.dark #combinedFortune > summary:active { background-color: rgba(148, 163, 184, .12); }
-    #combinedFortune > summary:focus, #combinedFortune > summary:focus-visible,
-    html.dark #combinedFortune > summary:focus, html.dark #combinedFortune > summary:focus-visible { outline: none; }
-    #combinedFortune > summary.fortune-kbd-focus:focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }
-    html.dark #combinedFortune > summary.fortune-kbd-focus:focus-visible { outline: 2px solid #a5b4fc; outline-offset: 2px; }
+    #combinedFortune > summary.fortune-pointer-focus:focus-visible { outline-style: none; }
     .fortune-chevron { display: inline-flex; align-items: center; justify-content: center; width: 1.5rem; height: 1.5rem; flex-shrink: 0; color: #475569; }
     html.dark .fortune-chevron { color: #cbd5e1; }
     .fortune-chevron::after {
@@ -538,28 +535,11 @@
       });
       refreshCombinedFortune = refreshFortune;
       const summary = panel.querySelector(':scope > summary');
-      let lastInputKeyboard = false;
-      window.addEventListener('keydown', e => {
-        if (e.key === 'Tab' || e.key === 'Enter' || e.key === ' ' || e.key.startsWith('Arrow')) {
-          lastInputKeyboard = true;
-        }
-      }, true);
-      window.addEventListener('pointerdown', () => {
-        lastInputKeyboard = false;
-        summary.classList.remove('fortune-kbd-focus');
-      }, true);
-      window.addEventListener('touchstart', () => {
-        lastInputKeyboard = false;
-        summary.classList.remove('fortune-kbd-focus');
-      }, { capture: true, passive: true });
-      summary.addEventListener('focus', () => {
-        summary.classList.toggle('fortune-kbd-focus', lastInputKeyboard);
-      });
-      summary.addEventListener('blur', () => {
-        summary.classList.remove('fortune-kbd-focus');
-      });
+      // Tapping an already focused summary can leave Chromium's :focus-visible set.
+      summary.addEventListener('pointerdown', () => summary.classList.add('fortune-pointer-focus'));
+      summary.addEventListener('blur', () => summary.classList.remove('fortune-pointer-focus'));
       summary.addEventListener('keydown', e => {
-        if (e.key === 'Enter' || e.key === ' ') summary.classList.add('fortune-kbd-focus');
+        if (e.key === 'Enter' || e.key === ' ') summary.classList.remove('fortune-pointer-focus');
       });
       function openFortuneFromLink() {
         if (location.hash !== '#combinedFortune') return;
@@ -571,7 +551,21 @@
         summary.focus({ preventScroll: true });
       }
       window.addEventListener('hashchange', focusFortuneFromLink);
-      window.addEventListener('pageshow', e => { if (!e.persisted) focusFortuneFromLink(); });
+      window.addEventListener('pageshow', e => {
+        if (e.persisted) return;
+        // Input modality is lost on cross-page navigation; consume only the Today link's one-shot pointer hint.
+        try {
+          const key = 'dd:combined-fortune-pointer';
+          const from = document.referrer && new URL(document.referrer);
+          const fromToday = from && from.origin === location.origin && from.pathname === new URL('./today.html', location.href).pathname;
+          const age = Date.now() - Number(sessionStorage.getItem(key));
+          if (location.hash === '#combinedFortune' && fromToday && age >= 0 && age < 30_000) {
+            summary.classList.add('fortune-pointer-focus');
+          }
+          sessionStorage.removeItem(key);
+        } catch {}
+        focusFortuneFromLink();
+      });
       openFortuneFromLink();
       refreshFortune();
     }

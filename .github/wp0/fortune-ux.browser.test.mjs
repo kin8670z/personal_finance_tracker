@@ -170,6 +170,82 @@ for (const dark of [false, true]) {
   }
 }
 
+for (const dark of [false, true]) {
+  for (const width of [320, 390]) {
+    test(`FU2-UI1 ${width}px ${dark ? '다크' : '라이트'}: 링크 진입 및 터치·키보드 포커스`, async () => {
+      await env.withPage(async context => {
+        const { page, ctx, go } = context;
+        await page.setViewportSize({ width, height: 844 });
+        await page.emulateMedia({ reducedMotion: 'reduce' });
+        const cdp = await ctx.newCDPSession(page);
+        await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 1 });
+        await seed(context);
+
+        const todayLink = async () => {
+          await go('today.html');
+          await page.locator('#tileChips').getByRole('button', { name: /재미/ }).click();
+          return page.locator('#combinedFortuneCard').getByRole('link', { name: '오늘의 종합운세 자세히' });
+        };
+        const tap = async target => {
+          await target.scrollIntoViewIfNeeded();
+          const rect = await target.boundingBox();
+          assert.ok(rect);
+          const touchPoints = [{ x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 }];
+          await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints });
+          await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+        };
+        const title = page.locator('#combinedFortune > summary');
+        const state = () => title.evaluate(el => {
+          const css = getComputedStyle(el);
+          return { focused: el === document.activeElement, open: el.parentElement.open,
+            ring: css.outlineStyle, color: css.outlineColor, width: css.outlineWidth,
+            arrow: getComputedStyle(el.querySelector('.fortune-chevron'), '::after').transform };
+        });
+        const keyboardRing = dark ? 'rgb(165, 180, 252)' : 'rgb(79, 70, 229)';
+        const assertKeyboard = ({ focused, ring, color, width }) =>
+          assert.deepEqual([focused, ring, color, width], [true, 'solid', keyboardRing, '2px']);
+        const landing = () => page.waitForURL('**/saju.html#combinedFortune', { waitUntil: 'load' });
+        const settled = () => page.waitForFunction(() => document.activeElement === document.querySelector('#combinedFortune > summary'));
+
+        const keyboardLink = await todayLink();
+        await Promise.all([landing(), keyboardLink.press('Enter')]);
+        await settled();
+        const initial = await state();
+        assertKeyboard(initial);
+        assert.equal(initial.open, true);
+        await page.keyboard.press('Shift+Tab');
+        assert.equal((await state()).focused, false);
+        await page.keyboard.press('Tab');
+        assertKeyboard(await state());
+        await page.keyboard.press('Enter');
+        const closed = await state();
+        assert.equal(closed.open, false);
+        assert.notEqual(closed.arrow, initial.arrow);
+        await page.keyboard.press('Space');
+        assert.equal((await state()).open, true);
+        assertKeyboard(await state());
+        await tap(title);
+        const touchClosed = await state();
+        assert.deepEqual([touchClosed.open, touchClosed.ring, touchClosed.arrow], [false, 'none', closed.arrow]);
+        await tap(title);
+        const touchOpened = await state();
+        assert.deepEqual([touchOpened.open, touchOpened.ring, touchOpened.arrow], [true, 'none', initial.arrow]);
+        await page.keyboard.press('Enter');
+        assert.equal((await state()).open, false);
+        assertKeyboard(await state());
+
+        const touchLink = await todayLink();
+        await Promise.all([landing(), tap(touchLink)]);
+        await settled();
+        const touchLanding = await state();
+        assert.deepEqual([touchLanding.open, touchLanding.ring], [true, 'none']);
+        assert.equal(await page.evaluate(() => sessionStorage.getItem('dd:combined-fortune-pointer')), null);
+        assert.deepEqual(await page.evaluate(() => window.fortuneRecordWrites), []);
+      }, { dark });
+    });
+  }
+}
+
 test('한 장이면 그림과 상세가 보이고 일일 카드가 아닌 경우에만 명시적 선택이 필요하다', async () => {
   for (const [entry, needsChoice] of [[daily, false], [minor, true]]) {
     await env.withPage(async context => {
