@@ -13,6 +13,153 @@
     // 머리글 '오늘 화면으로' 링크 등은 눌러도 위에서 돌려보냄
   } catch (e) {}
 })();
+// 🌗 화면 테마 (DNDN-UI-AUDIT-01 2단계): 🖥️ 시스템 · ☀️ 라이트 · 🌙 다크
+// - 고른 값은 이 기기에만: dd_theme_mode_v1 (argon_ 이 아니라 sync.js 동기화 대상은 아님; backup.html 전체 백업은 NOSAVE 외 키라 포함됨)
+// - 저장 값이 없으면 기기(OS) 설정, 옛 argon_dark_mode 'true'/'false'는 직접 고른 값으로 읽음 (옛 버전·롤백용으로 같이 맞춰 둠)
+// - 첫 그림 전 적용은 각 화면 <head>의 data-dd-theme-boot 스크립트가 같은 규칙으로 함 → 여기는 바꾸기·다른 탭·기기 설정 변경 담당
+// - 실제 색이 바뀔 때만 화면의 toggleDark()(차트·캔버스 다시 그리기)를 한 번 부르고 dd:themechange 이벤트를 보냄
+(function () {
+  const KEY = 'dd_theme_mode_v1', LEGACY = 'argon_dark_mode', MODES = ['system', 'light', 'dark'];
+  const NAME = { system: '시스템', light: '라이트', dark: '다크' }, ICON = { system: '🖥️', light: '☀️', dark: '🌙' };
+  const root = document.documentElement;
+  let store = null; try { store = window.localStorage; } catch (e) {}
+  const mq = (() => { try { return window.matchMedia('(prefers-color-scheme: dark)'); } catch (e) { return null; } })();
+  let memory = null;   // 저장이 안 될 때 이 화면에서만 쓰는 선택
+  const get = k => { try { return store ? store.getItem(k) : null; } catch (e) { return null; } };
+  function read() {
+    if (memory) return { mode: memory, source: 'memory' };
+    const v = get(KEY), l = get(LEGACY);
+    if (MODES.includes(v)) return { mode: v, source: 'saved' };
+    if (l === 'true' || l === 'false') return { mode: l === 'true' ? 'dark' : 'light', source: 'legacy' };
+    return { mode: 'system', source: v == null ? 'default' : 'invalid' };
+  }
+  const systemDark = () => !!(mq && mq.matches);
+  const resolve = mode => mode === 'dark' || (mode === 'system' && systemDark());
+  function paint(dark, mode) {
+    root.style.colorScheme = dark ? 'dark' : 'light';
+    root.setAttribute('data-theme-mode', mode);
+    document.querySelectorAll('meta[name="theme-color"][data-dd-theme]').forEach(m => { m.content = dark ? '#0f172a' : '#f1f5f9'; });
+  }
+  // 화면마다 있는 toggleDark()가 다시 그리기를 맡는다. 그 안의 옛 키 쓰기는 이 순간만 막아서 저장 값을 흔들지 않는다.
+  function redraw(dark) {
+    const fn = window.toggleDark;
+    if (typeof fn === 'function' && root.classList.contains('dark') !== dark) {
+      const proto = window.Storage && Storage.prototype, orig = proto && proto.setItem;
+      if (orig) proto.setItem = function (k, v) { if (this === store && k === LEGACY) return; return orig.apply(this, arguments); };
+      try { fn(); } catch (e) {} finally { if (orig) proto.setItem = orig; }
+    }
+    root.classList.toggle('dark', dark);   // 화면 함수가 없거나 실패해도 색은 맞춘다
+  }
+  function apply(reason) {
+    const st = read(), dark = resolve(st.mode), changed = root.classList.contains('dark') !== dark;
+    if (changed) redraw(dark);
+    paint(dark, st.mode);
+    render();
+    if (changed) { try { window.dispatchEvent(new CustomEvent('dd:themechange', { detail: { mode: st.mode, dark, reason } })); } catch (e) {} }
+    return changed;
+  }
+  function set(mode) {
+    if (!MODES.includes(mode)) return false;
+    let saved = false;
+    try {
+      store.setItem(KEY, mode);
+      if (mode === 'system') store.removeItem(LEGACY); else store.setItem(LEGACY, String(mode === 'dark'));
+      saved = true; memory = null;
+    } catch (e) { memory = mode; }
+    apply('user');
+    return saved;
+  }
+  const toggle = () => set(root.classList.contains('dark') ? 'light' : 'dark');
+  // 다른 탭(같은 기기)에서 바꾼 값 따라가기 — 옛 버전 화면이 옛 키만 바꿨으면 그것을 마지막 선택으로 받아들임
+  window.addEventListener('storage', e => {
+    if (e.storageArea && store && e.storageArea !== store) return;
+    if (e.key === null || e.key === KEY) { memory = null; apply('storage'); return; }
+    if (e.key !== LEGACY) return;
+    memory = null;
+    if ((e.newValue === 'true' || e.newValue === 'false') && get(LEGACY) === e.newValue) {
+      const want = e.newValue === 'true' ? 'dark' : 'light';
+      if (get(KEY) !== want) { try { store.setItem(KEY, want); } catch (err) {} }
+    }
+    apply('storage');
+  });
+  const onSystem = () => { if (read().mode === 'system') apply('system'); };
+  if (mq) { if (mq.addEventListener) mq.addEventListener('change', onSystem); else if (mq.addListener) mq.addListener(onSystem); }
+  window.addEventListener('pageshow', e => { if (e.persisted) apply('pageshow'); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') apply('visible'); });
+
+  // ---- 공통 왼쪽 메뉴 아래 컨트롤 (nav.html을 못 불러온 셸 메뉴에도 같이 붙음) ----
+  function css() {
+    if (document.getElementById('ddThemeCss')) return;
+    const c = document.createElement('style'); c.id = 'ddThemeCss';
+    c.textContent = '#ddTheme,#ddTheme *{box-sizing:border-box}#ddTheme{margin:.25rem 0 .375rem;padding:.5rem;border:1px solid #e2e8f0;border-radius:.875rem;background:#f8fafc;color:#334155}'
+      + '#ddTheme .ddt-head{display:flex;align-items:center;justify-content:space-between;gap:.375rem;margin-bottom:.375rem}'
+      + '#ddTheme .ddt-title{font-size:12px;font-weight:800;color:#334155}'
+      + '#ddTheme button{font-size:12px!important;line-height:1.2;font-weight:800;border-radius:.625rem;cursor:pointer;-webkit-tap-highlight-color:transparent}'
+      + '#ddTheme #darkBtn{min-width:44px;min-height:44px;padding:.5rem .625rem;border:1px solid #cbd5e1;background:#fff;color:#334155;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center}'
+      + '#ddTheme .ddt-seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.25rem;padding:.1875rem;border-radius:.75rem;background:#e2e8f0}'
+      + '#ddTheme .ddt-seg button{min-width:44px;min-height:44px;padding:.25rem .125rem;border:1px solid transparent;background:transparent;color:#475569;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}'
+      + '#ddTheme .ddt-seg button[aria-checked="true"]{background:#fff;color:#3730a3;border-color:#6366f1;box-shadow:0 1px 2px rgba(15,23,42,.12)}'
+      + '#ddTheme button:focus-visible{outline:2px solid #4f46e5;outline-offset:2px}'
+      + '#ddTheme .ddt-note{margin-top:.375rem;font-size:11px;font-weight:700;line-height:1.35;color:#475569}'
+      + 'html.dark #ddTheme{background:#0f172a;border-color:#334155;color:#e2e8f0}html.dark #ddTheme .ddt-title{color:#e2e8f0}'
+      + 'html.dark #ddTheme #darkBtn{background:#1e293b;border-color:#475569;color:#f1f5f9}'
+      + 'html.dark #ddTheme .ddt-seg{background:#1e293b}html.dark #ddTheme .ddt-seg button{color:#cbd5e1}'
+      + 'html.dark #ddTheme .ddt-seg button[aria-checked="true"]{background:#312e81;color:#fff;border-color:#a5b4fc}'
+      + 'html.dark #ddTheme button:focus-visible{outline-color:#a5b4fc}html.dark #ddTheme .ddt-note{color:#cbd5e1}';
+    document.head.appendChild(c);
+  }
+  function render() {
+    const box = document.getElementById('ddTheme'); if (!box) return;
+    const st = read(), dark = root.classList.contains('dark');
+    box.querySelectorAll('[data-theme-pick]').forEach(b => {
+      const on = b.getAttribute('data-theme-pick') === st.mode;
+      b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1;
+    });
+    const btn = box.querySelector('#darkBtn');
+    if (btn) {
+      btn.textContent = dark ? '☀️ 라이트로' : '🌙 다크로';
+      btn.setAttribute('aria-label', `지금 ${dark ? '다크' : '라이트'} 화면. 누르면 ${dark ? '라이트' : '다크'}로 바로 바꿔요`);
+    }
+    const now = `지금 ${dark ? '🌙 다크' : '☀️ 라이트'} 화면`;
+    const why = st.source === 'memory' ? '이 기기에 저장이 안 돼 이 화면에서만 적용돼요'
+      : st.mode === 'system' ? (st.source === 'invalid' ? '저장 값을 읽지 못해 기기 설정을 따라요' : '기기(시스템) 설정을 따라요')
+      : '직접 고른 테마예요';
+    const note = box.querySelector('.ddt-note'); if (note && note.textContent !== now + ' · ' + why) note.textContent = now + ' · ' + why;
+  }
+  function mount() {
+    const nav = document.getElementById('sideNav'); if (!nav) return;
+    if (nav.querySelector('#ddTheme')) { render(); return; }
+    css();
+    const box = document.createElement('div'); box.id = 'ddTheme';
+    box.innerHTML = '<div class="ddt-head"><span id="ddThemeTitle" class="ddt-title">🌗 화면 테마</span><button type="button" id="darkBtn"></button></div>'
+      + '<div class="ddt-seg" role="radiogroup" aria-labelledby="ddThemeTitle">'
+      + MODES.map(m => `<button type="button" role="radio" data-theme-pick="${m}" aria-checked="false"><span aria-hidden="true">${ICON[m]}</span><span>${NAME[m]}</span></button>`).join('')
+      + '</div><p class="ddt-note" aria-live="polite"></p>';
+    box.querySelector('#darkBtn').addEventListener('click', toggle);
+    const picks = [...box.querySelectorAll('[data-theme-pick]')];
+    picks.forEach((b, i) => {
+      b.addEventListener('click', () => set(b.getAttribute('data-theme-pick')));
+      b.addEventListener('keydown', e => {
+        const k = e.key, step = k === 'ArrowRight' || k === 'ArrowDown' ? 1 : k === 'ArrowLeft' || k === 'ArrowUp' ? -1 : 0;
+        const j = k === 'Home' ? 0 : k === 'End' ? picks.length - 1 : step ? (i + step + picks.length) % picks.length : -1;
+        if (j < 0) return;
+        e.preventDefault(); set(picks[j].getAttribute('data-theme-pick')); picks[j].focus();
+      });
+    });
+    // 옛 nav.html의 다크 버튼 자리(있으면)에 넣고, 없으면 메뉴 맨 아래 묶음의 버전 버튼 앞에
+    const old = nav.querySelector('#darkBtn');
+    let foot = nav.querySelector('.mt-auto');
+    if (old) old.replaceWith(box);
+    else {
+      if (!foot) { foot = document.createElement('div'); foot.className = 'mt-auto pt-3 border-t border-slate-100'; nav.appendChild(foot); }
+      const ver = foot.querySelector('#versionNavBtn');
+      ver ? foot.insertBefore(box, ver) : foot.appendChild(box);
+    }
+    render();
+  }
+  window.DDTheme = { KEY, LEGACY, MODES, read, resolve, set, toggle, apply, mount, state: () => Object.assign(read(), { dark: root.classList.contains('dark'), system: systemDark() ? 'dark' : 'light' }) };
+  apply('init');   // 머리 스크립트가 없는 옛 캐시 화면이어도 여기서 한 번 맞춤
+})();
 // 홈 화면 앱 설치 (가계부·주식 현황 공통)
 // - 서비스 워커 등록
 // - 사이드 메뉴에 "📲 홈 화면에 앱 설치" 버튼 추가 (이미 앱으로 열었으면 숨김)
@@ -541,7 +688,7 @@
       catch (error) { useFallbackNav(); }
     }
     addButton(); addVersion(); saveBrief();
-    try { const db = document.getElementById('darkBtn'); if (db) db.textContent = document.documentElement.classList.contains('dark') ? '☀️ 라이트 모드' : '🌙 다크 모드'; } catch (e) {}
+    try { if (window.DDTheme) window.DDTheme.mount(); } catch (e) {}
     window.DD_NAV_READY = true;
     window.dispatchEvent(new Event('dd:sidenav-ready'));
   }

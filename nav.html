@@ -179,5 +179,5 @@
     <a href="./posture.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🪑 <span>눈·목 휴식</span></a>
     <a href="./fasting.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">⌚ <span>공복 타이머</span></a>
     <a href="./lablog.html" class="nav-item flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">🧫 <span>검진 수치</span></a>
-    <div class="mt-auto pt-3 border-t border-slate-100"><button type="button" onclick="if (typeof toggleDark === 'function') toggleDark(); else if (typeof toggleDarkMode === 'function') toggleDarkMode();" id="darkBtn" class="w-full text-left px-3 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100">🌙 다크 모드</button></div>
+    <div class="mt-auto pt-3 border-t border-slate-100"><button type="button" onclick="if (window.DDTheme) DDTheme.toggle(); else if (typeof toggleDark === 'function') toggleDark(); else if (typeof toggleDarkMode === 'function') toggleDarkMode();" id="darkBtn" class="w-full text-left px-3 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100">🌙 다크 모드</button></div>
   </nav>
