@@ -17,7 +17,7 @@
   <title>이번 주 나 · 든든</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
-  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="theme.css"><link rel="stylesheet" href="design-pilot.css">
   <style>
     input, select, button { font-size: 16px !important; }
     @media (min-width: 768px) { input, select, button { font-size: 0.875rem !important; } }
@@ -72,19 +72,19 @@
     .tick { font-variant-numeric: tabular-nums; }
   </style>
 </head>
-<body class="text-slate-800">
+<body class="text-slate-800 dd-ui-pilot">
   <!-- 사이드 메뉴 (가계부와 동일) -->
   <div id="sharedNav"></div>
-  <div class="w-full max-w-3xl mx-auto space-y-3 md:space-y-4">
+  <div class="dd-ui-shell">
     <header class="card p-4">
       <div class="flex items-center gap-2 min-w-0">
         <button type="button" onclick="openSideNav()" aria-label="메뉴 열기" class="w-9 h-9 flex items-center justify-center rounded-xl bg-white/70 border border-slate-200 text-slate-700 font-bold shrink-0">☰</button>
         <div class="min-w-0 flex-1"><h1 class="text-base sm:text-lg md:text-xl font-extrabold text-slate-900 tracking-tight truncate"><a href="./today.html" title="☀️ 오늘 화면으로" class="hover:opacity-80">📰 이번 주 나</a></h1><p id="sub" class="text-[11px] font-bold text-slate-500"></p></div>
-        <div class="flex items-center gap-1 shrink-0"><button type="button" onclick="move(-1)" class="w-8 h-8 rounded-lg bg-slate-100 text-slate-600 font-bold">‹</button><button type="button" id="nextBtn" onclick="move(1)" class="w-8 h-8 rounded-lg bg-slate-100 text-slate-600 font-bold">›</button></div>
+        <div class="flex items-center gap-1 shrink-0 dd-ui-action-row"><button type="button" onclick="move(-1)" class="w-8 h-8 rounded-lg bg-slate-100 text-slate-600 font-bold">‹</button><button type="button" id="nextBtn" onclick="move(1)" class="w-8 h-8 rounded-lg bg-slate-100 text-slate-600 font-bold">›</button></div>
       </div>
     </header>
     <section id="hero" class="card p-4"></section>
-    <div id="cards" class="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4"></div>
+    <div id="cards" class="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4 dd-ui-report-grid"></div>
     <div class="text-center pb-2"><span role="button" tabindex="0" onclick="copyText(this)" class="cursor-pointer text-xs font-extrabold text-indigo-600">📋 텍스트로 복사</span></div>
   </div>
   <script>

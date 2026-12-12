@@ -73,3 +73,5 @@ Codex는 프로젝트의 메인 개발자다.
 - 기능을 추가·변경하면 해당 `docs/features/*.md`에 항목을 추가/갱신하고, 필요하면 `docs/features/INDEX.md`에 화면을 넣는다. (예전엔 CLAUDE.md에 적었지만 이제 기능 문서가 기준)
 - 신규 작업은 [작업 등록 프롬프트](docs/prompts/00-task-registration.md)에서 시작한다. 개발 계획은 작업 폴더의 `analysis.md`, 테스트 결과는 `development.md`에 기록한다.
 - Claude 리뷰(신규 작업의 `code-review.md` 또는 기존 `docs/CODE_REVIEW.md`)의 🔴 차단·🟠 필수 항목은 반영하거나, 반영하지 않는 이유를 남긴다.
+
+UI 작업은 [공통 디자인 규격 및 파일럿 적용 범위](docs/RULES.md#공통-디자인-규격-및-파일럿-적용-범위)를 단일 기준으로 사용합니다.

@@ -1,0 +1,120 @@
+/* DNDN-UI-AUDIT-01: opt-in pilot; no palette overrides. */
+html body.dd-ui-pilot {
+  --dd-ui-4: .25rem;
+  --dd-ui-8: .5rem;
+  --dd-ui-12: .75rem;
+  --dd-ui-16: 1rem;
+  --dd-ui-24: 1.5rem;
+  --dd-ui-32: 2rem;
+  --dd-ui-max: 768px;
+  --dd-ui-canvas-max: 840px;
+  --dd-ui-gutter: var(--dd-ui-12);
+  --dd-ui-top: var(--dd-ui-12);
+  --dd-ui-card-pad: var(--dd-ui-16);
+  --dd-ui-card-gap: var(--dd-ui-12);
+  --dd-ui-card-radius: var(--dd-ui-16);
+  --dd-ui-control-radius: var(--dd-ui-12);
+  --dd-ui-target: 44px;
+  --dd-ui-primary: 48px;
+  --dd-ui-title: 1.375rem;
+  --dd-ui-section: 1.125rem;
+  --dd-ui-body: 1rem;
+  --dd-ui-secondary: .8125rem;
+  --dd-ui-icon: 1.25rem;
+  padding:
+    max(var(--dd-ui-top), env(safe-area-inset-top, 0px))
+    max(var(--dd-ui-gutter), env(safe-area-inset-right, 0px))
+    calc(var(--dd-ui-24) + env(safe-area-inset-bottom, 0px))
+    max(var(--dd-ui-gutter), env(safe-area-inset-left, 0px));
+}
+@media (min-width: 768px) {
+  html body.dd-ui-pilot {
+    --dd-ui-gutter: var(--dd-ui-24);
+    --dd-ui-top: 1.25rem;
+  }
+}
+.dd-ui-pilot .dd-ui-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--dd-ui-card-gap);
+  inline-size: 100%;
+  max-inline-size: var(--dd-ui-max);
+  box-sizing: border-box;
+  margin: 0 auto;
+  padding: 0;
+  font-size: var(--dd-ui-body);
+  line-height: 1.5;
+}
+.dd-ui-pilot .dd-ui-canvas-shell { max-inline-size: var(--dd-ui-canvas-max); }
+.dd-ui-pilot .dd-ui-canvas-shell > :not(.dd-ui-canvas) {
+  inline-size: 100%;
+  max-inline-size: var(--dd-ui-max);
+  justify-self: center;
+}
+.dd-ui-pilot .dd-ui-shell > .card,
+.dd-ui-pilot .dd-ui-report-grid > .card {
+  min-inline-size: 0;
+  box-sizing: border-box;
+  padding: var(--dd-ui-card-pad);
+  border-radius: var(--dd-ui-card-radius);
+}
+.dd-ui-pilot .dd-ui-shell > .dd-ui-card--dense {
+  --dd-ui-card-pad: var(--dd-ui-12);
+  --dd-ui-card-radius: var(--dd-ui-12);
+}
+.dd-ui-pilot .dd-ui-report-grid { gap: var(--dd-ui-card-gap); }
+.dd-ui-pilot .dd-ui-action-row { gap: var(--dd-ui-8); }
+.dd-ui-pilot .dd-ui-shell h1,
+.dd-ui-pilot .dd-ui-shell > #hubHead .hh-title {
+  font-size: var(--dd-ui-title);
+  line-height: 1.3;
+}
+.dd-ui-pilot .dd-ui-shell h2 {
+  font-size: var(--dd-ui-section);
+  line-height: 1.35;
+}
+.dd-ui-pilot .dd-ui-shell > header p,
+.dd-ui-pilot .dd-ui-shell .dd-ui-secondary {
+  font-size: var(--dd-ui-secondary);
+  line-height: 1.45;
+}
+.dd-ui-pilot .dd-ui-shell > #hubHead > div:first-child { min-block-size: 56px; }
+.dd-ui-pilot .dd-ui-shell > #hubHead .hh-btn,
+.dd-ui-pilot .dd-ui-shell > header button[onclick*="openSideNav"],
+.dd-ui-pilot .dd-ui-action-row > :is(button, [role="button"]),
+.dd-ui-pilot .dd-ui-shell > #hubHead #hubTabs > a,
+.dd-ui-pilot .dd-ui-shell .fast-control,
+.dd-ui-pilot .dd-ui-shell #people button[aria-label="수정"] {
+  min-inline-size: var(--dd-ui-target);
+  min-block-size: var(--dd-ui-target);
+  border-radius: var(--dd-ui-control-radius);
+}
+.dd-ui-pilot .dd-ui-shell > #hubHead .hh-btn,
+.dd-ui-pilot .dd-ui-action-row > :is(button, [role="button"]) {
+  font-size: var(--dd-ui-icon);
+}
+.dd-ui-pilot .dd-ui-shell > #hubHead #hubTabs { gap: var(--dd-ui-8); }
+.dd-ui-pilot .dd-ui-shell > #hubHead #hubTabs > a {
+  display: inline-flex;
+  align-items: center;
+}
+.dd-ui-pilot .dd-ui-shell > #hubHead #hubTabs > a:focus-visible {
+  outline-offset: -2px;
+}
+.dd-ui-pilot .dd-ui-shell :is(.fast-primary, #eyeBtn, #strBtn, button[onclick="editPerson()"], button[onclick="exportWallpaper()"]) {
+  min-block-size: var(--dd-ui-primary);
+  border-radius: var(--dd-ui-control-radius);
+}
+.dd-ui-pilot .dd-ui-shell input:not([type="hidden"]) {
+  /* Legacy pages also set control sizing with !important. */
+  font-size: var(--dd-ui-16) !important;
+}
+/* Keep the larger targets without adding extra card padding to the header. */
+.dd-ui-pilot .dd-ui-shell > #hubHead {
+  padding-block: var(--dd-ui-12);
+  padding-inline: var(--dd-ui-16);
+}
+.dd-ui-pilot .dd-ui-shell > #hubHead > div:first-child {
+  margin-block-end: var(--dd-ui-8);
+}

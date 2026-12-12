@@ -17,7 +17,7 @@
   <title>내 1년의 색실 직조 아트 · 든든</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
-  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="theme.css"><link rel="stylesheet" href="design-pilot.css">
   <style>
     input, select, button { font-size: 16px !important; }
     @media (min-width: 768px) { input, select, button { font-size: 0.875rem !important; } }
@@ -46,10 +46,10 @@
     #loomCv { display: block; width: 100%; height: auto; cursor: crosshair; }
   </style>
 </head>
-<body class="text-slate-800">
+<body class="text-slate-800 dd-ui-pilot">
   <div id="sharedNav"></div>
 
-  <div class="w-full max-w-3xl mx-auto space-y-3 md:space-y-4">
+  <div class="dd-ui-shell dd-ui-canvas-shell">
     <header class="card p-4">
       <div class="flex items-center gap-2 min-w-0">
         <button type="button" onclick="openSideNav()" aria-label="메뉴 열기" class="w-9 h-9 flex items-center justify-center rounded-xl bg-white/70 border border-slate-200 text-slate-700 font-bold shrink-0">☰</button>
@@ -57,7 +57,7 @@
           <h1 class="text-base sm:text-lg md:text-xl font-extrabold text-slate-900 tracking-tight truncate"><a href="./today.html" title="☀️ 오늘 화면으로" class="hover:opacity-80">🧶 내 1년의 색실 직조 아트</a></h1>
           <p class="text-[11px] font-bold text-slate-500">기분·수면·소비·기록을 365줄 색실 작품으로 엮어 드려요</p>
         </div>
-        <div class="flex items-center gap-1 shrink-0">
+        <div class="flex items-center gap-1 shrink-0 dd-ui-action-row">
           <span role="button" tabindex="0" onclick="stepYear(-1)" class="cursor-pointer w-8 h-8 flex items-center justify-center rounded-lg bg-slate-100 text-slate-700 font-extrabold">‹</span>
           <span id="yearText" class="px-2 text-sm font-black text-slate-900 num">2026</span>
           <span role="button" tabindex="0" onclick="stepYear(1)" class="cursor-pointer w-8 h-8 flex items-center justify-center rounded-lg bg-slate-100 text-slate-700 font-extrabold">›</span>
@@ -80,7 +80,7 @@
     </section>
 
     <!-- 365일 색실 직조 캔버스 -->
-    <section class="card p-3 sm:p-4 space-y-2">
+    <section class="card p-3 sm:p-4 space-y-2 dd-ui-canvas dd-ui-card--dense">
       <div class="flex items-center justify-between text-[11px] font-extrabold text-slate-500 px-1">
         <span>1월 1일 (위) → 12월 31일 (아래)</span>
         <span id="wovenLabel">색실 짜는 중…</span>
