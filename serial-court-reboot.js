@@ -3,6 +3,7 @@ window.SERIALS.court_reboot = {
   "id": "court_reboot",
   "title": "등대 아래 법정",
   "shelfStatus": "active",
+  "shelfSummary": "항구 도시의 법정에서 판결 너머의 진실을 좇는 국선변호사.",
   "genre": [
     "법정",
     "미스터리"

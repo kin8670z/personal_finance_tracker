@@ -14,10 +14,11 @@
   <meta name="apple-mobile-web-app-title" content="든든">
   <script src="pwa.js" defer></script>
   <script src="sync.js" defer></script>
-  <title>무협 연재 · 든든</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <title>서재 · 든든</title>
+  <script src="https://cdn.tailwindcss.com" onerror="var l=document.createElement('link');l.rel='stylesheet';l.href='./design-pilot-offline.css';l.id='ddPilotOffline';document.head.appendChild(l)"></script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
   <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="design-pilot.css">
   <style>
     input, select, button { font-size: 16px !important; }
     @media (min-width: 768px) { input, select, button { font-size: 0.875rem !important; } }
@@ -74,36 +75,53 @@
     .serial-shelf { --shelf-muted: #475569; --shelf-line: #cbd5e1; --shelf-cover: #e2e8f0; --shelf-button: #1e3a5f; --shelf-on-button: #fff; --shelf-badge: #e0e7ff; --shelf-on-badge: #312e81; }
     .dark .serial-shelf { --shelf-muted: #cbd5e1; --shelf-line: #64748b; --shelf-cover: #0f172a; --shelf-button: #dbeafe; --shelf-on-button: #172554; --shelf-badge: #3730a3; --shelf-on-badge: #eef2ff; }
     .serial-shelf-header { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: .5rem; margin-bottom: .75rem; }
-    #shelf.hidden, #sub:empty { display: none; }
+    #serialLayout .hidden, #sub:empty { display: none; }
+    .serial-shelf-icon { display: none; }
+    body.dd-ui-pilot { box-sizing: border-box; margin: 0; }
+    .dd-ui-pilot #serialLayout > :not([hidden]) ~ :not([hidden]) { margin-block: 0; }
+    .dd-ui-pilot #serialHead { padding-block: var(--dd-ui-12); padding-inline: var(--dd-ui-16); }
+    .dd-ui-pilot #serialHeadRow { display: flex; align-items: center; gap: var(--dd-ui-8); min-block-size: 56px; }
+    .dd-ui-pilot #serialHeadRow > div { flex: 1; min-width: 0; }
+    .dd-ui-pilot #shelfTitle { margin: 0; font-weight: 800; }
+    .dd-ui-pilot #shelfTitle > a { display: inline-flex; align-items: center; min-height: var(--dd-ui-target); gap: var(--dd-ui-8); }
+    .dd-ui-pilot .serial-shelf-icon { display: inline-block; font-size: var(--dd-ui-icon); line-height: 1; }
+    .dd-ui-pilot #serialHead :is(button, a):focus-visible { outline: 2px solid #4338ca; outline-offset: 2px; }
+    .dark .dd-ui-pilot #serialHead :is(button, a):focus-visible { outline-color: #c7d2fe; }
+    .dd-ui-pilot #serialHead button { box-sizing: border-box; min-inline-size: var(--dd-ui-target); min-block-size: var(--dd-ui-target); border-radius: var(--dd-ui-control-radius); }
+    .dd-ui-pilot #statBtn { font-size: var(--dd-ui-body) !important; padding-inline: var(--dd-ui-12); font-weight: 800; }
+    .dd-ui-pilot #serialMenu { display: inline-grid; place-items: center; padding: 0; }
     #serialMenu { min-width: 44px; min-height: 44px; }
     .serial-shelf-sort { box-sizing: border-box; min-height: 44px; max-width: 100%; border: 1px solid var(--shelf-line); border-radius: .75rem; padding: .375rem .625rem; background: #fff; color: inherit; }
     .serial-shelf-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: .75rem; }
-    .serial-shelf-card { display: grid; grid-template-columns: clamp(72px, 28vw, 112px) minmax(0, 1fr); align-items: start; gap: .75rem; padding: .75rem; min-width: 0; border: 1px solid var(--shelf-line); overflow: visible; }
-    .serial-shelf-art { display: grid; place-items: center; aspect-ratio: 1; min-width: 0; border-radius: .75rem; background: var(--shelf-cover); font-size: 1.75rem; }
+    .serial-shelf-card { display: grid; grid-template-columns: clamp(74px, 31vw, 120px) minmax(0, 1fr); align-items: stretch; gap: var(--dd-ui-card-gap); padding: var(--dd-ui-card-pad); min-width: 0; border: 1px solid var(--shelf-line); overflow: visible; }
+    .serial-shelf-art { display: grid; place-items: center; align-self: start; aspect-ratio: 1; min-width: 0; border-radius: .75rem; background: var(--shelf-cover); font-size: 1.75rem; }
     .serial-shelf-art img { display: block; width: 100%; max-width: 100%; height: 100%; object-fit: contain; }
-    .serial-shelf-meta { display: grid; justify-items: start; gap: .25rem; min-width: 0; overflow-wrap: anywhere; }
+    .serial-shelf-meta { display: flex; flex-direction: column; align-items: start; gap: var(--dd-ui-4); min-width: 0; overflow-wrap: anywhere; }
     .serial-shelf-meta h2 { font-size: 1.125rem; line-height: 1.35; font-weight: 800; margin: 0; }
     .serial-shelf-meta h2 a { display: inline-flex; align-items: center; min-height: 44px; }
     .serial-shelf-info { font-size: .8125rem; line-height: 1.45; color: var(--shelf-muted); margin: 0; }
+    .serial-shelf-summary { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+    .serial-shelf-actions { display: flex; align-items: end; justify-content: flex-end; flex-wrap: wrap; gap: var(--dd-ui-8); width: 100%; margin-top: auto; padding-top: var(--dd-ui-4); }
+    .serial-shelf-progress { margin-inline-end: auto; align-self: center; }
     .serial-shelf-badge { display: inline-block; border-radius: 99px; background: var(--shelf-badge); color: var(--shelf-on-badge); padding: .125rem .375rem; font-size: .75rem; font-weight: 700; }
-    .serial-shelf-read { display: inline-flex; align-items: center; min-height: 48px; max-width: 100%; margin-top: .25rem; padding: .25rem .75rem; border-radius: .75rem; background: var(--shelf-button); color: var(--shelf-on-button); font-size: .875rem; font-weight: 800; }
+    .serial-shelf-read { display: inline-flex; align-items: center; min-height: var(--dd-ui-primary); max-width: 100%; padding: var(--dd-ui-4) var(--dd-ui-12); border-radius: var(--dd-ui-control-radius); box-sizing: border-box; background: var(--shelf-button); color: var(--shelf-on-button); font-size: .875rem; font-weight: 800; }
     .serial-shelf :is(a, select):focus-visible { outline: 2px solid #4338ca; outline-offset: 2px; }
     .dark .serial-shelf :is(a, select):focus-visible { outline-color: #c7d2fe; }
     @media (min-width: 640px) {
       .serial-shelf-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .serial-shelf-list > :only-child { grid-column: 1 / -1; }
-      .serial-shelf-card { grid-template-columns: 112px minmax(0, 1fr); }
+      .serial-shelf-card { grid-template-columns: 120px minmax(0, 1fr); }
     }
   </style>
 </head>
 <body class="text-slate-800">
   <!-- 사이드 메뉴 (가계부와 동일) -->
   <div id="sharedNav"></div>
-  <div class="w-full max-w-3xl mx-auto space-y-3 md:space-y-4">
-    <header class="card p-4">
-      <div class="flex items-center gap-2 min-w-0">
+  <div id="serialLayout" class="dd-ui-shell w-full max-w-3xl mx-auto space-y-3 md:space-y-4">
+    <header id="serialHead" class="card p-4">
+      <div id="serialHeadRow" class="flex items-center gap-2 min-w-0">
         <button type="button" id="serialMenu" onclick="openSideNav()" aria-label="메뉴 열기" class="w-9 h-9 flex items-center justify-center rounded-xl bg-white/70 border border-slate-200 text-slate-700 font-bold shrink-0">☰</button>
-        <div class="min-w-0 flex-1"><h1 id="shelfTitle" class="text-base sm:text-lg md:text-xl font-extrabold text-slate-900 tracking-tight truncate"><a href="./today.html" title="☀️ 오늘 화면으로" class="hover:opacity-80">서재</a></h1><p id="sub" class="text-[11px] font-bold text-slate-500"></p></div>
+        <div class="min-w-0 flex-1"><h1 id="shelfTitle" class="text-base sm:text-lg md:text-xl font-extrabold text-slate-900 tracking-tight truncate"><a href="./today.html" title="☀️ 오늘 화면으로" class="hover:opacity-80"><span class="serial-shelf-icon" aria-hidden="true">📚</span>서재</a></h1><p id="sub" class="text-[11px] font-bold text-slate-500"></p></div>
         <button type="button" id="statBtn" onclick="showStats()" class="min-h-[44px] shrink-0 px-3 py-2 rounded-xl bg-slate-100 text-slate-700 font-extrabold">독서 기록</button>
         <button type="button" id="shelfBtn" onclick="showShelf()" class="hidden min-h-[44px] shrink-0 px-3 py-2 rounded-xl bg-amber-100 text-amber-900 font-extrabold">서재</button>
       </div>
@@ -155,7 +173,6 @@
       <div id="endBox" class="px-5 sm:px-8 pb-6"></div>
     </section>
     <nav id="readNav" aria-label="화 이동" class="hidden fixed bottom-0 inset-x-0 z-40 px-3 pt-2" style="padding-bottom:max(.6rem,env(safe-area-inset-bottom))"><div id="readNavIn" class="max-w-3xl mx-auto grid grid-cols-3 gap-1.5 rounded-2xl p-1.5 shadow-lg border border-black/10"></div></nav>
-    <p class="text-[10px] text-slate-500 text-center px-3">모든 연재는 Claude가 지어낸 창작 이야기예요 · 등장 인물·단체·지명은 모두 가상이에요 · 새 화는 작품마다 정해진 요일 아침에 올라와요</p>
   </div>
   <style>html, body { overflow-x: clip !important; }</style>
   <style>#rbar, #readNav { transition: transform .25s ease, opacity .25s ease; } body.imm #rbar { transform: translateY(-110%); opacity: 0; pointer-events: none; } body.imm #readNav { transform: translateY(115%); opacity: 0; pointer-events: none; }</style>
@@ -227,13 +244,18 @@
         if (!episodes.length) return [];
         const newest = episodes.reduce((a, b) => dateKey(b.d) > dateKey(a.d) || (dateKey(b.d) === dateKey(a.d) && b.n > a.n) ? b : a);
         const reads = st.reads[id] || {};
-        const recent = episodes.reduce((day, ep) => {
+        const finished = episodes.filter(ep => {
+          const day = dateKey(reads[ep.n]);
+          return day && day <= now;
+        });
+        const recent = finished.reduce((day, ep) => {
           const readOn = dateKey(reads[ep.n]);
-          return readOn > day && readOn <= now ? readOn : day;
+          return readOn > day ? readOn : day;
         }, '');
+        const progress = finished.reduce((lastFinished, ep) => !lastFinished || ep.n > lastFinished.n ? ep : lastFinished, null);
         const last = episodes.find(ep => ep.n === st.last[id]);
         const next = episodes.find(ep => !reads[ep.n]);
-        return [{ id, series, newest, recent, read: Boolean(reads[newest.n]), target: (last && !reads[last.n] ? last : next) || last || newest }];
+        return [{ id, series, newest, recent, progress, read: Boolean(reads[newest.n]), target: (last && !reads[last.n] ? last : next) || last || newest }];
       });
     }
     function renderShelf() {
@@ -242,17 +264,23 @@
       sort.value = st.shelfSort === 'recent' ? 'recent' : 'published';
       const byPublished = (a, b) => dateKey(b.newest.d).localeCompare(dateKey(a.newest.d)) || a.series.title.localeCompare(b.series.title, 'ko') || a.id.localeCompare(b.id);
       const entries = shelfEntries().sort((a, b) => (sort.value === 'recent' ? b.recent.localeCompare(a.recent) : 0) || byPublished(a, b));
-      document.getElementById('shelfList').innerHTML = entries.map(({ id, series, newest, recent, read, target }) => {
+      document.getElementById('shelfList').innerHTML = entries.map(({ id, series, newest, recent, progress, read, target }) => {
         const uri = '#s=' + encodeURIComponent(id);
-        const info = [...(series.genre || []), ...(typeof series.day === 'string' && series.day.length === 1 && WK.includes(series.day) ? [series.day + '요일'] : [])].join(' · ');
+        const days = (Array.isArray(series.shelfDays) ? series.shelfDays : [series.day]).filter(day => typeof day === 'string' && day.length === 1 && WK.includes(day));
+        const schedule = days.length > 1 ? days.join('·') : days.length ? days[0] + '요일' : '';
+        const info = [...(series.genre || []), schedule].filter(Boolean).join(' · ');
         const continuing = recent || Number.isInteger(st.last[id]);
         return `<article class="card serial-shelf-card" data-series-id="${esc(id)}">
           <div class="serial-shelf-art" aria-hidden="true">${coverArt(series)}</div>
           <div class="serial-shelf-meta">
             <h2><a href="${uri}">${esc(series.title)}</a></h2>
             ${info ? `<p class="serial-shelf-info">${esc(info)}</p>` : ''}
+            ${series.shelfSummary ? `<p class="serial-shelf-info serial-shelf-summary">${esc(series.shelfSummary)}</p>` : ''}
             <p class="serial-shelf-info">최신 ${esc(epLabel(series, newest.n))}${read ? '' : ' <span class="serial-shelf-badge">새 회차</span>'}</p>
-            <a class="serial-shelf-read" href="${uri}&amp;ep=${target.n}" aria-label="${esc(series.title)} ${continuing ? '이어 읽기' : epLabel(series, target.n) + ' 읽기'}">${continuing ? '이어 읽기' : esc(epLabel(series, target.n)) + ' 읽기'}</a>
+            <div class="serial-shelf-actions">
+              ${progress ? `<p class="serial-shelf-info serial-shelf-progress">${esc(epLabel(series, progress.n))} 읽음</p>` : ''}
+              <a class="serial-shelf-read" href="${uri}&amp;ep=${target.n}" aria-label="${esc(series.title)} ${continuing ? '이어 읽기' : epLabel(series, target.n) + ' 읽기'}">${continuing ? '이어 읽기' : esc(epLabel(series, target.n)) + ' 읽기'}</a>
+            </div>
           </div>
         </article>`;
       }).join('');
@@ -263,8 +291,8 @@
       renderShelf();
     });
     function seriesTab(k) { st.seriesTab = k; persist(); renderCover(); }
-    function showShelf() { ['cover', 'listBox', 'bibleBox', 'reader', 'shelfBtn', 'readNav', 'statsBox'].forEach(i => document.getElementById(i).classList.add('hidden')); document.getElementById('shelf').classList.remove('hidden'); nav(location.pathname); renderShelf(); scrollTo({ top: 0 }); }
-    function openSeries(id) { if (!ALL[id]) return showShelf(); S = ALL[id]; document.getElementById('shelf').classList.add('hidden'); document.getElementById('statsBox').classList.add('hidden'); document.getElementById('shelfBtn').classList.toggle('hidden', ORDER.length < 2); ['bibleBox', 'reader', 'readNav'].forEach(i => document.getElementById(i).classList.add('hidden')); ['cover', 'listBox'].forEach(i => document.getElementById(i).classList.remove('hidden')); nav('#s=' + id); renderCover(); scrollTo({ top: 0 }); }
+    function showShelf() { document.body.classList.add('dd-ui-pilot'); ['cover', 'listBox', 'bibleBox', 'reader', 'shelfBtn', 'readNav', 'statsBox'].forEach(i => document.getElementById(i).classList.add('hidden')); document.getElementById('shelf').classList.remove('hidden'); nav(location.pathname); renderShelf(); scrollTo({ top: 0 }); }
+    function openSeries(id) { if (!ALL[id]) return showShelf(); document.body.classList.remove('dd-ui-pilot'); S = ALL[id]; document.getElementById('shelf').classList.add('hidden'); document.getElementById('statsBox').classList.add('hidden'); document.getElementById('shelfBtn').classList.toggle('hidden', ORDER.length < 2); ['bibleBox', 'reader', 'readNav'].forEach(i => document.getElementById(i).classList.add('hidden')); ['cover', 'listBox'].forEach(i => document.getElementById(i).classList.remove('hidden')); nav('#s=' + id); renderCover(); scrollTo({ top: 0 }); }
     function renderCover() {
       const n = S.eps.length, rd = S.eps.filter(e => RD()[e.n]).length, nx = S.eps.find(e => !RD()[e.n]);
       document.getElementById('cover').innerHTML = `<div class="p-5 text-white" style="background:linear-gradient(150deg,${(S.color || ['#3f1d0b', '#7c2d12', '#b45309']).join(',')})"><div class="flex items-start gap-3"><div class="w-16 h-20 shrink-0 rounded-lg flex items-center justify-center text-4xl" style="background:#fef3c7;box-shadow:inset 0 0 0 3px #92400e">${coverArt(S)}</div><div class="min-w-0"><p class="text-[10px] font-black tracking-widest text-white/70">${S.day ? '연재 중' : esc(S.start)} · ${esc(S.eps[n - 1]?.label || n + '화')}${S.day ? ` · 매주 ${S.day}요일` : ''}</p><p class="text-2xl font-black leading-tight" style="font-family:${FONTS.serif[1]}">${esc(S.title)}</p><p class="text-[11px] font-bold text-white/80 mt-0.5">${esc(S.sub || '')}</p></div></div><p class="text-[12px] text-white/85 mt-3 leading-relaxed whitespace-pre-line">${esc(S.intro || '')}</p>
@@ -402,6 +430,7 @@ ${e.body}
 
     // ---------- 📚 독서 기록장: 읽은 화·연속으로 읽은 날·작품별 진도·⭐ 별점(st.stars)·감상 모음 ----------
     function showStats() {
+      document.body.classList.remove('dd-ui-pilot');
       ['cover', 'listBox', 'bibleBox', 'reader', 'readNav', 'shelf'].forEach(i => document.getElementById(i).classList.add('hidden'));
       document.getElementById('shelfBtn').classList.remove('hidden'); document.getElementById('statsBox').classList.remove('hidden'); nav('#stats'); renderStats(); scrollTo({ top: 0 });
     }

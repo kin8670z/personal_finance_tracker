@@ -3,6 +3,8 @@ window.SERIALS.cheonoecheon = {
   id: 'cheonoecheon',
   title: '천외천(天外天)',
   shelfStatus: 'active',
+  shelfDays: ['월', '수', '금'], // 서재 표시용. 발행 예약에는 사용하지 않는다.
+  shelfSummary: '하늘 너머의 진실을 좇는 무인의 여정.',
   sub: '하늘 너머 또 하나의 하늘',
   genre: ['무협', '퓨전 판타지'],
   cover: '📖',
