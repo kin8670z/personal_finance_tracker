@@ -15,9 +15,10 @@
   <script src="pwa.js" defer></script>
   <script src="sync.js" defer></script>
   <title>산책 지도 · 든든</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.tailwindcss.com" onerror="var l=document.createElement('link');l.rel='stylesheet';l.href='./design-pilot-offline.css';l.id='ddPilotOffline';document.head.appendChild(l)"></script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
   <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="design-pilot.css">
   <style>
     input, select, button { font-size: 16px !important; }
     @media (min-width: 768px) { input, select, button { font-size: 0.875rem !important; } }
@@ -72,7 +73,7 @@
     .tick { font-variant-numeric: tabular-nums; }
   </style>
 </head>
-<body class="text-slate-800">
+<body class="text-slate-800 dd-ui-pilot dd-ui-group">
   <!-- 사이드 메뉴 (가계부와 동일) -->
   <div id="sharedNav"></div>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
@@ -84,7 +85,7 @@
     .stat span { font-size: 11px; font-weight: 700; color: #64748b; }
     .me-dot { width: 18px; height: 18px; border-radius: 50%; background: #2563eb; border: 3px solid #fff; box-shadow: 0 0 0 6px rgba(37,99,235,.25); }
   </style>
-  <div class="w-full max-w-3xl mx-auto space-y-3 md:space-y-4">
+  <div class="dd-ui-shell">
     <header class="card p-4">
       <div class="flex items-center gap-2 min-w-0">
         <button type="button" onclick="openSideNav()" aria-label="메뉴 열기" class="w-9 h-9 flex items-center justify-center rounded-xl bg-white/70 border border-slate-200 text-slate-700 font-bold shrink-0">☰</button>
