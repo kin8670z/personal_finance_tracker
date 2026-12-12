@@ -14,7 +14,7 @@
   } catch (e) {}
 })();
 // 🌗 화면 테마 (DNDN-UI-AUDIT-01 2단계): 🖥️ 시스템 · ☀️ 라이트 · 🌙 다크
-// - 고른 값은 이 기기에만: dd_theme_mode_v1 (argon_ 이 아니라 sync.js 동기화·백업 대상이 아님)
+// - 고른 값은 이 기기에만: dd_theme_mode_v1 (argon_ 이 아니라 sync.js 동기화 대상은 아님; backup.html 전체 백업은 NOSAVE 외 키라 포함됨)
 // - 저장 값이 없으면 기기(OS) 설정, 옛 argon_dark_mode 'true'/'false'는 직접 고른 값으로 읽음 (옛 버전·롤백용으로 같이 맞춰 둠)
 // - 첫 그림 전 적용은 각 화면 <head>의 data-dd-theme-boot 스크립트가 같은 규칙으로 함 → 여기는 바꾸기·다른 탭·기기 설정 변경 담당
 // - 실제 색이 바뀔 때만 화면의 toggleDark()(차트·캔버스 다시 그리기)를 한 번 부르고 dd:themechange 이벤트를 보냄
@@ -75,9 +75,10 @@
     if (e.storageArea && store && e.storageArea !== store) return;
     if (e.key === null || e.key === KEY) { memory = null; apply('storage'); return; }
     if (e.key !== LEGACY) return;
-    if (e.newValue === 'true' || e.newValue === 'false') {
+    memory = null;
+    if ((e.newValue === 'true' || e.newValue === 'false') && get(LEGACY) === e.newValue) {
       const want = e.newValue === 'true' ? 'dark' : 'light';
-      if (get(KEY) !== want) { try { store.setItem(KEY, want); } catch (err) {} memory = null; }
+      if (get(KEY) !== want) { try { store.setItem(KEY, want); } catch (err) {} }
     }
     apply('storage');
   });
@@ -90,13 +91,13 @@
   function css() {
     if (document.getElementById('ddThemeCss')) return;
     const c = document.createElement('style'); c.id = 'ddThemeCss';
-    c.textContent = '#ddTheme{margin:.25rem 0 .375rem;padding:.5rem;border:1px solid #e2e8f0;border-radius:.875rem;background:#f8fafc;color:#334155}'
-      + '#ddTheme .ddt-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.375rem}'
+    c.textContent = '#ddTheme,#ddTheme *{box-sizing:border-box}#ddTheme{margin:.25rem 0 .375rem;padding:.5rem;border:1px solid #e2e8f0;border-radius:.875rem;background:#f8fafc;color:#334155}'
+      + '#ddTheme .ddt-head{display:flex;align-items:center;justify-content:space-between;gap:.375rem;margin-bottom:.375rem}'
       + '#ddTheme .ddt-title{font-size:12px;font-weight:800;color:#334155}'
       + '#ddTheme button{font-size:12px!important;line-height:1.2;font-weight:800;border-radius:.625rem;cursor:pointer;-webkit-tap-highlight-color:transparent}'
-      + '#ddTheme #darkBtn{min-height:32px;padding:.25rem .625rem;border:1px solid #cbd5e1;background:#fff;color:#334155;white-space:nowrap}'
+      + '#ddTheme #darkBtn{min-width:44px;min-height:44px;padding:.5rem .625rem;border:1px solid #cbd5e1;background:#fff;color:#334155;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center}'
       + '#ddTheme .ddt-seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.25rem;padding:.1875rem;border-radius:.75rem;background:#e2e8f0}'
-      + '#ddTheme .ddt-seg button{min-height:40px;padding:.25rem .125rem;border:1px solid transparent;background:transparent;color:#475569;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}'
+      + '#ddTheme .ddt-seg button{min-width:44px;min-height:44px;padding:.25rem .125rem;border:1px solid transparent;background:transparent;color:#475569;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}'
       + '#ddTheme .ddt-seg button[aria-checked="true"]{background:#fff;color:#3730a3;border-color:#6366f1;box-shadow:0 1px 2px rgba(15,23,42,.12)}'
       + '#ddTheme button:focus-visible{outline:2px solid #4f46e5;outline-offset:2px}'
       + '#ddTheme .ddt-note{margin-top:.375rem;font-size:11px;font-weight:700;line-height:1.35;color:#475569}'

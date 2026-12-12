@@ -168,7 +168,7 @@ test('메뉴 컨트롤: 클릭·키보드·터치, 시스템 변경, 다른 화�
   assert.deepEqual(errors, []);
 });
 
-test('320·390·768 라이트·다크: 메뉴 컨트롤이 넘치지 않고 대비가 충분', async () => {
+test('320·390·768 라이트·다크: 메뉴 컨트롤(라디오 3개·퀵 버튼) 44x44px 이상·넘침 없음·대비 충분', async () => {
   const lum = c => { const [r, g, b] = c.match(/\d+(\.\d+)?/g).slice(0, 3).map(Number).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b; };
   for (const width of [320, 390, 768]) for (const mode of ['light', 'dark']) {
     const ctx = await context({ width, init: `(${seed})(${JSON.stringify({ dd_theme_mode_v1: mode })})` });
@@ -179,12 +179,19 @@ test('320·390·768 라이트·다크: 메뉴 컨트롤이 넘치지 않고 대�
       const m = await page.evaluate(() => {
         const box = document.getElementById('ddTheme'), r = box.getBoundingClientRect(), nav = document.getElementById('sideNav').getBoundingClientRect();
         const bg = el => { for (; el; el = el.parentElement) { const c = getComputedStyle(el).backgroundColor; if (!/rgba\(0, 0, 0, 0\)|transparent/.test(c)) return c; } return 'rgb(255,255,255)'; };
+        const rect = el => { const b = el.getBoundingClientRect(); return { w: b.width, h: b.height }; };
+        const radios = [...box.querySelectorAll('[role=radio]')].map(b => ({ pick: b.dataset.themePick, ...rect(b) }));
+        const quick = rect(box.querySelector('#darkBtn'));
         return { inside: r.left >= nav.left - 1 && r.right <= nav.right + 1, overflow: [...box.querySelectorAll('button')].some(b => b.scrollWidth > b.clientWidth + 1),
-          minH: Math.min(...[...box.querySelectorAll('[role=radio]')].map(b => b.getBoundingClientRect().height)),
+          radios, quick,
           pairs: [...box.querySelectorAll('button, .ddt-note, .ddt-title')].map(el => [getComputedStyle(el).color, bg(el)]) };
       });
       assert.ok(m.inside && !m.overflow, `${width} ${mode} layout`);
-      assert.ok(m.minH >= 40, `${width} touch target ${m.minH}`);
+      assert.equal(m.radios.length, 3, `${width} ${mode} radio count`);
+      for (const btn of m.radios) {
+        assert.ok(btn.w >= 44 && btn.h >= 44, `${width} ${mode} radio(${btn.pick}) touch target ${btn.w}x${btn.h}`);
+      }
+      assert.ok(m.quick.w >= 44 && m.quick.h >= 44, `${width} ${mode} #darkBtn touch target ${m.quick.w}x${m.quick.h}`);
       for (const [fg, b] of m.pairs) { const [x, y] = [lum(fg), lum(b)].sort((p, q) => q - p); assert.ok((x + .05) / (y + .05) >= 4.5, `${width} ${mode} contrast ${fg} on ${b}`); }
       if (process.env.THEME_SHOTS) await page.locator('#ddTheme').screenshot({ path: `${process.env.THEME_SHOTS}/menu-${width}-${mode}.png` });
     } finally { await ctx.close(); }
@@ -194,7 +201,7 @@ test('320·390·768 라이트·다크: 메뉴 컨트롤이 넘치지 않고 대�
 test('느린 CDN: Tailwind가 오기 전, 첫 프레임부터 다크(색·color-scheme·theme-color)', async () => {
   // 첫 requestAnimationFrame(첫 그림 직전)에 html 상태를 기록 — CDN 응답을 붙잡아 둔 채로 확인
   const firstFrame = () => { requestAnimationFrame(() => { const d = document.documentElement; window.__first = { dark: d.classList.contains('dark'), scheme: getComputedStyle(d).colorScheme, meta: (document.querySelector('meta[name="theme-color"]') || {}).content, cdnPending: !window.tailwind && !!document.querySelector('script[src*="cdn.tailwindcss.com"]') }; }); };
-  for (const name of ['wish.html', 'today.html', 'index.html', 'pose.html', 'stocks.html']) {
+  for (const name of ['wish.html', 'today.html', 'index.html', 'pose.html', 'stocks.html', 'serial-webtoon.html']) {
     let release; const hold = new Promise(r => { release = r; });
     const ctx = await context({ os: 'dark', hold, init: `(${seed})({});(${firstFrame})()` });
     try {
@@ -251,6 +258,10 @@ test('여러 탭: 한 탭에서 바꾸면 다른 탭이 따라감, 옛 버전 �
     assert.equal(await b.locator('#ddTheme [aria-checked=true]').getAttribute('data-theme-pick'), 'dark');
     await a.evaluate(() => DDTheme.set('system'));
     await b.waitForFunction(() => !document.documentElement.classList.contains('dark'));
+    // 연속 전환(dark -> system) 시 이전 옛 키 storage 이벤트가 새 키를 되돌리지 않아야 함
+    await a.evaluate(() => { DDTheme.set('dark'); DDTheme.set('system'); });
+    await b.waitForTimeout(150);
+    assert.deepEqual([(await snap(a)).key, (await snap(a)).legacy, (await snap(b)).dark, (await snap(b)).mode], ['system', null, false, 'system']);
     // 옛 버전 화면(작업 전 커밋)의 ◐/메뉴 토글이 옛 키만 씀
     const old = await ctx.newPage(); old.on('pageerror', e => errors.push('old ' + e.message));
     await old.goto(base + '__old/pose.html'); await old.waitForLoadState('load');
@@ -267,6 +278,103 @@ test('여러 탭: 한 탭에서 바꾸면 다른 탭이 따라감, 옛 버전 �
     }
   } finally { await ctx.close(); }
   assert.deepEqual(errors, []);
+});
+
+test('웹툰 단독 편집기(serial-webtoon.html): 두 탭·OS 변경 실시간 추적, 명시 override·레거시, 메뉴 미주입·편집 동작', async () => {
+  const PNG_1X1 = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+X2dIAAAAASUVORK5CYII=', 'base64');
+  // 1) 두 탭 실제 UI 모드 변경 + 열린 상태 OS 에뮬 변경 + 명시 override + 메뉴 미주입 + 합성 편집 동작
+  const errors = [], ctx = await context({ os: 'light', init: `(${seed})({})` });
+  try {
+    const tab = await open(ctx, 'today.html', errors);
+    const wt = await ctx.newPage(); wt.on('pageerror', e => errors.push('wt ' + e.message));
+    await wt.goto(base + 'serial-webtoon.html'); await wt.waitForLoadState('load');
+    await wt.waitForFunction(() => document.querySelectorAll('#seriesSelect option').length > 0);
+    // 메뉴 미주입·단독 실행 확인
+    assert.deepEqual(await wt.evaluate(() => [!!document.getElementById('sideNav'), !!document.getElementById('sharedNav'), !!window.DDTheme]), [false, false, false]);
+    assert.deepEqual(await snap(wt), { dark: false, scheme: 'light', mode: 'system', meta: '#f1f5f9', key: null, legacy: null });
+
+    // 합성 컷 추가·설명 입력·저장 등 편집기 동작 확인 (사용자 데이터 없음)
+    const seriesCount = await wt.locator('#seriesSelect option').count();
+    assert.ok(seriesCount > 1, 'series options populated');
+    await wt.locator('#fileInput').setInputFiles({ name: 'synthetic-cut-1.png', mimeType: 'image/png', buffer: PNG_1X1 });
+    await wt.waitForFunction(() => document.getElementById('count').textContent === '1컷');
+    assert.equal(await wt.locator('#empty').evaluate(el => el.classList.contains('hidden')), true);
+    const cap = wt.locator('#cuts textarea[data-caption]').first();
+    await cap.fill('합성 테스트 대사');
+    await wt.locator('#saveBtn').click();
+    await wt.waitForFunction(() => /저장 완료 · 1컷/.test(document.getElementById('status').textContent));
+
+    // 다른 탭 Drawer UI로 실제 모드 변경 (다크 -> 라이트 -> 시스템 -> 퀵 버튼) -> 새로고침 없이 즉시 반영
+    await tab.evaluate(() => openSideNav());
+    await tab.locator('#ddTheme [data-theme-pick="dark"]').click();
+    await wt.waitForFunction(() => document.documentElement.classList.contains('dark') && document.documentElement.getAttribute('data-theme-mode') === 'dark');
+    assert.deepEqual(await snap(wt), { dark: true, scheme: 'dark', mode: 'dark', meta: '#0f172a', key: 'dark', legacy: 'true' });
+
+    // 명시 다크 override 상태에서 OS 라이트/다크 변경 무시
+    await wt.emulateMedia({ colorScheme: 'dark' });
+    await wt.emulateMedia({ colorScheme: 'light' });
+    await wt.waitForTimeout(100);
+    assert.equal((await snap(wt)).dark, true);
+
+    await tab.locator('#ddTheme [data-theme-pick="light"]').click();
+    await wt.waitForFunction(() => !document.documentElement.classList.contains('dark') && document.documentElement.getAttribute('data-theme-mode') === 'light');
+    assert.deepEqual(await snap(wt), { dark: false, scheme: 'light', mode: 'light', meta: '#f1f5f9', key: 'light', legacy: 'false' });
+
+    // 명시 라이트 override 상태에서 OS 다크 변경 무시
+    await wt.emulateMedia({ colorScheme: 'dark' });
+    await wt.waitForTimeout(100);
+    assert.equal((await snap(wt)).dark, false);
+
+    // 다른 탭에서 시스템 모드로 전환 -> 현재 OS(다크) 즉시 반영
+    await tab.locator('#ddTheme [data-theme-pick="system"]').click();
+    await wt.waitForFunction(() => document.documentElement.classList.contains('dark') && document.documentElement.getAttribute('data-theme-mode') === 'system');
+    assert.deepEqual(await snap(wt), { dark: true, scheme: 'dark', mode: 'system', meta: '#0f172a', key: 'system', legacy: null });
+
+    // 열린 편집기 상태에서 OS 에뮬 변경 (다크 -> 라이트 -> 다크) 새로고침 없이 즉시 추적
+    await wt.emulateMedia({ colorScheme: 'light' });
+    await wt.waitForFunction(() => !document.documentElement.classList.contains('dark'));
+    assert.deepEqual(await snap(wt), { dark: false, scheme: 'light', mode: 'system', meta: '#f1f5f9', key: 'system', legacy: null });
+    await tab.emulateMedia({ colorScheme: 'dark' });
+    await wt.emulateMedia({ colorScheme: 'dark' });
+    await wt.waitForFunction(() => document.documentElement.classList.contains('dark'));
+    assert.deepEqual(await snap(wt), { dark: true, scheme: 'dark', mode: 'system', meta: '#0f172a', key: 'system', legacy: null });
+
+    // 다른 탭 퀵 버튼(#darkBtn)으로도 즉시 반영 (다크 -> 라이트)
+    await tab.waitForFunction(() => document.documentElement.classList.contains('dark'));
+    await tab.locator('#ddTheme #darkBtn').click();
+    await wt.waitForFunction(() => !document.documentElement.classList.contains('dark') && document.documentElement.getAttribute('data-theme-mode') === 'light');
+
+    // 테마 전환 후에도 편집기 컷·대사·메뉴 미주입 그대로 유지
+    assert.equal(await wt.locator('#count').textContent(), '1컷');
+    assert.equal(await wt.locator('#cuts textarea[data-caption]').first().inputValue(), '합성 테스트 대사');
+    assert.deepEqual(await wt.evaluate(() => [!!document.getElementById('sideNav'), !!window.DDTheme]), [false, false]);
+
+    // 옛 버전 탭의 옛 키 쓰기도 열린 편집기가 새로고침 없이 따라감
+    const old = await ctx.newPage(); old.on('pageerror', e => errors.push('old ' + e.message));
+    await old.goto(base + '__old/pose.html'); await old.waitForLoadState('load');
+    await old.evaluate(() => toggleDark());
+    await wt.waitForFunction(() => document.documentElement.classList.contains('dark') && document.documentElement.getAttribute('data-theme-mode') === 'dark');
+    assert.deepEqual([(await snap(wt)).key, (await snap(wt)).legacy], ['dark', 'true']);
+  } finally { await ctx.close(); }
+  assert.deepEqual(errors, []);
+
+  // 2) 과거 설정(argon_dark_mode만 존재): 읽기만으로 새 키를 쓰지 않고 명시 override 유지
+  for (const [legacy, os, wantDark, wantMode] of [['true', 'light', true, 'dark'], ['false', 'dark', false, 'light']]) {
+    const errs = [], ctx2 = await context({ os, init: `(${seed})(${JSON.stringify({ argon_dark_mode: legacy })})` });
+    try {
+      const wt = await ctx2.newPage(); wt.on('pageerror', e => errs.push(e.message));
+      await wt.goto(base + 'serial-webtoon.html'); await wt.waitForLoadState('load');
+      assert.deepEqual(await snap(wt), {
+        dark: wantDark, scheme: wantDark ? 'dark' : 'light', mode: wantMode,
+        meta: wantDark ? '#0f172a' : '#f1f5f9', key: null, legacy
+      });
+      await wt.emulateMedia({ colorScheme: wantDark ? 'light' : 'dark' });
+      await wt.waitForTimeout(100);
+      assert.equal((await snap(wt)).dark, wantDark);
+      assert.equal((await snap(wt)).key, null);
+    } finally { await ctx2.close(); }
+    assert.deepEqual(errs, []);
+  }
 });
 
 test('저장소를 못 쓸 때: 테마 코드 오류 없이 시스템 설정, 고르면 이 화면에서만', async () => {

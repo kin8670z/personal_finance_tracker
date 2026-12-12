@@ -322,5 +322,43 @@
   (async()=>{try{db=await openDb();fillSelectors();await loadCuts();await showInbox();}catch(e){$('status').textContent='브라우저 저장소를 열지 못했어요. 일반 브라우저에서 다시 시도해 주세요.';console.error(e);}})();
 })();
 </script>
+<script>
+// 🌗 단독 편집기 최소 테마 동기화 (다른 탭 변경·열린 상태 OS 변경·bfcache/복귀, 메뉴 주입 없음)
+(() => {
+  const KEY = 'dd_theme_mode_v1', LEGACY = 'argon_dark_mode', root = document.documentElement;
+  const mq = (() => { try { return window.matchMedia('(prefers-color-scheme: dark)'); } catch (e) { return null; } })();
+  const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const readMode = () => {
+    const v = get(KEY), l = get(LEGACY);
+    if (v === 'system' || v === 'light' || v === 'dark') return v;
+    if (l === 'true' || l === 'false') return l === 'true' ? 'dark' : 'light';
+    return 'system';
+  };
+  const sync = () => {
+    const mode = readMode();
+    const dark = mode === 'dark' || (mode === 'system' && !!(mq && mq.matches));
+    root.classList.toggle('dark', dark);
+    root.style.colorScheme = dark ? 'dark' : 'light';
+    root.setAttribute('data-theme-mode', mode);
+    const t = document.querySelector('meta[name="theme-color"][data-dd-theme]');
+    if (t) t.content = dark ? '#0f172a' : '#f1f5f9';
+  };
+  window.addEventListener('storage', e => {
+    try { if (e.storageArea && e.storageArea !== window.localStorage) return; } catch (err) {}
+    if (e.key === null || e.key === KEY) { sync(); return; }
+    if (e.key !== LEGACY) return;
+    if ((e.newValue === 'true' || e.newValue === 'false') && get(LEGACY) === e.newValue) {
+      const want = e.newValue === 'true' ? 'dark' : 'light';
+      if (get(KEY) !== want) { try { localStorage.setItem(KEY, want); } catch (err) {} }
+    }
+    sync();
+  });
+  const onSystem = () => { if (readMode() === 'system') sync(); };
+  if (mq) { if (mq.addEventListener) mq.addEventListener('change', onSystem); else if (mq.addListener) mq.addListener(onSystem); }
+  window.addEventListener('pageshow', e => { if (e.persisted) sync(); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') sync(); });
+  sync();
+})();
+</script>
 </body>
 </html>
