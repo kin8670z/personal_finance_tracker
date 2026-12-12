@@ -7,6 +7,7 @@ window.SERIALS.court_reboot = {
     "미스터리"
   ],
   "cover": "⚖️",
+  "coverImage": "serial/court-reboot-cover.webp",
   "color": [
     "#172554",
     "#1e3a5f",
