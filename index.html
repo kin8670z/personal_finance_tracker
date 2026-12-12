@@ -22,7 +22,7 @@
     } catch (e) {}
   </script>
   <script src="sync.js" defer></script>
-  <title>든든 · 가계부 v16.0.5</title>
+  <title>든든 · 가계부 v16.0.6</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>(window.tailwind = window.tailwind || {}).config = { darkMode: 'class' }   // dark: 클래스를 앱의 다크 모드(html.dark)에 맞춤 (폰 설정 X)</script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -434,7 +434,7 @@
     <div class="bg-white dark:bg-slate-800 rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-xl space-y-4 max-h-[90vh] flex flex-col">
       <div class="flex justify-between items-center border-b border-slate-100 pb-3"><h3 class="text-base font-extrabold">🚀 버전별 주요 업데이트 노트</h3><button onclick="closeReleaseModal()" class="text-slate-400 text-lg font-bold px-2">✕</button></div>
       <div id="releaseNotesContainer" class="space-y-4 overflow-y-auto pr-1 flex-1"></div>
-      <div class="pt-3 border-t border-slate-100 flex justify-between items-center"><span class="text-xs text-slate-400">현재 버전: <b class="text-indigo-600">든든 v16.0.5</b></span><button onclick="closeReleaseModal()" class="px-5 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">확인했어요!</button></div>
+      <div class="pt-3 border-t border-slate-100 flex justify-between items-center"><span class="text-xs text-slate-400">현재 버전: <b class="text-indigo-600">든든 v16.0.6</b></span><button onclick="closeReleaseModal()" class="px-5 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">확인했어요!</button></div>
     </div>
   </div>
 
@@ -476,12 +476,15 @@
   <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs md:text-sm font-bold px-5 py-3 rounded-full shadow-lg opacity-0 pointer-events-none transition-all duration-300 z-50 whitespace-nowrap">알림</div>
 
   <script>
-    const APP_VERSION = '16.0.5';
+    const APP_VERSION = '16.0.6';
     const ledgerText = value => String(value ?? '').replace(/[&<>"']/g, char =>
       ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
     const ledgerArg = value => ledgerText(JSON.stringify(value ?? null));
     const releaseNotesData = [
-      { version: 'v16.0.5', date: '2026.12.11 (최신)', badge: '⏱️ 공복 타이머', isLatest: true, items: [
+      { version: 'v16.0.6', date: '2026.12.12 (최신)', badge: '📖 연재소설', isLatest: true, items: [
+        '기존에 고른 서재 필터는 유지하고, 필터 밖에서도 새 연재를 찾아 읽을 수 있도록 했어요.'
+      ] },
+      { version: 'v16.0.5', date: '2026.12.11', badge: '⏱️ 공복 타이머', items: [
         '요일과 날짜가 맞게 표시되고, 직접 목표를 선택했을 때만 입력란이 열려요. 공복 시작·종료와 시작 시각 수정을 구분했어요.'
       ] },
       { version: 'v16.0.4', date: '2026.12.11', badge: '🌙 다크 모드 가독성', isLatest: false, items: [
