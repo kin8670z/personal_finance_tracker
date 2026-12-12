@@ -70,6 +70,30 @@
     @media (prefers-reduced-motion: reduce) { #sideNav, #sideNavBackdrop, .tile, .skel, .live-dot, .flash-up, .flash-down { transition: none; animation: none; } }
       .line-dot { width: .6rem; height: .6rem; border-radius: 9999px; display: inline-block; flex-shrink: 0; }
     .tick { font-variant-numeric: tabular-nums; }
+    /* 서재 목록에만 공통 카드 규격 적용. 목차와 리더 레이아웃은 그대로 둔다. */
+    .serial-shelf { --shelf-muted: #475569; --shelf-line: #cbd5e1; --shelf-cover: #e2e8f0; --shelf-button: #1e3a5f; --shelf-on-button: #fff; --shelf-badge: #e0e7ff; --shelf-on-badge: #312e81; }
+    .dark .serial-shelf { --shelf-muted: #cbd5e1; --shelf-line: #64748b; --shelf-cover: #0f172a; --shelf-button: #dbeafe; --shelf-on-button: #172554; --shelf-badge: #3730a3; --shelf-on-badge: #eef2ff; }
+    .serial-shelf-header { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: .5rem; margin-bottom: .75rem; }
+    #shelf.hidden, #sub:empty { display: none; }
+    #serialMenu { min-width: 44px; min-height: 44px; }
+    .serial-shelf-sort { box-sizing: border-box; min-height: 44px; max-width: 100%; border: 1px solid var(--shelf-line); border-radius: .75rem; padding: .375rem .625rem; background: #fff; color: inherit; }
+    .serial-shelf-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: .75rem; }
+    .serial-shelf-card { display: grid; grid-template-columns: clamp(72px, 28vw, 112px) minmax(0, 1fr); align-items: start; gap: .75rem; padding: .75rem; min-width: 0; border: 1px solid var(--shelf-line); overflow: visible; }
+    .serial-shelf-art { display: grid; place-items: center; aspect-ratio: 1; min-width: 0; border-radius: .75rem; background: var(--shelf-cover); font-size: 1.75rem; }
+    .serial-shelf-art img { display: block; width: 100%; max-width: 100%; height: 100%; object-fit: contain; }
+    .serial-shelf-meta { display: grid; justify-items: start; gap: .25rem; min-width: 0; overflow-wrap: anywhere; }
+    .serial-shelf-meta h2 { font-size: 1.125rem; line-height: 1.35; font-weight: 800; margin: 0; }
+    .serial-shelf-meta h2 a { display: inline-flex; align-items: center; min-height: 44px; }
+    .serial-shelf-info { font-size: .8125rem; line-height: 1.45; color: var(--shelf-muted); margin: 0; }
+    .serial-shelf-badge { display: inline-block; border-radius: 99px; background: var(--shelf-badge); color: var(--shelf-on-badge); padding: .125rem .375rem; font-size: .75rem; font-weight: 700; }
+    .serial-shelf-read { display: inline-flex; align-items: center; min-height: 48px; max-width: 100%; margin-top: .25rem; padding: .25rem .75rem; border-radius: .75rem; background: var(--shelf-button); color: var(--shelf-on-button); font-size: .875rem; font-weight: 800; }
+    .serial-shelf :is(a, select):focus-visible { outline: 2px solid #4338ca; outline-offset: 2px; }
+    .dark .serial-shelf :is(a, select):focus-visible { outline-color: #c7d2fe; }
+    @media (min-width: 640px) {
+      .serial-shelf-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .serial-shelf-list > :only-child { grid-column: 1 / -1; }
+      .serial-shelf-card { grid-template-columns: 112px minmax(0, 1fr); }
+    }
   </style>
 </head>
 <body class="text-slate-800">
@@ -78,13 +102,21 @@
   <div class="w-full max-w-3xl mx-auto space-y-3 md:space-y-4">
     <header class="card p-4">
       <div class="flex items-center gap-2 min-w-0">
-        <button type="button" onclick="openSideNav()" aria-label="메뉴 열기" class="w-9 h-9 flex items-center justify-center rounded-xl bg-white/70 border border-slate-200 text-slate-700 font-bold shrink-0">☰</button>
-        <div class="min-w-0 flex-1"><h1 class="text-base sm:text-lg md:text-xl font-extrabold text-slate-900 tracking-tight truncate"><a href="./today.html" title="☀️ 오늘 화면으로" class="hover:opacity-80">📖 연재 소설</a></h1><p id="sub" class="text-[11px] font-bold text-slate-500">Claude가 한 화씩 쓰는 소설 서재</p></div>
-        <span role="button" tabindex="0" id="statBtn" onclick="showStats()" class="cursor-pointer shrink-0 px-3 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-extrabold">📊 기록</span>
-        <span role="button" tabindex="0" id="shelfBtn" onclick="showShelf()" class="hidden cursor-pointer shrink-0 px-3 py-2 rounded-xl bg-amber-100 text-amber-900 text-xs font-extrabold">📚 서재</span>
+        <button type="button" id="serialMenu" onclick="openSideNav()" aria-label="메뉴 열기" class="w-9 h-9 flex items-center justify-center rounded-xl bg-white/70 border border-slate-200 text-slate-700 font-bold shrink-0">☰</button>
+        <div class="min-w-0 flex-1"><h1 id="shelfTitle" class="text-base sm:text-lg md:text-xl font-extrabold text-slate-900 tracking-tight truncate"><a href="./today.html" title="☀️ 오늘 화면으로" class="hover:opacity-80">서재</a></h1><p id="sub" class="text-[11px] font-bold text-slate-500"></p></div>
+        <button type="button" id="statBtn" onclick="showStats()" class="min-h-[44px] shrink-0 px-3 py-2 rounded-xl bg-slate-100 text-slate-700 font-extrabold">독서 기록</button>
+        <button type="button" id="shelfBtn" onclick="showShelf()" class="hidden min-h-[44px] shrink-0 px-3 py-2 rounded-xl bg-amber-100 text-amber-900 font-extrabold">서재</button>
       </div>
     </header>
-    <section id="shelf" class="hidden space-y-3"></section>
+    <section id="shelf" class="hidden serial-shelf" aria-labelledby="shelfTitle">
+      <div class="serial-shelf-header">
+        <select id="shelfSort" class="serial-shelf-sort" aria-label="작품 정렬">
+          <option value="published">최신 발행순</option>
+          <option value="recent">최근 읽은 순</option>
+        </select>
+      </div>
+      <div id="shelfList" class="serial-shelf-list"></div>
+    </section>
     <section id="statsBox" class="hidden space-y-3"></section>
     <section id="cover" class="card p-0 overflow-hidden"></section>
     <section id="bibleBox" class="hidden card p-4"></section>
@@ -186,24 +218,51 @@
         ? `<img src="${esc(series.coverImage)}" alt="" class="block w-full h-auto rounded-lg">`
         : esc(series.cover || '📖');
     }
-    function renderShelf() {
-      document.getElementById('sub').textContent = `${ORDER.length}개 작품 연재 중`;
-      const W = '일월화수목금토', td = W[new Date().getDay()];
-      const DAYS = ['전체', ...'월화수목금토일'], tab = DAYS.includes(st.shelfTab) ? st.shelfTab : '전체';
-      const GEN = {}; ORDER.forEach(id => (ALL[id].genre || []).forEach(g => { GEN[g] = (GEN[g] || 0) + 1; })); const gens = Object.keys(GEN).sort((a, b) => GEN[b] - GEN[a] || a.localeCompare(b, 'ko')), gsel = (st.shelfGenre || []).filter(g => GEN[g]);
-      const ids = ORDER.filter(id => (tab === '전체' || ALL[id].day === tab) && (!gsel.length || gsel.some(g => (ALL[id].genre || []).includes(g))));
-      const tabs = `<div class="grid grid-cols-8 gap-1">${DAYS.map(d => { const n = d === '전체' ? ORDER.length : ORDER.filter(id => ALL[id].day === d).length, on = d === tab; return `<span role="button" tabindex="0" onclick="shelfTab('${d}')" class="cursor-pointer min-w-0 whitespace-nowrap ${d === '전체' ? 'text-[13px] tracking-tight' : ''} py-2 rounded-xl text-center text-sm font-extrabold ${on ? 'bg-amber-700 text-white' : n ? 'bg-white text-slate-700 border border-slate-200' : 'bg-white text-slate-400 border border-slate-100'}">${d}${d === td ? '<span class="block text-[9px] font-bold leading-none mt-0.5 opacity-80">오늘</span>' : ''}</span>`; }).join('')}</div>`;
-      const gchips = gens.length > 1 ? `<div class="flex flex-wrap items-center gap-1.5"><span class="shrink-0 text-[11px] font-extrabold text-slate-500">🏷️ 장르</span>${gens.map(g => { const on = gsel.includes(g); return `<span role="button" tabindex="0" onclick="shelfGenre('${esc(g)}')" class="cursor-pointer shrink-0 whitespace-nowrap px-2.5 py-1 rounded-full text-[11px] font-extrabold ${on ? 'bg-slate-800 text-white' : 'bg-white text-slate-600 border border-slate-200'}">${esc(g)} <span class="opacity-60">${GEN[g]}</span></span>`; }).join('')}${gsel.length ? '<span role="button" tabindex="0" onclick="shelfGenre()" class="cursor-pointer shrink-0 whitespace-nowrap px-2 py-1 text-[11px] font-bold text-rose-600">✕ 풀기</span>' : ''}</div>` : '';
-      // 저장된 요일·장르를 바꾸지 않고, 필터에서 빠진 공개 1화로 바로 가는 길을 남긴다.
-      const spotlight = ALL.court_reboot, first = spotlight?.eps?.find(e => e.n === 1);
-      const featured = first && !ids.includes('court_reboot')
-        ? `<button type="button" data-shelf-feature="court_reboot" onclick="openSeries('court_reboot')" class="card flex w-full items-center gap-3 px-3 py-3 text-left"><span class="w-20 shrink-0">${coverArt(spotlight)}</span><span class="min-w-0"><span class="block text-xs font-bold">새 연재 · 필터와 별도로 보기</span><span class="block font-black">${esc(spotlight.title)}</span><span class="block text-sm">1화 · ${esc(first.t)}</span></span></button>` : '';
-      document.getElementById('shelf').innerHTML = tabs + gchips + featured + (ids.map(id => { const X = ALL[id], r = st.reads[id] || {}, n = X.eps.length, rd = X.eps.filter(e => r[e.n]).length, last = X.eps[n - 1], fresh = last && !r[last.n], c = X.color || ['#334155', '#475569', '#64748b'];
-        return `<div role="button" tabindex="0" onclick="openSeries('${id}')" class="cursor-pointer card p-0 overflow-hidden"><div class="flex items-stretch"><div class="w-20 shrink-0 flex items-center justify-center text-4xl" style="background:linear-gradient(160deg,${c.join(',')})">${coverArt(X)}</div><div class="min-w-0 flex-1 p-3"><p class="text-[10px] font-black text-slate-500">${X.day ? `매주 ${X.day}요일` : esc(X.start || '')}${X.day === td ? ' · 오늘 연재일' : ''}</p><p class="text-base font-black text-slate-900 ${id === 'court_reboot' ? 'break-words' : 'truncate'}">${esc(X.title)}${fresh ? ' <span class="text-[10px] font-black text-rose-500 align-middle">NEW</span>' : ''}</p><p class="text-[11px] text-slate-600 truncate">${esc(X.sub || '')}</p>${(X.genre || []).length ? `<p class="mt-1 flex flex-wrap gap-1">${X.genre.map(g => `<span class="px-1.5 py-0.5 rounded-md bg-slate-100 text-[10px] font-bold text-slate-600">#${esc(g)}</span>`).join('')}</p>` : ''}<p class="text-[10px] font-bold text-slate-500 mt-1">${last?.label ? `${esc(last.label)} · ${rd ? '읽음' : '안 읽음'}` : `${n}화까지 · ${rd}화 읽음`}${last ? ` · 최신 「${esc(last.t)}」` : ''}</p></div><span class="self-center pr-3 text-slate-400">›</span></div></div>`; }).join('') || `<div class="card p-4 text-xs text-slate-500">${gsel.length ? `${tab === '전체' ? '' : tab + '요일 · '}#${gsel.join(' #')} 작품이 없어요` : tab + '요일엔 연재가 없어요'}</div>`);
+    const dateKey = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}(?:$|T)/.test(value) ? value.slice(0, 10) : '';
+    function shelfEntries() {
+      const now = today();
+      return Object.entries(ALL).flatMap(([id, series]) => {
+        if (series.shelfStatus !== 'active') return [];
+        const episodes = (series.eps || []).filter(ep => ep.published !== false && dateKey(ep.d) && dateKey(ep.d) <= now);
+        if (!episodes.length) return [];
+        const newest = episodes.reduce((a, b) => dateKey(b.d) > dateKey(a.d) || (dateKey(b.d) === dateKey(a.d) && b.n > a.n) ? b : a);
+        const reads = st.reads[id] || {};
+        const recent = episodes.reduce((day, ep) => {
+          const readOn = dateKey(reads[ep.n]);
+          return readOn > day && readOn <= now ? readOn : day;
+        }, '');
+        const last = episodes.find(ep => ep.n === st.last[id]);
+        const next = episodes.find(ep => !reads[ep.n]);
+        return [{ id, series, newest, recent, read: Boolean(reads[newest.n]), target: (last && !reads[last.n] ? last : next) || last || newest }];
+      });
     }
+    function renderShelf() {
+      document.getElementById('sub').textContent = '';
+      const sort = document.getElementById('shelfSort');
+      sort.value = st.shelfSort === 'recent' ? 'recent' : 'published';
+      const byPublished = (a, b) => dateKey(b.newest.d).localeCompare(dateKey(a.newest.d)) || a.series.title.localeCompare(b.series.title, 'ko') || a.id.localeCompare(b.id);
+      const entries = shelfEntries().sort((a, b) => (sort.value === 'recent' ? b.recent.localeCompare(a.recent) : 0) || byPublished(a, b));
+      document.getElementById('shelfList').innerHTML = entries.map(({ id, series, newest, recent, read, target }) => {
+        const uri = '#s=' + encodeURIComponent(id);
+        const info = [...(series.genre || []), ...(typeof series.day === 'string' && series.day.length === 1 && WK.includes(series.day) ? [series.day + '요일'] : [])].join(' · ');
+        const continuing = recent || Number.isInteger(st.last[id]);
+        return `<article class="card serial-shelf-card" data-series-id="${esc(id)}">
+          <div class="serial-shelf-art" aria-hidden="true">${coverArt(series)}</div>
+          <div class="serial-shelf-meta">
+            <h2><a href="${uri}">${esc(series.title)}</a></h2>
+            ${info ? `<p class="serial-shelf-info">${esc(info)}</p>` : ''}
+            <p class="serial-shelf-info">최신 ${esc(epLabel(series, newest.n))}${read ? '' : ' <span class="serial-shelf-badge">새 회차</span>'}</p>
+            <a class="serial-shelf-read" href="${uri}&amp;ep=${target.n}" aria-label="${esc(series.title)} ${continuing ? '이어 읽기' : epLabel(series, target.n) + ' 읽기'}">${continuing ? '이어 읽기' : esc(epLabel(series, target.n)) + ' 읽기'}</a>
+          </div>
+        </article>`;
+      }).join('');
+    }
+    document.getElementById('shelfSort').addEventListener('change', e => {
+      st.shelfSort = e.target.value === 'recent' ? 'recent' : 'published';
+      persist();
+      renderShelf();
+    });
     function seriesTab(k) { st.seriesTab = k; persist(); renderCover(); }
-    function shelfGenre(g) { const a = st.shelfGenre || []; st.shelfGenre = g == null ? [] : a.includes(g) ? a.filter(x => x !== g) : [...a, g]; persist(); renderShelf(); }
-    function shelfTab(d) { st.shelfTab = d; persist(); renderShelf(); }
     function showShelf() { ['cover', 'listBox', 'bibleBox', 'reader', 'shelfBtn', 'readNav', 'statsBox'].forEach(i => document.getElementById(i).classList.add('hidden')); document.getElementById('shelf').classList.remove('hidden'); nav(location.pathname); renderShelf(); scrollTo({ top: 0 }); }
     function openSeries(id) { if (!ALL[id]) return showShelf(); S = ALL[id]; document.getElementById('shelf').classList.add('hidden'); document.getElementById('statsBox').classList.add('hidden'); document.getElementById('shelfBtn').classList.toggle('hidden', ORDER.length < 2); ['bibleBox', 'reader', 'readNav'].forEach(i => document.getElementById(i).classList.add('hidden')); ['cover', 'listBox'].forEach(i => document.getElementById(i).classList.remove('hidden')); nav('#s=' + id); renderCover(); scrollTo({ top: 0 }); }
     function renderCover() {
@@ -354,7 +413,9 @@ ${e.body}
       const days = new Set(all.map(x => x.d)), m = today().slice(0, 7), y = today().slice(0, 4);
       let streak = 0; { const d = new Date(); if (!days.has(today())) d.setDate(d.getDate() - 1); const f = x => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; while (days.has(f(d))) { streak++; d.setDate(d.getDate() - 1); } }
       const last30 = [...Array(28)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() - 27 + i); const k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; return [k, all.filter(x => x.d === k).length]; });
-      const per = ORDER.map(id => { const X = ALL[id], r = reads[id] || {}, rd = X.eps.filter(e => r[e.n]).length, nx = X.eps.find(e => !r[e.n]); return { id, X, rd, tot: X.eps.length, nx }; }).sort((a, b) => b.rd - a.rd || (st.stars?.[b.id] || 0) - (st.stars?.[a.id] || 0));
+      const active = new Set(shelfEntries().map(v => v.id)), noted = new Set((st.notes || []).map(v => v.s));
+      const visibleHistory = ORDER.filter(id => active.has(id) || Object.keys(reads[id] || {}).length || Number.isInteger(st.last[id]) || st.stars?.[id] || noted.has(id));
+      const per = visibleHistory.map(id => { const X = ALL[id], r = reads[id] || {}, rd = X.eps.filter(e => r[e.n]).length, nx = X.eps.find(e => !r[e.n]); return { id, X, rd, tot: X.eps.length, nx }; }).sort((a, b) => b.rd - a.rd || (st.stars?.[b.id] || 0) - (st.stars?.[a.id] || 0));
       const fav = per.filter(p => p.rd).slice(0, 1)[0], notes = (st.notes || []).slice().sort((a, b) => (b.d || '').localeCompare(a.d || '') || b.id - a.id).slice(0, 20);
       const box = (h, inner) => `<div class="card p-4">${h ? `<h2 class="text-sm md:text-base font-extrabold text-slate-900 mb-2">${h}</h2>` : ''}${inner}</div>`;
       const stat = (n, l, c = 'text-slate-900') => `<div><p class="text-xl font-extrabold ${c}">${n}</p><p class="text-[10px] font-bold text-slate-500">${l}</p></div>`;

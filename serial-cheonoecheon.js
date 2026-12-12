@@ -2,6 +2,7 @@ window.SERIALS = window.SERIALS || {};
 window.SERIALS.cheonoecheon = {
   id: 'cheonoecheon',
   title: '천외천(天外天)',
+  shelfStatus: 'active',
   sub: '하늘 너머 또 하나의 하늘',
   genre: ['무협', '퓨전 판타지'],
   cover: '📖',

@@ -1,7 +1,8 @@
 window.SERIALS = window.SERIALS || {};
 window.SERIALS.court_reboot = {
   "id": "court_reboot",
-  "title": "등대 아래 법정 (리부트)",
+  "title": "등대 아래 법정",
+  "shelfStatus": "active",
   "genre": [
     "법정",
     "미스터리"
