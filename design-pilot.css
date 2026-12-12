@@ -118,3 +118,15 @@ html body.dd-ui-pilot {
 .dd-ui-pilot .dd-ui-shell > #hubHead > div:first-child {
   margin-block-end: var(--dd-ui-8);
 }
+
+/* Group rollout: normalize only the shared chrome of explicitly opted-in hubs.
+   Existing page controls and palette rules remain page-owned. */
+.dd-ui-pilot.dd-ui-group .dd-ui-shell > #hubHead .hh-btn {
+  /* Legacy pages set the size of all buttons with !important at >=768px. */
+  font-size: var(--dd-ui-icon) !important;
+}
+.dd-ui-pilot.dd-ui-group .dd-ui-shell > #hubHead #hubTabs {
+  margin-inline: 0;
+  padding-inline: var(--dd-ui-4);
+  scroll-padding-inline: var(--dd-ui-4);
+}
