@@ -278,7 +278,7 @@
       const now = today(), releaseDay = currentShelfKstDate();
       return Object.entries(ALL).flatMap(([id, series]) => {
         if (series.shelfStatus !== 'active') return [];
-        const episodes = (series.eps || []).filter(ep => ep.published !== false && dateKey(ep.d) && dateKey(ep.d) <= now).sort((a, b) => a.n - b.n);
+        const episodes = (series.eps || []).filter(ep => ep.published !== false && dateKey(ep.d) && dateKey(ep.d) <= releaseDay).sort((a, b) => a.n - b.n);
         if (!episodes.length) return [];
         const newest = episodes.reduce((a, b) => dateKey(b.d) > dateKey(a.d) || (dateKey(b.d) === dateKey(a.d) && b.n > a.n) ? b : a);
         const reads = st.reads[id] || {};
