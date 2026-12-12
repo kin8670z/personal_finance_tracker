@@ -83,12 +83,12 @@
     <!-- DD:HEALTH-HUB START -->
 <header id="hubHead" class="card dd-ui-first-hub">
   <div class="dd-ui-first-hub-row">
-    <button type="button" onclick="if(document.getElementById('sideNav')&&document.getElementById('sideNavBackdrop')&&typeof openSideNav==='function')openSideNav();else location.href='./today.html'" aria-label="메뉴 열기" class="hh-btn">☰</button>
+    <button type="button" onclick="openSideNav()" aria-label="메뉴 열기" class="hh-btn">☰</button>
     <h1 class="dd-ui-first-hub-title"><a href="./today.html" title="오늘 화면으로" class="hh-title">💪 건강</a></h1>
   </div>
   <nav id="hubTabs" aria-label="건강"><a href="./health.html" class="hh-tab">🩹 아플 때</a><a href="./medical.html" class="hh-on" aria-current="page">🏥 문 연 병원·약국</a><a href="./sleep.html" class="hh-tab">😴 수면 기록</a><a href="./workout.html" class="hh-tab">🏃 운동</a><a href="./walk.html" class="hh-tab">👣 산책 지도</a><a href="./meds.html" class="hh-tab">💊 복약·영양제</a><a href="./lablog.html" class="hh-tab">🧫 검진 수치</a></nav>
 </header>
-<script>(function(){var b=document.getElementById('hubTabs'),a=b.querySelector('[aria-current]');if(a&&b.scrollWidth>b.clientWidth)b.scrollLeft=Math.max(0,a.offsetLeft-(b.clientWidth-a.offsetWidth)/2)})()</script>
+<script>(function(){var b=document.getElementById('hubTabs'),a=b.querySelector('[aria-current]');if(a&&b.scrollWidth>b.clientWidth)b.scrollLeft=Math.max(0,a.offsetLeft-(b.clientWidth-a.offsetWidth)/2);var m=document.querySelector('#hubHead .hh-btn');m.addEventListener('click',function(e){if(document.getElementById('sideNav')&&document.getElementById('sideNavBackdrop')&&typeof window.openSideNav==='function')return;e.preventDefault();e.stopImmediatePropagation();location.href='./today.html'},true)})()</script>
 <!-- DD:HEALTH-HUB END -->
 <section class="card p-4" aria-label="화면별 기능">
       <div class="flex items-center gap-2 min-w-0">

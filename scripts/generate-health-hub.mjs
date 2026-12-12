@@ -15,12 +15,12 @@ function block(file){
  return `<!-- DD:HEALTH-HUB START -->
 <header id="hubHead" class="card dd-ui-first-hub">
   <div class="dd-ui-first-hub-row">
-    <button type="button" onclick="if(document.getElementById('sideNav')&&document.getElementById('sideNavBackdrop')&&typeof openSideNav==='function')openSideNav();else location.href='./today.html'" aria-label="메뉴 열기" class="hh-btn">☰</button>
+    <button type="button" onclick="openSideNav()" aria-label="메뉴 열기" class="hh-btn">☰</button>
     <h1 class="dd-ui-first-hub-title"><a href="./today.html" title="오늘 화면으로" class="hh-title">${asc(icon)} ${asc(title)}</a></h1>
   </div>
   <nav id="hubTabs" aria-label="${asc(title)}">${tabs.join('')}</nav>
 </header>
-<script>(function(){var b=document.getElementById('hubTabs'),a=b.querySelector('[aria-current]');if(a&&b.scrollWidth>b.clientWidth)b.scrollLeft=Math.max(0,a.offsetLeft-(b.clientWidth-a.offsetWidth)/2)})()</script>
+<script>(function(){var b=document.getElementById('hubTabs'),a=b.querySelector('[aria-current]');if(a&&b.scrollWidth>b.clientWidth)b.scrollLeft=Math.max(0,a.offsetLeft-(b.clientWidth-a.offsetWidth)/2);var m=document.querySelector('#hubHead .hh-btn');m.addEventListener('click',function(e){if(document.getElementById('sideNav')&&document.getElementById('sideNavBackdrop')&&typeof window.openSideNav==='function')return;e.preventDefault();e.stopImmediatePropagation();location.href='./today.html'},true)})()</script>
 <!-- DD:HEALTH-HUB END -->`;
 }
 let n=0;
@@ -35,7 +35,13 @@ for(const f of files){
      if(details===html)throw Error('Missing legacy title: '+f);
      return block(f)+`\n<section${attrs} aria-label="화면별 기능">${details}</section>`;
    });
-   if(f==='lablog.html')next=next.replace(/<div id="sharedNav">[\s\S]*?<\/div>/,'<div id="sharedNav"></div>');
+ }
+ if(f==='lablog.html'){
+   // Keep ordinary fallback links usable without pwa.js, below rather than above the first-paint shell.
+   const fallback='<div id="sharedNav"><a href="./today.html">☀️ 오늘</a> · <a href="./">💰 가계부</a></div>';
+   const host=/<div id="sharedNav">[\s\S]*?<\/div>/;
+   if(!host.test(next)||!next.includes('</body>'))throw Error('Missing lablog fallback host');
+   next=next.replace(host,'').replace('</body>',fallback+'</body>');
  }
  if(old!==next){n++;if(!checked)writeFileSync(resolve(cwd,f),next)}
 }
