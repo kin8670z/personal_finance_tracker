@@ -90,6 +90,7 @@
     </section>
     <p class="text-[10px] text-slate-500 text-center">💡 앱에 쌓인 기록으로 이 기기에서 자동 계산해요 (따로 적을 것 없음). 배지를 누르면 그 기록 화면으로 가요.</p>
   </div>
+  <script src="./lablog-canonical.js"></script>
   <script src="activity.js"></script>
   <script src="badges.js"></script>
   <script>
@@ -140,6 +141,7 @@
       (document.getElementById('darkBtn') || {}).textContent = on ? '☀️ 라이트 모드' : '🌙 다크 모드';
     }
     (document.getElementById('darkBtn') || {}).textContent = isDark() ? '☀️ 라이트 모드' : '🌙 다크 모드';
+    window.addEventListener('dd:activity-ready', () => render());
     render();
   </script>
 </body>

@@ -12,6 +12,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="든든">
+  <script src="./lablog-canonical.js"></script>
   <script src="lunar.js"></script>
   <script src="sched-core.js"></script>
   <script src="pwa.js" defer></script>
@@ -85,7 +86,7 @@
     .dark .bg-indigo-50 { background-color: #312e81 !important; } .dark .text-indigo-600 { color: #a5b4fc !important; }
   </style>
 </head>
-<body class="text-slate-800">
+<body class="text-slate-800"><p id="ddLabTimelineNotice" role="status" hidden>검진 기록을 불러오지 못했어요. 저장된 기록은 변경하지 않았어요.</p>
   <!-- 사이드 메뉴 (가계부와 동일) -->
   <div id="sharedNav"></div>
   <div class="w-full max-w-3xl mx-auto space-y-3 md:space-y-4">
@@ -137,7 +138,7 @@
 
     // 날짜별 기록 모으기: idx[날짜] = [{s 묶음, e 이모지, t 글, sub, href, n 무게}]
     const SECS = [['mood', '🙂 그날 마음'], ['kid', '👶 아이'], ['money', '💸 돈'], ['body', '🏃 몸'], ['work', '💼 일·출퇴근'], ['fun', '🍿 즐긴 것'], ['plan', '📅 일정·할 일']];
-    let IDX = null, MONEY = null;
+    let IDX = null, MONEY = null, labEntries = [];
     function build() {
       const idx = {}, add = (d, s, e, t, href, o = {}) => { if (!d || !/^\d{4}-\d{2}-\d{2}/.test(d)) return; d = d.slice(0, 10); (idx[d] = idx[d] || []).push(Object.assign({ s, e, t, href, sub: '', n: 1 }, o)); };
       const safe = f => { try { f(); } catch (e) { console.warn(e); } };
@@ -148,7 +149,7 @@
       safe(() => Object.entries(load('argon_pose_v1', {}).done || {}).forEach(([id, d]) => add(d, 'kid', '📸', '가족 포즈 도장', './pose.html', { sub: id })));
       safe(() => Object.entries(load('argon_posture_v1', {}).days || {}).forEach(([d, v]) => { if (v.eye || v.str) add(d, 'body', '🧘', `눈 휴식 ${v.eye || 0}회 · 스트레칭 ${v.str || 0}회`, './posture.html'); }));
       safe(() => (load('argon_fasting_v1', {}).logs || []).forEach(x => add(tsDay(x.end), 'body', '⏱️', `공복 기록 ${x.goal}시간 목표`, './fasting.html', { sub: '기록' })));
-      safe(() => [...(load('argon_lablog_v1', {}).items || []), ...(load('lablog_local_v1', {}).items || [])].forEach(x => add(x.date, 'body', '🩺', '건강검진 기록', './lablog.html', { sub: x.org || '' })));
+      safe(() => labEntries.forEach(x => add(x.date, 'body', '🩺', '건강검진 기록', './lablog.html', { sub: x.org || '' })));
       safe(() => (load('argon_diary_v1', {}).entries || []).forEach(e => add(e.date, 'mood', '📔', e.text, './diary.html', { diary: 1 })));
       safe(() => Object.keys(load('argon_wrapup_v1', {}).days || {}).forEach(d => add(d, 'mood', '🌙', '하루 마감 했어요', './wrapup.html', { n: 0 })));
       safe(() => { const tz = load('argon_mind_v1', {}); (tz.thanks || []).forEach(x => add(x.d, 'mood', '🙏', x.text, './mind.html', { sub: '감사' })); });
@@ -293,6 +294,20 @@
     }
     window.addEventListener('storage', () => { build(); draw(); });
     init();
+    let labReadId=0;
+    async function refreshLabTimeline(){
+      const id=++labReadId;
+      try {
+        const entries=await DDLabCanonical.readVisible();
+        if(id!==labReadId)return;
+        labEntries=entries.map(e=>e.record);build();draw();
+      }catch{
+        if(id!==labReadId)return;
+        document.getElementById('ddLabTimelineNotice').hidden=false;
+      }
+    }
+    window.addEventListener('dd:lab-protected-change',refreshLabTimeline);
+    void refreshLabTimeline();
     function openSideNav() { document.getElementById('sideNav').classList.add('open'); document.getElementById('sideNavBackdrop').classList.add('open'); }
     function closeSideNav() { document.getElementById('sideNav').classList.remove('open'); document.getElementById('sideNavBackdrop').classList.remove('open'); }
     document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSideNav(); });

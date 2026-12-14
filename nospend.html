@@ -88,6 +88,7 @@
     <section id="cal" class="card p-4"></section>
     <section id="list" class="card p-4"></section>
   </div>
+  <script src="./lablog-canonical.js"></script>
   <script src="activity.js"></script>
   <script>
     const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -157,6 +158,7 @@
         const xs = String(v.t).split('\n').map(l => l.trim()).filter(Boolean).map((l, i) => { const m = l.match(/^(\S+)\s+(.+?)\s+([\d,]+)\s*원?$/); return m ? { id: i + 1, e: m[1], n: m[2], amt: +m[3].replace(/,/g, '') } : null; }).filter(Boolean);
         if (!xs.length) return "'🍗 치킨 23000'처럼 적어 주세요"; st.swaps = xs; persist(); render(); } });
     }
+    window.addEventListener('dd:activity-ready', () => render());
     render();
     window.addEventListener('storage', e => { if (e.key === KEY) { st = Object.assign({ presets: PRE, logs: [], days: {}, swaps: SWAP }, load(KEY, {})); render(); } });
     function openSideNav() { document.getElementById('sideNav').classList.add('open'); document.getElementById('sideNavBackdrop').classList.add('open'); }

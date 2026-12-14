@@ -111,6 +111,7 @@
     <section class="card p-4"><h2 class="text-sm font-extrabold text-slate-900">🔥 꾸준함</h2><div id="streak" class="grid grid-cols-3 gap-2 mt-3"></div></section>
     <p class="text-[10px] text-slate-500 text-center px-3">이 기기에 저장된 기록으로만 계산해요 · 어디에도 보내지 않아요 · 재미로 봐 주세요 🎈</p>
   </div>
+  <script src="./lablog-canonical.js"></script>
   <script src="./activity.js"></script>
   <script>
     const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -206,6 +207,7 @@
       (document.getElementById('darkBtn') || {}).textContent = on ? '☀️ 라이트 모드' : '🌙 다크 모드';
     }
     (document.getElementById('darkBtn') || {}).textContent = isDark() ? '☀️ 라이트 모드' : '🌙 다크 모드';
+    window.addEventListener('dd:activity-ready', () => render());
     render(); window.addEventListener('dd:sidenav-ready', () => render());
   </script>
 </body>

@@ -845,6 +845,7 @@
       box.innerHTML = head('📄 서류 챙기기', './docs.html') + xs.slice(0, 3).map(p => { const dd = Math.round((new Date(p.due + 'T00:00') - new Date(t + 'T00:00')) / 864e5), left = p.items.filter(i => !i.done).length; return `<a href="./docs.html" class="flex justify-between gap-2 py-1"><span class="text-sm font-bold text-slate-800 truncate">${esc(p.title)} · ${left}개 남음</span><span class="text-xs font-extrabold ${dd <= 1 ? 'text-rose-600' : 'text-amber-600'} shrink-0">${dd > 0 ? `D-${dd}` : dd === 0 ? '오늘' : `${-dd}일 지남`}</span></a>`; }).join('');
     }
     // 🔥 든든 스트릭 (streak.js): 헤더 칩 — 오늘 아직이면 주황 '오늘 아직', 누르면 달력·보호권 창
+    window.addEventListener('dd:activity-ready', () => renderStreak());
     function renderStreak() {
       const el = document.getElementById('streakChip'), S = window.DDStreak; if (!el || !S) return;
       const x = S.state(); el.classList.remove('hidden');

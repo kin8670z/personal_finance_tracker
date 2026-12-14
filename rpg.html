@@ -12,6 +12,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="든든">
+  <script src="./lablog-canonical.js"></script>
   <script src="activity.js"></script>
   <script src="pwa.js" defer></script>
   <script src="sync.js" defer></script>
@@ -178,6 +179,7 @@
       const opts = [['', '— 목표 없음 —']]; STATS.forEach(n => STATS.forEach(a => { if (a !== n) opts.push([a[0] + '|' + n[0], `${a[4]} ${n[5]} (${n[1]} 1등 · ${a[1]} 2등)`]); }));
       editSheet({ title: '🎯 목표 칭호', fields: [{ k: 'goal', label: '되고 싶은 칭호', type: 'select', value: st.goal || '', options: opts }], onSave: v => { st.goal = v.goal; persist(); render(); }, onDelete: st.goal ? () => { st.goal = ''; persist(); render(); } : null });
     }
+    window.addEventListener('dd:activity-ready', () => render());
     render();
     window.addEventListener('storage', e => { if (e.key === KEY) { st = Object.assign({ name: '', cls: '🧑', goal: '', snaps: {} }, load(KEY, {})); render(); } });
     function openSideNav() { document.getElementById('sideNav').classList.add('open'); document.getElementById('sideNavBackdrop').classList.add('open'); }
