@@ -82,7 +82,8 @@
     .ch-grid { stroke: #e2e8f0; stroke-width: 1; } .dark .ch-grid { stroke: #334155; } .ch-ax { font-size: 9px; font-weight: 700; fill: #94a3b8; }
     .ma { fill: none; stroke: #f59e0b; stroke-width: 1.6; } .ma-dot { display: inline-block; width: 14px; height: 3px; background: #f59e0b; vertical-align: middle; border-radius: 2px; }
 
-  </style>  <script src="./activity.js"></script>
+  </style>  <script src="./lablog-canonical.js"></script>
+  <script src="./activity.js"></script>
 
 </head>
 <body class="text-slate-800">
@@ -236,6 +237,7 @@
       ], onSave: v => { cfg.name = v.name || '나'; cfg.start = Math.max(1000, +v.start || 10000); cfg.off = FACT.filter(f => v['f_' + f[0]] === 'off').map(f => f[0]); saveCfg(); renderAll(); } });
     }
     document.querySelectorAll('.rg').forEach(e => e.classList.toggle('on', e.dataset.r === '30'));
+    window.addEventListener('dd:activity-ready', () => renderAll());
     renderAll();
     function openSideNav() { document.getElementById('sideNav').classList.add('open'); document.getElementById('sideNavBackdrop').classList.add('open'); }
     function closeSideNav() { document.getElementById('sideNav').classList.remove('open'); document.getElementById('sideNavBackdrop').classList.remove('open'); }

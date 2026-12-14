@@ -132,6 +132,7 @@
     </section>
     <p class="text-[10px] text-slate-500 text-center px-3">가계부·운동·아이 기록·공부 등 앱에 남긴 기록 시간으로 이 기기에서 계산해요 · 지운 기록은 빠져요</p>
   </div>
+  <script src="./lablog-canonical.js"></script>
   <script src="./activity.js"></script>
   <script>
     const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -307,6 +308,7 @@
       (document.getElementById('darkBtn') || {}).textContent = on ? '☀️ 라이트 모드' : '🌙 다크 모드';
     }
     (document.getElementById('darkBtn') || {}).textContent = isDark() ? '☀️ 라이트 모드' : '🌙 다크 모드';
+    window.addEventListener('dd:activity-ready', () => render());
     render();
   </script>
 </body>

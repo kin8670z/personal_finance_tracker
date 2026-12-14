@@ -2,19 +2,52 @@ try { importScripts('./market-events.js'); } catch (e) {}
 // 든든 서비스 워커: 홈 화면 앱 설치 + 오프라인일 때 마지막 화면 보여주기
 // 항상 네트워크를 먼저 쓰고(최신 버전 유지), 안 될 때만 저장해 둔 화면을 꺼낸다.
 // 시세 API(/api/)와 외부 사이트 요청은 건드리지 않는다.
-const CACHE = 'argon-shell-v281';
+const ALIAS_SCOPE = '/personal_finance_tracker/';
+const ALIAS_WORKER = new URL(self.registration.scope).pathname === ALIAS_SCOPE;
+const CACHE = 'argon-shell-p0-c7bdfb80c2e8cf326986-httpexact1' + (ALIAS_WORKER ? '-historical-alias' : '');
 const CDN = ['cdn.tailwindcss.com', 'cdn.jsdelivr.net'];
 const SHELL = ['./', './index.html', './stocks.html', './assets.html', './lotto.html', './subway.html', './today.html', './lunar.js', './sched-core.js', './timemachine.html', './hood.html', './stations.html', './tier.html', './coffee.html', './mystock.html', './paint.html', './walk.html', './streak.js', './docs.html', './reel.html', './origami.html', './origami-data.js', './dayquest.html', './gacha.html', './wrapped.html', './boss.html', './friday.js', './dayquest.js', './saju.html', './mandal.html', './interview.html', './trend.html', './tax-prep.js', './saju.js', './tarot-data.js', './seasonprep.html', './bucket.html', './advent.html', './firstseason.html', './seasons.html', './layout.html', './mind.html', './wrapup.html', './whatif.html', './kidmode.html', './timeline.html', './outgrow.html', './words.html', './receipt.html', './week.html', './share.html', './mystery.html', './devquiz.html', './conquer.html', './awards.html', './quiz.html', './treasure.html', './badges.html', './benefits.html', './prices.html', './points.html', './savings.html', './serial.html', './serial-webtoon.html', './serial-data.js', './serial-court.js', './serial-office.js', './serial-sf.js', './serial-school.js', './serial-fantasy.js', './serial-tower.js', './serial-pingpong.js', './serial-joseon.js', './serial-murim.js', './serial-hero.js', './serial-esper.js', './serial-revenge.js', './serial-history.js', './serial-gamble.js', './songs.html', './capsule.html', './breathe.html', './ripen.html', './tarot.html', './closet.html', './headlines.html', './schedule.html', './arcade.html', './wuxia.html', './dressup.html', './janggi.html', './chess.html', './spider.html', './freecell.html', './connect4.html', './othello.html', './pong.html', './flappy.html', './crossy.html', './maze.html', './shooter.html', './invaders.html', './baseball.html', './hanoi.html', './slide.html', './mines.html', './gomoku.html', './runner.html', './snake.html', './breakout.html', './pinball.html', './solitaire.html', './blocks.html', './mirror.html', './news.html', './pet.html', './activity.js', './badges.js', './quick.js', './week.js', './seasons-data.js', './season-fx.js', './trend-brief.js', './devquiz-data.js', './gamekit.js', './mailbox.html', './weekend.html', './bingo.html', './storybook.html', './piano.html', './drawing.html', './countries.html', './countries-data.js', './pension.html', './insight.html', './routine.html', './sky.html', './allowance.html', './brain.html', './photoday.html', './meal.html', './kidbooks.html', './tickets.html', './jigsaw.html', './anime.html', './worklog.html', './santa.html', './bills.html', './growth.html', './search.html', './backup.html', './recap.html', './mygames.html', './visited.html', './til.html', './voice.html', './medical.html', './parcel.html', './renew.html', './fridge.html', './goals.html', './workout.html', './wish.html', './recipes.html', './market-events.js', './sos.html', './memes.html', './shredder.html', './rpg.html', './court.html', './dayreceipt.html', './memoradio.html', './multiverse.html', './museum.html', './credits.html', './hourworth.html', './decibel.html', './tapestry.html', './bet.html', './alien.html', './projector.html', './kidfaq.html', './excuse.html', './myindex.html', './warmup.html', './bgm.html', './memes-data.js', './calc.html', './nospend.html', './checkup.html', './codes.html', './lend.html', './books.html', './vendor/qrcode.js', './meds.html', './hydration.html', './packing.html', './split.html', './sizes.html', './daycare.html', './subs.html', './warranty.html', './supplies.html', './weekly.html', './leave.html', './trash.html', './timer.html', './health.html', './weather.html', './groupbuy.html', './firsts.html', './media.html', './places.html', './stash.html', './ceremony.html', './mood.html', './sleep.html', './tomica.html', './food.html', './games.html', './trip.html', './dict.html', './report.html', './car.html', './parking.html', './kidsay.html', './sticker.html', './fever.html', './kid.html', './fx.html', './habits.html', './habits-core.js', './food-db.js', './gift.html', './todo.html', './diary.html', './lunch.html', './dday.html', './english.html', './english-deck.js', './japanese.html', './japanese-deck.js', './lang-study.js', './quotes.js', './tax.html', './tax-calc.js', './tt.js', './theme.css', './commute.js', './pwa.js', './sync.js', './manifest.json', './icons/icon-192.png', './hall200.html'];
 SHELL.push('./today-preferences.js', './today-tiles.js', './today.js', './data-utils.js', './combined-fortune.js');
 SHELL.push('./nav.html', './design-pilot.css', './design-pilot-offline.css', './serial-cheonoecheon.js', './serial-court-reboot.js', './serial/court-reboot-cover.webp');
 SHELL.push('./roadtrip.html', './pose.html', './talkcard.html', './toolkit.html', './myage.html', './posture.html', './fasting.html', './lablog.html');
 
+const SAFETY_ASSETS = new Map(Object.entries({"/activity.js":"684220d29b1120fce53ef8aaf8f87b70b4c97c84e8f6f1fa0f807cfbd7e14edb","/backup.html":"a1671fff57e9db6c55dbbf518c8a51c496fd15017552fa45c24ca2d9e90a6ab2","/badges.html":"8be14a9be4e0800f49e39d6423159a5d76519c86cdf762bb96bedc652d63e6f9","/credits.html":"bf2a103376db3003f89a355c699dcec4f004b737062a7417db8151749da48313","/index.html":"1af89cab0b16b81bf4b647b9c0432af52b8cfcae0f7a810569b004117edd2f66","/lablog-canonical.js":"fc3ddb8be63db0a2b68e3e4c370d0cca9c428fa2fb124b8c0b5e098da05562c7","/lablog.html":"3c2f3df0d8ed3b5a60fe13d0fabff57acfb05aa6b5f8e2b38533e946e965e7a8","/mirror.html":"46d53c3548586d9d314a52d3d8e3b935deabef84f81b55d454465a78afab6e6c","/mystock.html":"aeac3d700f5a3139cc1bdfb48bf0b8db75090522a4b22bd03ce389247138fd24","/nospend.html":"4d6c8756d75a87dea99405f961439d5121c5babd89603eccd4888337af371d27","/pet.html":"f7c99e937dc63c3f682b3f9ce954f0e82973e45422790693ed846d76cb498895","/pwa.js":"ead0b1a09ca66e5bbd182ef8f691543306ba3860d3b5b7854428560de4e1f150","/rpg.html":"8fefc079d5c90dfa1c45fc91560753527e3df9140c6ae688ab1671c121b531a0","/serial-webtoon.html":"1f5f8ff004d10c6a8133b77ce5a7ec67282867f78646b4d7807ca2a0540793e3","/sync.js":"f3a1a312519c5c410e2850fb0734e9e3bfaf579d3c8c598120177dd94a9f60bb","/timemachine.html":"5450b74a991d7d740be0192bfc5c48185df9eab39da7b6bf4e24185362b9e198","/today.html":"31ef9aa169081b8aec8cad9684d29b12f6b34cc326a9e965753e210c113ee966","/today.js":"9acead34a5ce302622b77ae69f2ddc79617e006f6fff198f882a303656997bc3"}));
+SHELL.push('./lablog-canonical.js');
+// Vercel Preview can inject its optional toolbar into HTML. Request exact
+// source markup for integrity checks without changing deployment authentication.
+function safetyFetch(request, cache) {
+  const headers = new Headers(request.headers);
+  if (new URL(request.url).pathname.endsWith('.html')) headers.set('x-vercel-skip-toolbar','1');
+  return fetch(new Request(request,{headers,cache,redirect:'error'}));
+}
+async function validateSafetyAsset(req, response) {
+  const expect = SAFETY_ASSETS.get(new URL(req.url).pathname);
+  if (!expect || !response?.ok) return false;
+  const actual = new Uint8Array(await crypto.subtle.digest('SHA-256', await response.clone().arrayBuffer()));
+  return Array.from(actual, b => b.toString(16).padStart(2,'0')).join('') === expect;
+}
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).catch(() => {}).then(() => self.skipWaiting()));
+  const registrationScope = new URL(self.registration.scope);
+  const scope = new URL('/', registrationScope);
+  // Keep the historical installed identity without sharing the canonical worker's cache.
+  e.waitUntil((async () => {
+    if (registrationScope.pathname !== '/' && !ALIAS_WORKER) throw Error('unsupported worker scope');
+    const locked=[];
+    // No writes to any cache before all pinned safety bytes are verified.
+    for(const pathname of SAFETY_ASSETS.keys()){
+      const request=new Request(new URL(pathname,scope),{cache:'reload',redirect:'error'});
+      const response=await safetyFetch(request,'reload');
+      if(!(await validateSafetyAsset(request,response)))throw Error('P0 safety package incomplete');
+      locked.push([request,response]);
+    }
+    const c=await caches.open(CACHE);
+    // cache.addAll is one Cache API batch; do not warm critical files from a second fetch.
+    await c.addAll(SHELL.map(u=>new Request(new URL(u,scope),{cache:'reload'})).filter(req=>!SAFETY_ASSETS.has(new URL(req.url).pathname)));
+    for(const [req,response] of locked) await c.put(req,response);
+    // Never interrupt or auto-reload a legacy tab. This is not a local-write fence.
+  })());
 });
-self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
-});
+
 self.addEventListener('fetch', e => {
   const req = e.request, url = new URL(req.url);
   // 📥 안드로이드 '공유 → 든든': 그림 → dd_share_inbox에 넣고 웹툰 컷 편집기로 / 글·링크만 → share.html (manifest share_target)
@@ -41,12 +74,30 @@ self.addEventListener('fetch', e => {
     return;
   }
   if (url.origin !== location.origin || url.pathname.includes('/api/')) return;
+  const canonicalPath=url.pathname.startsWith('/personal_finance_tracker/')?url.pathname.slice('/personal_finance_tracker'.length):url.pathname;
+  if (SAFETY_ASSETS.has(canonicalPath)) {
+    e.respondWith((async () => {
+      const c = await caches.open(CACHE);
+      const canonical=new Request(new URL(canonicalPath,url.origin));
+      const hit = await c.match(canonical, { ignoreSearch:true });
+      if (await validateSafetyAsset(canonical,hit)) return hit;
+      const response = await safetyFetch(canonical,'no-store');
+      if (!(await validateSafetyAsset(canonical,response))) return Response.error();
+      await c.put(canonical,response.clone());
+      return response;
+    })());
+    return;
+  }
   // 네트워크 먼저 — 단, 느린 망에서 3.5초 넘게 걸리면 저장본(있을 때)을 먼저 보여 주고 새 버전은 뒤에서 저장 (앱 진입 때 하얀 화면 방지)
   e.respondWith((async () => {
     const c = await caches.open(CACHE), nav = req.mode === 'navigate';
-    const hit = await c.match(req) || (nav ? await c.match(req, { ignoreSearch: true }) : undefined);
+    const ownHit = await c.match(req) || (nav ? await c.match(req, { ignoreSearch: true }) : undefined);
+    const aliasShell = ALIAS_WORKER && url.pathname.startsWith(ALIAS_SCOPE) &&
+      SHELL.some(asset => new URL(asset, url.origin).pathname === canonicalPath)
+      ? await c.match(new URL(canonicalPath,url.origin)) : undefined;
+    const hit = ownHit || aliasShell;
     const net = fetch(req).then(res => { if (res.ok && res.type === 'basic') c.put(req, res.clone()).catch(() => {}); return res; });
-    if (!hit) return net.catch(async () => (nav ? await c.match('./index.html') : undefined) || Response.error());
+    if (!hit) return net.catch(async () => (nav ? await c.match(new URL('/index.html',url.origin)) : undefined) || Response.error());
     return Promise.race([net.catch(() => hit), new Promise(r => setTimeout(() => r(hit), 3500))]);
   })());
 });

@@ -12,6 +12,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="든든">
+  <script src="./lablog-canonical.js"></script>
   <script src="data-utils.js"></script>
   <script src="pwa.js" defer></script>
   <script src="sync.js" defer></script>
@@ -95,6 +96,8 @@
       <h2 class="text-sm md:text-base font-extrabold text-slate-900">📤 백업 파일 만들기</h2>
       <p class="text-[11px] font-bold text-slate-500 mt-0.5">모든 화면의 기록을 파일 하나로 받아요. 폰 바꾸기 전에, 한 달에 한 번쯤.</p>
       <label class="flex items-center gap-2 mt-3 text-sm font-bold text-slate-700"><input id="withMedia" type="checkbox" checked onchange="renderInv()" class="w-4 h-4"> 📸 사진 · 🎙️ 녹음도 같이 (파일이 커져요)</label>
+      <p class="text-xs text-slate-500 mt-2">기기 전용 기록을 포함하면 검진 기록과 생활 코드가 파일에 들어가요. 파일은 안전한 곳에 보관해 주세요.</p>
+      <label class="flex gap-2 items-center text-sm"><input type="checkbox" id="withDevice"> 기기 전용 기록 포함</label>
       <button type="button" id="dlBtn" onclick="doBackup()" class="w-full mt-3 py-3 bg-indigo-600 text-white font-extrabold rounded-xl">📤 백업 파일 받기</button>
       <p id="dlMsg" class="text-xs font-bold text-slate-500 mt-2"></p>
     </section>
@@ -125,7 +128,7 @@
     const kids = () => (load('argon_kid_v1', {}).kids || []);
     const inp = 'border border-slate-200 rounded-lg px-2.5 py-1.5 bg-white text-sm';
     const LAST = 'backup_last_v1';
-    const NOSAVE = /^(argon_sync_v1|argon_sync_localbackup|subway_stations_cache|stock_events_v|backup_last_v1|nav_open)/;
+    const NOSAVE = /^(argon_sync_v1|argon_sync_localbackup|dd_lablog_v2_attestation|dd_lab_bound_v2|lablog_sync_v1|webtoon_token_v1|subway_stations_cache|stock_events_v|backup_last_v1|nav_open)/;
     const isMedia = k => /_photo_/.test(k);
     const NAMES = { argon_tx_v3: '💸 가계부', argon_kid_v1: '👶 아이', argon_media_v1: '🍿 콘텐츠', argon_diary_v1: '📔 일기', argon_mood_v1: '😊 기분', argon_trip_v1: '✈️ 여행', argon_goals_v1: '🎯 목표', argon_workout_v1: '🏃 운동', argon_firsts_v1: '🌟 우리 아이 순간들', argon_kidsay_v1: '💬 어록', argon_til_v1: '🧑‍💻 TIL', argon_visited_v1: '🗺️ 가 본 곳' };
     let pending = null;
@@ -184,10 +187,13 @@
     async function doBackup() {
       const btn = document.getElementById('dlBtn'), w = document.getElementById('withMedia').checked; btn.disabled = true; btn.textContent = '만드는 중…';
       try {
-        const ls = {}; keys().filter(k => w || !isMedia(k)).forEach(k => ls[k] = localStorage.getItem(k));
+        const includeDevice=document.getElementById('withDevice').checked;
+        const deviceKeys=new Set(['lablog_local_v1','argon_lablog_v1','codes_local_v1']);
+        const ls = {}; keys().filter(k => (w || !isMedia(k)) && (includeDevice || !deviceKeys.has(k))).forEach(k => ls[k] = localStorage.getItem(k));
         const voice = w ? await Promise.all((await voices()).filter(v => v.blob).map(async v => ({ id: v.id, data: await b64(v.blob) }))) : [];
         const grow = w ? (await growth()).filter(g => g.data).map(g => ({ id: g.id, data: g.data })) : [], pday = w ? (await photoday()).filter(g => g.data).map(g => ({ id: g.id, data: g.data })) : [], draw = w ? (await drawings()).filter(g => g.data).map(g => ({ id: g.id, data: g.data })) : [], closet = w ? (await closetPics()).filter(g => g.data).map(g => ({ id: g.id, data: g.data })) : [], capsule = w ? (await capPics()).filter(g => g.data).map(g => ({ id: g.id, data: g.data })) : [], outgrow = w ? (await ogPics()).filter(g => g.data).map(g => ({ id: g.id, data: g.data })) : [], layout = w ? (await lyPics()).filter(g => g.data).map(g => ({ id: g.id, data: g.data })) : [], bucket = w ? (await bkPics()).filter(g => g.data).map(g => ({ id: g.id, data: g.data })) : [], tickets = w ? (await tkPics()).filter(g => g.data).map(g => ({ id: g.id, data: g.data })) : [], origami = w ? (await ogmPics()).filter(g => g.data).map(g => ({ id: g.id, data: g.data })) : [], paint = w ? (await pnPics()).filter(g => g.full) : [], hood = w ? (await hdPics()).filter(g => g.data) : [], museum = w ? (await msPics()).filter(g => g.data) : [], songs = w ? (await songClips()).filter(g => g.data).map(g => ({ id: g.id, data: g.data })) : [], webtoon = w ? await Promise.all((await toonCuts()).filter(c => c.blob || c.url).map(async c => ({ id: c.id, episodeKey: c.episodeKey, order: c.order, name: c.name, type: c.type, caption: c.caption || '', url: c.url || '', data: c.blob ? await blob2url(c.blob) : '' }))) : [], dressup = w ? (await dressPics()).filter(g => g.data).map(g => ({ id: g.id, data: g.data })) : [];
-        const out = { app: '든든', kind: 'full-backup', v: 1, at: new Date().toISOString(), appVersion: window.ARGON_VERSION || '', ls, voice, growth: grow, photoday: pday, drawing: draw, closet, dressup, capsule, outgrow, layout, bucket, tickets, origami, paint, hood, museum, songs, webtoon };
+        const protectedExams = includeDevice ? await DDLabCanonical.exportBackup() : undefined;
+        const out = { protectedExams, app: '든든', kind: 'full-backup', v: 1, at: new Date().toISOString(), appVersion: window.ARGON_VERSION || '', ls, voice, growth: grow, photoday: pday, drawing: draw, closet, dressup, capsule, outgrow, layout, bucket, tickets, origami, paint, hood, museum, songs, webtoon };
         const blob = new Blob([JSON.stringify(out)], { type: 'application/json' }), a = document.createElement('a'), d = today();
         a.href = URL.createObjectURL(blob); a.download = `든든_전체백업_${d}${w ? '' : '_기록만'}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
         try { localStorage.setItem(LAST, d); } catch (e) {}
@@ -200,18 +206,89 @@
       r.onload = () => {
         const box = document.getElementById('restore'); box.classList.remove('hidden');
         try {
-          const p = JSON.parse(r.result); if (!p || p.kind !== 'full-backup' || typeof p.ls !== 'object') throw new Error('든든 전체 백업 파일이 아니에요 (가계부 화면 백업은 가계부 화면에서 불러오세요)');
-          pending = p; const ks = Object.keys(p.ls).filter(k => !NOSAVE.test(k)), med = ks.filter(isMedia).length;
+          const p = JSON.parse(r.result); if (!p || p.kind !== 'full-backup' || p.v !== 1 || !p.ls || Array.isArray(p.ls) || typeof p.ls !== 'object') throw new Error('든든 전체 백업 파일이 아니에요 (가계부 화면 백업은 가계부 화면에서 불러오세요)');
+          pending = p;
+          const hasLab=p.protectedExams!==undefined||p.ls.lablog_local_v1!==undefined||p.ls.argon_lablog_v1!==undefined;
+          const ks = Object.keys(p.ls).filter(k => !NOSAVE.test(k)), med = ks.filter(isMedia).length;
           box.innerHTML = `<div class="rounded-xl p-3" style="background:#eef2ff"><p class="text-sm font-extrabold text-indigo-900">📄 ${md(p.at.slice(0, 10))} 백업${p.appVersion ? ` · v${esc(p.appVersion)}` : ''}</p><p class="text-xs font-bold text-indigo-800 mt-1">기록 ${ks.length - med}개 · 사진 ${med + (p.growth || []).length + (p.photoday || []).filter(x => !String(x.id).startsWith('t')).length + (p.drawing || []).filter(x => !String(x.id).startsWith('o')).length}장 · 녹음 ${(p.voice || []).length}개</p></div>
-            <p class="text-[11px] font-bold text-rose-600 mt-2">⚠️ 이 기기의 같은 항목은 파일 내용으로 바뀌어요. ☁️ 동기화를 켜 뒀다면 다른 기기에도 반영돼요.</p>
-            <div class="flex gap-2 mt-2"><button type="button" onclick="doBackup()" class="px-3 py-2.5 bg-slate-100 text-slate-600 text-xs font-extrabold rounded-xl">먼저 지금 것 백업</button><button type="button" onclick="sure(this,'정말 되살릴까요?',applyRestore)" class="flex-1 py-2.5 bg-rose-600 text-white font-extrabold rounded-xl">📥 되살리기</button></div>`;
+            <p class="text-[11px] font-bold text-rose-600 mt-2">⚠️ 검진 외 같은 항목은 파일 내용으로 바뀌고 기존 동기화에 반영될 수 있어요.</p>
+            <div class="flex gap-2 mt-2"><button type="button" onclick="doBackup()" class="px-3 py-2.5 bg-slate-100 text-slate-600 text-xs font-extrabold rounded-xl">먼저 지금 것 백업</button><button type="button" onclick="sure(this,'정말 되살릴까요?',applyRestore)" class="flex-1 py-2.5 bg-rose-600 text-white font-extrabold rounded-xl">📥 검진 외 되살리기</button></div>
+            ${hasLab?'<button type="button" id="restoreProtectedExams" class="w-full mt-2 py-2.5 rounded-xl border">검진 기록 별도로 가져오기</button><p id="restoreProtectedResult" role="status" class="mt-2 text-sm"></p>':''}`;
+          if(hasLab){
+            box.querySelector('#restoreProtectedExams').onclick=()=>void restoreProtectedFile(p,false);
+            if(p.protectedExams!==undefined&&(p.ls.lablog_local_v1!==undefined||p.ls.argon_lablog_v1!==undefined)){
+              const older=document.createElement('button');older.type='button';older.id='restoreLegacyExams';
+              older.className='w-full mt-2 py-2.5 rounded-xl border';older.textContent='백업에서 구버전 검진 기록 가져오기';
+              box.append(older);older.onclick=()=>void restoreProtectedFile(p,true);
+            }
+          }
         } catch (er) { pending = null; box.innerHTML = `<p class="text-sm font-bold text-rose-600">😢 ${esc(er.message || '파일을 못 읽었어요')}</p>`; }
       };
       r.readAsText(f);
     }
+    async function restoreProtectedFile(p,legacy) {
+      const b=document.getElementById(legacy?'restoreLegacyExams':'restoreProtectedExams'),status=document.getElementById('restoreProtectedResult');
+      if(!b||b.disabled||p!==pending)return;
+      if(!confirm('검진 기록을 먼저 확인하고 이 기기에만 가져올까요? 같은 ID의 기록은 덮어쓰지 않아요.'))return;
+      b.disabled=true;
+      try{
+        let payload=legacy?undefined:p.protectedExams;
+        if(payload===undefined){
+          const entries=[];
+          for(const [scope,key] of [['device','lablog_local_v1'],['shared','argon_lablog_v1']]){
+            if(p.ls[key]===undefined)continue;
+            if(typeof p.ls[key]!=='string')throw Error('검진 백업 형식이 올바르지 않아요.');
+            const old=JSON.parse(p.ls[key]);
+            if(!Array.isArray(old?.items))throw Error('이전 검진 백업 형식이 올바르지 않아요.');
+            for(const record of old.items)entries.push({scope,id:'legacy:'+record.id,record,rev:1,tombstone:false});
+          }
+          payload={kind:'dndn-lab-protected',v:1,entries};
+        }
+        const result=await DDLabCanonical.restoreBackup(payload);
+        status.textContent='추가 '+result.added+'건 · 기존과 동일 '+result.unchanged+'건 · 차이로 보류 '+result.conflicts.length+'건. 검진 전송 설정은 바뀌지 않았어요. 원본 파일을 보관해 주세요.';
+      }catch(e){status.textContent='검진 기록을 추가하지 못했어요. 원본 파일은 그대로 보관해 주세요.';}
+      finally{b.disabled=false;}
+    }
     async function applyRestore() {
-      const p = pending; if (!p) return; let ok = 0, fail = 0;
-      Object.entries(p.ls).filter(([k]) => !NOSAVE.test(k)).forEach(([k, v]) => { try { localStorage.setItem(k, v); ok++; } catch (e) { fail++; } });
+      const p = pending; if (!p) return; let ok = 0, fail = 0, skipped = 0;
+      const box = document.getElementById('restore');
+      const button = box.querySelector('button[onclick*=applyRestore]');
+      if(box.querySelector('#restoreProtectedExams:disabled,#restoreLegacyExams:disabled'))return;
+      if (button?.disabled) return;
+      if (button) button.disabled = true;
+      try {
+        if (!navigator.locks) throw new Error('이 브라우저는 안전한 복원을 지원하지 않아요.');
+        await navigator.locks.request('dd-sync-v2-write', () => {
+          // The file cannot opt this device into exam synchronization or change its selected store.
+          const entries = Object.entries(p.ls).filter(([k]) => {
+            if (NOSAVE.test(k)) return false;
+            if (k === 'lablog_local_v1' || k === 'argon_lablog_v1') { skipped++; return false; }
+            return true;
+          });
+          if (entries.some(([,v]) => typeof v !== 'string')) throw new Error('백업 파일의 기록 형식이 올바르지 않아요.');
+          const before = new Map(entries.map(([k]) => [k, localStorage.getItem(k)]));
+          const written = [];
+          try {
+            for (const [k,v] of entries) {
+              if (localStorage.getItem(k) !== before.get(k)) throw new Error('복원 중 다른 화면에서 기록을 바꿨어요.');
+              if (before.get(k) !== v) { localStorage.setItem(k,v); written.push([k,v]); }
+              ok++;
+            }
+          } catch (e) {
+            for (const [k,v] of written.reverse()) {
+              if (localStorage.getItem(k) !== v) continue;
+              if (before.get(k) === null) localStorage.removeItem(k); else localStorage.setItem(k,before.get(k));
+            }
+            throw e;
+          }
+        });
+      } catch (e) {
+        const error = document.createElement('p'); error.setAttribute('role','alert');
+        error.className='text-sm text-rose-600'; error.textContent='기록 복원을 멈췄어요. 원본 백업 파일을 보관해 주세요.';
+        box.append(error);
+        if (button) button.disabled = false;
+        return;
+      }
       let vok = 0;
       if ((p.voice || []).length) {
         const d = await voiceDB();
@@ -234,8 +311,9 @@
       if ((p.closet || []).length) { const d = await clDB(); if (d) for (const g of p.closet) { try { await new Promise((res, rej) => { const t = d.transaction('pics', 'readwrite'); t.objectStore('pics').put({ id: g.id, data: g.data }); t.oncomplete = res; t.onerror = () => rej(t.error); }); } catch (e) { fail++; } } }
       if ((p.photoday || []).length) { const d = await pdDB(); if (d) for (const g of p.photoday) { try { await new Promise((res, rej) => { const t = d.transaction('photos', 'readwrite'); t.objectStore('photos').put({ id: g.id, data: g.data }); t.oncomplete = res; t.onerror = () => rej(t.error); }); if (!String(g.id).startsWith('t')) gok++; } catch (e) { fail++; } } }
       if ((p.drawing || []).length) { const d = await drDB(); if (d) for (const g of p.drawing) { try { await new Promise((res, rej) => { const t = d.transaction('pics', 'readwrite'); t.objectStore('pics').put({ id: g.id, data: g.data }); t.oncomplete = res; t.onerror = () => rej(t.error); }); if (!String(g.id).startsWith('o')) gok++; } catch (e) { fail++; } } }
-      document.getElementById('restore').innerHTML = `<p class="text-sm font-extrabold text-emerald-700">✅ ${ok}개 항목${vok ? ` · 녹음 ${vok}개` : ''}${gok ? ` · 사진 ${gok}장` : ''} 되살렸어요${fail ? ` (${fail}개는 저장 공간이 부족해 실패)` : ''}</p><button type="button" onclick="location.href='./today.html'" class="w-full mt-2 py-2.5 bg-indigo-600 text-white font-extrabold rounded-xl">☀️ 오늘 화면으로</button>`;
-      pending = null; document.getElementById('file').value = ''; renderInv(); renderUsage();
+      const examButton=box.querySelector('#restoreProtectedExams'),legacyButton=box.querySelector('#restoreLegacyExams'),examStatus=box.querySelector('#restoreProtectedResult');
+      document.getElementById('restore').innerHTML = `<p class="text-sm font-extrabold text-emerald-700">✅ ${ok}개 항목${vok ? ` · 녹음 ${vok}개` : ''}${gok ? ` · 사진 ${gok}장` : ''} 되살렸어요${fail ? ` (${fail}개는 저장 공간이 부족해 실패)` : ''}${skipped ? ' · 검진 공유 설정 및 이 기기에서 공유하지 않는 검진 항목은 건너뛰었어요.' : ''}</p><button type="button" onclick="location.href='./today.html'" class="w-full mt-2 py-2.5 bg-indigo-600 text-white font-extrabold rounded-xl">☀️ 오늘 화면으로</button>`;
+      if(examButton && examStatus){box.append(examButton,examStatus);if(legacyButton)box.append(legacyButton);}else pending=null; document.getElementById('file').value = ''; renderInv(); renderUsage();
     }
     function openSideNav() { document.getElementById('sideNav').classList.add('open'); document.getElementById('sideNavBackdrop').classList.add('open'); }
     function closeSideNav() { document.getElementById('sideNav').classList.remove('open'); document.getElementById('sideNavBackdrop').classList.remove('open'); }
