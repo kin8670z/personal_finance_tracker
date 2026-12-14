@@ -10,6 +10,7 @@ window.SERIALS.office_reboot = {
     "직장"
   ],
   "cover": "🧰",
+  "coverImage": "./serial/office-reboot-cover.webp",
   "color": [
     "#1e1b4b",
     "#4338ca",
