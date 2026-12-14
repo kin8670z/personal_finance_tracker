@@ -1,3 +1,4 @@
+import { retired } from './strict-delta.mjs';
 // Match only an explicitly observed semantic outcome after its prerequisites pass.
 export class KnownSymptom extends Error {}
 const baseline = '29a8ff79f185707cfd5bac9c4f92eb2e435225b0';
@@ -33,3 +34,6 @@ baselineCases(['RT-12.recipes','RT-12.dict'],'stale-detail');
 baselineCases(['RT-13.tab-Enter','RT-13.chip-Enter','RT-13.chip-Space','RT-13.confirm-Enter','RT-13.confirm-Space'],'key-inactive');
 baselineCases(['RT-13.tab-Space'],'key-scroll');
 baselineCases(['RT-15.brief'],'brief-interrupted');
+
+// Retired entries must now pass their stronger exact runtime check.
+for (const id of Object.keys(retired)) expected.delete(id);

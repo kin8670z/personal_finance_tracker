@@ -1,3 +1,7 @@
+import { strictTest } from './strict-sync-run.mjs';
+import { pwaTest, closePwa } from './strict-pwa-adapter.mjs';
+import { assertExpectationDelta, assertStrictInventory } from './strict-delta.mjs';
+import { expected as originalExpected } from './expected-prior.mjs';
 import { expected } from './expected.mjs';
 import { classify, complete } from './results.mjs';
 import { flows } from './flows.mjs';
@@ -8,6 +12,8 @@ const numbers = Array.from({ length:15 }, (_, i) => String(i+1).padStart(2,'0'))
 const auxiliary = numbers.map(n => 'AUX-' + n), required = numbers.map(n => 'RT-' + n);
 const fresh = () => ({ pass:0, expected:0, fail:0, missing:0, review:0 });
 const scheduled = new Set();
+const actualAttempts=[];
+assertExpectationDelta(originalExpected,expected);
 const results = new Map([...required,...auxiliary].map(id => [id,fresh()]));
 // Plan before loading browser/style dependencies so setup failures leave real missing counts.
 const group = id => id.split('.')[0];
@@ -26,7 +32,8 @@ function record(id, error) {
 }
 
 async function attempt(id, test) {
-  try { await test(); record(id); }
+  actualAttempts.push(id);
+  try { await strictTest(id,()=>pwaTest(id,test)); record(id); }
   catch (e) { record(id, e ?? Error('unknown failure')); }
 }
 
@@ -75,6 +82,8 @@ try {
 } catch { process.exitCode = 1; }
 finally {
   if (env) await env.close();
+  await closePwa();
+  try { assertStrictInventory(actualAttempts); } catch(e) { console.error(e.message); process.exitCode=1; }
   for (const id of expected.keys()) {
     if (scheduled.has(id)) continue;
     console.log(id,'baseline-not-run');
