@@ -1858,13 +1858,33 @@
       changeLogs = changeLogs.slice(0, 80); localStorage.setItem('argon_logs_v3', JSON.stringify(changeLogs)); renderLogs();
     }
 
+    // 이력 log로 생긴 내역(ids)이 그 뒤 수정으로 바뀐 id까지 따라감. later = 이 내역을 다시 바꾸거나 지운, 아직 복구 안 한 뒤 이력
+    function followLog(log, ids) {
+      const all = new Set(ids), later = [];
+      for (let i = changeLogs.indexOf(log) - 1; i >= 0; i--) {   // 최신이 맨 앞 → 오래된 것부터 차례로
+        const l = changeLogs[i], u = l.undoData; if (!u || l.undone) continue;
+        const from = u.type === 'edit_group' ? u.beforeList : u.type === 'delete_group' ? u.txList : [u.tx || u.beforeTx];
+        if (!from.some(t => all.has(t.id))) continue;
+        later.push(l); if (u.type === 'edit_group') u.afterIds.forEach(id => all.add(id));
+      }
+      return { all, later };
+    }
     function undoFromLog(logId) {
       const log = changeLogs.find(l => l.id === logId); if (!log || !log.undoData || log.undone) return;
-      const u = log.undoData; exitEditMode();
-      if (u.type === 'delete_single') { transactions.push({ ...u.tx }); log.undone = true; addChangeLog('예산/복원', '삭제 복구', `[${u.tx.merchant}] 복구됨`); }
-      else if (u.type === 'delete_group') { u.txList.forEach(i => transactions.push({ ...i })); log.undone = true; addChangeLog('예산/복원', '할부 복구', `[${u.txList[0].merchant}] 복구됨`); }
-      else if (u.type === 'edit_group') { const after = new Set(u.afterIds); transactions = transactions.filter(t => !after.has(t.id)); u.beforeList.forEach(i => transactions.push({ ...i })); log.undone = true; addChangeLog('예산/복원', '할부 수정 복구', `[${u.beforeList[0].merchant}] 되돌림`); }
-      else if (u.type === 'edit_single') { const idx = transactions.findIndex(t => t.id === u.beforeTx.id); if (idx !== -1) transactions[idx] = { ...u.beforeTx }; else transactions.push({ ...u.beforeTx }); log.undone = true; addChangeLog('예산/복원', '수정 복구', `[${u.beforeTx.merchant}] 되돌림`); }
+      const u = log.undoData, del = u.type === 'delete_single' || u.type === 'delete_group'; exitEditMode();
+      const back = u.type === 'delete_single' ? [u.tx] : u.type === 'delete_group' ? u.txList : u.type === 'edit_group' ? u.beforeList : [u.beforeTx];
+      const { all, later } = followLog(log, u.type === 'edit_group' ? u.afterIds : back.map(t => t.id));
+      if (del && transactions.some(t => all.has(t.id))) {   // 다른 이력으로 이미 돌아온 내역 → 두 벌이 되지 않게 그대로 둠
+        log.undone = true; localStorage.setItem('argon_logs_v3', JSON.stringify(changeLogs)); renderLogs(); showToast('이미 가계부에 있는 내역이에요'); return;
+      }
+      const idx = u.type === 'edit_single' ? transactions.findIndex(t => t.id === u.beforeTx.id) : -1;
+      if (idx !== -1) transactions[idx] = { ...u.beforeTx };
+      else { back.forEach(t => all.add(t.id)); transactions = transactions.filter(t => !all.has(t.id)); back.forEach(t => transactions.push({ ...t }));
+        later.forEach(l => { l.undone = true; }); }   // 뒤 이력도 함께 되돌아간 셈이라 다시 누르면 두 벌이 됨
+      log.undone = true;
+      const name = back[0].merchant;
+      if (del) addChangeLog('예산/복원', u.type === 'delete_group' ? '할부 복구' : '삭제 복구', `[${name}] 복구됨`);
+      else addChangeLog('예산/복원', u.type === 'edit_group' ? '할부 수정 복구' : '수정 복구', `[${name}] 되돌림`);
       saveAndRender(); showToast('↩️ 복구되었습니다!');
     }
 
@@ -1930,6 +1950,11 @@
       merchant: /^(?:이용가맹점|가맹점명|가맹점|사용처|이용처|사용장소|상호)\s*[:：]?\s*(.+)$/,
       time: /^(?:거래시간|거래일시|승인일시|이용일시|승인시간|일시)\s*[:：]?\s*(.+)$/
     };
+    // 문자에는 연도가 없음 → 올해로 읽었을 때 오늘보다 31일 넘게 뒤면 작년 문자 (1월에 읽는 12월 문자)
+    function smsDate(m, d) {
+      const now = new Date(), y = now.getFullYear(), ahead = (new Date(y, m - 1, d) - new Date(y, now.getMonth(), now.getDate())) / 864e5;
+      return `${ahead > 31 ? y - 1 : y}-${m.padStart(2, '0')}-${d.padStart(2, '0')}`;
+    }
     function parseLabeledSMS(raw) {
       const lines = raw.replace(/\r/g, '').split('\n').map(l => l.trim()).filter(Boolean);
       const keyOf = l => Object.keys(SMS_LABELS).find(k => SMS_LABELS[k].test(l));
@@ -1949,7 +1974,7 @@
         const pm = (f.plan || '').match(/(\d{1,2})\s*개월/), installmentMonths = pm && Number(pm[1]) >= 2 ? Number(pm[1]) : 1;
         const method = installmentMonths > 1 ? '신용카드' : (/체크/.test(f.kind || all) ? '체크카드' : '신용카드');
         let date = document.getElementById('txDate').value || today; const dm = (f.time || all).match(/(\d{1,2})[./-](\d{1,2})/);
-        if (dm && Number(dm[1]) <= 12 && Number(dm[2]) <= 31) date = `${new Date().getFullYear()}-${dm[1].padStart(2, '0')}-${dm[2].padStart(2, '0')}`;
+        if (dm && Number(dm[1]) <= 12 && Number(dm[2]) <= 31) date = smsDate(dm[1], dm[2]);
         const merchant = f.merchant.replace(/\s+/g, ' ').trim();
         return { date, type: 'expense', category: guessCategory(merchant, 'expense'), method, cardCompany, installmentMonths, merchant, memo: '문자자동등록', amount };
       }).filter(Boolean);
@@ -2175,7 +2200,7 @@
       if (!amount || !merchant || tplIsAmount(merchant)) return null;
       const pm = all.match(/(\d{1,2})\s*개월/), installmentMonths = pm && Number(pm[1]) >= 2 ? Number(pm[1]) : 1;
       let date = document.getElementById('txDate').value || today; const dm = di >= 0 ? lines[di].match(TPL_DATE) : null;
-      if (dm && Number(dm[1]) <= 12 && Number(dm[2]) <= 31) date = `${new Date().getFullYear()}-${dm[1].padStart(2, '0')}-${dm[2].padStart(2, '0')}`;
+      if (dm && Number(dm[1]) <= 12 && Number(dm[2]) <= 31) date = smsDate(dm[1], dm[2]);
       const method = installmentMonths > 1 ? '신용카드' : (/체크/.test(all) ? '체크카드' : '신용카드');
       return { date, type: 'expense', category: guessCategory(merchant, 'expense'), method, cardCompany: t.card, installmentMonths, merchant, memo: '문자자동등록', amount };
     }
@@ -2262,7 +2287,7 @@
       return chunks.map(c => {
         const r = fmt.parse(c); if (!r || !r.amount || !r.merchant) return null;
         let date = document.getElementById('txDate').value || today;
-        if (r.date && Number(r.date[0]) <= 12 && Number(r.date[1]) <= 31) date = `${new Date().getFullYear()}-${r.date[0].padStart(2, '0')}-${r.date[1].padStart(2, '0')}`;
+        if (r.date && Number(r.date[0]) <= 12 && Number(r.date[1]) <= 31) date = smsDate(r.date[0], r.date[1]);
         return { date, type: 'expense', category: guessCategory(r.merchant, 'expense'), method: r.installmentMonths > 1 ? '신용카드' : r.method, cardCompany: fmt.card, installmentMonths: r.installmentMonths, merchant: r.merchant, memo: '문자자동등록', amount: r.amount };
       }).filter(Boolean);
     }
@@ -2280,7 +2305,7 @@
       if (/체크/.test(clean)) method = '체크카드'; else if (/페이/.test(clean)) method = '간편페이';
       let installmentMonths = 1; const im = clean.match(/(\d{1,2})\s*개월/); if (im && type === 'expense' && Number(im[1]) >= 2) { installmentMonths = Number(im[1]); method = '신용카드'; }
       let dateStr = document.getElementById('txDate').value || today; const sm = clean.match(/(?:^|\s)(\d{1,2})[./](\d{1,2})(?=\s|$)/);
-      if (sm && Number(sm[1]) <= 12 && Number(sm[2]) <= 31) dateStr = `${new Date().getFullYear()}-${sm[1].padStart(2, '0')}-${sm[2].padStart(2, '0')}`;
+      if (sm && Number(sm[1]) <= 12 && Number(sm[2]) <= 31) dateStr = smsDate(sm[1], sm[2]);
       let merchant = clean.replace(/20\d{2}[-./]\d{1,2}[-./]\d{1,2}|\b\d{1,2}[./]\d{1,2}\b|\b\d{1,2}:\d{2}(?::\d{2})?\b|[\d,]+\s*원|\b\d{1,3}(?:,\d{3})+\b/g, ' ').replace(/(?:신한|국민|KB|우리|하나|현대|삼성|롯데|농협|NH|BC|카카오뱅크|카뱅|토스)(?:카드|은행|체크|페이)?/gi, ' ').replace(/(?:일시불|할부|\d{1,2}\s*개월|무이자|승인|결제|출금|입금|체크|신용|해외|국내|본인|가족|누적|잔액|가능액|한도|금액)/g, ' ').replace(/\([0-9*]+\)|\b[0-9*]{3,}\b|[가-힣]{1,4}\*+[가-힣]*님?|[[\]()/:-]/g, ' ').replace(/\s+/g, ' ').trim() || (type === 'income' ? '계좌 입금' : '카드 가맹점');
       return { date: dateStr, type, category: guessCategory(merchant, type), method, cardCompany, installmentMonths, merchant, memo: '문자자동등록', amount };
     }
@@ -2404,7 +2429,8 @@
     }
     function registerAllFixedExpenses() {
       if (!fixedExpenses.length) return alert('고정 지출 항목이 없습니다.'); const ym = document.getElementById('monthFilter').value;
-      fixedExpenses.forEach(fe => { const s = nextCreatedOrder(); transactions.push({ id: s, createdAt: s, date: `${ym}-${String(fe.day).padStart(2, '0')}`, type: 'expense', category: fe.category, method: '계좌이체', cardCompany: '자동이체', merchant: fe.name, memo: '고정지출 자동등록', amount: fe.amount, installmentMonths: 1, installmentCurrent: 1, installmentTotalAmount: fe.amount, groupId: null }); });
+      const lastDay = new Date(+ym.slice(0, 4), +ym.slice(5), 0).getDate();   // 29~31일은 짧은 달에서 그달 마지막 날로
+      fixedExpenses.forEach(fe => { const s = nextCreatedOrder(); transactions.push({ id: s, createdAt: s, date: `${ym}-${String(Math.min(fe.day, lastDay)).padStart(2, '0')}`, type: 'expense', category: fe.category, method: '계좌이체', cardCompany: '자동이체', merchant: fe.name, memo: '고정지출 자동등록', amount: fe.amount, installmentMonths: 1, installmentCurrent: 1, installmentTotalAmount: fe.amount, groupId: null }); });
       addChangeLog('등록', '고정지출 등록', `${ym}월 고정 지출 ${fixedExpenses.length}건 등록`); closeFixedExpenseModal(); saveAndRender(); showToast(`⚡ 고정 지출 ${fixedExpenses.length}건 일괄 등록 완료!`);
     }
 
