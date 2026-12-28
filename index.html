@@ -1819,7 +1819,7 @@
     function getLocalToday() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
     function getNowTimeOnly() { const d = new Date(); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}:${String(d.getSeconds()).padStart(2, '0')}`; }
     function addMonthsToDate(dateStr, mAdd) { const [y, m, d] = dateStr.split('-').map(Number), ty = y + Math.floor((m - 1 + mAdd) / 12), tm = ((m - 1 + mAdd) % 12) + 1, md = new Date(ty, tm, 0).getDate(); return `${ty}-${String(tm).padStart(2, '0')}-${String(Math.min(d, md)).padStart(2, '0')}`; }
-    function addMonthsToYM(ymStr, mAdd) { const [y, m] = ymStr.split('-').map(Number); return `${y + Math.floor((m - 1 + mAdd) / 12)}-${String(((m - 1 + mAdd) % 12) + 1).padStart(2, '0')}`; }
+    function addMonthsToYM(ymStr, mAdd) { const [y, m] = ymStr.split('-').map(Number), n = y * 12 + m - 1 + mAdd, ty = Math.floor(n / 12); return `${ty}-${String(n - ty * 12 + 1).padStart(2, '0')}`; }   // 1월에서 이전 달로 가도 '00월'이 되지 않게 연·월을 한 숫자로 계산
 
     const today = getLocalToday(), currentYearMonth = today.slice(0, 7);
     let transactions = JSON.parse(localStorage.getItem('argon_tx_v3')) || [
